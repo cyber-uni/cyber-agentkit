@@ -5,6 +5,7 @@ import {
 	isPrefixedKey,
 	parseAnnotation,
 	reservedSyntax,
+	splitCommas,
 	withoutKey,
 } from './annotations.js'
 import { type DeclarationIndex, findDeclaration } from './declaration.js'
@@ -155,7 +156,7 @@ function readsBack(
 function recorded(model: InstructionModel, { kind, index }: DeclarationIndex, key: string): string[] {
 	const one = kind === 'section' ? model.sections[index] : model.entries?.[index]
 	if (one === undefined) return []
-	if (key === 'from' && one.from !== undefined) return one.from.split(', ')
+	if (key === 'from' && one.from !== undefined) return splitCommas(one.from).map(({ text }) => text.trim())
 	const section = kind === 'section' ? model.sections[index] : undefined
 	if (key === 'seal' && section?.seal !== undefined) return [section.seal]
 	if (key === 'plugin' && section?.namespace !== undefined) return [section.idPath as string]

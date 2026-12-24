@@ -239,3 +239,14 @@ describe('a subsection with a state of its own (D14)', () => {
 		expect(section(text, 'a')?.covered).toBe(fingerprint('## A\nKept.'))
 	})
 })
+
+describe('a record that lists questions in braces (D14)', () => {
+	it('is written as given', () => {
+		const text = '<!-- ail 1.0 -->\n\n# T\n\n- **N1** (approved) x\n  <!-- ail sdd.decided-by: c -->\n'
+		const answer = annotateInstructionId(text, 'x.md', 'N1', 'from', ['cyber-agentkit#744 {Q6, O10}'])
+		expect(answer).toMatchObject({
+			status: 'rewritten',
+			text: expect.stringContaining('from: cyber-agentkit#744 {Q6, O10}'),
+		})
+	})
+})

@@ -1,4 +1,5 @@
 import { annotateInstructionId, type InstructionAnnotate } from './annotate-instruction-id.js'
+import { splitCommas } from './annotations.js'
 import { findDeclaration } from './declaration.js'
 import type { InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
@@ -91,9 +92,8 @@ export function sealInstructionSection(text: string, path: string, address: stri
 	if (section === undefined || seal === undefined || covered === undefined) return { status: 'not-settled' }
 	let next = text
 	if (from !== undefined) {
-		const items = from
-			.split(',')
-			.map((item) => item.trim())
+		const items = splitCommas(from)
+			.map((item) => item.text.trim())
 			.filter(Boolean)
 		if (items.length === 0) return { status: 'invalid-value' }
 		const recorded = annotateInstructionId(next, path, address, 'from', items)
