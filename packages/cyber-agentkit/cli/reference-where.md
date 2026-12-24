@@ -1,8 +1,8 @@
 # cyber-agentkit reference where
 
-> Give the repo and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document's heading paths, and the read-only plugins and default the stack uses.
+> Give the repo, local, and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document's heading paths, and the read-only plugins and default the stack uses.
 
-Give the repo and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document's heading paths, and the read-only plugins and default the stack uses.
+Give the repo, local, and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document's heading paths, and the read-only plugins and default the stack uses.
 
 ## Synopsis
 

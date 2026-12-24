@@ -72,7 +72,7 @@
 <tbody>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference/"><code dir="auto">reference</code></a></td>
-<td>Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and look up, add, change, or remove entries of the public registry.</td>
+<td>Read reference documents by name, composed from the managed, local, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and look up, add, change, or remove entries of the public registry.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-load/"><code dir="auto">reference load</code></a></td>
@@ -92,23 +92,23 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-where/"><code dir="auto">reference where</code></a></td>
-<td>Give the repo and user files, and with –in a folder’s project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document’s heading paths, and the read-only plugins and default the stack uses.</td>
+<td>Give the repo, local, and user files, and with –in a folder’s project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document’s heading paths, and the read-only plugins and default the stack uses.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-create/"><code dir="auto">reference create</code></a></td>
-<td>Start a contribution in the repo or user tier, a folder’s project section, or a plugin’s or a skill’s source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.</td>
+<td>Start a contribution in the repo, local, or user tier, a folder’s project section, or a plugin’s or a skill’s source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-customize/"><code dir="auto">reference customize</code></a></td>
-<td>Customize a name for the repo or user tier, or a folder’s project section, running no model: pick what it builds on (<code dir="auto">extends</code>), write a body generated from a request with its record, or print what the generator reads (–base). Writes a file a contribution above hides, with a warning.</td>
+<td>Customize a name for the repo, local, or user tier, or a folder’s project section, running no model: pick what it builds on (<code dir="auto">extends</code>), write a body generated from a request with its record, or print what the generator reads (–base). Writes a file a contribution above hides, with a warning.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-delete/"><code dir="auto">reference delete</code></a></td>
-<td>Delete a repo or user contribution, a folder’s project section, or one in a plugin’s or a skill’s source folder, with a non-Markdown file’s metadata file, and report what answers the name afterwards. Never deletes an installed or managed one.</td>
+<td>Delete a repo, local, or user contribution, a folder’s project section, or one in a plugin’s or a skill’s source folder, with a non-Markdown file’s metadata file, and report what answers the name afterwards. Never deletes an installed or managed one.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-migrate/"><code dir="auto">reference migrate</code></a></td>
-<td>Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo and user tiers and every project section, or in one plugin or skill source folder. Prints the plan; <code dir="auto">--write</code> applies it. Never changes a managed or installed file.</td>
+<td>Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo, user, and local tiers and every project section, or in one plugin or skill source folder. Prints the plan; <code dir="auto">--write</code> applies it. Never changes a managed or installed file.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/reference-implementations/"><code dir="auto">reference implementations</code></a></td>
@@ -392,19 +392,19 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/harness/"><code dir="auto">harness</code></a></td>
-<td>Declare the harnesses you use, for harnesses detection cannot find: add, remove, and list the IDs the repo and user <code dir="auto">harnesses</code> references hold.</td>
+<td>Declare the harnesses you use, for harnesses detection cannot find: add, remove, and list the IDs the local, repo, and user <code dir="auto">harnesses</code> references hold.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/harness-add/"><code dir="auto">harness add</code></a></td>
-<td>Declare harnesses you use, so <code dir="auto">presentHarnesses({ all: true })</code> and <code dir="auto">skill doctor --all-harnesses</code> check them with no detection signal, such as the Cursor IDE or Copilot in VS Code. Writes the repo declaration, or the user one with <code dir="auto">--scope user</code>. An ID that is not a harness ID is refused with the valid ones.</td>
+<td>Declare harnesses you use, so <code dir="auto">presentHarnesses({ all: true })</code> and <code dir="auto">skill doctor --all-harnesses</code> check them with no detection signal, such as the Cursor IDE or Copilot in VS Code. Writes the repo declaration, or your own with <code dir="auto">--scope local</code> (this repository) or <code dir="auto">--scope user</code> (every repository). An ID that is not a harness ID is refused with the valid ones.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/harness-remove/"><code dir="auto">harness remove</code></a></td>
-<td>Remove harnesses from the repo declaration, or the user one with <code dir="auto">--scope user</code>. A harness the other tier declares stays declared.</td>
+<td>Remove harnesses from the repo declaration, or your own with <code dir="auto">--scope local</code> or <code dir="auto">--scope user</code>. A harness another tier declares stays declared.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/harness-list/"><code dir="auto">harness list</code></a></td>
-<td>List the declared harnesses: each with the files that declare it, the repo and user declarations combined, and any entry that is not a harness ID.</td>
+<td>List the declared harnesses: each with the files that declare it, the local, repo, and user declarations combined, and any entry that is not a harness ID.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/dependency/"><code dir="auto">dependency</code></a></td>

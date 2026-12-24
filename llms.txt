@@ -38,7 +38,7 @@ Every page below is also plain Markdown, with no HTML: append `.md` to a page's 
 - [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces.md): How a reference declares an interface, how other references implement it, how a skill loads the implementations by pin, and which one is in use.
 - [Kinds of reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/kinds.md): Every kind of reference file side by side: plain references, data files, interfaces, implementations, contracts, a skill's bundled defaults, capability references, blueprints, project sections, and the files that support them.
 - [Migrating from version 1](https://cyber-uni.github.io/cyber-agentkit/reference-system/migrating.md): The reference file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
-- [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution.md): How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
+- [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution.md): How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 
 ## Skill testing
 

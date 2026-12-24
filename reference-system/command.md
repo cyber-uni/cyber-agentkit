@@ -41,6 +41,8 @@ The pages of this section explain them by task:
 
 `create`, `customize`, and `delete` act on the repo tier by default: `.agents/references/` at the root.
 
+- `--scope local` acts on the local tier: `cyber-agentkit/references/` in the git folder all worktrees of the clone
+  share. It fails with `local-outside-repository` outside a git repository.
 - `--scope user` acts on the user tier, `~/.agents/references/`.
 - `--in <folder>` acts on that folder's project section. The folder must be below the root, exist, and not be
   ignored by git.

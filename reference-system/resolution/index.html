@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>How a name resolves | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/"/><link rel="sitemap" href="/cyber-agentkit/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="How a name resolves"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/"/><meta property="og:locale" content="en"/><meta property="og:description" content="How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/reference-system/resolution.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/llms.txt" title="llms.txt"/><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>How a name resolves | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/"/><link rel="sitemap" href="/cyber-agentkit/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="How a name resolves"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/"/><meta property="og:locale" content="en"/><meta property="og:description" content="How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/reference-system/resolution.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/llms.txt" title="llms.txt"/><script>
 	(() => {
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -75,6 +75,11 @@ the ones below it. Each file is a <strong>contribution</strong>, and each place 
 <td>Every user of that harness on the machine</td>
 </tr>
 <tr>
+<td>local</td>
+<td><code dir="auto">cyber-agentkit/references/</code> in the git folder all worktrees of the clone share, such as <code dir="auto">.git/cyber-agentkit/references/</code></td>
+<td>One person, in one repository</td>
+</tr>
+<tr>
 <td>repo</td>
 <td><code dir="auto">.agents/references/</code> at the repository root</td>
 <td>Everyone working in the repository</td>
@@ -120,10 +125,11 @@ enabled plugin’s skills. A skill is known by the <code dir="auto">name</code> 
 <li><strong>The stack</strong>: the plugins and the skill’s default, in the order <code dir="auto">extends</code> gives them.</li>
 <li>The user contribution.</li>
 <li>The repo contribution.</li>
+<li>The local contribution.</li>
 <li>The managed contribution.</li>
 </ol>
-<p>A higher contribution wins where they conflict. A repository’s text wins over a user’s, and an administrator’s wins over
-both.</p>
+<p>A higher contribution wins where they conflict. A repository’s text wins over a user’s, your
+local text wins over the repository’s, and an administrator’s wins over all of them.</p>
 <p>When a user removes a section and the repository’s file also holds that section,
 the repository’s section comes back, because the repository applies after the user.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="merge-operations">Merge operations</h2><a class="sl-anchor-link" href="#merge-operations"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Merge operations”</span></a></div>
@@ -193,13 +199,13 @@ keeps it. A section with no marker takes its document’s operation:</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="md"><code><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">---</span></div></div><div class="ec-line"><div class="code"><span style="--0:#7FDBCA;--1:#111111">extends</span><span style="--0:#D6DEEB;--1:#403F53">: [</span><span style="--0:#ECC48D;--1:#3B61B0">default</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#ECC48D;--1:#3B61B0">acme-release</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#ECC48D;--1:#3B61B0">house-style</span><span style="--0:#D6DEEB;--1:#403F53">]</span></div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">---</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="---extends: [default, acme-release, house-style]---"><div></div></button></div></figure></div>
 <p>How the stack is chosen:</p>
 <ul>
-<li>The highest <code dir="auto">extends</code> written in the managed, repo, or user tier builds the stack. A plugin or the default it leaves
+<li>The highest <code dir="auto">extends</code> written in the managed, local, repo, or user tier builds the stack. A plugin or the default it leaves
 out is not used. A lower tier’s <code dir="auto">extends</code> that differs warns <code dir="auto">extends-not-used</code>.</li>
 <li>With no <code dir="auto">extends</code> written in those tiers, the plugins’ own <code dir="auto">extends</code> order them, and the default sits lowest.</li>
 <li>Plugins that nothing orders make the name <code dir="auto">ambiguous</code>. The answer lists each <code dir="auto">&lt;plugin&gt;/&lt;name&gt;</code>, and <code dir="auto">default</code>, as
 options. <a href="/cyber-agentkit/reference-system/customizing/#when-two-plugins-hold-one-name">Customizing a reference</a> shows how
 to settle it.</li>
-<li>A plugin that holds the name, but that no repo or user <code dir="auto">extends</code> lists and no <code dir="auto">declined</code> names, warns
+<li>A plugin that holds the name, but that no repo, local, or user <code dir="auto">extends</code> lists and no <code dir="auto">declined</code> names, warns
 <code dir="auto">plugin-not-selected</code>. A user-tier <code dir="auto">extends</code> can pick only plugins the harness has enabled.</li>
 <li>A step not installed, or not holding the name, is skipped with a warning. When every step is missing, the
 <code dir="auto">extends</code> counts as not written.</li>
@@ -219,11 +225,11 @@ warns <code dir="auto">section-not-held</code>.</li>
 takes the name of the file whose <code dir="auto">extends</code> lists it. Down the chain, that name follows the file being read. A chain
 merges from the bottom up. A cycle makes the name ambiguous. When two steps build on the same base, that base applies
 once.</p>
-<p>Only a step written in a managed, repo, or user file may name another reference. A plugin’s own <code dir="auto">extends</code> naming one is
+<p>Only a step written in a managed, local, repo, or user file may name another reference. A plugin’s own <code dir="auto">extends</code> naming one is
 skipped with <code dir="auto">extends-step-not-allowed</code>.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="qualified-names">Qualified names</h3><a class="sl-anchor-link" href="#qualified-names"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Qualified names”</span></a></div>
 <p>A qualified name, <code dir="auto">&lt;plugin&gt;/&lt;name&gt;</code>, builds that plugin’s own stack. A written <code dir="auto">extends</code> is not used for it. Managed,
-repo, and user contributions still apply over it.</p>
+local, repo, and user contributions still apply over it.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="sibling-plugins-on-one-base-the-diamond">Sibling plugins on one base: the diamond</h3><a class="sl-anchor-link" href="#sibling-plugins-on-one-base-the-diamond"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Sibling plugins on one base: the diamond”</span></a></div>
 <p>Two plugins can build on the same base, so the stack has a diamond: <code dir="auto">house-a</code> and <code dir="auto">house-b</code> each ship <code dir="auto">commit.message</code>
 with <code dir="auto">extends: [repobuddy]</code>, and <code dir="auto">repobuddy</code> ships the base. Neither plugin names the other, so nothing orders them.

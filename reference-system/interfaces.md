@@ -147,7 +147,7 @@ as `version: unknown version 2`.
 
 - A plugin's implementation is pinned by its qualified name, `<plugin>/<name>`, so the consumer loads that plugin's own
   stack.
-- A `many` implementation in the repo or user tier is pinned by its bare name, and a plugin's implementation of the
+- A `many` implementation in the repo, local, or user tier is pinned by its bare name, and a plugin's implementation of the
   same name is left out.
 - When several plugins hold one name and nothing orders them, none is listed until a customizer picks one with
   `reference customize --extends`.
@@ -294,6 +294,6 @@ extends: [repobuddy]
 The house way to file an issue.
 ```
 
-With no `extends` written in the managed, repo, or user tier, the plugins' own `extends` order them: `repobuddy` sits
+With no `extends` written in the managed, local, repo, or user tier, the plugins' own `extends` order them: `repobuddy` sits
 below, and this contribution patches it. A qualified name such as
 `repobuddy/project-tracker.capabilities.github` builds only `repobuddy`'s own stack.
