@@ -275,6 +275,11 @@ export type InputHashes = {
 	 * taken by headings has one only when a file it reads declares a short key, of those declarations (R257).
 	 */
 	outside?: Record<string, string>
+	/**
+	 * The state marks in the text each scope covers, by scope, then by where each lies (D14). The input hashes leave the
+	 * marks out; a scope with none is left out.
+	 */
+	states?: Record<string, Record<string, string>>
 	/** The edges of an opted-in skill that did not resolve (R227), one line each, for the report. */
 	unresolvedEdges?: string[]
 	/** What a run depends on that selects no case, to be reported when it changes (R179). */
