@@ -121,6 +121,7 @@ export function splitInstructionSectionAcross(
 	return changeDeclarations(text, home, files, {
 		address: (use, file = own) => part(use, file) ?? undefined,
 		idPath: (use, file = own) => part(use, file) ?? use.idPath,
+		once: true,
 		edit,
 	})
 }

@@ -117,6 +117,9 @@ $ cyber-agentkit instruction delete spec.md UC2/R1 --format text
 error: has-dependents: UC2/R1 is still named: spec.md:9: #UC2/R1
 ```
 
+When a `move`, a `split`, or a `merge` leaves a `depends` list naming one target twice, the target is kept once, in the
+place of the first. Mentions in the text are not taken out.
+
 A command that would leave a reference broken, or pointing at another section, writes nothing and says why.
 
 **Only the files you name are searched.** A reference in a file you don't pass to `--also` is not updated. Run `check`

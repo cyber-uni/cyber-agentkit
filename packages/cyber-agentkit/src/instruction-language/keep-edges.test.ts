@@ -54,6 +54,7 @@ function targets(rewrite: Rewrite): { home: string[]; other: string[] } | Rewrit
 	return { home: homeModel.edges.map((edge) => edge.target), other: otherModel.edges.map((edge) => edge.target) }
 }
 
+// The fixture names R1 twice in one list, by two addresses. A move, a merge, and a split write it once.
 describe('every edge still names its declaration', () => {
 	it('after renaming a section the edges go through', () => {
 		expect(targets(renameInstructionIdAcross(home, 'home.md', 'api', 'service', [other]))).toEqual({
@@ -71,31 +72,21 @@ describe('every edge still names its declaration', () => {
 
 	it('after moving a section out of its parent', () => {
 		expect(targets(moveInstructionSectionAcross(home, 'home.md', 'api/references', undefined, [other]))).toEqual({
-			home: ['#references', '#references/detail', '#references/detail/R1', '#references/detail/R1'],
+			home: ['#references', '#references/detail', '#references/detail/R1'],
 			other: ['home.md#references', 'home.md#references/detail/R1'],
 		})
 	})
 
 	it('after moving a section to another parent', () => {
 		expect(targets(moveInstructionSectionAcross(home, 'home.md', 'api/references', 'other', [other]))).toEqual({
-			home: [
-				'#other/references',
-				'#other/references/detail',
-				'#other/references/detail/R1',
-				'#other/references/detail/R1',
-			],
+			home: ['#other/references', '#other/references/detail', '#other/references/detail/R1'],
 			other: ['home.md#other/references', 'home.md#other/references/detail/R1'],
 		})
 	})
 
 	it('after merging the section they go through into another', () => {
 		expect(targets(mergeInstructionSectionAcross(home, 'home.md', 'other', 'api', [other]))).toEqual({
-			home: [
-				'#other/api/references',
-				'#other/api/references/detail',
-				'#other/api/references/detail/R1',
-				'#other/api/references/detail/R1',
-			],
+			home: ['#other/api/references', '#other/api/references/detail', '#other/api/references/detail/R1'],
 			other: ['home.md#other/api/references', 'home.md#other/api/references/detail/R1'],
 		})
 	})
@@ -106,7 +97,7 @@ describe('every edge still names its declaration', () => {
 			{ ...other, edges: { reader: 'api/references' } },
 		])
 		expect(targets(split)).toEqual({
-			home: ['#api/references', '#detail', '#api/detail/R1', '#detail/R1'],
+			home: ['#api/references', '#detail', '#api/detail/R1'],
 			other: ['home.md#api/references', 'home.md#detail/R1'],
 		})
 	})

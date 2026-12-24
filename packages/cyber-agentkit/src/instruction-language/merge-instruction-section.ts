@@ -78,6 +78,7 @@ export function mergeInstructionSectionAcross(
 	return changeDeclarations(text, home, others, {
 		address: merged,
 		idPath: (use) => merged(use) ?? use.idPath,
+		once: true,
 		edit: (rewritten) => placeSection(rewritten, path, plan.from.index, plan.keptIndex),
 	})
 }

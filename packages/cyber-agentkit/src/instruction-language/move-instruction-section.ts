@@ -76,6 +76,7 @@ export function moveInstructionSectionAcross(
 	return changeDeclarations(text, home, others, {
 		address: (use) => followed(use, plan.from, plan.to),
 		idPath: (use) => followed(use, plan.from, plan.to) ?? use.idPath,
+		once: true,
 		edit: (rewritten) => placeSection(rewritten, path, plan.section, plan.parent),
 	})
 }
