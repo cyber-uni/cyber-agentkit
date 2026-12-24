@@ -347,7 +347,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D1. An annotation goes after what it describes
 
-**Decision.** An annotation goes after the element it describes: in the run of comments under a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment in that run. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same. Amended 2026-12-17 ([cyber-agentkit#741](https://github.com/cyber-uni/cyber-agentkit/pull/741)): the place is the run of comments under the heading, which starts on that first non-blank line, so an annotation may follow another tool's comment and several annotations of one run add up ([Grammar](#grammar)). Amended 2026-12-20 ([cyber-agentkit#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)): a list item declares its id through a bold leading Identifier and no longer in its annotation, and a heading may declare its id that way too. Amended 2026-12-22 ([cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)): blank lines between the comments of the run do not end it; the first line that is neither blank nor a comment does.
+**Decision.** An annotation goes after the element it describes: in the run of comments under a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment in that run. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same. Amended 2026-12-17 ([cyber-agentkit#741](https://github.com/cyber-uni/cyber-agentkit/pull/741)): the place is the run of comments under the heading, which starts on that first non-blank line, so an annotation may follow another tool's comment and several annotations of one run add up ([Grammar](#grammar)). Amended 2026-12-20 ([cyber-agentkit#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)): a list item declares its id through a bold leading Identifier and no longer in its annotation, and a heading may declare its id that way too. Amended 2026-12-22 ([cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)): blank lines between the comments of the run do not end it; the first line that is neither blank nor a comment does. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): ids leave the comment ([D15](#d15-every-id-is-visible)), and a block has one language comment ([D16](#d16-at-most-one-language-comment-for-each-block)).
 
 **Options considered.**
 
@@ -459,7 +459,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D9. Section ids are scoped to their parent
 
-**Decision.** An id is unique only among the sections under the same nearest ancestor with an id. A section is named by its id path, ids joined by `/`, or by any trailing part of that path down to the bare id. An address that matches more than one section is ambiguous, and an edge with one fails the check, as an edge that matches nothing does. Plugins get no namespace of their own in the language.
+**Decision.** An id is unique only among the sections under the same nearest ancestor with an id. A section is named by its id path, ids joined by `/`, or by any trailing part of that path down to the bare id. An address that matches more than one section is ambiguous, and an edge with one fails the check, as an edge that matches nothing does. Plugins get no namespace of their own in the language. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): the id is the heading's anchor or its bold ID ([D15](#d15-every-id-is-visible)). Scoping and addresses stay as they are here.
 
 **Options considered.**
 
@@ -480,7 +480,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D10. A plugin's section in an always-loaded file carries the plugin's namespace
 
-**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- ail id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
+**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- ail id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): the name moves from the id to the key `plugin` ([D15](#d15-every-id-is-visible)). (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
 
 **Options considered.**
 
@@ -534,6 +534,9 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
 | D13 a file gives a target a short key, with `imports` and `implements` | Decided |
+| D14 a statement says how settled it is, with seven states | Decided, not built |
+| D15 every id is visible: a section's anchor, or a bold ID | Decided, not built |
+| D16 at most one language comment for each block | Decided, not built |
 
 ### D12. A mention is a target in square brackets
 
@@ -617,6 +620,124 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **A tool should not have to invent it.** SDD wrote its own top-level `imports`, `implements`, and `sources`, which only SDD can read and a skill's frontmatter does not allow.
 - **It adds no syntax to a target.** A key stands where a path stands, so edges, mentions, groups, and ranges all take one.
 - **Each system keeps its part.** The language owns naming a target and the plain relationship, the reference and asset systems own finding and layering it, and SDD owns what its own keys mean.
+
+### D14. A statement says how settled it is
+
+**Decision.** A section or a statement can carry a **state**, one visible word in parentheses, that says who or what it came from. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built: the [grammar](#grammar) and the parser do not read it yet.
+
+```markdown
+## Testing
+
+<!-- ail seal: 3f9a1c; from: owner 2026-12-23 -->
+
+(approved)
+
+Keep every test small.
+
+- **R2** (derived) Name files `*.test.js`.
+  <!-- ail from: package.json -->
+```
+
+A **statement** is what an entry says: a rule or a fact. The entry is the piece of Markdown, a list item or a paragraph.
+
+**The states**, heaviest first. The first three are settled.
+
+| State | An agent writes it when | Who may change it |
+| --- | --- | --- |
+| approved | the owner wrote or edited the text, or said they approve that wording | the owner |
+| decided | the owner said it firmly in their own words, or added to or changed a proposal, and an agent wrote it down | the owner |
+| accepted | the owner only said ok to a proposal, however many statements it covered | the owner; open to challenge |
+| tentative | the owner hedged, as in "I think" or "probably" | an agent, with evidence |
+| derived | it was worked out from the project: its code, its behaviour, or another statement | an agent, when the source changes |
+| borrowed | it comes from outside the project, such as a vendor's documentation or a standard | an agent, after checking the source |
+| assumed | nothing is behind it | an agent, freely |
+
+**What a state means.**
+
+- **Every statement binds in full, whatever its state.** No state makes one optional. How strong a rule is, such as must or should, belongs in its sentence.
+- **When two statements clash,** the agent follows the heavier one and tells the owner about the clash. To fix the file, it may change the lighter one when that one is unsettled. When both are settled, only the owner decides what changes.
+- **A borrowed statement does not simply give way to what the project does,** since the code may be what is wrong. The agent checks the source, and when it still holds, reports the difference.
+- **Accepted is settled, but open to challenge.** Approving many proposals invites approving some without much thought, and nobody can see from outside how carefully an ok was given. So the state records how the owner answered. An agent raises an approved or decided statement with the owner when evidence shows that it is wrong. It raises an accepted one also when it finds a clearly better option.
+- **An agent writes only a state it has the evidence for.** The first four need something the owner said. Silence is not an answer. An agent may move a statement between derived, borrowed, and assumed as the evidence changes.
+
+**Which text a state covers: the bold ID decides.** The rule is the same in every file.
+
+- Text without a bold ID is part of what encloses it, and the nearest state above it covers it, through plain subheadings too.
+- Anything with a bold ID, a statement or a heading, stands for itself. When a section above it has a state and it has none, the check fails, and lists every such place at once.
+- With no state above it and none of its own, text makes no claim. It is followed and edited as today, except that tentative and lighter statements give way to it. So existing files keep their meaning.
+- A state always belongs to something with an id: a section through its anchor, or a statement through its bold ID ([D15](#d15-every-id-is-visible)). A state written on text with no id fails the check.
+
+**How it is written.**
+
+- **On a statement,** right after its bold ID.
+- **On a section,** under the heading: the comment, then the state alone on its line, then a blank line. Never in the heading, where a change of state would change the heading's link. Prettier 3.10.3 leaves this order as it is (tested 2026-12-23). A state with text on the next line does not count, since Prettier may join the two lines, and the check says why.
+- **Only an exact state word counts,** in one of these two places. `(optional)` or `(see below)` stays ordinary text.
+- **It is visible text,** because [Claude Code removes block HTML comments from CLAUDE.md](https://code.claude.com/docs/en/memory.md) before an agent reads it.
+
+**The hidden records.** Two bare keys go in the block's comment:
+
+- **`from`** says who or what the state came from, such as `from: owner 2026-12-23`, a path, or a URL. The check fails for a derived or borrowed state without one, and warns for an approved, decided, or accepted one without it. A command looks it up by the id. It makes a false claim visible, not impossible: no text file can prove that a person agreed.
+- **`seal`** holds a fingerprint of the text that a section's settled state covers: the heading's title and the text without a bold ID, leaving out marks and hidden comments. When that text changes or grows, the check fails until the owner confirms it again, or the new text gets its own ID and state. Without it, text added under an approved heading would claim an approval nobody gave. It applies to approved, decided, and accepted. An agent never renews a seal without the owner's answer.
+
+**The explaining line.** Setting up a repository adds one visible line to its always-loaded instructions that says how marks apply and gives their order. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
+
+**Eval results.** A change of state alone leaves a passing result current, and the report lists the states that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, and `plugin` never count.
+
+**What stays with a tool.** SDD's states are where these come from. The language owns the words, their order and meaning, who may write and change each, the form, and the two records. SDD keeps its stricter rules on top: every statement of a spec has a state, a cause or a method the owner named is tentative however firmly worded, and which of two statements with the same state changes. It also keeps readiness, verdicts, and how a question reaches the owner. Whether and when SDD adopts the states is a decision of its own.
+
+**The cold test**, 2026-12-23. Haiku 5.5 and Sonnet 5.6 ran in Claude Code 2.1.357 with neither the language nor SDD loaded. The full tables are in [the design comment](https://github.com/cyber-uni/cyber-agentkit/issues/801#issuecomment-7991422009).
+
+| Question | Result |
+| --- | --- |
+| Does a state word make an agent skip a rule? | No: 90 of 90 runs followed it, over 15 candidate words. As a control, Sonnet skipped a rule marked "optional" in 3 of 3 runs. Haiku never did, so this says little about Haiku |
+| Does an agent follow a state through headings and nesting? | Yes, 96 of 96, over four cases |
+| Can it order neighbouring states from the words alone? | Mostly. Sonnet put "directed" over "approved" and "cited" over "derived" in every run, so "decided" and "borrowed" replaced them |
+| Can it with the explaining line and the final words? | 70 of 72. Both misses were Haiku putting derived over tentative |
+
+Not tested: long files, more than one kind of task, other harnesses, and whether an agent respects who may change a statement when it edits a file.
+
+**Options considered.**
+
+| Option | Why not chosen |
+| --- | --- |
+| A state sets how strictly a rule is followed | Most unsettled rules would turn into suggestions, and each agent would judge differently when to skip one. |
+| Only "from the owner" and "from an agent" | Too coarse: it hides how firmly the owner spoke, and what a derived statement can be checked against. |
+| SDD's words "directed" and "induced", and "cited" | Sonnet misread the order of the first and the last. "Induced" did no better than "derived", which is the more common word. |
+| Square brackets, `[approved]` | They already mark a mention, and Markdown can turn them into a link. |
+| The state in a comment | An agent that has only the loaded file never sees it. |
+| Every statement inherits, or a switch for each kind of file | With the first, a forgotten state passes as its section's. With the second, the same text means two things. |
+
+**Open.**
+
+- Which `init` command adds the explaining line, and its final wording. A changed wording needs a new test.
+- The name of the command that looks up a `from`. It belongs with the `instruction` commands ([D11](#d11-the-instruction-commands-and-the-order-they-ship-in)).
+
+### D15. Every id is visible
+
+**Decision.** An id that a person or an agent has to name is visible text, never only in a comment. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built: until it is, [Section identifiers](#section-identifiers) describes what the parser reads.
+
+- **A section's id is its heading's Markdown anchor,** such as `#commit-discipline`. A heading that repeats is told apart by its id path ([D9](#d9-section-ids-are-scoped-to-their-parent)), such as `#commit-discipline/references`. A repeat under the same parent is reported only when something refers to it. GitHub's `-1` suffix is not used, because it depends on the order of the headings.
+- **A bold ID in the heading replaces the anchor,** as in `## **S1** Testing`, for a section whose id must survive a new heading text.
+- **A paragraph takes a bold ID at its start,** as a list item does: `**R7** (assumed) Keep one public type per file.`
+- **The key `id` is dropped,** for sections and paragraphs alike.
+- **A plugin claims its section with the built-in key `plugin`,** `<!-- ail plugin: buddy-agent-harness:delegation -->`: the plugin's name, and its own name for the section. It is a record for the plugin's tools. `[#buddy-agent-harness:delegation]` still names the section, also after its heading is reworded, so what [D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace) gives a plugin stays.
+- **An anchor alone does not narrow an eval case.** Every heading has one now, so `skill test` must not treat each section as declared, or an edit could wrongly leave a result current.
+
+**Why.**
+
+- **An agent has to name what it sees.** One that has only the loaded file cannot look up or cite an id that was removed with its comment.
+- **Most declared ids repeated the heading.** Of 68 section ids in this repository's Markdown files, 60 equalled the heading's anchor (counted 2026-12-23).
+- **The cost is that rewording a heading breaks references to it.** The check reports them, a rename rewrites them, and a bold ID avoids it.
+
+**The grammar separates declaring from referring.** `#` belongs to a reference, never to an id: `**S1**` declares, `#S1` refers.
+
+### D16. At most one language comment for each block
+
+**Decision.** A file, a section, a list item, and a paragraph each have at most one comment that holds the language's keys. A tool's prefixed keys go in a comment of their own, as the opt-in comment already requires ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)). Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built.
+
+When a block has two, both are read, the check warns, and `instruction format` merges them. The check fails when they disagree, such as on two different seals.
+
+**Why.** It is one place to look, as a file has one frontmatter. Reading only the first would silently drop a `depends`, and failing on a harmless split would block CI for something `format` repairs.
 
 ## Compatibility and migration
 
