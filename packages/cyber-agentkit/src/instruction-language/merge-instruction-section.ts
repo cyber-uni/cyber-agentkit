@@ -1,4 +1,5 @@
 import type { Declaration } from './declaration.js'
+import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -51,6 +52,7 @@ export function mergeInstructionSection(text: string, path: string, keep: string
  * or a declaration under it, in that file and in each named other file (instruction-merge-across-files R1 to R14).
  * Answers `not-opted-in` when the merged file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written.
  * When the merge is refused, no named file is rewritten. The given texts are not changed.
+ * `realPath` tells which paths name one file.
  */
 export function mergeInstructionSectionAcross(
 	text: string,
@@ -58,10 +60,12 @@ export function mergeInstructionSectionAcross(
 	keep: string,
 	from: string,
 	others: readonly InstructionTraceFile[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionMergeAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planMerge(model, keep, from)
 	if (plan.status !== 'planned') return plan
@@ -71,7 +75,7 @@ export function mergeInstructionSectionAcross(
 		if (plan.from.namespace !== undefined) return undefined
 		return followed(use, plan.from.idPath, `${plan.kept}/${plan.from.id}`)
 	}
-	return changeDeclarations(text, { path, model }, others, {
+	return changeDeclarations(text, home, others, {
 		address: merged,
 		idPath: (use) => merged(use) ?? use.idPath,
 		edit: (rewritten) => placeSection(rewritten, path, plan.from.index, plan.keptIndex),

@@ -1,8 +1,8 @@
 import { parseDocument } from 'yaml'
 import { frontMatterBlock, repeatedDeclaration, writtenDeclarations } from './front-matter.js'
+import type { InstructionHome } from './instruction-home.js'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { normalizePath } from './resolve-edges.js'
 
 /** The problem of a file whose front matter writes a declaration twice, on the line of the second one. */
 export type RepeatedDeclaration = { code: 'repeated-declaration'; message: string; line: number }
@@ -45,16 +45,16 @@ export function whyNoModel(text: string, path: string): InstructionNoModel {
 }
 
 /**
- * The first of the files beside the one at `home` that has no model because its front matter writes a declaration twice.
+ * The first of the files beside `home` that has no model because its front matter writes a declaration twice.
  * Whether such a file uses a declaration of the home file cannot be told, so a change or a trace names it instead of
  * passing it over as one that did not opt in (instruction-model/imports R5, R15).
  */
 export function repeatedAmong(
-	home: string,
+	home: InstructionHome,
 	others: readonly { path: string; text: string }[],
 ): InstructionRepeatedDeclaration | undefined {
 	for (const { path, text } of others) {
-		const why = normalizePath(path) === normalizePath(home) ? undefined : whyNoModel(text, path)
+		const why = home.fileOf(path) === home.fileOf(home.path) ? undefined : whyNoModel(text, path)
 		if (why?.status === 'repeated-declaration') return why
 	}
 	return undefined

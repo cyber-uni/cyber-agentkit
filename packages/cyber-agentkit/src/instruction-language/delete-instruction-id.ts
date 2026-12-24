@@ -1,4 +1,5 @@
 import { droppedDeclaration, findDeclaration } from './declaration.js'
+import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import {
@@ -41,29 +42,32 @@ export function deleteInstructionId(text: string, path: string, address: string)
  * named other file (instruction-delete-across-files R1 to R11). One whose address goes through the id, such as `#a/b` for
  * `a`, is a dependent too. Answers `not-opted-in` when the deleted file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not
  * opt in adds no dependent. When a dependent remains, no named file is rewritten. The given texts are not changed.
+ * `realPath` tells which paths name one file.
  */
 export function deleteInstructionIdAcross(
 	text: string,
 	path: string,
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionDeleteAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	// A heading's anchor is no declaration that can be taken out: only a bold ID or a plugin's claim is.
 	const source = normalizedText(text)
 	if (droppedDeclaration(source, path, found) === undefined) return { status: 'invalid-id' }
-	const dependents = dependentsAcross({ path, model }, others, (use) => writtenAt(use, found.idPath) !== undefined)
+	const dependents = dependentsAcross(home, others, (use) => writtenAt(use, found.idPath) !== undefined)
 	if (dependents.length > 0)
 		return { status: 'has-dependents', dependents: dependents.map(({ section: _, entry: __, ...one }) => one) }
 	const span = droppedDeclaration(source, path, found) as Span
 	// The section takes its anchor for the id that goes, so what is under it moves to that path.
 	const moved = movedPaths(model, parseInstructionFile(replaceSpans(source, [span]), path) ?? model)
-	const changed = changeDeclarations(text, { path, model }, others, {
+	const changed = changeDeclarations(text, home, others, {
 		address: () => undefined,
 		idPath: (use) => moved.get(use.idPath) ?? use.idPath,
 		edit: (source) => {

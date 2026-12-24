@@ -122,6 +122,9 @@ A command that would leave a reference broken, or pointing at another section, w
 **Only the files you name are searched.** A reference in a file you don't pass to `--also` is not updated. Run `check`
 on the files that refer to this one afterward.
 
+A symlink and the file it points to count as one file. A reference that reaches the file through a symlink is updated,
+with its path as written, and the symlink stays.
+
 ## In CI
 
 ```sh

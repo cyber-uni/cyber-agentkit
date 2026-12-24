@@ -1,7 +1,8 @@
+import type { InstructionHome } from './instruction-home.js'
 import type { InstructionEdge, InstructionMention, InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { dependsTargetRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
-import { normalizePath } from './resolve-edges.js'
+import { pathFrom } from './resolve-edges.js'
 import { matchAddress, splitNamespace } from './section-address.js'
 
 /** A use of a declaration of the home file, the file whose declarations change: a `depends` edge or a mention of it. */
@@ -16,9 +17,6 @@ export type InstructionUse = {
 
 /** One file a rewrite reads or answers. */
 export type InstructionFileText = { path: string; text: string }
-
-/** A home file before its declarations change. Every use is matched against it, so none is matched halfway through. */
-export type InstructionHome = { path: string; model: InstructionModel }
 
 /** A replacement: the text that takes the place of `start` to `end`. */
 export type Span = { start: number; end: number; text: string }
@@ -70,9 +68,16 @@ export function replaceSpans(source: string, spans: readonly Span[]): string {
 
 /** Every use, in the file `model` was read from, of a declaration of `home`. */
 export function usesOf(model: InstructionModel, home: InstructionHome): InstructionUse[] {
-	const homePath = normalizePath(home.path)
+	const homeFile = home.fileOf(home.path)
+	const names = home.otherNames(model.path)
+	// A relative path is read from each name the file was given by, as `check` reads it there.
+	const reaches = ({ path, parsed }: InstructionEdge) =>
+		home.fileOf(path) === homeFile ||
+		(parsed.kind === 'path' &&
+			parsed.file !== '' &&
+			names.some((name) => home.fileOf(pathFrom(name, parsed.file)) === homeFile))
 	return [...model.edges, ...(model.mentions ?? [])].flatMap((edge) => {
-		if (edge.id === undefined || edge.reference !== undefined || normalizePath(edge.path) !== homePath) return []
+		if (edge.id === undefined || edge.reference !== undefined || !reaches(edge)) return []
 		const match = matchAddress(home.model, edge.id)
 		if (match.status !== 'found') return []
 		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]
@@ -148,12 +153,12 @@ function rewriteUses(
 }
 
 /** The named files other than `home` that opt in, each once. */
-export function otherFiles<File extends InstructionFileText>(home: string, others: readonly File[]): File[] {
-	const seen = new Set([normalizePath(home)])
+export function otherFiles<File extends InstructionFileText>(home: InstructionHome, others: readonly File[]): File[] {
+	const seen = new Set([home.fileOf(home.path)])
 	return others.filter((other) => {
-		const path = normalizePath(other.path)
-		if (seen.has(path) || parseInstructionFile(other.text, other.path) === undefined) return false
-		seen.add(path)
+		const file = home.fileOf(other.path)
+		if (seen.has(file) || parseInstructionFile(other.text, other.path) === undefined) return false
+		seen.add(file)
 		return true
 	})
 }
@@ -204,7 +209,7 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 	const wrong = wrongUse(home.model, after, home, after, (use) => idPath(use))
 	if (wrong !== undefined) return wrong
 	const changed: InstructionFileText[] = []
-	for (const file of otherFiles(home.path, others)) {
+	for (const file of otherFiles(home, others)) {
 		const before = normalizedText(file.text)
 		const written = rewriteUses(before, file.path, home, (use) => address(use, file))
 		if (typeof written !== 'string') return written
@@ -226,7 +231,7 @@ function wrongUse(
 ): InstructionBrokenEdge | { status: 'ambiguous'; paths: string[] } | undefined {
 	const nameOf = (kind: string, path: string) => `${kind} ${path}`
 	// A move changes the order of the uses, so they are matched by what they name.
-	const named = usesOf(now, { path: home.path, model: after }).map((use) => nameOf(use.kind, use.idPath))
+	const named = usesOf(now, { ...home, model: after }).map((use) => nameOf(use.kind, use.idPath))
 	for (const use of usesOf(was, home)) {
 		const expected = idPath(use)
 		const at = named.indexOf(nameOf(use.kind, expected))

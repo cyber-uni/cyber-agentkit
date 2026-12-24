@@ -17,6 +17,7 @@ export {
 } from './identifier.js'
 export type { InstructionInit, InstructionInitProposal, InstructionInitSection } from './init-instruction-file.js'
 export { proposeInstructionInit } from './init-instruction-file.js'
+export type { InstructionRealPath } from './instruction-home.js'
 export type {
 	InstructionDeclaration,
 	InstructionEdge,

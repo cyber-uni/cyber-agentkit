@@ -1,3 +1,4 @@
+import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
@@ -55,6 +56,7 @@ export function moveInstructionSection(
  * the moved text, in that file and in each named other file (instruction-move-across-files R1 to R13). Answers
  * `not-opted-in` when the moved file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written. When the
  * move is refused, no named file is rewritten. The given texts are not changed.
+ * `realPath` tells which paths name one file.
  */
 export function moveInstructionSectionAcross(
 	text: string,
@@ -62,14 +64,16 @@ export function moveInstructionSectionAcross(
 	address: string,
 	destination?: string,
 	others: readonly InstructionTraceFile[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionMoveAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planMove(model, address, destination)
 	if (plan.status !== 'planned') return plan
-	return changeDeclarations(text, { path, model }, others, {
+	return changeDeclarations(text, home, others, {
 		address: (use) => followed(use, plan.from, plan.to),
 		idPath: (use) => followed(use, plan.from, plan.to) ?? use.idPath,
 		edit: (rewritten) => placeSection(rewritten, path, plan.section, plan.parent),
