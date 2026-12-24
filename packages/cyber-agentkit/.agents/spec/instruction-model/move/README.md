@@ -53,8 +53,8 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, the address of the section to move, and the destination address or the file root.
-- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, and every section's wording is unchanged.
+- **Inputs:** the file text, its path, the address of the section to move, and the destination address or the file root; and each cited key the caller names.
+- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every mention and cited item of a moved declaration still names it, and every section's wording is otherwise unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -72,7 +72,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges that name a moved declaration.
+- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges, mentions, and cited items that name a moved declaration.
 
 ## Criteria
 
@@ -104,15 +104,17 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R11** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
 - **R12** (approved) A move follows the ids in the moved text into each cited key ([trace](../trace/README.md) K3): after it, each cited use names the declaration it named before. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R13** (assumed) A cited item is rewritten as an edge is. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The move is refused, with nothing written, when a range cannot be rewritten or a cited use would break, with the same code as for an edge, and the refusal names the key. (UC1)
+- **R13** (assumed) A cited item is rewritten as an edge is. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The move is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than it names now, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
 
 ## Open questions
 
-None.
+- Q5: R3 says the wording of every heading and of every section body is unchanged, but a move rewrites mentions in that text. May R3 except the mentions and cited items the move rewrites, as its across-files spec now does? Recommended: yes.
 
 ## References
 

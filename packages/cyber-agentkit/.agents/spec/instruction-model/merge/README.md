@@ -55,8 +55,8 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 - **Trigger:** a tool asks to merge one section address into another of the same parent.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, the address of the section to keep, and the address of the section to merge into it.
-- **Success:** the kept section holds its own text and the merged section's text, every same-file `depends` edge that named either section names the kept section, the dropped id is gone, and every remaining heading's wording and every section body is unchanged.
+- **Inputs:** the file text, its path, the address of the section to keep, and the address of the section to merge into it; and each cited key the caller names.
+- **Success:** the kept section holds its own text and the merged section's text, every same-file `depends` edge that named either section names the kept section, every mention and cited item the merge rewrites names the declaration that remains, the dropped id is gone, and every remaining heading's wording and every section body is otherwise unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -74,7 +74,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges that named either section.
+- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges, mentions, and cited items that named either section or a declaration under the dropped section.
 
 ## Criteria
 
@@ -102,17 +102,19 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 - **R8** (induced) Characters that match either old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R10** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R10** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path. (UC1)
+  <!-- ail sdd.from: src/instruction-language/rewrite-uses.ts; sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
 - **R11** (approved) A merge follows the ids of both sections and of the declarations under them into each cited key ([trace](../trace/README.md) K3): after it, no cited use is left naming the dropped id. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R12** (assumed) A cited item is rewritten as an edge is, and an item one list would then hold twice is written once, as for `depends`. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The merge is refused, with nothing written, when a range cannot be rewritten or a cited use would break, with the same code as for an edge, and the refusal names the key. (UC1)
+- **R12** (assumed) A cited item is rewritten as an edge is, and an item one list would then hold twice is written once, as for `depends`. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The merge is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
 
 ## Open questions
 
-None.
+- Q6: R3 says the wording of every heading and of every section body is unchanged, but a merge rewrites mentions in that text. May R3 except the mentions and cited items the merge rewrites, as its across-files spec now does? Recommended: yes.
 
 ## References
 

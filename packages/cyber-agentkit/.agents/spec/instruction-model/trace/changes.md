@@ -24,6 +24,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -78,6 +80,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
 ## K3
 
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`."
@@ -116,10 +120,24 @@ Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750
 
 2026-12-24, spec judge round 1 (claude-opus-5-6), finding F15. Updated through the command: text.
 
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P8, P10: the range form added, the bare id moved to its own statement. Updated through the command: text.
+
 ## R15
 
 Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council.
 
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P10: front matter moved to its own statement. Updated through the command: text.
+
 ## R16
 
 Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council. Spec judge round 1, finding F11.
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P4, P10: naming from is now stated with the front matter statement. Updated through the command: text.
+
+## R17
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P10: split from R14.
+
+## R18
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P4, P10: induced from the implementation, which reads each named key in front matter, `from` included.

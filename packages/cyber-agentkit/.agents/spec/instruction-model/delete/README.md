@@ -54,7 +54,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 - **Trigger:** a tool asks to delete an address.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, and the address of the declaration.
+- **Inputs:** the file text, its path, and the address of the declaration; and each cited key the caller names.
 - **Success:** that declaration no longer holds the id, and every other character is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
@@ -97,6 +97,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R8** (induced) An edge or a mention whose address goes through the deleted id, such as `#a/b` for `a`, counts as naming it. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
 - **R9** (approved) A delete counts each cited use of the declaration ([trace](../trace/README.md) K3), one that goes through its id included, as a use that still names it. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
@@ -105,7 +107,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ## Open questions
 
-None.
+- Q5: R9 says only that a cited use counts, and R10 says the outcome. May R9 be folded into R10? Recommended: yes, with no change of behavior.
 
 ## References
 

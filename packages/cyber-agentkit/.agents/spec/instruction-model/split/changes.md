@@ -44,9 +44,13 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
+2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F5. Updated through the command: text.
+
 ## UC2
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
 
 ## G1
 
@@ -120,9 +124,17 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+2026-12-24, spec judge (claude-opus-5-6): the earlier wording refused the rewrite R2 requires. Induced: the implementation accepts the chosen or kept section. Updated through the command: text; added sdd.from src/instruction-language/rewrite-uses.ts.
+
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P1. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
+
+2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F5. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
 
 ## R14
 
@@ -135,3 +147,13 @@ Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The
 Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council.
 
 2026-12-24, spec judge round 1 (claude-opus-5-6), finding F3, F13, F14. Updated through the command: text.
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P11. Updated through the command: text.
+
+2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F1. Updated through the command: text.
+
+## R16
+
+2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P3: induced from the split implementation.
+
+2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F4. Updated through the command: text.

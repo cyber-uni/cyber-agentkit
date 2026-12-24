@@ -57,8 +57,8 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 - **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section, a chosen part for each `depends` edge that named the original section, and other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction split`.
-- **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, the part each such edge now names, and the text and path of each other file to update.
-- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, and every other character of those files is unchanged.
+- **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, the part each such edge and cited use now names, and the text and path of each other file to update; and each cited key the caller names.
+- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, every mention and cited item the split rewrites names the chosen part or the declaration it named before, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -68,7 +68,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
     <!-- ail -->
   - **UC1.4** (assumed) A new id that is not valid, or that would duplicate an id under the same parent, is not rewritten.
     <!-- ail -->
-  - **UC1.5** (assumed) A `depends` edge of that file or of a named other file that named the original section and has no chosen part is not rewritten, and no named file is rewritten.
+  - **UC1.5** (assumed) A `depends` edge or cited use of that file or of a named other file that named the original section and has no chosen part is not rewritten, and no named file is rewritten.
     <!-- ail -->
   - **UC1.6** (assumed) No other file is named: the rewrite is the same-file split.
     <!-- ail -->
@@ -82,7 +82,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **Entry points:** library call, primary; command `instruction split`.
 - **Inputs:** the same files and split as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges that named the original section, and the `depends` edges that named a declaration in the second part.
+- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges, mentions, and cited items that named the original section, and the `depends` edges, mentions, and cited items that named a declaration in the second part.
 
 ## Criteria
 
@@ -94,8 +94,9 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the split file and whose address named the original section names the part the author chose after the rewrite. The rewritten edge is written as the chosen part's full id path. (UC1)
   <!-- ail sdd.from: split#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (directed) Every character outside the split headings' ids, those edges, and the mentions and cited items the split rewrites is unchanged, in the split file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24 -->
+- **R4** (approved) Every character outside the split headings' ids, those edges, and the mentions and cited items the split rewrites is unchanged, in the split file and in each named other file. Those aside, the wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point. (UC1.2)
@@ -143,12 +144,16 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **R20** (approved) The command `instruction split` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R21** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, refuses the split with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+- **R21** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than the one the split gives it: the chosen part, or the declaration it named before, refuses the split with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
   <!-- ail -->
+- **R22** (assumed) A cited use of the split section names the chosen part, and one of a declaration in the second part names that declaration at its new id path. (UC1)
+  <!-- ail -->
+- **R23** (induced) The caller names the chosen part of a cited use in a named other file by that file and, within it, as [split](../split/README.md) R16 says. (UC1)
+  <!-- ail sdd.from: src/instruction-language/split-instruction-section.ts -->
 
 ## Open questions
 
-None.
+- Q6: The UC1 Trigger asks for a chosen part for each `depends` edge only, but a cited use of the split section needs one too. May the Trigger read "each `depends` edge and cited use"? Recommended: yes.
 
 ## References
 

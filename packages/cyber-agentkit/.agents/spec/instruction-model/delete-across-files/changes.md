@@ -58,6 +58,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -117,6 +119,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
 
 ## R13
 

@@ -57,8 +57,8 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 
 - **Trigger:** a tool asks to merge one section address into another of the same parent, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction merge`.
-- **Inputs:** the file text, its path, the address of the section to keep, the address of the section to merge into it, and the text and path of each other file to update.
-- **Success:** the kept section holds its own text and the merged section's text, the dropped id is gone, every remapped edge of that file and of each named other file names the declaration that remains, and every other character of those files is unchanged.
+- **Inputs:** the file text, its path, the address of the section to keep, the address of the section to merge into it, and the text and path of each other file to update; and each cited key the caller names.
+- **Success:** the kept section holds its own text and the merged section's text, every mention and cited item the merge rewrites names the declaration that remains, the dropped id is gone, every remapped edge of that file and of each named other file names the declaration that remains, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -80,7 +80,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **Entry points:** library call, primary; command `instruction merge`.
 - **Inputs:** the same files and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges that named the dropped section or a declaration under it.
+- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges, mentions, and cited items that named the dropped section or a declaration under it.
 
 ## Criteria
 
@@ -92,8 +92,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the merged file and whose address named the dropped section names the kept section after the rewrite. An edge whose address named a declaration under the dropped section names that declaration at its new id path under the kept section. Each rewritten edge is written as that full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (directed) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites is unchanged, in the merged file and in each named other file. The wording of every remaining heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24 -->
+- **R4** (approved) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites is unchanged, in the merged file and in each named other file. Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -131,7 +132,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **R16** (approved) The command `instruction merge` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, refuses the merge with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+- **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path, refuses the merge with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail -->
+- **R18** (assumed) A cited use of the dropped section names the kept section, and one of a declaration under it names that declaration at its new id path. (UC1)
   <!-- ail -->
 
 ## Open questions

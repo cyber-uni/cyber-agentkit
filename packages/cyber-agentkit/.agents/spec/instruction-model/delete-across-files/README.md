@@ -58,7 +58,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 - **Trigger:** a tool asks to delete an address, and names other files whose `depends` edges should be checked.
 - **Entry points:** library call, primary; command `instruction delete`.
-- **Inputs:** the file text, its path, the address of the declaration, and the text and path of each other file to check.
+- **Inputs:** the file text, its path, the address of the declaration, and the text and path of each other file to check; and each cited key the caller names.
 - **Success:** that declaration no longer holds the id, every other character of the deleted file is unchanged, and each named other file is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
@@ -81,7 +81,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Entry points:** library call, primary; command `instruction delete`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 
@@ -133,7 +133,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ## Open questions
 
-None.
+- Q5: R13 says only that a delete follows the id into cited keys, and R14 says the outcome. May R13 be folded into R14? Recommended: yes, with no change of behavior.
 
 ## References
 

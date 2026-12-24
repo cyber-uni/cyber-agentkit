@@ -55,8 +55,8 @@ Today a tool that needs every use of an id across files searches each file as te
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.
 - **Entry points:** library call, primary; command `instruction trace`.
-- **Inputs:** the file text, its path, an address, and the text and path of each other file to search.
-- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration.
+- **Inputs:** the file text, its path, an address, and the text and path of each other file to search; and each cited key the caller names.
+- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
     <!-- ail -->
@@ -74,7 +74,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **Entry points:** library call, primary; command `instruction trace`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** the trace lists no dependent for that look-alike text.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 

@@ -13280,6 +13280,10 @@
 				"Q4"
 			]
 		},
+		".agents/spec/instruction-model/delete-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/delete/README.md": {
 			"statements": {
 				"G1": {
@@ -13532,6 +13536,10 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/delete/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/heading-block/README.md": {
 			"statements": {
@@ -16326,6 +16334,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
 						}
 					]
 				},
@@ -16483,6 +16496,9 @@
 				"R17": {
 					"references": []
 				},
+				"R18": {
+					"references": []
+				},
 				"UC1": {
 					"references": []
 				},
@@ -16515,6 +16531,10 @@
 				"Q4",
 				"Q5"
 			]
+		},
+		".agents/spec/instruction-model/merge-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/merge/README.md": {
 			"statements": {
@@ -16766,6 +16786,11 @@
 				"R10": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "src/instruction-language/rewrite-uses.ts",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
 							"resolved": []
@@ -16820,6 +16845,10 @@
 				"Q4",
 				"Q5"
 			]
+		},
+		".agents/spec/instruction-model/merge/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/move-across-files/README.md": {
 			"statements": {
@@ -17026,6 +17055,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
 						}
 					]
 				},
@@ -17214,6 +17248,10 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/move-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/move/README.md": {
 			"statements": {
@@ -17518,6 +17556,10 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/move/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/README.md": {
 			"statements": {
@@ -21316,6 +21358,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
 						}
 					]
 				},
@@ -21492,6 +21539,10 @@
 				"Q3"
 			]
 		},
+		".agents/spec/instruction-model/rename-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/rename/README.md": {
 			"statements": {
 				"G1": {
@@ -21649,6 +21700,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
 						}
 					]
 				},
@@ -21743,6 +21799,10 @@
 				"Q1",
 				"Q2"
 			]
+		},
+		".agents/spec/instruction-model/rename/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/split-across-files/README.md": {
 			"statements": {
@@ -21950,6 +22010,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -22162,6 +22227,18 @@
 				"R21": {
 					"references": []
 				},
+				"R22": {
+					"references": []
+				},
+				"R23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/instruction-language/split-instruction-section.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -22197,6 +22274,10 @@
 				"Q4",
 				"Q5"
 			]
+		},
+		".agents/spec/instruction-model/split-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/split/README.md": {
 			"statements": {
@@ -22501,6 +22582,11 @@
 				"R13": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "src/instruction-language/rewrite-uses.ts",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
 							"resolved": []
@@ -22528,6 +22614,15 @@
 				},
 				"R15": {
 					"references": []
+				},
+				"R16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/instruction-language/split-instruction-section.ts",
+							"resolved": []
+						}
+					]
 				},
 				"UC1": {
 					"references": []
@@ -22559,6 +22654,10 @@
 				"Q5",
 				"Q6"
 			]
+		},
+		".agents/spec/instruction-model/split/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/syntax-tree/README.md": {
 			"statements": {
@@ -23072,6 +23171,10 @@
 				"Q4"
 			]
 		},
+		".agents/spec/instruction-model/trace-across-files/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/trace/README.md": {
 			"statements": {
 				"G1": {
@@ -23364,6 +23467,18 @@
 				"R16": {
 					"references": []
 				},
+				"R17": {
+					"references": []
+				},
+				"R18": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/instruction-language/cited-uses.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -23385,6 +23500,10 @@
 				"Q2",
 				"R12"
 			]
+		},
+		".agents/spec/instruction-model/trace/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/verdicts.md": {
 			"statements": {},

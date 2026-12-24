@@ -74,9 +74,3 @@
 | --- | --- | --- | --- | --- | --- |
 | instruction-model/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
 | README.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | README.md@41199abd5467 |
-
-## Review rounds
-
-| Spec | Findings | Left | Judge | Assumption | Showed | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 15 | F1 C6: no criterion states a refusal for a cited use in a named other file (rename, move, split, merge across files); F2 C6: only trace-across-files says its command takes the cited keys; F3 C6: the form of a bare item after a move, split, or merge is unstated; F4 C7: the unchanged-character criteria leave out mentions; F5 C7: use case Success and Extensions lines name only edges; F6 C3: use case Inputs omit the cited keys; F7 C5: refusal and rewrite criteria omit uses through the id; F8 C5: delete R9 has no decidable outcome; F9 C5: trace R12 depends on today and holds three behaviors; F10 C5: split criteria pass when a use names the wrong declaration; F11 C5: naming from or another language key is unstated; F12 C7: change rules sit in the read-only trace spec; F13 C7: command options in library-only specs; F14 V7: literal codes and a flag are pinned; F15 C7: trace R14 conflicts with imports R3 | claude-opus-5-6 |  |  |  | fb2cbc019536 | 2026-12-24 | c7b27a6cc |

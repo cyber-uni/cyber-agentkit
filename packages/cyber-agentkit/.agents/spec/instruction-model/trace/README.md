@@ -55,8 +55,8 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, and an address (an id, an id path, or its trailing part).
-- **Success:** the trace names the declaration, its source range, and every same-file `depends` edge whose address names that declaration.
+- **Inputs:** the file text, its path, and an address (an id, an id path, or its trailing part); and each cited key the caller names.
+- **Success:** the trace names the declaration, its source range, and every same-file `depends` edge whose address names that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
     <!-- ail -->
@@ -72,7 +72,7 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and address as UC1.
 - **Success:** the trace lists no dependent for that look-alike text.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 
@@ -93,6 +93,8 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 - **R6** (induced) Characters that match the id in prose or inside a fenced code block are not dependents. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
 - **R7** (approved) Only `from` and the keys the caller names are cited keys (K3). No other key is guessed. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
@@ -110,16 +112,20 @@ Today a tool that needs every use of an id searches the file as text. The same c
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R13** (assumed) A use goes through the traced id when its address reaches another declaration by way of that id without naming the traced declaration itself, such as `#a/b` when tracing `a`. (UC1)
   <!-- ail -->
-- **R14** (assumed) An item of a cited key is read as a `depends` target is: `#R4`, `path#R4`, `shortkey#R4`, or a group `#{R1, R2}`. An item with no `#` that is a bare Identifier, such as `R4` or `UC1.2`, and is not a declared short key, names that id in the file that holds it: for a cited item this is an exception to [imports](../imports/spec.md) R3, under which a name with a `.` is a path. Every other item is left alone. (UC1)
+- **R14** (assumed) An item of a cited key is read as a `depends` target is: `#R4`, `path#R4`, `shortkey#R4`, a group `#{R1, R2}`, or a range of ids. Every item read in none of these ways, and not as a bare id, is left alone. (UC1)
   <!-- ail -->
-- **R15** (assumed) `from` and the named keys are read from each annotation comment the model places, on the file, a section, or an entry; a comment the model does not place is not read. In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list: `from` in front matter is not the language's key. (UC1)
+- **R15** (assumed) `from` and the named keys are read from each annotation comment the model places, on the file, a section, or an entry. A comment the model does not place is not read. (UC1)
   <!-- ail -->
-- **R16** (assumed) A key the caller names is read the same way when it is `from`. An item the language already reads as an edge or a declared id is not counted again as a cited use. (UC1)
+- **R16** (assumed) An item the language already reads as an edge or a declared id is not counted again as a cited use, so naming `depends` adds nothing. (UC1)
   <!-- ail -->
+- **R17** (assumed) An item with no `#` that is a bare Identifier, such as `R4` or `UC1.2`, and is not a declared short key, names that id in the file that holds it. For a cited item this is an exception to [imports](../imports/spec.md) R3, under which a name with a `.` is a path. (UC1)
+  <!-- ail -->
+- **R18** (induced) In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list. When the caller names `from`, `metadata.from` is read this way too. (UC1)
+  <!-- ail sdd.from: src/instruction-language/cited-uses.ts -->
 
 ## Open questions
 
-None.
+- Q3: K3 names the option `--cites <key>`, though N4 leaves the command out of this spec, and R10 rules on refusals, though this spec only reads. May K3 end at "each other key the caller names", and R10 drop "or refusal"? Recommended: yes; the across-files specs keep the command, and the change specs keep the refusals.
 
 ## References
 
