@@ -739,3 +739,37 @@ Induced for cyber-agentkit#795: an asset a section depends on counts as a refere
 ## R258.1
 
 Induced from how the code is split in cyber-agentkit#795: inputs calls dependency-closure.
+
+## UC6.37
+
+Induced from cyber-agentkit#803: a skill author cannot test that a request goes to a skill in another plugin, so the agent picks the nearest one it sees and the case fails for a reason users may never meet.
+
+## R259
+
+Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
+
+Updated through the command: text.
+
+## R260
+
+Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
+
+Updated through the command: text.
+
+## R261
+
+Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
+
+Updated through the command: text.
+
+## R262
+
+Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
+
+Updated through the command: text.
+
+## R263
+
+Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
+
+Updated through the command: text.
