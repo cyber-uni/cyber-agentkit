@@ -33,11 +33,14 @@ const data = async (...args: string[]) => JSON.parse(await explain(...args, '--f
 
 describe('instruction explain on short keys (instruction-explain R35, R46)', () => {
 	it('E40: shows a dependency as written with what the key stands for, and counts it as written out (R46)', async () => {
-		write('guide.md', '<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nPlain.\n')
+		write(
+			'guide.md',
+			'<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- section -->\n\nPlain.\n\nNames the units.\n<!-- ail depends: #tone -->\n',
+		)
 		const file = (keys: string, ctl: string, web: string) =>
 			write(
 				'AGENTS.md',
-				`<!-- ail 1.0${keys} -->\n# A\n\n## One\n<!-- ail id: one; depends: ${ctl}#tone, ${web}, #two -->\n\n## Two\n<!-- ail id: two; depends: ${ctl}#gone -->\n`,
+				`<!-- ail 1.0${keys} -->\n# A\n\n## One\n<!-- ail depends: ${ctl}#tone, ${web}, #two -->\n\n## Two\n<!-- ail depends: ${ctl}#gone -->\n\nNames the units.\n<!-- ail depends: #one, #two -->\n`,
 			)
 		const short = file('; imports.g: guide.md; imports.web: https://example.com/a', 'g', 'web')
 		const text = await explain(short)
@@ -118,7 +121,7 @@ describe('instruction explain on short keys (instruction-explain R35, R46)', () 
 		const skill = explainSkill({
 			'references/route.md': '<!-- ail 1.0; depends: list.md#items/R1 -->\n# Route\n',
 			'references/list.md':
-				'<!-- ail 1.0; imports.a: notes.md; imports.b: notes.md -->\n# L\n\n## Items\n<!-- ail id: items -->\n\n- **R1** one\n  <!-- ail depends: a -->\n- **R2** two\n  <!-- ail depends: b -->\n',
+				'<!-- ail 1.0; imports.a: notes.md; imports.b: notes.md -->\n# L\n\n## Items\n<!-- section -->\n\n- **R1** one\n  <!-- ail depends: a -->\n- **R2** two\n  <!-- ail depends: b -->\n\nNames the units.\n<!-- ail depends: #items -->\n',
 		})
 		const [own] = (await data(join(skill.folder, 'references/list.md'))).sections
 		expect(own?.stale.declarations).toMatchObject([

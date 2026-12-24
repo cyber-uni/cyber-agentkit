@@ -98,21 +98,17 @@ const scoped = [
 	'<!-- ail 1.0 -->',
 	'# AGENTS.md',
 	'',
-	'## Commit Discipline',
-	'<!-- ail id: commits -->',
+	'## **C1** Commit Discipline',
 	'',
 	'Commit each unit.',
 	'',
-	'### Refs',
-	'<!-- ail id: refs -->',
+	'### **R1** Refs',
 	'',
 	'Commit refs.',
 	'',
-	'## Skills',
-	'<!-- ail id: skills -->',
+	'## **S1** Skills',
 	'',
-	'### Refs',
-	'<!-- ail id: refs -->',
+	'### **R1** Refs',
 	'',
 	'Skill refs.',
 	'',
@@ -138,11 +134,11 @@ const read = (name: string, dir: string) => {
 describe('naming a wording by section address', () => {
 	it('E1: reads the section that declares the id, and the same one after its heading is reworded', () => {
 		const dir = opted()
-		const before = read('AGENTS.md#commits', dir)
-		expect(before).toMatchObject({ section: 'Commit Discipline', id: 'commits' })
-		const reworded = opted(scoped.replace('## Commit Discipline', '## How we commit'))
-		const after = read('AGENTS.md#commits', reworded)
-		expect(after).toMatchObject({ section: 'How we commit', id: 'commits' })
+		const before = read('AGENTS.md#C1', dir)
+		expect(before).toMatchObject({ section: '**C1** Commit Discipline', id: 'C1' })
+		const reworded = opted(scoped.replace('Commit Discipline', 'How we commit'))
+		const after = read('AGENTS.md#C1', reworded)
+		expect(after).toMatchObject({ section: '**C1** How we commit', id: 'C1' })
 		expect(after.text).toContain('Commit each unit.')
 	})
 
@@ -150,25 +146,25 @@ describe('naming a wording by section address', () => {
 		const dir = opted()
 		expect(read('AGENTS.md#Staging', dir)).toMatchObject({ section: 'Staging' })
 		expect(read('AGENTS.md#Staging', dir)).not.toHaveProperty('id')
-		const both = opted(scoped.replace('## Staging', '## skills\n\nOther skills.\n\n## Staging'))
-		expect(read('AGENTS.md#skills', both)).toMatchObject({ id: 'skills', section: 'Skills' })
+		const both = opted(scoped.replace('## Staging', '## S1\n\nOther skills.\n\n## Staging'))
+		expect(read('AGENTS.md#S1', both)).toMatchObject({ id: 'S1', section: '**S1** Skills' })
 	})
 
 	it('E3: an address under different parents fails, listing each full id path', () => {
-		expect(readWording('AGENTS.md#refs', opted())).toEqual({
+		expect(readWording('AGENTS.md#R1', opted())).toEqual({
 			code: 'section-ambiguous',
 			problem:
-				'the address refs matches more than one section of AGENTS.md: commits/refs, skills/refs; use a longer id path',
+				'the address R1 matches more than one section of AGENTS.md: agentsmd/C1/R1, agentsmd/S1/R1; use a longer id path',
 		})
-		expect(read('AGENTS.md#skills/refs', opted())).toMatchObject({
-			id: 'refs',
+		expect(read('AGENTS.md#S1/R1', opted())).toMatchObject({
+			id: 'R1',
 			text: expect.stringContaining('Skill refs.'),
 		})
 	})
 
 	it('E12: the ambiguous-address problem names the address trimmed', () => {
-		expect(readWording('AGENTS.md# refs ', opted())).toMatchObject({
-			problem: expect.stringContaining('the address refs matches'),
+		expect(readWording('AGENTS.md# R1 ', opted())).toMatchObject({
+			problem: expect.stringContaining('the address R1 matches'),
 		})
 	})
 
@@ -184,7 +180,7 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E6: a wording read by id holds its subsections', () => {
-		expect(read('AGENTS.md#commits', opted()).text).toContain('Commit refs.')
+		expect(read('AGENTS.md#C1', opted()).text).toContain('Commit refs.')
 	})
 
 	it('E7: nothing matching fails as section-missing, apart from section-ambiguous', () => {
@@ -192,34 +188,31 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E8: a wording read by id is named by the id, and keeps it when its heading is reworded', () => {
-		const name = (dir: string) => comparisonName(read('AGENTS.md#commits', dir))
-		expect(name(opted())).toBe('commits')
-		expect(name(opted(scoped.replace('## Commit Discipline', '## How we commit')))).toBe('commits')
+		const name = (dir: string) => comparisonName(read('AGENTS.md#C1', dir))
+		expect(name(opted())).toBe('C1')
+		expect(name(opted(scoped.replace('Commit Discipline', 'How we commit')))).toBe('C1')
 	})
 
 	it('E8: a wording read by id is named by its full id path, so equal ids under different parents differ', () => {
 		const dir = opted()
-		expect(comparisonName(read('AGENTS.md#commits/refs', dir))).toBe('commits/refs')
-		expect(comparisonName(read('AGENTS.md#skills/refs', dir))).toBe('skills/refs')
-		expect(comparisonName(read('AGENTS.md#commits/refs', dir))).not.toBe(
-			comparisonName(read('AGENTS.md#skills/refs', dir)),
-		)
+		expect(comparisonName(read('AGENTS.md#C1/R1', dir))).toBe('C1/R1')
+		expect(comparisonName(read('AGENTS.md#S1/R1', dir))).toBe('S1/R1')
+		expect(comparisonName(read('AGENTS.md#C1/R1', dir))).not.toBe(comparisonName(read('AGENTS.md#S1/R1', dir)))
 	})
 
 	it('E8: a namespaced section is named under a top folder @<plugin>, with no segment holding a colon', () => {
 		const text =
-			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- ail id: rules -->\n\nTwo.\n\n## D\n<!-- ail id: delegation -->\n\nOwn.\n'
+			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n\n## Delegation\n\nOwn.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).toBe('@plug/delegation')
 		expect(comparisonName(read('AGENTS.md#plug:delegation/rules', dir))).toBe('@plug/delegation/rules')
-		expect(comparisonName(read('AGENTS.md#delegation', dir))).toBe('delegation')
+		expect(comparisonName(read('AGENTS.md#a/delegation', dir))).toBe('delegation')
 		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).not.toContain(':')
 	})
 
 	it('E8: the results folder of a namespaced section is results/@<plugin>/<bare path>/', () => {
-		const text =
-			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- ail id: rules -->\n\nTwo.\n'
+		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		const name = comparisonName(read('AGENTS.md#plug:delegation/rules', dir))
@@ -233,7 +226,7 @@ describe('naming a wording by section address', () => {
 		for (const space of ['acme.tools', 'my_plugin', '2fa']) {
 			writeFileSync(
 				join(dir, 'AGENTS.md'),
-				`<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: ${space}:delegation -->\n\nOne.\n`,
+				`<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: ${space}:delegation -->\n\nOne.\n`,
 			)
 			const name = comparisonName(read(`AGENTS.md#${space}:delegation`, dir))
 			expect(name).toBe(`@${space}/delegation`)
@@ -242,7 +235,7 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E3: an address that differs only by namespace is told to add the namespace', () => {
-		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: a:d -->\n\n## D\n<!-- ail id: b:d -->\n'
+		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: a:d -->\n\n## D\n<!-- ail plugin: b:d -->\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(readWording('AGENTS.md#d', dir)).toMatchObject({
@@ -253,8 +246,8 @@ describe('naming a wording by section address', () => {
 
 	it('E11: the same section read by id and by heading gives the same text and hash', () => {
 		const dir = opted()
-		const byId = read('AGENTS.md#commits', dir)
-		const byHeading = read('AGENTS.md#Commit Discipline', dir)
+		const byId = read('AGENTS.md#C1', dir)
+		const byHeading = read('AGENTS.md#**C1** Commit Discipline', dir)
 		expect(byId.text).toBe(byHeading.text)
 		expect(textHash(byId.text)).toBe(textHash(byHeading.text))
 	})

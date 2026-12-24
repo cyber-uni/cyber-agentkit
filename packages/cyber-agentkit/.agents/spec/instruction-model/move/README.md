@@ -95,6 +95,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 - **R7** (induced) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model -->
 - **R9** (approved) When the destination is a section, the moved subtree's heading levels are rewritten so the moved section sits one level under it, with relative depth kept. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R10** (induced) At the file root, the moved section sits under no section with an id. Its heading level is raised when its own level would put it under one. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->

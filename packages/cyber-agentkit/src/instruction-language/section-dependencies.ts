@@ -5,6 +5,7 @@ import type {
 	InstructionModel,
 	InstructionRange,
 } from './instruction-model.js'
+import { sectionReach } from './parse-instruction-file.js'
 import { matchAddress } from './section-address.js'
 
 /**
@@ -80,8 +81,8 @@ function entriesOf(model: InstructionModel): Entry[] {
 	const root: Entry = { model, name: file, edges: [] }
 	const sections = new Map<number, Entry>()
 	model.sections.forEach((section, index) => {
-		if (section.idPath !== undefined)
-			sections.set(index, { model, name: `${file}#${section.idPath}`, section: index, edges: [] })
+		if (section.name !== undefined)
+			sections.set(index, { model, name: `${file}#${section.name}`, section: index, edges: [] })
 	})
 	// An entry's edges are followed only through an edge to the entry, so they are no edge of its section (instruction-explain R40).
 	for (const edge of model.edges.filter((item) => item.entry === undefined)) {
@@ -118,10 +119,11 @@ export function sectionDependencies(
 		if (match.kind === 'entry') {
 			const entry = target.entries?.[match.index]
 			const owner = ownerAt(target, entry?.range.start ?? -1)
-			const holder = owner === undefined ? labelOf(key) : `${labelOf(key)}#${target.sections[owner]?.idPath}`
-			return { name: `${labelOf(key)}#${entry?.idPath}`, key, entry: match.index, holder }
+			const holder = owner === undefined ? labelOf(key) : `${labelOf(key)}#${target.sections[owner]?.name}`
+			return { name: `${labelOf(key)}#${entry?.name}`, key, entry: match.index, holder }
 		}
-		return { name: `${labelOf(key)}#${target.sections[match.index]?.idPath}`, key, index: match.index }
+		const section = target.sections[match.index]
+		return { name: `${labelOf(key)}#${section?.name ?? section?.idPath}`, key, index: match.index }
 	}
 	// The edges a reached node leads on through: a section's whole subtree, an entry's own, or a file's root.
 	const onward = (node: Node): { from: InstructionModel; edges: InstructionEdge[] } | undefined => {
@@ -135,8 +137,8 @@ export function sectionDependencies(
 			return { from, edges: from.edges.filter(inEntry) }
 		}
 		if (node.index === undefined) return { from, edges: entriesOf(from)[0]?.edges ?? [] }
-		const reach = from.owned.sections.find((owned) => owned.section === node.index)?.reach
-		if (!reach) return { from, edges: [] }
+		if (!from.sections[node.index]) return { from, edges: [] }
+		const reach = sectionReach(from.sections, node.index)
 		return {
 			from,
 			edges: from.edges.filter(

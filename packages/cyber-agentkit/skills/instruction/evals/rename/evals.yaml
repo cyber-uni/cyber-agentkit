@@ -1,18 +1,18 @@
 outcome:
   - id: rename-notes
-    prompt: Rename the section id notes to impl-notes in AGENTS.md using /instruction.
+    prompt: Rename the Notes section of AGENTS.md to Implementation notes using /instruction.
     files: files/rename-notes
     criteria: [C15]
     checks:
       C15:
-        - script: 'grep -q "ail id: impl-notes" AGENTS.md && grep -q "depends: #impl-notes" AGENTS.md && ! grep -q "ail id: notes" AGENTS.md && grep -q "notes stays in prose." AGENTS.md'
-        - regex: 'impl-notes'
+        - script: 'grep -q "^## Implementation notes$" AGENTS.md && grep -q "depends: #implementation-notes" AGENTS.md && grep -q "notes stays in prose." AGENTS.md && ! grep -q "^## Notes$" AGENTS.md'
+        - regex: '[Ii]mplementation[ -]notes'
   - id: rename-across
-    prompt: Rename the section id setup to install in AGENTS.md, and also update
+    prompt: Rename the Setup section of AGENTS.md to Install, and also update
       notes.md so its depends edges follow, using /instruction.
     files: files/rename-across
     criteria: [C15]
     checks:
       C15:
-        - script: 'grep -q "ail id: install" AGENTS.md && grep -q "depends: AGENTS.md#install" notes.md && ! grep -q "ail id: setup" AGENTS.md && grep -q "Install the tool." AGENTS.md'
+        - script: 'grep -q "^## Install$" AGENTS.md && grep -q "depends: AGENTS.md#install" notes.md && ! grep -q "^## Setup$" AGENTS.md && grep -q "Install the tool." AGENTS.md'
         - regex: 'install'

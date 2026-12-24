@@ -63,6 +63,8 @@ export type ExpectedEntry = {
 		scope: string
 		/** Set to `edges` when its scope's inputs were taken by edges (R181); left out when by the headings its text names. */
 		basis?: 'edges'
+		/** The state marks of the text it covers when it was recorded (D14); left out when it had none. */
+		states?: Record<string, string>
 		/** A hash of the text outside its scope's inputs (R229), set with `basis` or when a file it reads declares a short key (R257). */
 		outside?: string
 		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
@@ -216,6 +218,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const scopeHash = result.inputs?.scopes[scope]
 	const basis = result.inputs?.bases?.[scope]
 	const outside = result.inputs?.outside?.[scope]
+	const states = result.inputs?.states?.[scope]
 	// Only baseline counts from a run without the skill are recorded against a baseline key, to be reused (#551).
 	const baselineKey =
 		result.baseline === 'without the skill' && !result.noBaseline && item.criteria
@@ -254,6 +257,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						scope: scopeHash,
 						...(basis ? { basis } : {}),
 						...(outside ? { outside } : {}),
+						...(states ? { states } : {}),
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),
@@ -492,6 +496,7 @@ export function carryEntries(
 		}
 		const basis = inputs.bases?.[scope]
 		const outside = inputs.outside?.[scope]
+		const states = inputs.states?.[scope]
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
 		const baselineSkills = entry.hashes?.baselineSkills
@@ -504,6 +509,7 @@ export function carryEntries(
 				scope: scopeHash,
 				...(basis ? { basis } : {}),
 				...(outside ? { outside } : {}),
+				...(states ? { states } : {}),
 				...(baseline ? { baseline } : {}),
 				...(baseline && baselineParts ? { baselineParts } : {}),
 				...(baseline && baselineSkills ? { baselineSkills } : {}),

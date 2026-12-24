@@ -23,19 +23,25 @@ People and agents both edit instruction files, and each leaves the `id` and `dep
 The capability renders an opted-in file in one canonical form, through the model, and never changes wording inside a section. It also reports which files are not in that form.
 
 - **G1** (approved) Purpose: an author, an agent, or a CI job puts an opted-in instruction file in canonical form without changing its wording, and learns which opted-in files are not in it.
+  <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 - **G2** (approved) After an agent edits a skill, formatting gives a diff of only the agent's real change.
+  <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 - **G3** (approved) CI fails a pull request whose opted-in files are not in canonical form.
+  <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 
 ## Non-goals
 
 - **N1** (approved) Blank lines around headings, trailing spaces, line wrapping, and every other Markdown style rule. The repository's Markdown formatter owns them.
+  <!-- ail from: cyber-agentkit#660 Q38 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q38 -->
 - **N2** (approved) Rewriting a criterion marker. A criterion marker is SDD's, not the language's, so format reads it as ordinary text and leaves it as written.
+  <!-- ail from: cyber-agentkit#660 Q63 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q63 -->
 - **N3** (approved) Reading or rewriting the untagged form (`<!-- instruction-lang: 1.0 -->`, `metadata.instruction-lang`, an untagged `id` or `depends` comment).
+  <!-- ail from: cyber-agentkit#660 Q53 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q53 -->
 - **N4** (assumed) Choosing the files of a change, such as picking them from a git diff, and reading from standard input or writing to standard output. The command takes paths and rewrites them in place. Honouring git's ignore rules in a folder walk is not excluded (R34).
   <!-- ail -->
@@ -72,14 +78,17 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - **Success:** each opted-in file is rewritten in place in canonical form, its wording unchanged and its model equal to the model before; a file that does not opt in is skipped.
 - **Extensions:**
   - **UC1.1** (approved) a file does not opt in: format skips it and leaves it unchanged.
+    <!-- ail from: cyber-agentkit#660 {Q61, O119} -->
     <!-- ail sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
   - **UC1.2** (induced) a file already in canonical form: format leaves it byte for byte.
     <!-- ail sdd.from: R13; sdd.serves: G2 -->
   - **UC1.3** (approved) a refused file: format leaves it unchanged and reports its errors.
+    <!-- ail from: cyber-agentkit#660 {Q62, O122} -->
     <!-- ail sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
   - **UC1.4** (assumed) a path that cannot be read or does not exist: format says so and fails, and the outcome is told apart from a file that was formatted.
     <!-- ail -->
   - **UC1.5** (approved) a file that declares only the untagged form: format treats it as not opted in, and skips it.
+    <!-- ail from: cyber-agentkit#660 Q53 -->
     <!-- ail sdd.decided-by: cyber-agentkit#660 Q53 -->
   - **UC1.6** (assumed) several paths, some formatted and some refused or unreadable: format still formats every other path, and the run fails.
     <!-- ail -->
@@ -96,6 +105,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - **Success:** the command writes nothing, lists each non-canonical opted-in file, and fails when it lists one; with none, it passes.
 - **Extensions:**
   - **UC2.1** (approved) a file does not opt in: the check skips it and does not list it.
+    <!-- ail from: cyber-agentkit#660 {Q61, O119} -->
     <!-- ail sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
   - **UC2.2** (assumed) a refused file: the check reports its errors, and fails, since it cannot call the file canonical.
     <!-- ail sdd.from: UC1.3 -->
@@ -111,22 +121,31 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 **Canonical form** (UC1)
 
 - **R1** (approved) A section's annotations are written as one `ail` comment on the first non-blank line after its heading (R5 gives the blank line): `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`. (UC1) Heading placement amended 2026-12-17, the Council #660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping."; override: "on the line right after its heading" (Q35) no longer holds for a heading; evidence: Prettier 3.10.3 spike.
+  <!-- ail from: cyber-agentkit#660 Q35 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q35 -->
 - **R2** (approved) The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q35 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q35 -->
 - **R3** (approved) An annotation has one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q36 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q36 -->
 - **R4** (approved) `depends` items keep the author's order and are not deduplicated. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q36 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q36 -->
 - **R5** (approved) Format owns only the whitespace around annotations: no blank line between a paragraph or a list item and its annotation, one blank line between a heading and its comments, and one newline at the end of the file. After the last comment of a heading, format keeps a blank line when the source had one, and writes none when the source had none ([heading-block](../instruction-model/heading-block/README.md) R1, R2). (UC1) Heading rule amended 2026-12-17, the Council #660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping."; override: the words "no blank line between an element and its annotation" (Q38) no longer hold for a heading; evidence: Prettier 3.10.3 writes `## A`, a blank line, the annotation, a blank line, the body, and leaves a paragraph's and a list item's annotation as written. Extended 2026-12-17, same authority, evidence: spikes c1 to c5: the one blank line after a heading's annotation is written whatever follows it, the next heading included (R22 holds the rule). Revised 2026-12-21, owner decision on #735 for #742: after a heading's comments, keep the blank the source had, or none.
+  <!-- ail from: cyber-agentkit#660 Q38 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q38 -->
 - **R6** (approved) Format never touches a line inside a section except an annotation, so wording inside a section is never changed. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q38 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q38 -->
 - **R7** (approved) An annotation stays after the element it describes: after a heading, after a paragraph, and for a list item on its own indented line at the end of the item. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q39 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q39 -->
 - **R8** (approved) The untagged form is not read, and there is no rewrite of it. (UC1.5)
+  <!-- ail from: cyber-agentkit#660 Q53 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q53 -->
 - **R9** (approved) Format does not rewrite a criterion marker: a line such as `* **C1** x` comes out as it went in. (UC1)
+  <!-- ail from: cyber-agentkit#660 Q63 -->
   <!-- ail sdd.from: N2; sdd.decided-by: cyber-agentkit#660 Q63 -->
 - **R10** (assumed) A prefixed key (`sdd.state`) counts as any other key for R1's order. (UC1)
   <!-- ail sdd.from: R1 -->
@@ -135,6 +154,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - **R12** (assumed) A CRLF line ending and a byte order mark in the input are kept in the output, and lines format writes use the file's line ending, the first one found when the file mixes endings. (UC1)
   <!-- ail sdd.from: UC1 -->
 - **R13** (approved) Formatting the design's example (in the [agent instruction language](../../../../../docs/agent-instruction-language.md)) satisfies R19. (UC1, UC1.2)
+  <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 - **R19** (assumed) For any opted-in file that is not refused, formatting twice gives the same bytes as formatting once, and the formatted file's model equals the input's. (UC1, UC1.2)
   <!-- ail sdd.from: R13 -->
@@ -171,16 +191,21 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 **Files and CI** (UC1, UC2)
 
 - **R14** (approved) Format takes one or more files or folders, rewrites each opted-in file in place, and skips files that don't opt in. (UC1, UC1.1)
+  <!-- ail from: cyber-agentkit#660 {Q61, O119} -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
 - **R15** (approved) `--check` writes nothing, lists each non-canonical file, and fails. (UC2)
+  <!-- ail from: cyber-agentkit#660 {Q61, O119} -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
 - **R16** (approved) The check fails on a fixture that is not canonical, and it passes when every opted-in file is canonical, so a CI job fails a pull request with a non-canonical one. (UC2)
+  <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 - **R44** (directed) For each non-canonical file `--check` lists, it names the first line that format would change. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#774 -->
 - **R17** (approved) For a refused file (K2; the Council's words: a file the model reports errors in), format leaves the file unchanged and reports its errors, as `instruction check` would. Format never risks dropping a comment it can't place. (UC1.3, UC2.2)
+  <!-- ail from: cyber-agentkit#660 {Q62, O122} -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
 - **R34** (approved) Inside a git repository, a folder walk skips files git ignores, so `format --check .` in CI reads only source; a file named directly is still read. Revises R21 and N4. (UC1, UC2)
+  <!-- ail from: cyber-agentkit#660 {Q69, O140} -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 {Q69, O140} -->
 - **R24** (assumed) A run with an unreadable or missing path, a refused file (K2), or a file that cannot be written fails; every other path in the run is still formatted (or checked), a file that cannot be written stays as it was, and each failure is reported with its reason. (UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4)
   <!-- ail sdd.from: UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4 -->

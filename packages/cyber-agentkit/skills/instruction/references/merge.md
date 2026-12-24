@@ -1,10 +1,10 @@
 # Merge two declared sections
 
-Merge two declared sections of the same parent in an opted-in instruction file: keep the first id, place the second
-section under the first, drop the second id, and rewrite every `depends` edge and mention (an address in square
-brackets in the text, such as `[#setup]`) that named it, or a declaration under it, so it names what remains, in that
+Merge two sections of the same parent in an opted-in instruction file: place the second section under the first, keep
+both headings, and rewrite every `depends` edge and mention (an address in square
+brackets in the text, such as `[#setup]`) that named the second, or a declaration under it, so it names what remains, in that
 file and, when the author names other files, in those files. Writes each rewritten file in place. A named other file
-that does not opt in is left as written. The second heading stays, as a subsection of the first.
+that does not opt in is left as written.
 
 1. Take the file, the address of the section to keep, and the address of the section to merge into it. When any is
    missing, ask for it. When the author names other files whose edges and mentions should follow, take those too.

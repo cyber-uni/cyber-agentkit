@@ -9,7 +9,7 @@ The syntax is the same in every file. What differs is where the opt-in goes and 
 | --- | --- | --- |
 | `SKILL.md` | `ail` under `metadata` | Two section ids the tools know, extra `skill check` checks, and narrower eval re-runs |
 | A file under a skill's `references/` | The comment, or `metadata` when it has front matter | The same narrowing, one section at a time |
-| `AGENTS.md`, `CLAUDE.md` | The comment, or `metadata` when it has front matter | A plugin's name on the ids of the sections it owns |
+| `AGENTS.md`, `CLAUDE.md` | The comment, or `metadata` when it has front matter | A plugin's claim on the sections it owns |
 | Any other Markdown file, such as a spec | The comment, or `metadata` when it has front matter | Nothing more |
 
 The comment doesn't count in a file with front matter. There, only `metadata` opts the file in. The one exception is
@@ -38,7 +38,7 @@ Quote the version. Without quotes, YAML reads a number, and the check fails.
 | `commands` | The list of the skill's commands and the file each one follows | The skill routes to command files |
 | `done-when` | The skill's criteria | The skill has evals |
 
-The headings can say anything. The tools find these sections by id.
+The id is the heading's anchor, so write the headings `## Commands` and `## Done when`.
 
 ### Fewer evals re-run
 
@@ -51,12 +51,16 @@ Take a skill with this section:
 ```markdown
 ## Draft the notes
 
-<!-- ail id: draft; depends: references/style.md#tone -->
+<!-- ail depends: references/style.md#T1 -->
 ```
 
-A case that reads `draft` re-runs when the `tone` section of `references/style.md` changes. It doesn't re-run when
-another section of that file changes. This needs the reference file to opt in too. A file that doesn't opt in counts
-whole.
+A case that reads this section re-runs when the section `## **T1** Tone` of `references/style.md` changes. It doesn't
+re-run when another section of that file changes. This needs the reference file to opt in too: a file that doesn't
+counts as a whole. The section needs no bold label, since the `depends` names it. A heading that no `depends` names
+narrows nothing, and a `depends` on the file alone, without `#`, counts all its plain headings.
+
+Changing only a [state](/cyber-agentkit/instruction-language/syntax/#states) keeps a passing result current, and the
+report lists the states that changed. A failing result goes stale.
 
 So a missing `depends` is worth avoiding: the case keeps its old result though the text it relies on has changed.
 `skill check` warns when a section links to a file that its `depends` doesn't list.
@@ -84,20 +88,20 @@ For a skill that opts in, `skill check` reports these under ids that start with 
 
 ## AGENTS.md and CLAUDE.md
 
-Several plugins may each keep a section in one `AGENTS.md`. Two of them could pick the same id, so a plugin puts its own
-name in front:
+Several plugins may each keep a section in one `AGENTS.md`. A plugin claims its section with the key `plugin`: its name,
+and its own name for the section.
 
 ```markdown
 ## Delegation
 
-<!-- ail id: buddy-agent-harness:delegation -->
+<!-- ail plugin: buddy-agent-harness:delegation -->
 ```
 
-Your own sections stay without a name in front. Only an `AGENTS.md` or a `CLAUDE.md` takes this form, and only on a
-section that sits under no other section with an id.
+`#buddy-agent-harness:delegation` names the section even after its heading is reworded. Your own sections carry no
+claim. Only an `AGENTS.md` or a `CLAUDE.md` takes this key.
 
-You can leave the plugin's name out of an address when only one section matches. If you also have a `delegation` section
-of your own, `#delegation` means yours.
+You can leave the plugin's name out of an address when only one section matches. If you also have a `## Delegation`
+section of your own, `#delegation` names yours, and `#buddy-agent-harness:delegation` names the plugin's.
 
 The [`enhance` skill](/cyber-agentkit/packages/cyber-agentkit/skills/enhance/) uses these names to offer you a plugin's
 newer wording of a section it owns, without touching yours.

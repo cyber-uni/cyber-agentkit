@@ -2,7 +2,7 @@
 # Project
 
 ## Delegation
-<!-- ail id: plug:delegation -->
+<!-- ail plugin: plug:delegation -->
 
 Hand mechanical work to a subagent. Keep the decisions yourself. Report what each subagent returned.
 

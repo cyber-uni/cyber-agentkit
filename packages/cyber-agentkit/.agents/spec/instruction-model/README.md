@@ -51,6 +51,7 @@ duplicate id or an edge to a missing section is reported in the model, for a che
 ## Non-goals
 
 - **N1** (approved) Criteria. The language does not define them: its model lists no criteria, and no check of the language reports one. A tool that needs criteria reads them itself.
+  <!-- ail from: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
   <!-- ail sdd.from: K12; sdd.decided-by: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
 - **N3** (directed) Changing how a skill test hashes its inputs. That is
   [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662), which this capability serves but does not change.
@@ -69,6 +70,7 @@ duplicate id or an edge to a missing section is reported in the model, for a che
 - **N8** (directed) Relative addresses. An address is a full id path or a trailing part of one, and there is no relative form (K9).
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
 - **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 
 ## Key terms
@@ -94,26 +96,37 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
   their edges and mentions, each with whether it resolved, plus the problems found.
   <!-- ail sdd.from: agent-instruction-language; sdd.why: .agents/spec/instruction-model/mentions/README.md R1, .agents/spec/instruction-model/mentions/README.md R9 -->
 - **K8** (approved) **id path**: the ids of a section's ancestors that declare one, outermost first, then its own id, joined by the separator of the design's [D9](../../../../../docs/agent-instruction-language.md#d9-section-ids-are-scoped-to-their-parent). A section with no id has none. For example, `a/b`.
+  <!-- ail from: cyber-agentkit#738 {Q30, O66}, Council 2026-12-14 P2 -->
   <!-- ail sdd.decided-by: cyber-agentkit#738 {Q30, O66}, Council 2026-12-14 P2 -->
 - **K9** (approved) **address**: a full id path or any trailing part of one, down to the bare id; in the always-loaded profile, it may also leave out a namespace (K10) when only one section matches. An address names a section when it matches exactly one section of the file, or, among sections that differ only by namespace, when it equals one section's full id path (R28). There is no relative form.
+  <!-- ail from: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 P3, Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: R57, agent-instruction-language#D10; sdd.decided-by: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 P3, Council 2026-12-14 Q1 -->
 - **K10** (approved) **namespace**: in the always-loaded profile only, a plugin's name carried on the first id of an id path, in the form of the design's [D10](../../../../../docs/agent-instruction-language.md#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace). An id with a namespace is unique with its namespace. An id with no namespace is the owner's own. The core and the skill profile have none. For example, `buddy-agent-harness:delegation`.
+  <!-- ail from: cyber-agentkit#738 {Q30, O66}, Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: agent-instruction-language#D10; sdd.decided-by: cyber-agentkit#738 {Q30, O66}, Council 2026-12-14 Q1 -->
 - **K11** (approved) **record key**: one of the seven front matter keys the reference system writes or reads about a reference file itself and not as the file's own front matter: `merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`. This is the one list; every rule below that says a file has front matter means front matter holding a key that is not a record key.
+  <!-- ail from: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
   <!-- ail sdd.decided-by: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
 - **K12** (approved) **entry**: an annotated paragraph or list item of a section, one that carries an annotation (K3), or a list item that declares an id through a bold leading label ([labels](labels/README.md) K1). A paragraph takes its id from its annotation, a list item only from its label, and both take their edges from the annotation, under the keys of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar). "Entry" means this everywhere, in prose and in code: the model field is `entries`, of type `InstructionEntry`. Being a criterion marker does not make a list item an entry (N1).
+  <!-- ail from: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
   <!-- ail sdd.from: labels#R1, labels#R2; sdd.decided-by: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
 - **K13** (approved) **entry address**: the id path of the entry's section (K8) followed by the entry's id, joined as an address of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) joins them; like a section address (K9) it may be shortened to a trailing part. An entry in a section with no id takes the id path of the nearest enclosing section that has one, or the file root (R49). An entry id may contain a dot and takes no namespace (K10), and follows the grammar of R59. For example, `#a/UC7.1`.
+  <!-- ail from: cyber-agentkit#726 {Q43, Q59, O114}, cyber-agentkit#738 {Q23, O53, Q30, O66}, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q57, O109} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q43, Q59, O114}, cyber-agentkit#738 {Q23, O53, Q30, O66}, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q57, O109} -->
 - **K14** (approved) **bare key, prefixed key**: a bare key has no dot and belongs to the language, whether or not the reader knows it yet. Everything under the language's own name in front matter, and everything in the opt-in comment, which is the file annotation (K15) that carries the version, belongs to the language too, with a dot or without. In any other annotation a key with a dot is a prefixed key: it carries a tool's name in front, in the form of the design's [D4](../../../../../docs/agent-instruction-language.md#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool), and belongs to that tool. For example, `sdd.from` is a prefixed key.
+  <!-- ail from: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738, cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738, cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **K15** (approved) **file annotation**: the annotation before the first heading, which may carry a version, keys (K16), or both, the version first, in the form of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in). The bare version is allowed only there. For example, `<!-- ail 1.0; depends: references/api.md -->`.
+  <!-- ail from: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
   <!-- ail sdd.from: K16; sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
 - **K16** (approved) **key**: one part of an annotation that pairs a key's name with its value, in the form of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar); the model field is `keys`, of type `InstructionKey`. For example, `depends: #setup`. Where earlier text called these "entries", it now says keys: "entry" is a paragraph or list item only, as K12 defines it.
+  <!-- ail from: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
 - **K17** (approved) **short key**: a name an opted-in file gives to one target, which stands for that target wherever the file writes one in a dependency or a mention. For example, `ctl` for `references/controller.md`, so that `[ctl#R4]` names the entry R4 of that file. It is not a key in the sense of K16.
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 - **K18** (approved) **declaration of a short key**: the key (K16), in an opted-in file's front matter or opt-in comment, that gives a target its short key (K17), in the form of the design's [D13](../../../../../docs/agent-instruction-language.md#d13-a-file-gives-a-target-a-short-key). An import names the target and says nothing else; an implements also says that the file fulfils what the target asks for.
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 
 ## Actors and goals
@@ -159,6 +172,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC2.1** (induced) The reference file does not opt in: no model, as UC1.1.
     <!-- ail sdd.from: UC1.1 -->
   - **UC2.2** (approved) (amended by the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter"; reworded 2026-12-22 for #748, meaning unchanged: the key left to the design) The reference file has front matter holding a key that is not a record key (K11), that does not declare the language's opt-in key (R33), and holds the comment form: it does not opt in, so no model, as UC1.1.
+    <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
     <!-- ail sdd.from: R33; sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 
 ### UC3 — Find what does not resolve (A1.3)
@@ -176,6 +190,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC3.3** (induced) An edge whose target file is missing, or is a folder and not a file, is unresolved as an edge to a missing file.
     <!-- ail sdd.from: resolve-edges; sdd.why: an edge target file that is missing or a folder -->
   - **UC3.4** (approved) An edge whose address matches more than one section of the target file is unresolved as ambiguous, and the model gives the full id path of each match.
+    <!-- ail from: Council 2026-12-14 P4 -->
     <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
 
 ### UC4 — Read a file with parts the reader does not know (A1.4, A2.4)
@@ -217,8 +232,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC6.2** (induced) The file opts in but no section matches the address: nothing is found, and the tool is told so.
     <!-- ail sdd.from: agent-instruction-language -->
   - **UC6.3** (approved) The id is declared twice under one parent: the section of the first declaration is found, and the duplicate stays reported in the model, as R5.
+    <!-- ail from: Council 2026-12-14 {Q6, O15}, Council 2026-12-14 P4 -->
     <!-- ail sdd.decided-by: Council 2026-12-14 {Q6, O15}, Council 2026-12-14 P4 -->
   - **UC6.4** (approved) The address matches sections under different parents: nothing is found, the tool is told the address is ambiguous, and it gets the full id path of each match.
+    <!-- ail from: Council 2026-12-14 P4 -->
     <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
   - **UC6.5** (directed) In the always-loaded profile, the address leaves out a namespace and exactly one section matches: that section is found.
     <!-- ail sdd.decided-by: cyber-agentkit#688 -->
@@ -265,10 +282,13 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC9.4** (induced) A tagged comment follows nothing it can describe (R42, R58's placement): it is skipped from the model, and `instruction check` warns about it ([instruction-check](../instruction-check/README.md) R21).
     <!-- ail sdd.from: R41; sdd.why: a tagged comment is ours, so dropping it unseen hides a misplaced `depends`; sdd.decided-by: cyber-agentkit#726 {Q39, O58} -->
   - **UC9.5** (approved) The entry sits in a section with no id: its address is taken from the nearest ancestor with an id, or the file root, and it is a duplicate of any other entry with the same address.
+    <!-- ail from: cyber-agentkit#726 {Q59, O114} -->
     <!-- ail sdd.from: R12; sdd.decided-by: cyber-agentkit#726 {Q59, O114} -->
   - **UC9.6** (approved) A lookup names an entry: the entry's source range (the paragraph's lines, or the whole list item) and its text come back, as for a section.
+    <!-- ail from: cyber-agentkit#726 {Q57, O109} -->
     <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
   - **UC9.7** (approved) A lookup address matches more than one section or entry: nothing is found, the tool is told the address is ambiguous, and it gets the full address of each match, as for an edge.
+    <!-- ail from: cyber-agentkit#726 {Q57, O109} -->
     <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
   - **UC9.8** (induced) An annotation follows a table, a code block, or another block that is not a paragraph or a list item: it describes nothing, as UC9.4 says.
     <!-- ail sdd.from: R42, R58 -->
@@ -286,8 +306,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R64** (induced) A tool that does not read the language sees a file that opted in, its declaration and annotations written in the design's host-compatible syntax (D1, D2), as it saw the file before. (UC5)
   <!-- ail sdd.from: agent-instruction-language#D1; sdd.why: “a tool that does not read the language sees the file as it did before”; sdd.decided-by: cyber-agentkit#738 -->
 - **R32** (approved) A reference file under a skill that opts in gets a model of its own, separate from the skill's. (UC2)
+  <!-- ail from: Council 2026-12-15 {Q9, O21} -->
   <!-- ail sdd.from: R33; sdd.decided-by: Council 2026-12-15 {Q9, O21} -->
 - **R33** (approved) A file with front matter opts in only through the language's opt-in key in that front matter, a reference file under a skill included. A file with no front matter, or with front matter holding only record keys (K11), opts in only through the version in the file annotation (K15). For a reference loaded by name, the front matter read is its composed front matter. The comment form in a file with any other front matter key does not opt it in. (UC2, UC2.2)
+  <!-- ail from: cyber-agentkit#726 Q45, cyber-agentkit#731 {Q4, O8}, cyber-agentkit#738 {Q13, O27}, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q45, cyber-agentkit#731 {Q4, O8}, cyber-agentkit#738 {Q13, O27}, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 - **R35** (induced) Front matter with no keys at all (an empty block, `---` then `---`) holds no key other than a record key (K11), so it counts as no front matter, and the comment form opts the file in, both for the instruction reader and for the reader of a reference's composed front matter that a skill test run uses. (UC2, UC2.2)
   <!-- ail sdd.from: test#R237 -->
@@ -298,8 +320,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R38** (induced) An empty map under the key that holds the opt-in (R33) is a map, so it makes the front matter count and blocks the comment form's opt-in; a value there that is not a map is dropped, as R36 says. (UC2, UC2.2)
   <!-- ail sdd.from: R36, R33, front-matter; sdd.why: commit 16625887e; sdd.decided-by: cyber-agentkit#738 {Q13, O27} -->
 - **R34** (approved) For a reference loaded by name, when a lower layer opts in with the comment form and has no front matter, and an upper layer adds front matter holding a key that is not a record key (K11), such as the `description` that `reference create` writes, the composed front matter is not empty, so the comment form no longer opts the composed reference in unless its composed front matter carries the language's opt-in key (R33). (UC2, UC2.2)
+  <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#738 {Q26, O58}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q16, O35} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#738 {Q26, O58}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q16, O35} -->
 - **R12** (approved) The model gives, for each section with an id, what an edge to it reaches: its own text and every subsection under it, including subsections that declare their own id. Each piece of text still belongs to exactly one id, its nearest enclosing one. (UC1, UC3)
+  <!-- ail from: Council -->
   <!-- ail sdd.from: agent-instruction-language#D7 -->
 
 **Always-loaded profile** (UC2, UC6)
@@ -313,12 +337,15 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R18** (induced) An address that no section of the file matches finds nothing, and the answer says so in a way that is reported differently from an empty section and from an ambiguous address. (UC6)
   <!-- ail sdd.from: UC6.2; sdd.decided-by: Council 2026-12-14 P4 -->
 - **R19** (approved) An id declared twice under one parent finds the first section that declares it, and the duplicate stays reported in the model. (UC6.3)
+  <!-- ail from: Council 2026-12-14 {Q6, O15}, Council 2026-12-14 P4 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q6, O15}, Council 2026-12-14 P4 -->
 - **R66** (induced) A section that declares an id already declared under the same parent does not take it, and an entry whose address an earlier entry already has does not take its id: each has no id in the model, which is why an address finds only the first section, as R19 says, or the first entry. (UC6.3, UC9.1)
   <!-- ail sdd.from: R19, R62, parse-instruction-file; sdd.why: the parser reports the second declaration as a duplicate and gives that section no id; sdd.decided-by: cyber-agentkit#738 Q20, cyber-agentkit#738, cyber-agentkit#755 -->
 - **R24** (approved) An address that matches sections under different parents finds nothing, and the answer says it is ambiguous and lists the full id path of each match. (UC6.4)
+  <!-- ail from: Council 2026-12-14 P4 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
 - **R39** (approved) An `AGENTS.md` or `CLAUDE.md` that opens with frontmatter and opts in with the language's key is read into the same model as one that opts in with the comment form, is in the always-loaded profile, and its plugin sections may carry a namespace (K10, R27). (UC2, UC6, UC7)
+  <!-- ail from: cyber-agentkit#696 {Q33, O32} -->
   <!-- ail sdd.from: R15, R29; sdd.decided-by: cyber-agentkit#696 {Q33, O32} -->
 - **R40** (induced) A section's range ends before a trailing managed region instead of absorbing it, in the always-loaded profile only (an `AGENTS.md` or `CLAUDE.md` that opts in). A managed region is a begin comment and a later end comment of the same name, in the form another tool (buddy-agent-harness) writes around the text it manages; a begin comment with no matching end comment ends nothing. Only a region that begins after the last heading counts, so no heading is dropped, and a heading inside it is not a section. Every consecutive trailing region is excluded; when text lies between two regions, only the later one is trailing. The last section before such a region has the range and text it would have without it, and this holds even when the region is all of that section's body: the region is still cut. Each excluded region is reported as an informational problem that fails no check, so the cut is visible (instruction-check R16). (UC6)
   <!-- ail sdd.from: R16, agents; sdd.why: “Fix in #696”; sdd.decided-by: cyber-agentkit#696 {Q34, O30}, cyber-agentkit#696 -->
@@ -338,8 +365,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   another file is, and without such a lookup the edge is neither resolved nor unresolved (K6, N7). An invalid address after `#` is still reported as an invalid target. (UC3)
   <!-- ail sdd.from: agent-instruction-language#D8; sdd.why: “Q13: O27.” to the outcome, the literal syntax left to the design (D8); sdd.decided-by: cyber-agentkit#738 {Q13, O27, Q30, O66}, Council 2026-12-14 P2 -->
 - **R22** (approved) An edge to `#address` or `path#address` is resolved when its address matches exactly one section or entry of the target file, and is unresolved as missing when it matches none. (UC3)
+  <!-- ail from: cyber-agentkit#748, Council 2026-12-14 P3 -->
   <!-- ail sdd.decided-by: cyber-agentkit#748, Council 2026-12-14 P3 -->
 - **R23** (approved) An edge whose address matches more than one section or entry is reported in the model as unresolved with the reason ambiguous, with the full address of each match (K8, K13), and the file still parses. (UC3.4)
+  <!-- ail from: cyber-agentkit#748, Council 2026-12-14 P4 -->
   <!-- ail sdd.decided-by: cyber-agentkit#748, Council 2026-12-14 P4 -->
 - **R63** (induced) An edge to a section of another file that did not opt in is unresolved, and an edge whose target file is missing, or is a folder and not a file, is unresolved as an edge to a missing file. (UC3.2, UC3.3)
   <!-- ail sdd.from: UC3.2, UC3.3; sdd.why: K6's file-edge rule and the edge resolver's missing-file outcome -->
@@ -356,8 +385,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 **Scoped ids** (UC1, UC3, UC6)
 
 - **R20** (approved) The same id declared on sections under different parents is not a duplicate, and each such section keeps its own id. (UC1, UC3)
+  <!-- ail from: Council 2026-12-14 P1 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 P1 -->
 - **R21** (approved) Each section of the model with an id carries its id path (K8), which skips ancestors that have no id, and the published JSON Schema describes it as an addition: a model valid before stays valid. (UC1)
+  <!-- ail from: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 P2, Council 2026-12-14 P5 -->
   <!-- ail sdd.from: R53; sdd.decided-by: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 P2, Council 2026-12-14 P5 -->
 - **R26** (induced) For each edge to a section, the model gives the address as the file wrote it, a bare id or a longer id path, so a caller can tell which section the author meant and report it back in the author's own words. (UC3)
   <!-- ail sdd.from: resolve-edges; sdd.why: the edge's `id` field holds the address as written; sdd.decided-by: cyber-agentkit#681, Council 2026-12-14 P3 -->
@@ -365,12 +396,16 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 **Namespaces in the always-loaded profile** (UC1, UC3, UC6, UC7, UC8)
 
 - **R27** (approved) In the always-loaded profile, a section id may carry a namespace (K10), and it is unique with its namespace: the same bare id under different namespaces under one parent is not a duplicate. (UC7, UC3)
+  <!-- ail from: Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: agent-instruction-language#D10; sdd.decided-by: Council 2026-12-14 Q1 -->
 - **R28** (approved) In the always-loaded profile, an address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. Otherwise an address that leaves out the namespace names a section when exactly one section matches, and finds nothing as ambiguous, as R24 says, when more than one matches. (UC6, UC6.5, UC6.6, UC6.7)
+  <!-- ail from: Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: agent-instruction-language#D10; sdd.decided-by: Council 2026-12-14 Q1 -->
 - **R29** (approved) In a file of the core or the skill profile, an id with a namespace is not a valid id and stays reported as one. (UC1, UC3, UC7.2)
+  <!-- ail from: Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: agent-instruction-language#D10; sdd.decided-by: Council 2026-12-14 Q1 -->
 - **R30** (approved) Every file and every edge that was valid before namespaces stays valid and resolves to the same section, and the published JSON Schema describes a namespace as an addition. (UC1, UC3, UC6, UC7)
+  <!-- ail from: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1 -->
   <!-- ail sdd.from: R53; sdd.decided-by: cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1 -->
 - **R31** (directed) In the always-loaded profile, the model gives each section's namespace apart from its bare id, and the section the finder returns gives its namespace apart from its bare id; a section whose id has no namespace gives none. (UC8, UC8.1)
   <!-- ail sdd.from: agent-instruction-language#D10; sdd.decided-by: cyber-agentkit#688 -->
@@ -388,10 +423,12 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R46** (induced) An entry id equal to the id of a section nested under the same parent is reported in the model as a duplicate. (UC9.2)
   <!-- ail sdd.from: R5; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#726 {Q47, O77} -->
 - **R47** (approved) An entry id takes no namespace: the namespace goes only on the first id of an id path, as K10 says. An entry id with a namespace is not a valid id and is reported as one. (UC9)
+  <!-- ail from: cyber-agentkit#726, cyber-agentkit#738 {Q23, O53} -->
   <!-- ail sdd.from: K10, R29; sdd.decided-by: cyber-agentkit#726, cyber-agentkit#738 {Q23, O53} -->
 - **R48** (directed) Each item of an entry's edge key is an edge from that entry, resolved and reported as a section's edge is (R4, R22, R23): a missing target is unresolved, and an address that matches more than one section or entry is ambiguous. (UC9.3)
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#726 {Q47, O77} -->
 - **R49** (approved) An entry in a section with no id takes its address from the nearest enclosing section with an id, or the file root, and two entries that would get the same address are a duplicate (R56). (UC9.5)
+  <!-- ail from: cyber-agentkit#726 {Q59, O114} -->
   <!-- ail sdd.from: UC9.5; sdd.decided-by: cyber-agentkit#726 {Q59, O114} -->
 - **R50** (directed) The model keeps an annotation's bare key the reader does not know, as R7 says, and keeps a prefixed key (K14) as another tool's key that no check calls unknown. (UC4.4)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q46, O75} -->
@@ -404,8 +441,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R53** (directed) The untagged opt-in forms that came before the tag, the untagged comment and the untagged front matter key that K2 and UC4.5 name, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated or falls back to them. (UC4.5)
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q13, O27} -->
 - **R56** (approved) An entry id is unique among all the entries that share an address prefix, may contain a dot, and the entry is found by its entry address (K13). Two entries that would get the same address are reported in the model as a duplicate, and the file still parses. (UC9, UC9.1, UC9.5)
+  <!-- ail from: cyber-agentkit#726 {Q59, O114, Q43}, cyber-agentkit#738 {Q13, O27}, cyber-agentkit#726 {Q47, O77} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q59, O114, Q43}, cyber-agentkit#738 {Q13, O27}, cyber-agentkit#726 {Q47, O77} -->
 - **R57** (approved) The library find call returns, for an address that names an entry, the entry's source range and text, as it does for a section, and the model gives each entry a source range. A lookup and an edge match the same set for an address: an address that is ambiguous for an edge, by R23, is ambiguous for the lookup, and an address no section or entry matches finds nothing. (UC9, UC9.6, UC9.7)
+  <!-- ail from: cyber-agentkit#726 {Q57, O109} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
 - **R58** (induced) A heading's annotation is in the run of comments under the heading as the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) defines that run: where it begins, what it holds, and what ends it. The paragraph of R42 is a paragraph only, not a table, a code block, or any other block, and no blank line comes between it and its annotation. A blank line may come before a list item's annotation (R42) when the item is loose. An annotation anywhere else describes nothing, as R43 says. (UC9, UC9.4, UC9.8)
   <!-- ail sdd.from: R42, R4, agent-instruction-language, heading-comments#R1; sdd.why: “R42 placement is exact”; sdd.decided-by: cyber-agentkit#738, cyber-agentkit#748, cyber-agentkit#743 -->
@@ -416,6 +455,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R59** (induced) An entry id is valid when it follows the entry id grammar of the design's Section identifiers: `UC7.1` is valid; `UC.`, `.UC`, `a..b` and `7.1` are not. An entry id that is not valid is reported in the model as an id that is not valid, and the file still parses. (UC9)
   <!-- ail sdd.from: K13, a703639e8, agent-instruction-language; sdd.why: an entry id follows a grammar; sdd.decided-by: cyber-agentkit#738 {Q13, O27}, cyber-agentkit#738 {Q14, O29} -->
 - **R60** (approved) The model and its published JSON Schema name an annotation's `key: value` parts `keys` and an annotated paragraph or list item `entries`; a consumer written for the field `entries` as key-value parts of 2.28.0 breaks, and the change says so. (UC1, UC4, UC9)
+  <!-- ail from: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#731 {Q5, O9} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#731 {Q5, O9} -->
 - **R55** (induced) The published JSON Schema describes an entry, its id, its edges and its source range, and validates every model with entries; a model valid before stays valid, with two exceptions: a model written before the field rename of R60 no longer validates, and a file that opted in only through an untagged form (R53) no longer gives a model. (UC1, UC9)
   <!-- ail sdd.from: R21, R10, R30; sdd.decided-by: cyber-agentkit#726 {Q43, Q57, O109}, cyber-agentkit#738 {Q21, O46}, cyber-agentkit#726 {Q47, O77} -->
@@ -426,6 +466,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   the reader returns, including those of the cases in R4, R5, and R7 to R9. (UC1, UC2, UC3, UC4)
   <!-- ail sdd.decided-by: cyber-agentkit#657 -->
 - **R13** (approved) Every slice-1 example in the design parses, and the tests record the model it gives, reading the examples from the design document itself. (UC1, UC2, UC3, UC4)
+  <!-- ail from: Council -->
   <!-- ail -->
 
 ## Open questions

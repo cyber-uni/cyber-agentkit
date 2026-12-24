@@ -318,10 +318,12 @@ Edge IDs are in [graph.md](./graph.md).
   that matches nothing does not warn. A document repeating a heading warns, and the first is matched.
   <!-- ail sdd.from: UC1 -->
 - **R174** (approved) The composed front matter (K49) merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer. (UC1)
+  <!-- ail from: Council 2026-12-15 {Q11, O24} -->
   <!-- ail sdd.decided-by: Council 2026-12-15 {Q11, O24} -->
 - **R175** (assumed) A layer whose `metadata` is not a map contributes no `metadata` keys and warns, and its other front matter and its text are used as before. (UC1.23)
   <!-- ail sdd.from: R105 -->
 - **R176** (approved) A contribution with `merge: replace` or `merge: remove` composes over nothing, so the `metadata` keys of the layers below it are not in the composed front matter. (UC1)
+  <!-- ail from: Council 2026-12-15 {Q13, O29} -->
   <!-- ail sdd.decided-by: Council 2026-12-15 {Q13, O29} -->
 
 **Stack**

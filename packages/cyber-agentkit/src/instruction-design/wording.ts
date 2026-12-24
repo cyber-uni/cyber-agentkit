@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import { namespaceHint, splitNamespace } from '../instruction-language/section-address.js'
 
@@ -15,8 +16,10 @@ export type Wording = {
 	section?: string
 	/** The id the section was found by, when the name was an address; absent for a whole file and for a heading. */
 	id?: string
-	/** The section's full id path, such as `commits/refs`; set with `id`. */
+	/** The section's full id path, such as `agents/commits/refs`; set with `id`. */
 	idPath?: string
+	/** What its cases and results are kept under (instruction-model's `name`); set with `id`. */
+	name?: string
 	/** The text a run loads: the whole file, or the section from its heading to the next heading at its level or above. */
 	text: string
 }
@@ -98,6 +101,7 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 			...(addressed.heading === '' ? {} : { section: addressed.heading }),
 			id: addressed.id,
 			idPath: addressed.idPath,
+			name: nameOf(fileText, path, addressed.idPath),
 			// the same trailing-newline form a heading read gives, so one section hashes the same under either name
 			text: `${addressed.text.trimEnd()}\n`,
 		}
@@ -117,14 +121,40 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 }
 
 /**
- * The name a comparison's cases and results go under: the first wording's full section id path (nested folders, as ids
- * are unique only under their parent), under a top folder `@<plugin>` when its id carries a namespace (so no folder
- * name holds a `:`, and the place never meets an owner's section named after the plugin), else its heading anchor, else its file's name.
+ * The name of the section or entry at an id path: the model's own for a unit or an entry. A section that is no unit has
+ * none, so it is named as a unit would be, by the ids of its unit ancestors and its own, or by its whole id path when
+ * another section would take that name.
+ */
+function nameOf(text: string, path: string, idPath: string): string {
+	const model = parseInstructionFile(text, path)
+	const entry = model?.entries?.find((item) => item.idPath === idPath)
+	if (entry?.name !== undefined) return entry.name
+	const sections = model?.sections ?? []
+	const names = sections.map((section, index) => {
+		if (section.name !== undefined) return section.name
+		let level = section.level
+		for (let at = index - 1; at >= 0; at--) {
+			const above = sections[at] as (typeof sections)[number]
+			if (above.level >= level) continue
+			level = above.level
+			if (above.name !== undefined) return `${above.name}/${section.id}`
+		}
+		return section.id
+	})
+	const name = names[sections.findIndex((section) => section.idPath === idPath)]
+	return name === undefined || names.filter((other) => other === name).length > 1 ? idPath : name
+}
+
+/**
+ * The name a comparison's cases and results go under: the first wording's section name (nested folders, as ids are
+ * unique only under a parent), under a top folder `@<plugin>` when it carries a namespace (so no folder name holds a
+ * `:`, and the place never meets an owner's section named after the plugin), else its heading anchor, else its file's
+ * name.
  */
 export function comparisonName(wording: Wording): string {
 	// The namespace is on the path's first id, so a subsection of a namespaced section is under the namespace folder too.
-	if (wording.idPath) {
-		const { namespace, rest } = splitNamespace(wording.idPath)
+	if (wording.name) {
+		const { namespace, rest } = splitNamespace(wording.name)
 		return namespace === undefined ? rest : `@${namespace}/${rest}`
 	}
 	if (wording.section) return slug(wording.section) || 'instruction'

@@ -616,7 +616,7 @@ function heldCriteria(
 		return {
 			...(id === undefined ? {} : { id }),
 			line: at,
-			at: owner ? `${file}#${model?.sections[owner.section]?.idPath}` : file,
+			at: owner ? `${file}#${model?.sections[owner.section]?.name}` : file,
 		}
 	})
 }
@@ -693,6 +693,13 @@ function readersOf(contexts: SkillContext[] | undefined, request: ExplainRequest
 	})
 }
 
+/** The section that holds the one at `index`: the nearest heading above it of a higher level. */
+function parentOf(model: InstructionModel, index: number): number | undefined {
+	const level = model.sections[index]?.level ?? 1
+	for (let i = index - 1; i >= 0; i--) if ((model.sections[i]?.level ?? level) < level) return i
+	return undefined
+}
+
 /** Finds the section an address names in a model, or why it cannot, as `instruction find` does. */
 function sectionOf(request: ExplainRequest, model: InstructionModel, address: string): number | ExplainFailure {
 	const match = matchAddress(model, address)
@@ -701,15 +708,13 @@ function sectionOf(request: ExplainRequest, model: InstructionModel, address: st
 		// An entry's facts are those of the section with an id that holds it: the one its address borrows (instruction-explain
 		// R5, R40; instruction-model R49), not a subsection with no id it may sit in.
 		const entry = model.entries?.[match.index]
-		const prefix =
-			entry?.idPath === undefined || entry.id === undefined
-				? ''
-				: entry.idPath.slice(0, entry.idPath.length - entry.id.length - 1)
-		const owner = prefix === '' ? -1 : model.sections.findIndex((section) => section.idPath === prefix)
-		if (owner >= 0) return owner
+		let owner = entry?.section
+		while (owner !== undefined && !model.sections[owner]?.unit) owner = parentOf(model, owner)
+		const held = owner ?? entry?.section
+		if (held !== undefined) return held
 		return {
 			code: 'section-not-found',
-			problem: `the address ${address} names an entry of ${request.file} that no section with an id holds, so it has no section to explain`,
+			problem: `the address ${address} names an entry of ${request.file} that no section holds, so it has no section to explain`,
 		}
 	}
 	if (match.status === 'ambiguous')
@@ -963,7 +968,7 @@ function scopesUsing(reader: Reader, model: InstructionModel, text: string, key:
 		const at = model.entries?.[edge.entry]?.range.start ?? -1
 		const holding = (model.entries ?? []).filter(({ range }) => at >= range.start && at < range.end)
 		return Object.keys(scope.covers).some((input) =>
-			holding.some(({ idPath }) => idPath !== undefined && input.endsWith(`#${idPath}`) && ofThisFile(scope, input)),
+			holding.some(({ name }) => name !== undefined && input.endsWith(`#${name}`) && ofThisFile(scope, input)),
 		)
 	}
 	return Object.entries(reader.closures.scopes)
@@ -1071,7 +1076,7 @@ function explainCase(
 			...(read.front ? (['reference-front-matter'] as const) : []),
 		]
 		section = {
-			name: `${inSkill(reader.skill, request.path)}#${model.sections[found]?.idPath as string}`,
+			name: `${inSkill(reader.skill, request.path)}#${model.sections[found]?.name ?? (model.sections[found]?.idPath as string)}`,
 			inClosure: read.inputs.length > 0,
 			through: read.inputs,
 			ownDefinition: owningCases(reader.closures, request.path).includes(name),

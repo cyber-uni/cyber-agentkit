@@ -18,7 +18,8 @@ afterEach(() => {
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
-const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
+const block = (id: string, heading: string, body: string) =>
+	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 
 /** A plugin `plug` whose sections are one file each: current wording NEW, retired OLD (when `history`). */
 function plugin(files: Record<string, string>): string {
@@ -31,10 +32,10 @@ function plugin(files: Record<string, string>): string {
 const section = (body: string) => sectionFile(`## Whatever\n${body}\n`)
 const withHistory = { 'refs/s.md': section(NEW), 'refs/s.history.md': entry(`## Whatever\n${OLD}`) }
 
-function agents(text: string): string {
+function agents(text: string, name = 'AGENTS.md'): string {
 	const folder = tempRoot()
 	roots.push(folder)
-	const file = join(folder, 'AGENTS.md')
+	const file = join(folder, name)
 	writeFileSync(file, text)
 	return file
 }
@@ -133,15 +134,13 @@ describe('judge plugin sections', () => {
 
 	it('E5: the comparison leaves out the id comment and the subsections that carry their own id', async () => {
 		const root = plugin(withHistory)
-		const file = agents(
-			`${head}## A\n<!-- ail id: plug:s -->\n\n${NEW}\n\n### Sub\n<!-- ail id: sub -->\n\nOwner wrote this.\n\n`,
-		)
+		const file = agents(`${head}## A\n<!-- ail plugin: plug:s -->\n\n${NEW}\n\n### **S1** Sub\n\nOwner wrote this.\n\n`)
 		expect(verdict(await both(file, root))).toBe('current')
 	})
 
 	it('E6: a file that does not opt in is reported as such, with no verdicts', async () => {
 		const root = plugin(withHistory)
-		const file = agents('# Plain\n\n## A\n<!-- ail id: plug:s -->\n\ntext\n')
+		const file = agents('# Plain\n\n## A\n<!-- ail plugin: plug:s -->\n\ntext\n')
 		const judged = await both(file, root)
 		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], misplaced: [] })
 	})
@@ -159,10 +158,11 @@ describe('judge plugin sections', () => {
 	it('E7: a plugin section held twice, or where the model accepts none, is reported apart and never missing', async () => {
 		const root = plugin(withHistory)
 		const twice = agents(head + block('plug:s', 'A', OLD) + block('plug:s', 'B', NEW))
-		const nested = agents(`${head}${block('owner', 'Mine', 'x')}### Plug\n<!-- ail id: plug:s -->\n\n${OLD}\n`)
+		// a claim is read only in an `AGENTS.md` or `CLAUDE.md`
+		const elsewhere = agents(head + block('plug:s', 'A', OLD), 'notes.md')
 		const cases: [string, string][] = [
 			[twice, 'held-twice'],
-			[nested, 'not-accepted'],
+			[elsewhere, 'not-accepted'],
 		]
 		for (const [file, kind] of cases) {
 			const judged = await both(file, root)
@@ -292,7 +292,7 @@ describe('judge plugin sections', () => {
 			'refs/s/sub.md': sectionFile('### Sub\nSub wording here.\n'),
 		})
 		const file = agents(
-			`${head}${block('plug:s', 'A', NEW)}### Sub\n<!-- ail id: sub -->\n\nSub wording here.\n\n## B\n\n### X\n<!-- ail id: sub -->\n\none\n\n### Y\n<!-- ail id: sub -->\n\ntwo\n`,
+			`${head}${block('plug:s', 'A', NEW)}### Sub\n<!-- ail plugin: plug:s/sub -->\n\nSub wording here.\n\n## B\n\n### Sub\n\none\n\n### Sub\n\ntwo\n`,
 		)
 		const judged = await both(file, root)
 		expect(judged.misplaced).toEqual([])
@@ -335,7 +335,8 @@ describe('judge plugin sections', () => {
 
 	it('E20: a section whose id comment follows a blank line under its heading is judged on its text alone', async () => {
 		const root = plugin(withHistory)
-		const canonical = (body: string) => `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n${body}\n`
+		const canonical = (body: string) =>
+			`<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n${body}\n`
 		expect((await both(agents(canonical(OLD)), root)).verdicts[0]).toMatchObject({ verdict: 'outdated', found: OLD })
 		expect(verdict(await both(agents(canonical(NEW)), root))).toBe('current')
 	})
@@ -354,7 +355,7 @@ describe('judge plugin sections', () => {
 
 	it('E21: a toc comment after a blank line under an annotated heading is left out of the found text', async () => {
 		const root = plugin({ 'refs/s.md': sectionFile(`## Whatever\n\n${NEW}\n`) })
-		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n<!-- toc: false -->\n\n${NEW}\n`
+		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n<!-- toc: false -->\n\n${NEW}\n`
 		expect(verdict(await both(agents(file), root))).toBe('current')
 	})
 })

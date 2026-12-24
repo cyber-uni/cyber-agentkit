@@ -45,7 +45,8 @@ file and changes none. It compares nothing with recorded results and shows no cr
    definition (its entry, its rubrics, and its files folder, setup script, or stubs), and each edge that did not
    resolve. An unmarked input is a part (a section, the front matter, the root text, or settings): an edit to that part
    stales the case. `[whole]` is a file read whole: any edit to it stales the case. `[root only]` is an opted-in file
-   read outside its sections with an id: an edit to one of its sections with an id stales the case only when that
+   read outside its units (sections with a bold ID, a plugin's claim, or a `depends` naming them): an edit to a unit
+   stales the case only when that
    section is listed as an input of its own. To answer why an edit made a case stale, say which holds: the edited
    section or file is among the scope's inputs, or it is part of the case's own definition. The front matter shows as
    an input named "front matter". With `--section`, say whether it is "in the closure"; when it is "not in the

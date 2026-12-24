@@ -10,8 +10,6 @@ Use GitHub issues for feature planning by default. At the end of a brainstorming
 
 ## Commit Discipline
 
-<!-- ail id: commits -->
-
 **Auto-commit rule:** When a unit of work is complete and verified, commit it immediately. Do not wait for the user to ask. Batching multiple units into one commit, or finishing all work before committing, are both violations of this rule.
 
 **Unit of work:** one coherent, independently revertable change. That means one domain's refactor, one feature, one bugfix, one test suite expansion for one concern, or one config change. Never two unrelated concerns in the same commit. A TDD red-green-refactor cycle alone is not a commit boundary; commit when the full intended change is complete and tests pass. If the working tree has unrelated changes, leave them unstaged, commit the current unit first, then continue.
@@ -28,7 +26,7 @@ Use GitHub issues for feature planning by default. At the end of a brainstorming
 
 ## Prebuilt skill scripts
 
-<!-- ail depends: #commits -->
+<!-- ail depends: #commit-discipline -->
 
 The marketplace installs the plugin from `packages/cyber-agentkit` on `main`, and `npx skills` copies
 skill folders from the repository, so the compiled `skills/<name>/scripts/*.mjs` files on `main` are
@@ -73,8 +71,6 @@ Research comes before code: every harness fact the library encodes rests on
 | `apps/web` | The documentation site. Each package gets `src/content/docs/packages/<package>/` with `index.md`, `install.md`, and `library.md` written by hand. `skills/`, `cli/`, and `requires.md` (only when `.claude-plugin/plugin.json` declares `dependencies`) are generated (gitignored) by `apps/web/scripts/generate-package-docs.mjs` from `plugin.json`, `skills/`, and the built CLI's help; editorial examples live in `apps/web/docs-data/<package>.json`. `public/llms.txt` is generated (committed) by `apps/web/scripts/generate-llms-txt.mjs`; run `pnpm web generate:llms` after adding or retitling a docs page. `pnpm llms:check` (part of `pnpm verify`) fails when it is stale. Every Markdown page is also served as `<page>.md` by `src/pages/[...slug].md.ts`. Internal links in Markdown carry the `/cyber-agentkit` base. |
 
 ## Research structure
-
-<!-- ail id: research -->
 
 Each topic under `.research/<topic-slug>/` holds four files:
 

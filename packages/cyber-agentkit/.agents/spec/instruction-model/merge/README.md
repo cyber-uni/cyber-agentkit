@@ -97,6 +97,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **R7** (induced) An address that names the same section twice is not rewritten. (UC1.4)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R9** (approved) The second subtree's heading levels are rewritten so the second heading sits one level under the first, with relative depth kept. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)

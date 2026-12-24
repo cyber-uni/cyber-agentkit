@@ -93,7 +93,7 @@ describe('skill check', () => {
 	it('exits 0 and warns INL-8 when an opted-in section links outside its depends (#666)', async () => {
 		const md = goodSkillMd
 			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
-			.concat('\n## Route\n<!-- ail id: route -->\n\nSee [api](references/api.md).\n')
+			.concat('\n## Route\n<!-- ail depends: #route -->\n\nSee [api](references/api.md).\n')
 		const code = await check(makeSkill({ 'SKILL.md': md, 'references/api.md': '# API\n' }).folder)
 		const report = JSON.parse(printed())
 		expect(code).toBe(0)
@@ -111,7 +111,7 @@ describe('skill check', () => {
 	it('exits 0 and warns INL-7 when an opted-in SKILL.md is not in canonical form (#710)', async () => {
 		const md = goodSkillMd
 			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
-			.concat('\n## Extra\n<!-- ail id: extra -->\nText.\n')
+			.concat('\n## Extra\n<!-- ail depends: #extra -->\nText.\n')
 		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
 		const report = JSON.parse(printed())
 		expect(code).toBe(0)
@@ -129,7 +129,7 @@ describe('skill check', () => {
 	it('exits 1 and names the id when an opted-in SKILL.md declares a section id twice', async () => {
 		const md = goodSkillMd
 			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
-			.concat('\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n')
+			.concat('\n## **D1** One\n\n## **D1** Two\n')
 		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
 		const report = JSON.parse(printed())
 		expect(code).toBe(1)
@@ -139,7 +139,7 @@ describe('skill check', () => {
 				id: 'INL-2',
 				status: 'fail',
 				severity: 'critical',
-				message: expect.stringContaining('dup'),
+				message: expect.stringContaining('D1'),
 			}),
 		)
 	})

@@ -22,13 +22,11 @@ const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 const optedIn = `<!-- ail 1.0 -->
 # Example
 
-## Notes
-<!-- ail id: notes -->
+## **N1** Notes
 
 notes stays in prose.
 
-## Setup
-<!-- ail id: setup -->
+## **S1** Setup
 `
 
 const write = (name: string, text: string) => {
@@ -53,17 +51,17 @@ async function run(args: string[], options: InstructionCommandOptions = {}): Pro
 describe('instruction delete', () => {
 	it('removes the declaration and leaves look-alike prose', async () => {
 		const file = write('AGENTS.md', optedIn)
-		expect(await run(['delete', file, 'notes'])).toBe(0)
-		expect(printed()).toMatch(/deleted notes/)
+		expect(await run(['delete', file, 'N1'])).toBe(0)
+		expect(printed()).toMatch(/deleted N1/)
 		const next = read(file)
-		expect(next).not.toContain('<!-- ail id: notes -->')
+		expect(next).not.toContain('**N1**')
 		expect(next).toContain('notes stays in prose.')
-		expect(next).toContain('<!-- ail id: setup -->')
+		expect(next).toContain('## **S1** Setup')
 	})
 
 	it('fails when the file does not opt in and writes nothing', async () => {
 		const file = write('AGENTS.md', '# Plain\n')
-		expect(await run(['delete', file, 'notes'])).toBe(1)
+		expect(await run(['delete', file, 'N1'])).toBe(1)
 		expect(errors()).toMatch(/not-opted-in/)
 		expect(read(file)).toBe('# Plain\n')
 	})
@@ -76,28 +74,28 @@ describe('instruction delete', () => {
 	})
 
 	it('fails when a depends edge still names the declaration and writes nothing', async () => {
-		const text = optedIn.replace('<!-- ail id: setup -->', '<!-- ail id: setup; depends: #notes -->')
+		const text = optedIn.replace('## **S1** Setup\n', '## **S1** Setup\n<!-- ail depends: #N1 -->\n')
 		const file = write('AGENTS.md', text)
-		expect(await run(['delete', file, 'notes'])).toBe(1)
+		expect(await run(['delete', file, 'N1'])).toBe(1)
 		expect(errors()).toMatch(/has-dependents/)
 		expect(read(file)).toBe(text)
 	})
 
 	it('fails when a depends edge of a file named with --also still names the declaration', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
-		expect(await run(['delete', file, 'notes', '--also', also])).toBe(1)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
+		expect(await run(['delete', file, 'N1', '--also', also])).toBe(1)
 		expect(errors()).toMatch(/has-dependents/)
 		expect(read(file)).toBe(optedIn)
-		expect(read(also)).toContain('depends: AGENTS.md#notes')
+		expect(read(also)).toContain('depends: AGENTS.md#N1')
 	})
 
 	it('deletes when a named other file holds no depends edge that names the declaration', async () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
-		expect(await run(['delete', file, 'notes', '--also', also])).toBe(0)
-		expect(printed()).toMatch(/deleted notes/)
-		expect(read(file)).not.toContain('<!-- ail id: notes -->')
+		expect(await run(['delete', file, 'N1', '--also', also])).toBe(0)
+		expect(printed()).toMatch(/deleted N1/)
+		expect(read(file)).not.toContain('**N1**')
 		expect(read(also)).toBe('<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
 	})
 })

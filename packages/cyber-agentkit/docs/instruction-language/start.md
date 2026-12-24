@@ -30,20 +30,17 @@ Follow the commit rules first.
 
 ## 1. See the proposal
 
-`instruction init` proposes the opt-in and an id for each section. It writes nothing yet.
+`instruction init` proposes the opt-in, and the dependencies it can read from your links. It writes nothing yet.
 
 ```text
 $ cyber-agentkit instruction init AGENTS.md --format text
 AGENTS.md: proposed
 opt-in: comment
-AGENTS.md: agents-md
 Commit discipline: commit-discipline; depends: docs/style.md
-References: references
-Releases: releases
-References: references
 ```
 
-It took the dependency on `docs/style.md` from the link that the section already has.
+It took the dependency on `docs/style.md` from the link that the section already has. No section gets an id: its heading
+anchor, such as `commit-discipline`, is already one.
 
 ## 2. Write it
 
@@ -51,25 +48,23 @@ It took the dependency on `docs/style.md` from the link that the section already
 cyber-agentkit instruction init AGENTS.md --yes
 ```
 
-The file now opts in, and each heading has a comment under it:
+The file now opts in, and the section with a dependency has a comment under its heading:
 
 ```markdown title="AGENTS.md"
 <!-- ail 1.0 -->
 
 # AGENTS.md
 
-<!-- ail id: agents-md -->
-
 ## Commit discipline
 
-<!-- ail id: commit-discipline; depends: docs/style.md -->
+<!-- ail depends: docs/style.md -->
 
 Commit each unit of work. See [the style guide](docs/style.md).
 ```
 
-No wording changed. A second run changes nothing. Shorten any id you don't like now, before other files refer to it.
+No wording changed. A second run changes nothing.
 
-You can also skip `init` and write these comments by hand. Only the sections you want to refer to need an id.
+You can also skip `init` and write the opt-in and the comments by hand.
 
 ## 3. Check it
 
@@ -90,13 +85,13 @@ Now the commit rules know who relies on them:
 
 ```text
 $ cyber-agentkit instruction trace AGENTS.md commit-discipline --format text
-id path: agents-md/commit-discipline
+id path: agentsmd/commit-discipline
 kind: section
 dependents: 1
-AGENTS.md:21: #commit-discipline
+AGENTS.md:17: #commit-discipline
 ```
 
-`instruction rename` would update that reference, and `instruction delete` refuses while it is there.
+`instruction rename` rewords the heading and updates that reference.
 
 ## 5. Keep it that way
 

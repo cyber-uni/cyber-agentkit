@@ -28,29 +28,29 @@ const agents = `<!-- ail 1.0 -->
 # Agents
 
 ## Delegation
-<!-- ail id: delegation; depends: #style -->
+<!-- ail depends: #style -->
 
 Delegate the routine work.
 
 ### Sizing
-<!-- ail id: sizing -->
 
 Size the job.
 
 ## Style
-<!-- ail id: style -->
 
 Write plainly.
 
 ## Alone
-<!-- ail id: alone -->
 
 Nothing here.
 
 ## Review
-<!-- ail id: demo:review -->
+<!-- ail plugin: demo:review -->
 
 Review the work.
+
+Names the units.
+<!-- ail depends: #delegation, #sizing, #alone -->
 `
 
 /** Saves a comparison of two wordings as `instruction compare` run from the root does, under the name it gives it. */

@@ -58,7 +58,8 @@ const write = (path: string, text: string) => {
 }
 
 const comment = '<!-- ail 1.0 -->\n'
-const body = '# Probe\n\nRoot text.\n\n## Tone\n<!-- ail id: tone -->\n\nTone text.\n'
+const body =
+	'# Probe\n\nRoot text.\n\n## Tone\n<!-- section -->\n\nTone text.\n\nNames the units.\n<!-- ail depends: #tone -->\n'
 const optedIn = 'metadata:\n  ail: "1.0"'
 
 /**
@@ -71,7 +72,7 @@ function probePlugin(layers: { default: string; plugin?: string }): { skill: Ski
 	const folder = join(plugin, 'skills', 'probe-demo')
 	write(
 		join(folder, 'SKILL.md'),
-		`---\nname: probe-demo\ndescription: Route a probe demo request. Not for anything else.\n${optedIn}\n  references: probe.ref\n  ail.depends: ref:probe.ref#tone\n---\n\n# Probe demo\n\nLoad \`probe.ref\` with the \`reference\` skill.\n\n## Steps\n<!-- ail id: steps; depends: ref:probe.ref#tone -->\n\nFollow the tone.\n\n## Done when\n\n- **C1.** The request reaches one command.\n`,
+		`---\nname: probe-demo\ndescription: Route a probe demo request. Not for anything else.\n${optedIn}\n  references: probe.ref\n  ail.depends: ref:probe.ref#tone\n---\n\n# Probe demo\n\nLoad \`probe.ref\` with the \`reference\` skill.\n\n## Steps\n<!-- ail depends: ref:probe.ref#tone -->\n\nFollow the tone.\n\n## Done when\n\n- **C1.** The request reaches one command.\n\nNames the units.\n<!-- ail depends: #steps -->\n`,
 	)
 	write(
 		join(folder, 'evals', 'evals.yaml'),
@@ -182,7 +183,8 @@ describe('a layer that adds front matter over a comment-form default (instructio
 
 describe('instruction explain on a layer of a composed reference (instruction-explain R41)', () => {
 	const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
-	const override = '---\ndescription: Ours.\n---\n# Probe\n\n## Tone\n<!-- ail id: tone -->\n\nOur tone.\n'
+	const override =
+		'---\ndescription: Ours.\n---\n# Probe\n\n## Tone\n<!-- section -->\n\nOur tone.\n\nNames the units.\n<!-- ail depends: #tone -->\n'
 
 	/** A plugin `demo` that ships `demo.guide`, opted in by its front matter, and a repository file that overrides it. */
 	function overridden(own: string) {

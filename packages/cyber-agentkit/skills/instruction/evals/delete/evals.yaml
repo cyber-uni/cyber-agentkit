@@ -1,19 +1,19 @@
 outcome:
   - id: delete-other
-    prompt: Delete the section id other in AGENTS.md using /instruction.
+    prompt: Delete the bold ID S1 in AGENTS.md using /instruction.
     files: files/delete-other
     criteria: [C16]
     checks:
       C16:
-        - script: 'grep -q "## Other" AGENTS.md && ! grep -q "ail id: other" AGENTS.md && grep -q "Other text." AGENTS.md'
+        - script: 'grep -qE "^## +Other$" AGENTS.md && ! grep -qF "**S1**" AGENTS.md && grep -q "Other text." AGENTS.md'
         - regex: '[Dd]elet'
   - id: delete-across
-    prompt: Delete the section id other in AGENTS.md, and also check notes.md for a
+    prompt: Delete the bold ID S1 in AGENTS.md, and also check notes.md for a
       depends edge that still names it, using /instruction.
     files: files/delete-across
     criteria: [C16]
     checks:
       C16:
-        - script: 'grep -q "ail id: other" AGENTS.md && grep -q "depends: AGENTS.md#other"
+        - script: 'grep -qF "## **S1** Other" AGENTS.md && grep -q "depends: AGENTS.md#S1"
             notes.md && grep -q "Other text." AGENTS.md'
         - regex: 'notes\.md|depends'

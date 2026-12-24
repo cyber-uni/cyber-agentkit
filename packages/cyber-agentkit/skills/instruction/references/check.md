@@ -8,8 +8,9 @@ files and changes none.
    `node_modules`, or files git ignores: name a hidden folder, such as `.agents`, itself. Add `--strict` when the author
    wants warnings to fail it too, such as in CI.
 3. Report the output as it prints:
-   - Each `error` line fails the check: a section id declared twice under the same parent, an id that is not a valid
-     name, or an edge or a mention (an address in square brackets in the text, such as `[#setup]`) of a file or
+   - Each `error` line fails the check: a bold ID or a plugin's claim repeated under the same parent, a claim that is not
+     valid, two comments on one block that disagree, a state with no id, a missing state, a `derived` or `borrowed` state
+     with no `from`, text changed under a `seal`, or an edge or a mention (an address in square brackets in the text, such as `[#setup]`) of a file or
      section that does not exist, or whose address matches several sections (the message lists each full id path).
      A short key (a name the file gives a target with `ail.imports.<key>` or `ail.implements.<key>`) fails it too when it
      is declared twice, is not a valid name, or stands for anything but one whole target, or for a file or asset that is not

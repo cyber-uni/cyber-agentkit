@@ -9,17 +9,14 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the package.
 
 ## Configure
-<!-- ail id: configure -->
 
 Write the config.
 
 ### Extra
-<!-- ail id: extra -->
 
 configure stays in prose.
 
@@ -28,14 +25,14 @@ configure stays in prose.
 \`\`\`
 
 ## Notes
-<!-- ail id: notes; depends: #configure -->
+<!-- ail depends: #configure -->
 `
 
 const other = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#configure, ../SKILL.md#configure/extra -->
+<!-- ail depends: ../SKILL.md#configure, ../SKILL.md#configure/extra -->
 
 configure is named in prose.
 
@@ -59,15 +56,16 @@ it('R1, R2, R3, R4: merging remaps the depends edges in named files', () => {
 	expect(merged?.status).toBe('rewritten')
 	if (merged?.status !== 'rewritten') return
 	const model = parseInstructionFile(merged.text, skill)
-	expect(model?.sections.find((section) => section.id === 'setup')?.idPath).toBe('setup')
-	expect(model?.sections.find((section) => section.heading === 'Configure')?.id).toBeUndefined()
-	expect(model?.sections.find((section) => section.id === 'extra')?.idPath).toBe('setup/extra')
+	expect(model?.sections.find((section) => section.id === 'setup')?.idPath).toBe('example/setup')
+	// the merged section keeps its heading, under the one that stays
+	expect(model?.sections.find((section) => section.heading === 'Configure')?.idPath).toBe('example/setup/configure')
+	expect(model?.sections.find((section) => section.id === 'extra')?.idPath).toBe('example/setup/configure/extra')
 	expect(merged.text).toContain('### Configure')
-	expect(merged.text).toContain('<!-- ail id: notes; depends: #setup -->')
+	expect(merged.text).toContain('<!-- ail depends: #setup -->')
 	expect(merged.text).toContain('configure stays in prose.')
 	expect(merged.others).toHaveLength(1)
 	expect(merged.others[0]?.path).toBe(notes)
-	expect(merged.others[0]?.text).toContain('depends: ../SKILL.md#setup, ../SKILL.md#setup/extra')
+	expect(merged.others[0]?.text).toContain('depends: ../SKILL.md#setup, ../SKILL.md#setup/configure/extra')
 	expect(merged.others[0]?.text).toContain('configure is named in prose.')
 	expect(merged.others[0]?.text).toContain('# ../SKILL.md#configure in a fence')
 	expect(merged.others[0]?.text).not.toContain('depends: ../SKILL.md#configure')
@@ -87,13 +85,10 @@ it('R6, R7, R8, R12: a refused merge rewrites no named file', () => {
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 ### Inner
-<!-- ail id: inner -->
 
 ## Configure
-<!-- ail id: configure -->
 `
 	expect(mergeInstructionSectionAcross(nested, skill, 'setup', 'inner', others)).toEqual({ status: 'invalid-merge' })
 })

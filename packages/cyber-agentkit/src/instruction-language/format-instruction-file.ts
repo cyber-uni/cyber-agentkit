@@ -1,7 +1,8 @@
-import { type Annotation, isPrefixedKey, renderAnnotation } from './annotations.js'
+import { type Annotation, isPrefixedKey, mergedKeys, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
+import { migrateIdKeys } from './migrate-id-keys.js'
 import {
 	type InstructionLayout,
 	type InstructionLayoutComment,
@@ -11,23 +12,28 @@ import {
 import { itemColumn } from './read-markdown.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
 import type { InstructionAssetLookup, InstructionFileLookup } from './resolve-edges.js'
+import { asWritten, normalizedText } from './rewrite-uses.js'
 
 /**
  * A problem that keeps format from writing a file (instruction-format K2): one `checkInstructionFile` reports, the same
  * key in two annotations of one element (`repeated-key`), or a rendering that would change the model (`unsafe-format`).
  */
 export type InstructionFormatProblem = Omit<InstructionCheckProblem, 'code'> & {
-	code: InstructionCheckProblem['code'] | 'repeated-key' | 'unsafe-format'
+	code: InstructionCheckProblem['code'] | 'repeated-key' | 'unsafe-format' | 'renamed-address'
 }
 
 /** What formatting a file answers. `canonical` carries the text unchanged; `formatted` carries the new text. */
 export type InstructionFormat =
 	| { status: 'not-opted-in' }
 	| { status: 'refused'; problems: InstructionFormatProblem[] }
-	| { status: 'canonical' | 'formatted'; text: string }
+	/** `problems` warns of each address a migration renamed, which another file may still write. */
+	| { status: 'canonical' | 'formatted'; text: string; problems?: InstructionFormatProblem[] }
 
 /** The warning that refuses a file besides every error the check fails on (K2): a tagged comment the model skips. */
 const refusingWarnings: readonly string[] = ['unplaced-annotation', 'malformed-annotation']
+
+/** The errors about states, which say nothing about where comments go, so they do not refuse a file. */
+const stateCodes: readonly string[] = ['state-without-id', 'missing-state', 'missing-source', 'broken-seal']
 
 /** One output line: its text and its line ending, or `undefined` for a line format writes, which takes the file's. */
 type Row = { text: string; eol?: string }
@@ -44,13 +50,19 @@ function shape(model: InstructionModel | undefined): string {
 	const plain = JSON.parse(JSON.stringify(model ?? null, (key, value) => (drop.has(key) ? undefined : value)))
 	// format moves `id` and `depends` ahead of the other keys (R1), which the other keys' order must not hide (R19)
 	if (plain?.keys) {
-		const rank = (one: { key: string }) => (one.key === 'id' ? 0 : one.key === 'depends' ? 1 : 2)
+		const order = ['depends', 'plugin', 'seal', 'from']
+		const rank = (one: { key: string }) => order.indexOf(one.key) + 1 || order.length + 1
 		plain.keys = (plain.keys as { key: string }[])
 			.map((one, index) => ({ one, index }))
 			.sort((a, b) => rank(a.one) - rank(b.one) || a.index - b.index)
 			.map(({ one }) => one)
 	}
-	if (plain?.problems) plain.problems = (plain.problems as unknown[]).map((one) => JSON.stringify(one)).sort()
+	// Merging the comments of a block is what clears this one.
+	if (plain?.problems)
+		plain.problems = (plain.problems as { code: string }[])
+			.filter((one) => one.code !== 'multiple-comments')
+			.map((one) => JSON.stringify(one))
+			.sort()
 	return JSON.stringify(plain)
 }
 
@@ -61,10 +73,9 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 		const first = new Map<string, InstructionLayoutComment>()
 		for (const comment of group.comments) {
 			const annotation = comment.annotation as Annotation
-			const names = new Set([
-				...(annotation.version === undefined ? [] : ['version']),
-				...annotation.keys.map((one) => one.key),
-			])
+			// A tool's comment stays its own (design D16), and the language's lists and records merge.
+			if (isToolOnly(annotation)) continue
+			const names = new Set([...annotation.keys.map((one) => one.key).filter((key) => !mergedKeys.includes(key))])
 			for (const name of names) {
 				const earlier = first.get(name)
 				if (earlier === undefined) {
@@ -89,6 +100,10 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 	}
 	return problems
 }
+
+/** Whether an annotation holds only tools' keys, so it is no comment of the language. */
+const isToolOnly = ({ version, keys }: Annotation) =>
+	version === undefined && keys.every(({ key }) => isPrefixedKey(key))
 
 /**
  * Whether a comment before the first heading is a tool's: it holds a key with a dot and is not the one that opts the file
@@ -132,6 +147,48 @@ export function formatInstructionFile(
 	lookup?: InstructionFileLookup,
 	assets?: InstructionAssetLookup,
 ): InstructionFormat {
+	// A file that still writes the key `id` is migrated first, and then formatted like any other.
+	const holdsIdKey = parseInstructionFile(text, path)?.problems.some((one) => one.code === 'removed-id-key')
+	if (!holdsIdKey) return formatRead(text, path, lookup, assets)
+	const migrated = migrateIdKeys(normalizedText(text), path)
+	if (migrated === undefined)
+		return {
+			status: 'refused',
+			problems: [
+				{
+					severity: 'error',
+					code: 'unsafe-format',
+					message:
+						'a paragraph is named by an `id` that is no bold ID: give it one, such as `**R1**`, and name it by that',
+					line: 1,
+				},
+			],
+		}
+	const next = asWritten(text, migrated.text)
+	const formatted = formatRead(next, path, lookup, assets)
+	if (formatted.status === 'refused' || formatted.status === 'not-opted-in') return formatted
+	const problems = migrated.renamed.map(({ line, from, to }): InstructionFormatProblem => {
+		const now = to === undefined ? 'names nothing now: give that paragraph a bold ID' : `is now \`#${to}\``
+		return {
+			severity: 'warning',
+			code: 'renamed-address',
+			message: `\`#${from}\` ${now}; change each reference to it in other files`,
+			line,
+		}
+	})
+	return {
+		status: formatted.text === text ? 'canonical' : 'formatted',
+		text: formatted.text,
+		...(problems.length ? { problems } : {}),
+	}
+}
+
+function formatRead(
+	text: string,
+	path: string,
+	lookup?: InstructionFileLookup,
+	assets?: InstructionAssetLookup,
+): InstructionFormat {
 	const read = readInstructionLayout(text, path)
 	if (!read) {
 		const repeated = findRepeatedDeclaration(text)
@@ -143,7 +200,7 @@ export function formatInstructionFile(
 	const all = [...checked.failing, ...checked.warnings]
 	const repeated = repeatedKeys(groups, model)
 	const refuses = (problem: InstructionFormatProblem) =>
-		problem.severity === 'error' || refusingWarnings.includes(problem.code)
+		(problem.severity === 'error' && !stateCodes.includes(problem.code)) || refusingWarnings.includes(problem.code)
 	if (all.some(refuses) || repeated.length > 0) {
 		const problems: InstructionFormatProblem[] = [...all.filter(refuses), ...repeated].sort((a, b) => a.line - b.line)
 		return { status: 'refused', problems }
@@ -188,6 +245,7 @@ export function formatInstructionFile(
 		}
 		// An annotation with text after its `-->` keeps its element's annotations as written (R26).
 		if (group.comments.some((comment) => comment.trailing !== undefined)) continue
+		const own = group.comments.filter((comment) => !isToolOnly(comment.annotation as Annotation))
 		const first = group.comments[0] as InstructionLayoutComment
 		const last = group.comments.at(-1) as InstructionLayoutComment
 		const anchor = first.anchor
@@ -226,11 +284,16 @@ export function formatInstructionFile(
 		// A line that is neither blank nor a comment between the element and its last annotation never reaches here: the
 		// check refuses the file as `unplaced-annotation` first (E15).
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
-		// The merged annotation takes the place of the element's first annotation, and the others go (R1, R27).
-		replace(first.start, first.end, [
-			{ text: `${indent}${renderAnnotation(group.comments.map((comment) => comment.annotation as Annotation))}` },
-		])
-		for (const comment of group.comments.slice(1)) replace(comment.start, comment.end, [])
+		// The merged annotation takes the place of the block's first comment of the language, and its others go (R1, R27). A
+		// tool's comment keeps its place.
+		const rendered = (annotations: Annotation[]) => [{ text: `${indent}${renderAnnotation(annotations)}` }]
+		for (const comment of group.comments) {
+			const annotation = comment.annotation as Annotation
+			if (isToolOnly(annotation)) replace(comment.start, comment.end, rendered([annotation]))
+			else if (comment === own[0])
+				replace(comment.start, comment.end, rendered(own.map((one) => one.annotation as Annotation)))
+			else replace(comment.start, comment.end, [])
+		}
 		if (anchor?.kind !== 'heading') continue
 		// One blank line between a heading and its comments, and none inside the run (heading-block R1, R4).
 		const gap = anchor.last + 1

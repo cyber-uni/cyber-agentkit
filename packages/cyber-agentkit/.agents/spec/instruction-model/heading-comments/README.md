@@ -79,6 +79,7 @@ Today the comments under a heading stop at the first blank line. An annotation w
 - **R3** (directed) A file that does not opt in is not read as a model. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R4** (approved) A line that is not a blank line and not a comment ends the heading's comments. A tagged comment after that line describes nothing. (UC1.2)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#743 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#743 -->
 
 **Consecutive form** (UC2)

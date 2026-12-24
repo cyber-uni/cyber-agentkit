@@ -27,6 +27,7 @@ import {
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
+import { findStatementState, sealInstructionSection } from '../instruction-language/statement-records.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -534,7 +535,7 @@ function formatCommand({ writeFile, plugin }: InstructionCommandOptions): cli.Co
 	return command({
 		name: 'format',
 		description:
-			"Render each opted-in agent instruction file in canonical form, in place: a section's or an entry's annotations as one `ail` comment after it (after one blank line for a heading, as Prettier writes it; on the next line for a paragraph or a list item), `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` before the first heading; one space inside each annotation; after a heading's comments, the blank line the source already had, or none, and one newline at the end. Wording, front matter, criterion markers, and comments that are not annotations are left as written. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped) and skips a file that does not opt in. A file with an error `instruction check` fails on (a duplicate or invalid id, an edge to nothing), a misplaced annotation, or the same key in two annotations of one element is refused: left as it is, with its problems. With `--check`, writes nothing and lists each file not in canonical form. Fails when a file is refused, a path is missing, unreadable, or cannot be written, or, with `--check`, a file is not canonical.",
+			"Render each opted-in agent instruction file in canonical form, in place: a section's or an entry's annotations as one `ail` comment after it (after one blank line for a heading, as Prettier writes it; on the next line for a paragraph or a list item), `depends`, `plugin`, `seal`, `from`, then the other keys as written; the file's own `<!-- ail 1.0 -->` before the first heading; one space inside each annotation; after a heading's comments, the blank line the source already had, or none, and one newline at the end. Wording, front matter, criterion markers, and comments that are not annotations are left as written. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped) and skips a file that does not opt in. A file with an error `instruction check` fails on (a duplicate or invalid id, an edge to nothing), a misplaced annotation, or the same key in two annotations of one element is refused: left as it is, with its problems. With `--check`, writes nothing and lists each file not in canonical form. Fails when a file is refused, a path is missing, unreadable, or cannot be written, or, with `--check`, a file is not canonical.",
 		arguments: [
 			{
 				name: 'paths',
@@ -720,7 +721,7 @@ function initCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'init',
 		description:
-			'Opt an instruction file in to the language and give its sections ids. Prints the proposal and writes nothing unless `--yes` is given. A file with front matter is proposed `metadata.ail: "1.0"`; a file without front matter is proposed `<!-- ail 1.0 -->` and gains no front matter. Each section that lacks an id is proposed one from its heading. When the file does not yet opt in, each section is also proposed `depends` from the relative links it already has. Wording inside a section is left as written. A second run changes nothing.',
+			'Opt an instruction file in to the language. Prints the proposal and writes nothing unless `--yes` is given. A file with front matter is proposed `metadata.ail: "1.0"`; a file without front matter is proposed `<!-- ail 1.0 -->` and gains no front matter. No section is given an id: its heading anchor names it. When the file does not yet opt in, each section is proposed `depends` from the relative links it already has. Wording inside a section is left as written. A second run changes nothing.',
 		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
 		options: {
 			yes: {
@@ -731,11 +732,11 @@ function initCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		examples: [
 			{
 				command: 'cyber-agentkit instruction init AGENTS.md',
-				description: 'Show the opt-in and ids init would write',
+				description: 'Show the opt-in and `depends` init would write',
 			},
 			{
 				command: 'cyber-agentkit instruction init --yes AGENTS.md',
-				description: 'Write the opt-in and ids',
+				description: 'Write the opt-in and `depends`',
 			},
 		],
 		async run(this: { format: Format }, args: { file: string; yes?: boolean | undefined }) {
@@ -764,7 +765,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Rename what a section or an entry is named by in an opted-in agent instruction file, and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. For a section named by its heading anchor, give the new heading text, which the heading takes, or a bold ID such as `S1`, which is put in front of the text. For a bold ID, give the new bold ID. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -773,7 +774,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
 				type: t.string(),
 			},
-			{ name: 'nextId', description: 'The new id for that declaration.', type: t.string() },
+			{ name: 'nextId', description: 'The new heading text, or the new bold ID.', type: t.string() },
 		],
 		options: {
 			also: {
@@ -784,8 +785,8 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		},
 		examples: [
 			{
-				command: 'cyber-agentkit instruction rename AGENTS.md notes impl-notes',
-				description: 'Rename the section with id notes to impl-notes',
+				command: "cyber-agentkit instruction rename AGENTS.md notes 'Implementation notes'",
+				description: 'Reword the Notes heading and the edges that name it',
 			},
 			{
 				command: 'cyber-agentkit instruction rename spec.md R4 R5 --also verdicts.md',
@@ -838,7 +839,7 @@ function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command 
 	return command({
 		name: 'annotate',
 		description:
-			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving all other text as written. Adds an annotation where the language places one when the declaration has none, with blank lines around it as `format` writes them. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, the declaration holds the key more than once, the value would not read back as given, or no place for the annotation leaves the rest of the file meaning what it did. Does not check that the value names something; `instruction check` does.",
+			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving all other text as written. Adds an annotation where the language places one when the declaration has none, with blank lines around it as `format` writes them. Writes the file in place. The key is `depends`, `plugin`, `seal`, `from`, or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, the declaration holds the key more than once, the value would not read back as given, or no place for the annotation leaves the rest of the file meaning what it did. Does not check that the value names something; `instruction check` does.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -977,11 +978,13 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (deleted.status === 'unlocated-edge' || deleted.status === 'broken-edge')
 				return fail(deleted.status, stoppedAt(deleted))
-			if (deleted.status === 'duplicate-id' || deleted.status === 'invalid-id')
+			if (deleted.status === 'invalid-id')
 				return fail(
-					deleted.status,
-					`without ${args.id}, an id under it would be ${deleted.status === 'duplicate-id' ? 'a duplicate' : 'invalid'} in ${args.file}`,
+					'invalid-id',
+					`${args.id} is named by its heading anchor, which cannot be deleted apart from the heading; or without it, an id under it would be invalid`,
 				)
+			if (deleted.status === 'duplicate-id')
+				return fail(deleted.status, `without ${args.id}, an id under it would be a duplicate in ${args.file}`)
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
@@ -1310,6 +1313,126 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function stateCommand(): cli.Command {
+	return command({
+		name: 'state',
+		description:
+			'Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. It only reads: it never sets a state, and changes no file.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{ name: 'id', description: 'The address of a section or an entry.', type: t.string() },
+		],
+		examples: [
+			{ command: 'cyber-agentkit instruction state AGENTS.md R2', description: 'Say where the state of R2 came from' },
+		],
+		run(this: { format: Format }, args: { file: string; id: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const found = findStatementState(text, path, args.id)
+			refuseRepeated(found)
+			if (found.status === 'not-opted-in')
+				return fail('not-opted-in', `${args.file} does not opt in to the instruction language, so it has no states`)
+			if (found.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (found.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${found.paths.join(', ')}; use a longer id path${namespaceHint(found.paths)}`,
+				)
+			const { kind, idPath, state, from, inheritedFrom } = found
+			const above = inheritedFrom === undefined ? '' : ` (from the section ${inheritedFrom})`
+			const said =
+				state === undefined
+					? 'no state'
+					: `${state}${above}, ${from === undefined ? 'no source recorded' : `from ${from}`}`
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					kind,
+					idPath,
+					state: state ?? null,
+					from: from ?? null,
+					inheritedFrom: inheritedFrom ?? null,
+				},
+				{ render: { text: () => `${args.file}: ${idPath}: ${said}\n` } },
+			)
+		},
+	})
+}
+
+function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'seal',
+		description:
+			"Seal a section whose state is `approved`, `decided`, or `accepted`: the `seal` is the fingerprint of the text the state covers now, which `check` compares. Without `--yes`, prints the text the state covers and what would be written, and writes nothing. With `--yes`, writes the file in place. Writing or renewing a seal says the owner confirmed that text, so an agent passes `--yes` only on their answer. `--from` sets the section's `from` in the same write.",
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{ name: 'id', description: 'The address of the section.', type: t.string() },
+		],
+		options: {
+			yes: { description: 'Write the seal. Without it, the file is unchanged.', type: t.boolean().optional() },
+			from: {
+				description: "Who confirmed the text and when, to set as the section's `from` in the same write.",
+				type: t.string().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction seal AGENTS.md testing',
+				description: 'Show the text the state of Testing covers, and the seal it would take',
+			},
+			{
+				command: "cyber-agentkit instruction seal --yes --from 'Ada 2026-12-24' AGENTS.md testing",
+				description: 'Seal it, and record who confirmed the text',
+			},
+		],
+		run(this: { format: Format }, args: { file: string; id: string; yes?: boolean | undefined; from?: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const sealed = sealInstructionSection(text, path, args.id, args.from)
+			refuseRepeated(sealed)
+			if (sealed.status === 'not-opted-in')
+				return fail('not-opted-in', `${args.file} does not opt in to the instruction language, so it has no states`)
+			if (sealed.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+			if (sealed.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section of ${args.file}: ${sealed.paths.join(', ')}; use a longer id path${namespaceHint(sealed.paths)}`,
+				)
+			if (sealed.status === 'not-settled')
+				return fail('not-settled', `${args.id} is no section with the state approved, decided, or accepted`)
+			if (sealed.status === 'repeated-key')
+				return fail('repeated-key', `${args.id} has seal or from more than once; keep one of them first`)
+			if (sealed.status === 'invalid-value') return fail('invalid-value', '`--from` cannot be written as given')
+			if (sealed.status !== 'rewritten' && sealed.status !== 'unchanged')
+				return fail('unplaceable', `no place for the seal of ${args.id} leaves ${args.file} meaning what it did`)
+			const write = args.yes === true && sealed.status === 'rewritten'
+			if (write) (writeFile ?? writeFileSync)(path, sealed.text)
+			const status = sealed.status === 'unchanged' ? 'unchanged' : write ? 'written' : 'proposed'
+			const { seal, covered, from = null } = sealed
+			const stale = sealed.oldFrom
+				? `\`from\` ${write ? 'still says' : 'would still say'} ${from === null ? 'nothing' : `\`${from}\``}, the record of the old text: give \`--from\` to say who confirmed this one`
+				: undefined
+			const said = {
+				unchanged: `already sealed with ${seal}`,
+				written: `sealed with ${seal}`,
+				proposed: `would seal with ${seal}; nothing written, run with --yes once the owner confirms this text`,
+			}[status]
+			const lines = [
+				`${args.file}: ${args.id}: ${said}`,
+				`from: ${from ?? 'not recorded'}`,
+				...(stale ? [stale] : []),
+				'covered text:',
+				covered,
+			]
+			return result(
+				{ file: args.file, id: args.id, status, seal, from, covered, note: stale ?? null },
+				{ render: { text: () => `${lines.join('\n')}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -1456,7 +1579,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in, print a section by id, say where a state came from, seal a section whose state is settled, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(plugin),
@@ -1466,6 +1589,8 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			treeCommand(),
 			traceCommand(),
 			annotateCommand(options),
+			stateCommand(),
+			sealCommand(options),
 			renameCommand(options),
 			deleteCommand(options),
 			moveCommand(options),

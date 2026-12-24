@@ -36,9 +36,12 @@ it('E2: an address that matches more than one section is ambiguous, with each fu
 	})
 })
 
-it('E3: sections with no id never match, and one id path is one section', () => {
+it('E3: sections with no id never match, and two sections of one id path are ambiguous', () => {
 	expect(matchSection([{}, {}], 'a')).toEqual({ status: 'none' })
-	expect(matchSection([{ idPath: 'a/x' }, { idPath: 'a/x' }], 'x')).toEqual({ status: 'found', index: 0 })
+	expect(matchSection([{ idPath: 'a/x' }, { idPath: 'a/x' }], 'x')).toEqual({
+		status: 'ambiguous',
+		paths: ['a/x', 'a/x'],
+	})
 })
 
 it('E4b: an address reads as a namespace, name segments, and a final entry id', () => {
@@ -79,8 +82,8 @@ it('E4b: an address reads as a namespace, name segments, and a final entry id', 
 })
 
 it('E4: an address is names joined by `/`, with no empty or invalid segment', () => {
-	for (const ok of ['a', 'a/b', 'a-1/b2/c']) expect(addressPattern.test(ok)).toBe(true)
-	for (const bad of ['', 'a//b', '/a', 'a/', '1a', 'a/1b', 'a b', 'a_b']) expect(addressPattern.test(bad)).toBe(false)
+	for (const ok of ['a', 'a/b', 'a-1/b2/c', '1a', 'a/1b', 'a_b', 'café']) expect(addressPattern.test(ok)).toBe(true)
+	for (const bad of ['', 'a//b', '/a', 'a/', '123', 'a/12', 'a b']) expect(addressPattern.test(bad)).toBe(false)
 })
 
 it('E5: an address may leave out the namespace of the first id, and one that carries it matches that section alone', () => {

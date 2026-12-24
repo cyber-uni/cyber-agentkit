@@ -3,8 +3,8 @@
 Offers the owner of an `AGENTS.md` the newer wording of each section a plugin ships there, one section at a time, with
 the owner's own sentences kept, and writes only what they approve. The owner who adopted a plugin's section, or who
 lacks one, asks for it and gets each offer to approve or decline; a section the owner wrote themselves is left alone.
-It is the cyber-agentkit counterpart of `buddy-agent-harness:enhance`, for any plugin's sections, found by id. It offers
-to opt a file in to the instruction language, and to give an id to each section it recognises as a plugin's, and
+It is the cyber-agentkit counterpart of `buddy-agent-harness:enhance`, for any plugin's sections, found by the plugin's claim. It offers
+to opt a file in to the instruction language, and to claim each section it recognises as a plugin's, and
 writes that only on the owner's approval. It does not judge or rewrite the owner's own sections.
 
 It runs `cyber-agentkit instruction enhance`, which judges each plugin section against its history and plans the

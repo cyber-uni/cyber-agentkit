@@ -6,7 +6,7 @@ import { readBlocks } from './read-markdown.js'
 const read = (body: string) => {
 	const model = parseInstructionFile(`<!-- ail 1.0 -->\n# T\n\n${body}`, 'a.md')
 	return {
-		sections: model?.sections.slice(1).map((section) => section.idPath ?? section.heading),
+		sections: model?.sections.slice(1).map((section) => section.heading),
 		entries: (model?.entries ?? []).map((entry) => `${entry.idPath} ${entry.range.startLine}-${entry.range.endLine}`),
 		problems: model?.problems.map((problem) => problem.code),
 	}
@@ -37,12 +37,12 @@ describe('the model reads the CommonMark tree (instruction-syntax-tree R6)', () 
 
 	it('reads a number other than 1 right after a paragraph as its text, not as a list', () => {
 		expect(read('text\n2. **R1** x\n').entries).toEqual([])
-		expect(read('text\n\n2. **R1** x\n').entries).toEqual(['R1 6-6'])
+		expect(read('text\n\n2. **R1** x\n').entries).toEqual(['t/R1 6-6'])
 	})
 
 	it('ends a list item where a quote or other block at its left begins', () => {
-		expect(read('- **R1** x\n> a quote\n').entries).toEqual(['R1 4-4'])
-		expect(read('- **R1** x\n<!-- note -->\n  text\n').entries).toEqual(['R1 4-4'])
+		expect(read('- **R1** x\n> a quote\n').entries).toEqual(['t/R1 4-4'])
+		expect(read('- **R1** x\n<!-- note -->\n  text\n').entries).toEqual(['t/R1 4-4'])
 	})
 
 	it('reads a table above a rule as no heading, and a table as no entry', () => {
@@ -55,7 +55,7 @@ describe('the model reads the CommonMark tree (instruction-syntax-tree R6)', () 
 
 	it('gives every section and entry of the model a node of the tree', () => {
 		const text =
-			'<!-- ail 1.0 -->\n# T\n\nTwo\nlines\n---\n<!-- ail id: two -->\n\n1. one\n   - **R1** x\n\n     ```\n     - **R9**\n     ```\n\nText.\n<!-- ail id: p -->\n'
+			'<!-- ail 1.0 -->\n# T\n\n**S1** Two\nlines\n---\n\n\n1. one\n   - **R1** x\n\n     ```\n     - **R9**\n     ```\n\n**P1** Text.\n<!-- ail owner: me -->\n'
 		const tree = parseInstructionTree(text, 'a.md')
 		const nodes = (node: InstructionTreeNode): InstructionTreeNode[] => [node, ...node.children.flatMap(nodes)]
 		const all = tree ? nodes(tree.root) : []
@@ -63,7 +63,7 @@ describe('the model reads the CommonMark tree (instruction-syntax-tree R6)', () 
 			true,
 			true,
 		])
-		expect(tree?.model.entries?.map((entry) => entry.idPath)).toEqual(['two/R1', 'two/p'])
+		expect(tree?.model.entries?.map((entry) => entry.idPath)).toEqual(['t/S1/R1', 't/S1/P1'])
 		expect(tree?.model.entries?.map((_, index) => all.some((node) => node.ail?.entry === index))).toEqual([true, true])
 	})
 

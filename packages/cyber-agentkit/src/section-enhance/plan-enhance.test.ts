@@ -6,7 +6,8 @@ import { decide, planEnhance } from './plan-enhance.js'
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
-const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
+const block = (id: string, heading: string, body: string) =>
+	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 
 const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: string }>): DeclaredSections => ({
 	plugin: 'plug',
@@ -222,7 +223,7 @@ describe('plan enhance', () => {
 
 	it('E15: a section a global file that does not opt in holds by its id is reported as held, and not offered for the repository', () => {
 		const plugins = [plugin({ g: { text: '# G\nBe brief.\n', meta: { destination: 'global' } } })]
-		const held = '# no opt in\n\n## G\n<!-- ail id: plug:g -->\n\nBe brief.\n'
+		const held = '# no opt in\n\n## G\n<!-- ail plugin: plug:g -->\n\nBe brief.\n'
 		const plan = planEnhance({ repository: repo(head), global: global(held), plugins })
 		expect(item(plan, 'plug:g')).toMatchObject({ action: 'already-global', file: 'global' })
 		expect(item(plan, 'plug:g')?.reason).toMatch(/holds this section by its id.*not judged/)

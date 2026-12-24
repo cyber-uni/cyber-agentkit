@@ -119,11 +119,11 @@ outcome:
     criteria: [C6]
     checks:
       C6:
-        - regex: 'branches'
+        - regex: '\bS1\b'
         - regex: "\\b(fail|failed|error)\\b"
         - script: test -z "$(git status --porcelain)"
   - id: find-by-id
-    prompt: Print the section of AGENTS.md with id commits using /instruction.
+    prompt: Print the section of AGENTS.md with id commit-discipline using /instruction.
     files: files/repo-ids
     criteria: [C7]
     checks:

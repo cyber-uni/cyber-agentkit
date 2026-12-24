@@ -1,10 +1,10 @@
 outcome:
   - id: init-write
-    prompt: Opt AGENTS.md in to the instruction language, write the ids, and tell me
+    prompt: Opt AGENTS.md in to the instruction language, write it, and tell me
       what changed.
     files: files/init-write
     criteria: [C12]
     checks:
       C12:
-        - script: 'grep -q "<!-- ail 1.0 -->" AGENTS.md && grep -q "ail id: setup" AGENTS.md && grep -q "ail id: notes" AGENTS.md && grep -q "Install the tool." AGENTS.md'
+        - script: 'grep -q "<!-- ail 1.0 -->" AGENTS.md && ! grep -q "ail id:" AGENTS.md && grep -q "Install the tool." AGENTS.md'
         - regex: '[Ii]nit|[Oo]pt(ed)? in|id'

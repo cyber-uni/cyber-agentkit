@@ -41,7 +41,7 @@ describe('recognise sections', () => {
 	it('E3: a file that has opted in is read the same way, and a section that already carries an id is not recognised', () => {
 		const untagged = find(`${marker}# Project\n\n## Commits\n${NEW}\n`)
 		expect(untagged).toMatchObject({ optedIn: true, recognised: [{ key: 'plug:s' }] })
-		const tagged = find(`${marker}# Project\n\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`)
+		const tagged = find(`${marker}# Project\n\n## Commits\n<!-- ail plugin: plug:s -->\n${NEW}\n`)
 		expect(tagged).toMatchObject({ optedIn: true, recognised: [], headingOnly: [] })
 	})
 
@@ -106,7 +106,7 @@ describe('recognise sections', () => {
 		] as const) {
 			const found = find(text, plugins)
 			expect(found.recognised.length > 0).toBe(recognisedByText)
-			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- ail id: plug:s -->\n')
+			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- ail plugin: plug:s -->\n')
 			const verdict = judgeSections({ text: `<!-- ail 1.0 -->\n${tagged}`, path: 'AGENTS.md', plugins }).verdicts[0]
 			expect(verdict?.verdict === 'current' || verdict?.verdict === 'outdated').toBe(recognisedByText)
 		}

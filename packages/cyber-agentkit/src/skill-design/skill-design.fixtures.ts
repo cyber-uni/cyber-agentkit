@@ -218,8 +218,9 @@ rubrics:
 }
 
 /**
- * A skill that opts in to the instruction language (K19): `SKILL.md` has sections with ids (`style` with a subsection
- * `tone`, `voice`, `unused`) and a front-matter edge to `#style`; `write.md` depends on `#voice` of `SKILL.md`, a file
+ * A skill that opts in to the instruction language (K19). Each section depends on itself, which makes it a unit that
+ * keeps its own text and name (D15): an anchor alone narrows nothing. `SKILL.md` has sections (`style` with a subsection
+ * `T1`, `voice`, `unused`) and a front-matter edge to `#style`; `write.md` depends on `#voice` of `SKILL.md`, a file
  * that did not opt in, an opted-in file, a file that is not there, and a section of an opted-in file that is not there; the two opted-in
  * files depend on each other. Its text stays outside what the edges reach, so a case is fresh by section for an edit to it.
  */
@@ -243,22 +244,21 @@ Route the request to one command, and follow its file. See [the guide](reference
 | \`audit\` | [audit.md](references/audit.md) |
 
 ## Style
-<!-- ail id: style -->
+<!-- ail depends: #style -->
 
 Keep lines short.
 
-### Tone
-<!-- ail id: tone -->
+### **T1** Tone
 
 Use plain words.
 
 ## Voice
-<!-- ail id: voice -->
+<!-- ail depends: #voice -->
 
 Speak in the active voice.
 
 ## Unused
-<!-- ail id: unused -->
+<!-- ail depends: #unused -->
 
 Nothing reaches this.
 
@@ -279,26 +279,26 @@ Nothing reaches this.
 # Shared
 
 ## A
-<!-- ail id: a; depends: #b -->
+<!-- ail depends: #b -->
 
 Text of a.
 
 ## B
-<!-- ail id: b; depends: #a -->
+<!-- ail depends: #a -->
 
 Text of b.
 `,
-	'references/extra.md': '<!-- ail 1.0 -->\n# Extra\n\n## X\n<!-- ail id: x -->\n\nText of x.\n',
+	'references/extra.md': '<!-- ail 1.0 -->\n# Extra\n\n## X\n<!-- ail depends: #x -->\n\nText of x.\n',
 	'references/guide.md': `<!-- ail 1.0 -->
 # Guide
 
 ## One
-<!-- ail id: one -->
+<!-- ail depends: #one -->
 
 First.
 
 ## Two
-<!-- ail id: two -->
+<!-- ail depends: #two -->
 
 Second.
 `,
@@ -321,12 +321,12 @@ metadata:
 Root text of the guide.
 
 ## Tone
-<!-- ail id: tone -->
+<!-- ail depends: #tone -->
 
 Tone text.
 
 ## Other
-<!-- ail id: other -->
+<!-- ail depends: #other -->
 
 Other text.
 `
@@ -397,11 +397,13 @@ export function recordExpected(
 				const scope = inputs.scopeOf?.[id] as string
 				const basis = inputs.bases?.[scope]
 				const outside = inputs.outside?.[scope]
+				const states = inputs.states?.[scope]
 				const hashes = {
 					case: inputs.cases[id] as string,
 					scope: inputs.scopes[scope] as string,
 					...(basis ? { basis } : {}),
 					...(outside ? { outside } : {}),
+					...(states ? { states } : {}),
 				}
 				return [id, { scope, status: 'pass' as const, at, hashes }]
 			}),

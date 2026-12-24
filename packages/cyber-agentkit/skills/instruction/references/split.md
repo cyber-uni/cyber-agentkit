@@ -1,10 +1,11 @@
 # Split a declared section
 
-Split a declared section of an opted-in instruction file at a heading inside it, give the second part a new id, and
+Split a declared section of an opted-in instruction file at a heading inside it, and
 rewrite every `depends` edge and mention (an address in square brackets in the text, such as `[#setup]`) that named
 the original section to the part `--edge` chooses, in that file and, when the author names other files, in those
 files. Writes each rewritten file in place. A named other file that does not opt in is left as written. The original
-id stays on the first part. The second heading is promoted to the original level.
+id stays on the first part. The second heading is promoted to the original level. The new id (`--next-id`) is that
+heading's anchor, or a bold ID such as `S1`, which is written on the heading.
 
 1. Take the file, the address of the section to split, the split heading (`--at`), and the new id (`--next-id`). When
    any is missing, ask for it. When the author names other files whose edges and mentions should follow, take those

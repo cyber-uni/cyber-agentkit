@@ -101,12 +101,15 @@ Today splitting a section is a hand edit. Edges that named the original id still
 - **R7** (induced) A new id that is not valid for a section, or that would give two sections under the same parent the same id, is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model -->
 - **R8** (approved) When a same-file `depends` edge that named the original section has no chosen part, the file is not rewritten. (UC1.5)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R10** (induced) A same-file `depends` edge that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. A declaration in the first part keeps its id path. (UC1)
   <!-- ail sdd.from: K2; sdd.decided-by: cyber-agentkit#705 -->
 - **R11** (approved) The split point is named by its heading's text when that heading has no id and the text is unique in the original section, or by the heading's address when it already has an id. That heading starts the second section. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R12** (approved) The second part's heading levels are rewritten so the second heading sits at the original section's level, with the relative depth of its subsections kept. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)

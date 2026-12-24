@@ -38,19 +38,22 @@ async function run(args: string[], options: InstructionCommandOptions = {}): Pro
 
 describe('instruction init', () => {
 	it('prints the proposal and writes nothing without --yes', async () => {
-		const file = write('AGENTS.md', '# Notes\n\n## Setup\n\nText.\n')
+		write('guide.md', '# Guide\n')
+		const file = write('AGENTS.md', '# Notes\n\n## Setup\n\nSee [the guide](guide.md). Text.\n')
 		expect(await run(['init', file])).toBe(0)
 		expect(printed()).toMatch(/proposed/)
 		expect(printed()).toMatch(/setup/)
-		expect(read(file)).toBe('# Notes\n\n## Setup\n\nText.\n')
+		expect(read(file)).toBe('# Notes\n\n## Setup\n\nSee [the guide](guide.md). Text.\n')
 	})
 
-	it('writes the opt-in and ids with --yes, and a second run changes nothing', async () => {
-		const file = write('AGENTS.md', '# Notes\n\n## Setup\n\nText.\n')
+	it('writes the opt-in and depends with --yes, and a second run changes nothing', async () => {
+		write('guide.md', '# Guide\n')
+		const file = write('AGENTS.md', '# Notes\n\n## Setup\n\nSee [the guide](guide.md). Text.\n')
 		expect(await run(['init', '--yes', file])).toBe(0)
 		const written = read(file)
 		expect(written).toContain('<!-- ail 1.0 -->')
-		expect(written).toContain('<!-- ail id: setup -->')
+		expect(written).toContain('<!-- ail depends: guide.md -->')
+		expect(written).not.toContain('ail id:')
 		expect(written).toContain('Text.')
 		expect(await run(['init', '--yes', file])).toBe(0)
 		expect(printed()).toMatch(/unchanged/)

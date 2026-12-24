@@ -86,12 +86,37 @@ export function under(path: string, ancestor: string): boolean {
 	return path === ancestor || path.startsWith(`${ancestor}/`)
 }
 
+/** The id path each declaration has after a change that keeps their order, by the one it has now, where they differ. */
+export function movedPaths(before: InstructionModel, after: InstructionModel): Map<string, string> {
+	const moved = new Map<string, string>()
+	const compare = (was: readonly { idPath?: string }[] = [], now: readonly { idPath?: string }[] = []) => {
+		for (const [index, { idPath }] of was.entries()) {
+			const next = now[index]?.idPath
+			if (idPath !== undefined && next !== undefined && next !== idPath) moved.set(idPath, next)
+		}
+	}
+	compare(before.sections, after.sections)
+	compare(before.entries, after.entries)
+	return moved
+}
+
 /** Where the address of a use writes the id of the declaration at `idPath`: its place among the ids of the address. */
 export function writtenAt(use: InstructionUse, idPath: string): number | undefined {
 	if (!under(use.idPath, idPath)) return undefined
 	const depth = (path: string) => splitNamespace(path).rest.split('/').length
 	const at = depth(idPath) - 1 - (depth(use.idPath) - depth(use.address))
 	return at < 0 ? undefined : at
+}
+
+/** The new address without the leading ids the old one left out, such as the title of the document. */
+function shortened(use: InstructionUse, next: string | undefined): string | undefined {
+	if (next === undefined || !use.idPath.endsWith(`/${use.address}`)) return next
+	const omitted = use.idPath.slice(0, -use.address.length - 1).split('/')
+	// After a move only the leading ids the two places share can stay left out.
+	const ids = next.split('/')
+	let shared = 0
+	while (shared < omitted.length && shared < ids.length - 1 && omitted[shared] === ids[shared]) shared++
+	return ids.slice(shared).join('/')
 }
 
 /**
@@ -111,7 +136,7 @@ function rewriteUses(
 	for (const use of usesOf(tree.model, home)) {
 		const { target, line } = use.edge
 		const range = 'range' in use.edge ? use.edge.range : dependsTargetRange(tree, line, target, used)
-		const next = nextAddress(use)
+		const next = shortened(use, nextAddress(use))
 		if (next === undefined || next === use.address) continue
 		// In a group only the address is written. A range names the ids between its ends, so no one of them can be changed.
 		const head = use.edge.group === undefined ? target.slice(0, target.lastIndexOf('#') + 1) : ''

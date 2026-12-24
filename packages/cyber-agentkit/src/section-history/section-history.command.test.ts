@@ -240,13 +240,13 @@ describe('instruction history, the P3 section format', () => {
 	it('E17: a malformed section fails section-body-malformed, apart from history failures, changing no file', async () => {
 		const root = plugin({
 			'refs/a.md': rawSectionFile('no heading\n'),
-			'refs/b.md': rawSectionFile('# B\n<!-- ail id: b -->\n'),
+			'refs/b.md': rawSectionFile('# B\n<!-- ail plugin: plug:b -->\n'),
 			'refs/c.md': sectionFile('fine\n'),
 		})
 		const before = git(root, 'status', '--porcelain')
 		expect(await check(root)).toBe(1)
 		expect(printed()).toMatch(/plug:a: error section-body-malformed: .*heading line/)
-		expect(printed()).toMatch(/plug:b: error section-body-malformed: .*id comment/)
+		expect(printed()).toMatch(/plug:b: error section-body-malformed: .*own claim/)
 		expect(printed()).not.toMatch(/history-entry/)
 		expect(git(root, 'status', '--porcelain')).toBe(before)
 	})

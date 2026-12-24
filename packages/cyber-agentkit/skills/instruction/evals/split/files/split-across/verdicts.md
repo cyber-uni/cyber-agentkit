@@ -4,8 +4,6 @@
 
 ## Results
 
-<!-- ail id: results -->
-
 | Section | Verdict |
 | --- | --- |
 | [AGENTS.md#setup] | pass |

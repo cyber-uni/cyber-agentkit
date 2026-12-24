@@ -35,6 +35,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **N2** (directed) Mention syntax. The [mentions](../mentions/README.md) spec covers it ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **N3** (approved) Removing `parseInstructionFile`. The model stays the published view, and is read from the same Markdown parse as the tree.
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->

@@ -161,6 +161,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     cases that stayed fresh because nothing they could read changed.
     <!-- ail -->
   - **UC6.35** (approved) The test runs its cases in small rounds, and a case of one round fails. No later round starts, and the report names the failure, what ran, and what was left, so the author fixes one thing and pays for few runs again. The author can ask to run every round despite failures, to see every failure at once.
+    <!-- ail from: cyber-agentkit#793 -->
     <!-- ail sdd.decided-by: cyber-agentkit#793 -->
   - **UC6.36** (induced) The author chooses to run a test that is over the test budget. It is split into batches, each within the budget or a ceiling the author gives. One command runs the first batch and says how to run the next, or runs every batch when asked.
     <!-- ail sdd.from: src/skill-design/test-batches.ts -->
@@ -384,6 +385,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   When those entries were recorded at different times, the report gives the oldest.
   <!-- ail sdd.from: UC6.11 -->
 - **R224** (approved) For a skill that opts in (K19), the inputs of the root scope are the front matter except the description, the argument hint, and the declarations of short keys (instruction-model K18), the text before the first `##` section, the text that no section with an id owns, and what `metadata.ail.depends` and the edges declared in that text reach. A section with an id that nothing reaches is no input of the root scope. In `SKILL.md`, an id on the `#` title owns only the text before the first `##` section; a `##` section with no id of its own, and its subsections without one, stay root text.
+  <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#795 {P5, Q12}, Council 2026-12-22 -->
   <!-- ail sdd.from: UC6.25, UC6.34; sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#795 {P5, Q12}, Council 2026-12-22 -->
 - **R225** (approved) For a skill that opts in (K19), Markdown
   links and named references stay inputs even when no edge lists them, a named reference as the content a run resolves
@@ -392,6 +394,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   for the root scope: its front matter except the description, the text no section with an id owns, and what its own
   edges reach, in turn. A section of it with an id counts only when an edge reaches it. Edges add inputs and never
   remove a link or a named reference.
+  <!-- ail from: Council -->
   <!-- ail sdd.from: UC6.25, UC6.34 -->
 - **R226** (induced) For a skill that opts in (K19), the inputs of an instructions file's scope are that whole file, its eval folder, the shared part of `SKILL.md` (the front matter except the description, the argument hint, and the declarations of short keys (instruction-model K18), and the text before the first `##` section), the router row that links the file, what the file's own edges, file-wide and per section, reach, and what the edges declared in the shared part reach (its file-wide `metadata.ail.depends` and the edges in the text before the first `##`), and what each of those reaches in turn. A heading the scope's text names decides nothing.
   <!-- ail sdd.from: UC6.25, UC6.34, R253 -->
@@ -415,18 +418,22 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   content a run resolves for that name (R179). A `ref:` edge whose name does not resolve, or whose address the reference does
   not match to one section, is reported as an edge that did not resolve (R227), and the name still counts as an unresolved named
   reference does today.
+  <!-- ail from: Council -->
   <!-- ail sdd.from: UC6.25, UC6.34, agent-instruction-language#D8 -->
 - **R234** (approved) For a skill that opts in (K19), the test names a section as an input by its full id path, such as `SKILL.md #commands/route`. A section nested under a parent that has an id has an input name that gains the path, so the cases that read it go stale once for that change and not again. (UC6.34)
+  <!-- ail from: Council 2026-12-14 P5 -->
   <!-- ail sdd.from: UC6.34; sdd.decided-by: Council 2026-12-14 P5 -->
 - **R233** (induced) For a skill that opts in (K19), the `description` in the front matter of a reached file, a reference
   included, is no input of any scope but the trigger scope, and it is an input of that scope only where R178 already
   makes it one.
   <!-- ail sdd.from: UC6.25, UC6.34; sdd.why: “the description in the frontmatter should only affect triggering” -->
 - **R235** (approved) For a skill that opts in (K19), the test reads whether a reference loaded by name opts in from the reference's composed front matter ([reference](../../reference/README.md) K49), as `metadata.ail`; the comment form in a reference that has front matter does not make it opt in, and one with no front matter opts in with the comment form (instruction-model R33). (UC6.25, UC6.34)
+  <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 - **R236** (assumed) For a skill that opts in (K19), a reference loaded by name that opts in adds its composed front matter, except the `description`, the record keys (instruction-model K11), and the declarations of short keys (instruction-model K18), to the inputs of each scope that reads the reference, as R225 says for a linked file; the text a run reads for the name has no front matter (reference K28), so the front matter is an input beside the content of R179, not part of it. A reference that does not opt in counts as R225 says. (UC6.25, UC6.34)
   <!-- ail sdd.from: R225, R253; sdd.why: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes -->
 - **R237** (approved) For a skill that opts in (K19), a reference loaded by name whose composed front matter ([reference](../../reference/README.md) K49) holds no key counts as a reference with no front matter, so the comment form opts it in (R235); the record keys (instruction-model K11) are not part of the composed front matter, so a reference whose own files carry only record keys, such as a `notice`, is such a reference. A composed front matter that holds any other key does not let the comment opt it in (instruction-model R34). (UC6.25, UC6.34)
+  <!-- ail from: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
   <!-- ail sdd.from: R235, instruction-model#R33; sdd.decided-by: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
 - **R238** (induced) For a skill that opts in (K19), the composed front matter that R236 adds for a reference loaded by name is one input of each scope that reads it, named `reference <name> front matter`, and it covers the whole composed front matter except `description`, the record keys (instruction-model K11), and the declarations of short keys (instruction-model K18); a reference whose composed front matter holds nothing else adds no such input. (UC6.25, UC6.34)
   <!-- ail sdd.from: dependency-closure, R253; sdd.why: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20 -->
@@ -472,8 +479,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
   <!-- ail sdd.from: UC6.33 -->
 - **R253** (approved) In a file that opts in, a declaration of a short key (instruction-model K18) is no input of any scope, whether it is in front matter or in the opt-in comment, whether or not the skill opts in, and whether the file is `SKILL.md`, a file it reaches, or a reference loaded by name. This holds wherever another criterion counts that file whole or counts its front matter. Adding, changing, or removing a declaration that no dependency uses leaves every case's result current, except that a declaration added to, or removed from, an opt-in comment that ends in a stray `;` may make the cases that read the file stale once. (UC6.25, UC6.34)
+  <!-- ail from: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
 - **R254** (approved) The reference system's own line that says what a reference implements is not a declaration of a short key: it counts as any other front matter key does. (UC6.25, UC6.34)
+  <!-- ail from: cyber-agentkit#795 P12, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P12, Council 2026-12-22 -->
 - **R255** (induced) For a skill that opts in (K19), a dependency written with a short key adds the inputs that the same dependency with the target written in the key's place adds, its address included, and also names that target as the declaration writes it, with the use as the dependency writes it, as an input, whatever the target is. So pointing the short key at another target always makes the scopes that depend through the key stale, and no other scope. Renaming the key changes the file's text where the key is used, as any edit does. For a skill that does not opt in, a dependency adds no input (R178), so neither does a short key. (UC6.25, UC6.34)
   <!-- ail sdd.from: imports#{R1, R12, R7}, cyber-agentkit#795 -->
@@ -485,24 +494,33 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 **Rounds and batches (UC6.35, UC6.36)**
 
 - **R241** (approved) Every test, whatever its size, runs its cases in rounds. A round holds at most four cases, all of one scope (K11) and one category (K20); only the probe round (R243) mixes scopes and categories. A round starts only when every run of the round before it has ended. A test that fits one round runs as one.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R242** (approved) Rounds run in this order: first the cases that failed in the skill's last saved result, then the probe round (R243), then the rest. Within the first and the last part, cases run heaviest category first, grouped by scope within each weight. No case runs in two rounds.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R243** (approved) When a changed input made cases of two or more scopes stale, one probe round runs one case from each of up to four of those scopes, the heaviest first, so a fault in the shared text shows before the rounds of any one scope are paid for. It takes no case that failed last time, since those run before it, and there is no probe when only one such scope has a case left. It looks at the cases the test selected, however they were selected.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35, UC6.25; sdd.decided-by: cyber-agentkit#793 -->
 - **R244** (approved) When a round ends with a failed case, whatever its category, no later round starts and the test is reported as failed. A failed case is one in which a criterion, or a trigger, that carries no known-failure mark passed fewer runs than the threshold, or, when that is lower, than the case's runs left after taking away those the sandbox broke, the usage limit ended, or whose setup script failed. A case with no finished run is not run, not failed. A known failure stops nothing.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R245** (assumed) A run that is not run, or that the sandbox broke, does not on its own stop the rounds. The account's usage limit does (R162), and the runs of the rounds not started, in the same batch when there are batches, count among the runs left. When one round holds both a failed case and a run at the limit, the failure decides: the later rounds are not reached, and the runs left are that round's only.
   <!-- ail sdd.from: UC6.35, UC6.22 -->
 - **R246** (approved) When a failure stops the test, the report names each failed case, how many rounds ran out of how many, and the cases not reached. A case not reached has no result: it counts as neither failed nor not run, and its entry stays as it was.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R247** (approved) The cases that passed in the finished rounds are recorded as R80 says, even when a later round failed, apart from a sample (R252), so a case recorded this way does not run again until something makes it stale.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R248** (approved) The author can ask one test to run every round despite failures. Every round then runs, the test is still reported as failed when a case failed, and the test budget still applies.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R249** (approved) The estimate says how many rounds the runs it prices would take.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R250** (approved) When a command that changes the skill, such as create, update, or fix, runs a test that a failure stopped, it fixes that failure before it runs a case not reached. When it does not fix it, it runs no more of them and reports them.
+  <!-- ail from: cyber-agentkit#793 -->
   <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
 - **R251** (induced) A test over the test budget that the author chooses to run is split into batches of whole rounds, in the order of R242, each within the budget, or within a cost and a run count the author gives. A batch takes rounds until the next does not fit, whatever their categories. Rounds are cut small enough to fit a batch; a case that does not fit one gets a batch of its own. One command runs the first batch, records the cases that passed as R247 says, and says how to run the next. Asked for all, it runs each batch in turn, stops where R244 or the usage limit stops it, and saves one result holding every case that ran.
   <!-- ail sdd.from: UC6.36; sdd.decided-by: cyber-agentkit#793 -->

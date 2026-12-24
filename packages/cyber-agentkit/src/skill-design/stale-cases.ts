@@ -37,6 +37,8 @@ export type Selection = {
 	freshBySection?: string[]
 	/** The edges of an opted-in skill that did not resolve (R227), one line each; left out when none. */
 	unresolvedEdges?: string[]
+	/** The states that changed since a current case ran, one line each (D14); a passing result stays current. */
+	statesChanged?: string[]
 	/**
 	 * What changed since the expected result was written that is no input (R179), such as the built scripts: listed, and
 	 * no case is selected for it.
@@ -75,6 +77,14 @@ export function changedInputs(before: Record<string, string>, after: Record<stri
 	})
 }
 
+/** The states that differ between a recorded result and now, one line each; no states recorded means none (D14). */
+export function changedStates(before: Record<string, string> = {}, after: Record<string, string> = {}): string[] {
+	return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+		.sort()
+		.filter((key) => before[key] !== after[key])
+		.map((key) => `state of ${key}: ${before[key] ?? 'none'} → ${after[key] ?? 'none'}`)
+}
+
 /** What changed that selects no case (R179): the built scripts, the harness, and the Verification implementation. */
 export function notSelecting(before: Reported | undefined, now: Reported | undefined): string[] {
 	if (!before || !now) return []
@@ -94,6 +104,7 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 	const scopes = new Map<string, ScopeSelection>()
 	const stale: string[] = []
 	const bySection: string[] = []
+	const statesChanged = new Set<string>()
 	let current = 0
 	for (const item of evalSet.cases) {
 		const scope = inputs.scopeOf?.[item.id] ?? item.scope
@@ -116,6 +127,10 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 				// The scope hash differs, so some input did; with no list recorded, which one is unknown.
 				if (!changed.length) reasons.push('unrecorded')
 			}
+			const states = changedStates(entry.hashes.states, inputs.states?.[scope])
+			// A change of state alone leaves a passing result current; a failing one may be fixed by it (D14).
+			if (entry.status === 'pass') for (const line of states) statesChanged.add(line)
+			else changed = [...changed, ...states]
 		}
 		if (!reasons.length && !changed.length) {
 			current++
@@ -141,6 +156,7 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		current,
 		...(bySection.length ? { freshBySection: bySection } : {}),
 		...(inputs.unresolvedEdges?.length ? { unresolvedEdges: inputs.unresolvedEdges } : {}),
+		...(statesChanged.size ? { statesChanged: [...statesChanged].sort() } : {}),
 		...(reported.length ? { notSelecting: reported } : {}),
 	}
 }
@@ -166,6 +182,7 @@ export function selectionLines(selection: Selection): string[] {
 		lines.push(
 			`fresh by section: ${bySection.length} case${bySection.length === 1 ? '' : 's'} not run, since the text edited lies outside their scope's inputs (${bySection.join(', ')})`,
 		)
+	for (const line of selection.statesChanged ?? []) lines.push(`changed since it passed: ${line}; still current`)
 	for (const edge of selection.unresolvedEdges ?? []) lines.push(`unresolved edge: ${edge}`)
 	for (const item of selection.notSelecting ?? []) lines.push(`not selecting: ${item}; no case is stale for it`)
 	if (selection.explain) lines.push(explainLine(selection.explain))

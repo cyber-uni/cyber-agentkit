@@ -102,6 +102,7 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **R8** (induced) With no other file named, the rewrite is the same-file rename. (UC1.4)
   <!-- ail sdd.from: rename#R1 -->
 - **R9** (approved) A named other file that does not opt in is left as written. It does not stop the rename. (UC1.5)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R10** (induced) A `depends` edge that names the renamed file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
@@ -116,6 +117,7 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 **Adapters** (UC1)
 
 - **R13** (approved) The command `instruction rename` with no other file named writes as the same-file rename does. With other files named, it writes each rewritten named file, and writes none of them when the rename is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.4)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
 
 ## Open questions

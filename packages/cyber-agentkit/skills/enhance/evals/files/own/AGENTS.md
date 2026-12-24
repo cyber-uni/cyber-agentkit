@@ -2,6 +2,6 @@
 # Project
 
 ## Delegation
-<!-- ail id: plug:delegation -->
+<!-- ail plugin: plug:delegation -->
 
 We never delegate. Everything is done in the main session.

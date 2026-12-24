@@ -20,7 +20,8 @@ afterEach(() => {
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
-const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
+const block = (id: string, heading: string, body: string) =>
+	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 /** A file's text as a rewrite of its last section leaves it: one line break at its end (amend#R91). */
 const ending = (text: string) => `${text.trimEnd()}\n`
 
@@ -121,7 +122,7 @@ describe('enhance command', () => {
 		const f = fixture(global, head, head)
 		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
-		expect(read(f.global as string)).toContain('# G\n\n<!-- ail id: plug:g -->\n\nBe brief.')
+		expect(read(f.global as string)).toContain('# G\n\n<!-- ail plugin: plug:g -->\n\nBe brief.')
 		expect(read(f.repository)).toBe(head)
 		const again = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root] })
 		expect(again.plan.items).toMatchObject([{ key: 'plug:g', action: 'already-global' }])
@@ -216,7 +217,7 @@ describe('enhance command', () => {
 			to: { 'plug:g': 'repository' },
 		})
 		expect(picked.written).toMatchObject([{ key: 'plug:g', file: 'repository' }])
-		expect(read(f.repository)).toContain('# G\n\n<!-- ail id: plug:g -->\n\nBe brief.')
+		expect(read(f.repository)).toContain('# G\n\n<!-- ail plugin: plug:g -->\n\nBe brief.')
 		expect(read(f.global as string)).toBe('# not opted in\n')
 	})
 
@@ -311,7 +312,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(done.adopted).toEqual([{ file: 'repository', path: f.repository, optedIn: true, tagged: ['plug:s'] }])
 		expect(read(f.repository)).toBe(
-			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n\n<!-- ail id: plug:s -->\n\n${OLD}\n\n## Mine\nMy words.\n`,
+			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n\n## Mine\nMy words.\n`,
 		)
 		expect(formatInstructionFile(read(f.repository), f.repository).status).toBe('canonical')
 		expect(done.plan.repository.status).toBe('judged')
@@ -336,7 +337,7 @@ describe('enhance command', () => {
 			confirm: [{ file: 'repository', key: 'plug:s' }],
 		})
 		expect(confirmed.adopted).toMatchObject([{ tagged: ['plug:s'] }])
-		expect(read(f.repository)).toContain('## Whatever\n\n<!-- ail id: plug:s -->\n\nMine entirely.')
+		expect(read(f.repository)).toContain('## Whatever\n\n<!-- ail plugin: plug:s -->\n\nMine entirely.')
 		writeFileSync(f.repository, original)
 		const wrong = enhanceInstructionFiles({
 			file: f.repository,
@@ -369,7 +370,7 @@ describe('enhance command', () => {
 		})
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
 		expect(read(f.global as string)).toBe(
-			'<!-- ail 1.0 -->\n\n# my global\n\n# G\n\n<!-- ail id: plug:g -->\n\nBe brief.\n',
+			'<!-- ail 1.0 -->\n\n# my global\n\n# G\n\n<!-- ail plugin: plug:g -->\n\nBe brief.\n',
 		)
 		expect(read(f.repository)).toBe(head)
 	})
@@ -415,7 +416,7 @@ describe('enhance command', () => {
 		])
 		expect(code).toBe(0)
 		expect(result.adopted).toMatchObject([{ file: 'repository', optedIn: true, tagged: ['plug:s'] }])
-		expect(read(f.repository)).toContain('<!-- ail id: plug:s -->')
+		expect(read(f.repository)).toContain('<!-- ail plugin: plug:s -->')
 		const bad = await viaCommand([f.repository, '--root', f.root, '--adopt', 'elsewhere']).catch(() => undefined)
 		expect(bad?.code ?? 2).not.toBe(0)
 	})
@@ -448,7 +449,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(done.adopted).toMatchObject([{ optedIn: true, tagged: ['plug:s'] }])
 		expect(read(f.repository)).toBe(
-			`---\nname: mine\nmetadata:\n  ail: "1.0"\n---\n# Project\n\n## Whatever\n\n<!-- ail id: plug:s -->\n\n${OLD}\n`,
+			`---\nname: mine\nmetadata:\n  ail: "1.0"\n---\n# Project\n\n## Whatever\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`,
 		)
 		expect(done.plan.repository.status).toBe('judged')
 	})

@@ -15,13 +15,13 @@ const home = `<!-- ail 1.0 -->
 
 ## Setup
 
-<!-- ail id: setup -->
+<!-- c -->
 
 Text.
 
 ### Tools
 
-<!-- ail id: tools -->
+<!-- c -->
 
 Tools.
 
@@ -31,7 +31,7 @@ More.
 
 ## Other
 
-<!-- ail id: other -->
+<!-- c -->
 
 Text.
 `
@@ -62,7 +62,7 @@ describe('changes to a declaration a use through a short key names (instruction-
 		const text = home.replace('<!-- ail 1.0 -->', '<!-- ail 1.0; imports.me: home.md; depends: me#setup/tools -->')
 		expect(renameInstructionIdAcross(text, 'home.md', 'setup', 'install')).toMatchObject({
 			status: 'rewritten',
-			text: text.replace('me#setup/tools', 'me#install/tools').replace('id: setup', 'id: install'),
+			text: text.replace('me#setup/tools', 'me#install/tools').replace('## Setup', '## install'),
 		})
 	})
 
@@ -105,16 +105,18 @@ describe('changes to a declaration a use through a short key names (instruction-
 	})
 
 	it('E23: delete is refused while a use is left, and names it; trace lists each', () => {
-		const files = users('ctl#other', 'See [ctl#other].')
-		const refused = deleteInstructionIdAcross(home, 'home.md', 'other', files)
+		// only a declaration can be deleted, so `Other` declares a bold ID here
+		const labelled = home.replace('## Other', '## **S1** Other')
+		const files = users('ctl#S1', 'See [ctl#S1].')
+		const refused = deleteInstructionIdAcross(labelled, 'home.md', 'S1', files)
 		expect(refused).toMatchObject({ status: 'has-dependents' })
-		const traced = traceInstructionIdAcross(home, 'home.md', 'other', files)
+		const traced = traceInstructionIdAcross(labelled, 'home.md', 'S1', files)
 		for (const answer of [refused, traced])
 			expect('dependents' in answer && answer.dependents).toMatchObject([
-				{ file: 'docs/front.md', target: 'ctl#other', line: 5 },
-				{ file: 'docs/front.md', target: 'ctl#other', line: 10, mention: true },
-				{ file: 'comment.md', target: 'ctl#other', line: 1 },
-				{ file: 'comment.md', target: 'ctl#other', line: 5, mention: true },
+				{ file: 'docs/front.md', target: 'ctl#S1', line: 5 },
+				{ file: 'docs/front.md', target: 'ctl#S1', line: 10, mention: true },
+				{ file: 'comment.md', target: 'ctl#S1', line: 1 },
+				{ file: 'comment.md', target: 'ctl#S1', line: 5, mention: true },
 			])
 	})
 
@@ -126,7 +128,7 @@ describe('changes to a declaration a use through a short key names (instruction-
 
 describe('format on short keys (instruction-model/imports R22)', () => {
 	const formatted = (text: string) => formatInstructionFile(text, 'a.md')
-	const rest = '\n\n# T\n\n## A\n\n<!-- ail id: a -->\n'
+	const rest = '\n\n# T\n\n## A\n\n<!-- c -->\n'
 
 	it('E24: keeps each declaration and each use as written, in both forms', () => {
 		const comment =
@@ -195,11 +197,8 @@ See [the part](ctl.md#a), [the file](ctl.md), and [another](x.md).
 		expect(proposed).toMatchObject({
 			status: 'proposed',
 			proposal: {
-				sections: [
-					{ id: 't', depends: [] },
-					{ id: 'whole', depends: [] },
-					{ id: 'part', depends: ['ctl.md', 'x.md'] },
-				],
+				// a section with nothing to add is not listed
+				sections: [{ id: 'part', depends: ['ctl.md', 'x.md'] }],
 			},
 		})
 		expect('text' in proposed && proposed.text.match(/imports/g)).toHaveLength(1)
@@ -220,7 +219,7 @@ describe('the syntax tree on short keys (instruction-model/imports R18, R19)', (
 
 	it('E26: gives an address on a key for a URL beside the URL, in either place and in a group (R7)', () => {
 		const url = 'https://example.com/spec#Key_Terms'
-		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#a_b"\n---\n\n# T\n\n<!-- ail id: t; depends: web#{c_d, R1..R2}, web -->\n`
+		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#a_b"\n---\n\n# T\n\n<!-- ail depends: web#{c_d, R1..R2}, web -->\n`
 		const tree = parseInstructionTree(text, 'a.md')
 		const nodes = [tree?.root, ...(tree?.root.children ?? [])]
 		const written = [
@@ -244,7 +243,7 @@ describe('the syntax tree on short keys (instruction-model/imports R18, R19)', (
 	})
 
 	it('E26: gives a target written with a short key what the key stands for, and each declaration its place', () => {
-		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail id: t; depends: ctl#{b, c}, x.md -->\n`
+		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail depends: ctl#{b, c}, x.md -->\n`
 		const tree = parseInstructionTree(text, 'a.md')
 		const front = tree?.root.ail?.frontMatter
 		const [one] = front?.declarations ?? []

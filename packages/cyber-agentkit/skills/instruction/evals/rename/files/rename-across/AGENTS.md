@@ -2,6 +2,5 @@
 # Guide
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the tool.

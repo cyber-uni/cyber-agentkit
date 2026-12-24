@@ -50,7 +50,7 @@ const unread = (layout: InstructionLayout) =>
 
 /**
  * Applies the owner's approval of the opt-in to an `AGENTS.md`'s text (instruction-enhance#R64 to R72): adds the opt-in
- * marker when the file lacks it, and an id comment below the heading of each section recognised by its text, and of each
+ * marker when the file lacks it, and a claim comment below the heading of each section recognised by its text, and of each
  * heading-only match whose key `confirm` names (R67, R72). A section not recognised is left untouched (R66). Pure: it
  * returns the new text and writes nothing. A leading BOM and CRLF line endings are kept. A file that opts in and holds
  * nothing to tag comes back unchanged, written as it was.
@@ -90,10 +90,13 @@ export function adoptSections(input: {
 	const { source } = sourceOf(input.text)
 	const lines = source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
-		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
-		// the canonical form of instruction-format R5, the id first in the run of comments under the heading, so an
+		// the canonical form of instruction-format R5, the claim first in the run of comments under the heading, so an
 		// annotation already there is still read (R88)
-		insertHeadingComment(lines, afterHeading(lines, one.line - 1 + recognition.shift), `<!-- ail id: ${bare} -->`)
+		insertHeadingComment(
+			lines,
+			afterHeading(lines, one.line - 1 + recognition.shift),
+			`<!-- ail plugin: ${one.key} -->`,
+		)
 	}
 	const next = lines.join('\n')
 	const read = readInstructionLayout(next, input.path)

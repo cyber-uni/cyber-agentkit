@@ -34,14 +34,14 @@ const file = (depends: string) => `<!-- ail 1.0 -->
 # T
 
 ## Rules
-<!-- ail id: rules -->
+<!-- c -->
 
 - **R1** one
 - **R2** two
 - **R3** three
 
 ## User
-<!-- ail id: user; depends: ${depends} -->
+<!-- ail depends: ${depends} -->
 `
 const edges = (text: string) => (parseInstructionFile(text, 'a.md') as InstructionModel).edges
 

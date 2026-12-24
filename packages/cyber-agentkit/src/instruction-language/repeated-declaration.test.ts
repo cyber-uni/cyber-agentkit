@@ -10,8 +10,7 @@ import { renameInstructionId, renameInstructionIdAcross } from './rename-instruc
 import { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
 import { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
 
-const home =
-	'<!-- ail 1.0 -->\n\n# H\n\n## A\n\n<!-- ail id: a -->\n\n### More\n\nx\n\n## B\n\n<!-- ail id: b -->\n\nx\n'
+const home = '<!-- ail 1.0 -->\n\n# H\n\n## A\n\n<!-- c -->\n\n### More\n\nx\n\n## B\n\n<!-- c -->\n\nx\n'
 const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: home.md\n  ail.imports.k: home.md\n'
 const other = { path: 'o.md', text: `${twice}  ail.depends: "k#a"\n---\n\n# O\n` }
 /** `home`, with front matter that writes a declaration twice. */

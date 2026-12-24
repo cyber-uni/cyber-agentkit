@@ -70,7 +70,7 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 			optedInSkill({
 				'references/write.md': '<!-- ail 1.0; depends: dup.md#inner -->\n# Write\n\n1. Read the pull requests.\n',
 				'references/dup.md':
-					'<!-- ail 1.0 -->\n# Dup\n\n## P\n<!-- ail id: p -->\n\n### Inner\n<!-- ail id: inner -->\n\nOne.\n\n## Q\n<!-- ail id: q -->\n\n### Inner\n<!-- ail id: inner -->\n\nTwo.\n',
+					'<!-- ail 1.0 -->\n# Dup\n\n## P\n<!-- ail depends: #p -->\n\n### Inner\n<!-- ail depends: #p/inner -->\n\nOne.\n\n## Q\n<!-- ail depends: #q -->\n\n### Inner\n<!-- ail depends: #q/inner -->\n\nTwo.\n',
 			}),
 		)
 		const evalSet = readEvalSet(skill.folder, evalCriteria) as NonNullable<ReturnType<typeof readEvalSet>>
@@ -80,7 +80,7 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 		expect(lines).toHaveLength(1)
 		expect(lines[0]).toContain('dup.md#inner')
 		expect(lines[0]).toContain('more than one section')
-		expect(lines[0]).toContain('`p/inner`, `q/inner`')
+		expect(lines[0]).toContain('`dup/p/inner`, `dup/q/inner`')
 	})
 
 	it('E2: marks a case fresh by section for an edit to text of a reached reference that no scope reads (R229, R225, R232)', () => {

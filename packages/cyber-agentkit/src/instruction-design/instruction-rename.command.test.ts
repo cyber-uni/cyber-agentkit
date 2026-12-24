@@ -22,16 +22,14 @@ const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 const optedIn = `<!-- ail 1.0 -->
 # Example
 
-## Notes
-<!-- ail id: notes -->
+## **N1** Notes
 
 notes stays in prose.
 
 ## Other
-<!-- ail depends: #notes -->
+<!-- ail depends: #N1 -->
 
-## Setup
-<!-- ail id: setup -->
+## **S1** Setup
 `
 
 const write = (name: string, text: string) => {
@@ -56,36 +54,36 @@ async function run(args: string[], options: InstructionCommandOptions = {}): Pro
 describe('instruction rename', () => {
 	it('rewrites the declaration and the depends edges that name it', async () => {
 		const file = write('AGENTS.md', optedIn)
-		expect(await run(['rename', file, 'notes', 'impl-notes'])).toBe(0)
-		expect(printed()).toMatch(/renamed notes to impl-notes/)
+		expect(await run(['rename', file, 'N1', 'N2'])).toBe(0)
+		expect(printed()).toMatch(/renamed N1 to N2/)
 		const next = read(file)
-		expect(next).toContain('<!-- ail id: impl-notes -->')
-		expect(next).toContain('<!-- ail depends: #impl-notes -->')
+		expect(next).toContain('## **N2** Notes')
+		expect(next).toContain('<!-- ail depends: #N2 -->')
 		expect(next).toContain('notes stays in prose.')
-		expect(next).not.toContain('<!-- ail id: notes -->')
+		expect(next).not.toContain('**N1**')
 	})
 
 	it('fails when the file does not opt in and writes nothing', async () => {
 		const file = write('AGENTS.md', '# Plain\n')
-		expect(await run(['rename', file, 'notes', 'impl-notes'])).toBe(1)
+		expect(await run(['rename', file, 'N1', 'N2'])).toBe(1)
 		expect(errors()).toMatch(/not-opted-in/)
 		expect(read(file)).toBe('# Plain\n')
 	})
 
 	it('fails when the address names nothing and writes nothing', async () => {
 		const file = write('AGENTS.md', optedIn)
-		expect(await run(['rename', file, 'missing', 'other'])).toBe(1)
+		expect(await run(['rename', file, 'missing', 'N3'])).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
 		expect(read(file)).toBe(optedIn)
 	})
 
 	it('fails when the new id is invalid or already declared and writes nothing', async () => {
 		const file = write('AGENTS.md', optedIn)
-		expect(await run(['rename', file, 'notes', 'Not An Id'])).toBe(1)
+		expect(await run(['rename', file, 'N1', 'Not An Id'])).toBe(1)
 		expect(errors()).toMatch(/invalid-id/)
 		expect(read(file)).toBe(optedIn)
 		stderr.mockClear()
-		expect(await run(['rename', file, 'notes', 'setup'])).toBe(1)
+		expect(await run(['rename', file, 'N1', 'S1'])).toBe(1)
 		expect(errors()).toMatch(/duplicate-id/)
 		expect(read(file)).toBe(optedIn)
 	})
@@ -95,7 +93,7 @@ describe('instruction rename', () => {
 		const writeFile = () => {
 			throw new Error('EACCES: permission denied')
 		}
-		expect(await run(['rename', file, 'notes', 'impl-notes'], { writeFile })).toBe(1)
+		expect(await run(['rename', file, 'N1', 'N2'], { writeFile })).toBe(1)
 		expect(errors()).toMatch(/file-unwritable/)
 		expect(read(file)).toBe(optedIn)
 	})
@@ -104,21 +102,21 @@ describe('instruction rename', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n\nnotes stays in prose.\n',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n\nnotes stays in prose.\n',
 		)
-		expect(await run(['rename', file, 'notes', 'impl-notes', '--also', also])).toBe(0)
-		expect(printed()).toMatch(/renamed notes to impl-notes/)
-		expect(read(file)).toContain('<!-- ail id: impl-notes -->')
-		expect(read(also)).toContain('depends: AGENTS.md#impl-notes')
+		expect(await run(['rename', file, 'N1', 'N2', '--also', also])).toBe(0)
+		expect(printed()).toMatch(/renamed N1 to N2/)
+		expect(read(file)).toContain('## **N2** Notes')
+		expect(read(also)).toContain('depends: AGENTS.md#N2')
 		expect(read(also)).toContain('notes stays in prose.')
 	})
 
 	it('writes none of the named files when the rename is refused', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
-		expect(await run(['rename', file, 'notes', 'setup', '--also', also])).toBe(1)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
+		expect(await run(['rename', file, 'N1', 'S1', '--also', also])).toBe(1)
 		expect(errors()).toMatch(/duplicate-id/)
 		expect(read(file)).toBe(optedIn)
-		expect(read(also)).toContain('depends: AGENTS.md#notes')
+		expect(read(also)).toContain('depends: AGENTS.md#N1')
 	})
 })

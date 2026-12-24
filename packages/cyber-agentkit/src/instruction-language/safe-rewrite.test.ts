@@ -7,8 +7,9 @@ import { renameInstructionId } from './rename-instruction-id.js'
 import { splitInstructionSection } from './split-instruction-section.js'
 
 const file = (...body: string[]) => `<!-- ail 1.0 -->\n# T\n\n${body.join('\n\n')}\n`
-const section = (level: number, heading: string, id?: string) =>
-	`${'#'.repeat(level)} ${heading}${id === undefined ? '' : `\n<!-- ail id: ${id} -->`}`
+/** A heading, and the comment under it. A heading's anchor is its id, so most need none. */
+const section = (level: number, heading: string, keys?: string) =>
+	`${'#'.repeat(level)} ${heading}${keys === undefined ? '' : `\n<!-- ail ${keys} -->`}`
 
 /** The rewritten text, once the check finds nothing wrong with it; else what the change answered. */
 function sound(rewrite: { status: string; text?: string } | undefined, path = 'a.md') {
@@ -20,9 +21,9 @@ function sound(rewrite: { status: string; text?: string } | undefined, path = 'a
 describe('an id with a namespace', () => {
 	const agents = 'AGENTS.md'
 	const text = file(
-		section(2, 'P', 'plug:foo'),
-		section(2, 'Q', 'q'),
-		section(3, 'D', 'foo'),
+		section(2, 'P', 'plugin: plug:foo'),
+		section(2, 'q'),
+		section(3, 'foo'),
 		'See [#plug:foo] [#q/foo].',
 	)
 
@@ -32,43 +33,44 @@ describe('an id with a namespace', () => {
 		)
 		const unused = text.replace('[#plug:foo] ', '')
 		expect(sound(deleteInstructionId(unused, agents, 'plug:foo'), agents)).toBe(
-			unused.replace('<!-- ail id: plug:foo -->', ''),
+			unused.replace('<!-- ail plugin: plug:foo -->', ''),
 		)
 	})
 
-	it('stays at the top of the file', () => {
-		expect(moveInstructionSection(text, agents, 'plug:foo', 'q')).toEqual({ status: 'invalid-id' })
-		expect(sound(moveInstructionSection(text, agents, 'plug:foo'), agents)).toContain('See [#plug:foo]')
+	it('keeps its claim, and so its address, wherever it goes', () => {
+		for (const destination of ['q', undefined])
+			expect(sound(moveInstructionSection(text, agents, 'plug:foo', destination), agents)).toContain('See [#plug:foo]')
 	})
 })
 
 describe('a delete', () => {
 	it('is refused while an address goes through the id', () => {
-		const text = file(section(2, 'A', 'a'), section(3, 'B', 'b'), 'See [#a/b].')
-		expect(deleteInstructionId(text, 'a.md', 'a')).toMatchObject({ dependents: [{ target: '#a/b' }] })
-		expect(sound(deleteInstructionId(text.replace('#a/b', '#b'), 'a.md', 'a'))).toContain('See [#b]')
-		const other = { path: 'o.md', text: file('[a.md#a/b]') }
-		expect(deleteInstructionIdAcross(text.replace('#a/b', '#b'), 'a.md', 'a', [other])).toMatchObject({
-			dependents: [{ target: 'a.md#a/b', file: 'o.md' }],
+		const text = file(section(2, '**A1** A'), section(3, '**B1** B'), 'See [#A1/B1].')
+		expect(deleteInstructionId(text, 'a.md', 'A1')).toMatchObject({ dependents: [{ target: '#A1/B1' }] })
+		expect(sound(deleteInstructionId(text.replace('#A1/B1', '#B1'), 'a.md', 'A1'))).toContain('See [#B1]')
+		const other = { path: 'o.md', text: file('[a.md#A1/B1]') }
+		expect(deleteInstructionIdAcross(text.replace('#A1/B1', '#B1'), 'a.md', 'A1', [other])).toMatchObject({
+			dependents: [{ target: 'a.md#A1/B1', file: 'o.md' }],
 		})
 	})
 
-	it('is refused when a section under it would repeat an id', () => {
-		const text = file(section(2, 'X', 'x'), section(2, 'B', 'b'), section(3, 'X', 'x'))
-		expect(deleteInstructionId(text, 'a.md', 'b')).toEqual({ status: 'duplicate-id' })
+	it('leaves a section under it where it is, so it repeats no id', () => {
+		const text = file(section(2, '**X1** X'), section(2, '**B1** B'), section(3, '**X1** X'))
+		expect(sound(deleteInstructionId(text, 'a.md', 'B1'))).toBe(text.replace('**B1** ', ''))
 	})
 })
 
 describe('a move', () => {
 	it('is refused when a use would name another declaration', () => {
-		const text = file(
-			section(2, 'P', 'plug:foo'),
-			section(3, 'Bar', 'bar'),
-			section(2, 'F', 'foo'),
-			section(2, 'Z', 'z'),
-			section(3, 'Bar', 'bar'),
+		// with no title, `foo/bar` is the whole id path of what moves under `Foo`
+		const text = `<!-- ail 1.0 -->\n\n${[
+			section(2, 'P', 'plugin: plug:foo'),
+			section(3, 'Bar'),
+			section(2, 'Foo'),
+			section(2, 'Z'),
+			section(3, 'Bar'),
 			'See [#foo/bar].',
-		)
+		].join('\n\n')}\n`
 		expect(moveInstructionSection(text, 'AGENTS.md', 'z/bar', 'foo')).toEqual({
 			status: 'broken-edge',
 			path: 'AGENTS.md',
@@ -80,40 +82,40 @@ describe('a move', () => {
 		const text = file(
 			...['b/a', 'c/a', 't/s'].flatMap((path) => {
 				const [outer, inner] = path.split('/') as [string, string]
-				return [section(2, outer, outer), section(3, inner, inner), section(4, 'X', 'x')]
+				return [section(2, outer), section(3, inner), section(4, 'x')]
 			}),
-			section(2, 'R', 'r'),
-			section(3, 'S', 's'),
+			section(2, 'r'),
+			section(3, 's'),
 			'[#a/x] [#s/x]',
 		)
 		expect(moveInstructionSection(text, 'a.md', 'c/a/x', 'r/s')).toMatchObject({ status: 'ambiguous' })
 	})
 
 	it('is refused when the destination has an entry with the id', () => {
-		const text = file(section(2, 'B', 'b'), 'Text\n<!-- ail id: x -->', section(2, 'C', 'c'), section(3, 'X', 'x'))
-		expect(moveInstructionSection(text, 'a.md', 'c/x', 'b')).toEqual({ status: 'duplicate-id' })
+		const text = file(section(2, 'B'), '**X1** Text', section(2, 'C'), section(3, '**X1** X'))
+		expect(moveInstructionSection(text, 'a.md', 'c/X1', 'b')).toEqual({ status: 'duplicate-id' })
 	})
 
 	it('shifts underlined headings, and no line of a code block', () => {
 		const fence = '````\n```\n# x\n````'
 		const text = file(
-			'A\n=\n<!-- ail id: a -->',
-			'Child\n-----\n<!-- ail id: child -->',
+			'A\n=\n<!-- ail from: a -->',
+			'Child\n-----\n<!-- ail from: child -->',
 			fence,
-			section(2, 'C', 'c'),
-			section(1, 'B', 'b'),
+			section(2, 'C'),
+			section(1, 'B'),
 			'[#a/child] [#a/c]',
 		)
 		const moved = sound(moveInstructionSection(text, 'a.md', 'a', 'b'))
-		expect(moved).toContain('\nA\n-\n<!-- ail id: a -->')
-		expect(moved).toContain('\n### Child\n<!-- ail id: child -->')
+		expect(moved).toContain('\nA\n-\n<!-- ail from: a -->')
+		expect(moved).toContain('\n### Child\n<!-- ail from: child -->')
 		expect(moved).toContain(fence)
 		expect(moved).toContain('[#b/a/child] [#b/a/c]')
 	})
 
 	it('leaves a managed region at the end of the file alone', () => {
 		const region = '<!-- tool:begin -->\ntext\n<!-- tool:end -->\n'
-		const text = `${file(section(2, 'X', 'x'), 'x text', section(2, 'B', 'b'), 'b text')}\n${region}`
+		const text = `${file(section(2, 'x'), 'x text', section(2, 'b'), 'b text')}\n${region}`
 		for (const moved of [
 			moveInstructionSection(text, 'AGENTS.md', 'x'),
 			moveInstructionSection(text, 'AGENTS.md', 'b'),
@@ -125,47 +127,43 @@ describe('a move', () => {
 })
 
 describe('a split', () => {
-	it('gives an underlined heading its id after the underline', () => {
-		const text = file('S\n=\n<!-- ail id: s -->', 'Conf\n----', 'text')
-		const split = sound(splitInstructionSection(text, 'a.md', 's', { at: 'Conf', nextId: 'conf', edges: {} }))
-		expect(split).toContain('\nConf\n====\n<!-- ail id: conf -->\n')
+	it('names an underlined heading by its text, or by a bold ID put in front of it', () => {
+		const text = file('S\n=', 'Conf\n----', 'text')
+		const split = (nextId: string) =>
+			sound(splitInstructionSection(text, 'a.md', 's', { at: 'Conf', nextId, edges: {} }))
+		expect(split('conf')).toContain('\nConf\n====\n')
+		expect(split('C1')).toContain('\n**C1** Conf\n====\n')
 	})
 
 	it('lists each use with no part, and takes one by its section or by its line', () => {
-		const text = file(section(2, 'S', 's'), section(3, 'K'), section(2, 'Z', 'z'), '- **R1** see [#s]', '[#s]')
+		const text = file(section(2, 's'), section(3, 'k'), section(2, 'z'), '- **R1** see [#s]', '[#s]')
 		const split = (edges: Record<string, string>) =>
-			splitInstructionSection(text, 'a.md', 's', { at: 'K', nextId: 'k', edges })
-		expect(split({ 'line:14': 'k' })).toEqual({
+			splitInstructionSection(text, 'a.md', 's', { at: 'k', nextId: 'k', edges })
+		expect(split({ 'line:12': 'k' })).toEqual({
 			status: 'missing-edge',
-			uses: [{ target: '#s', line: 12, mention: true, section: 3, entry: 0 }],
+			uses: [{ target: '#s', line: 10, mention: true, section: 3, entry: 0 }],
 		})
 		expect(sound(split({ z: 'k' }))).toContain('see [#k]\n\n[#k]')
-		expect(sound(split({ z: 'k', 'line:14': 's' }))).toContain('see [#k]\n\n[#s]')
+		expect(sound(split({ z: 'k', 'line:12': 's' }))).toContain('see [#k]\n\n[#s]')
 	})
 
 	it('follows what the raised headings after the new part hold', () => {
-		const text = file(section(2, 'S', 's'), section(3, 'K'), section(3, 'N'), '- **R3** three', 'See [#s/R3].')
-		expect(sound(splitInstructionSection(text, 'a.md', 's', { at: 'K', nextId: 'k', edges: {} }))).toContain(
-			'See [#R3].',
+		const text = file(section(2, 's'), section(3, 'k'), section(3, 'n'), '- **R3** three', 'See [#s/n/R3].')
+		expect(sound(splitInstructionSection(text, 'a.md', 's', { at: 'k', nextId: 'k', edges: {} }))).toContain(
+			'See [#n/R3].',
 		)
 	})
 
 	it('is refused at a heading a later one of the section is above', () => {
-		const text = file(section(3, 'S', 's'), section(4, 'M', 'm'), section(5, 'K'), section(4, 'N', 'n'), '[#s/n]')
-		expect(splitInstructionSection(text, 'a.md', 's', { at: 'K', nextId: 'k', edges: {} })).toEqual({
+		const text = file(section(3, 's'), section(4, 'm'), section(5, 'k'), section(4, 'n'), '[#s/n]')
+		expect(splitInstructionSection(text, 'a.md', 's', { at: 'k', nextId: 'k', edges: {} })).toEqual({
 			status: 'invalid-split-point',
 		})
 	})
 })
 
 it('renames to an id another parent already uses', () => {
-	const text = file(
-		section(2, 'A', 'a'),
-		section(3, 'L', 'links'),
-		section(2, 'B', 'b'),
-		section(3, 'R', 'refs'),
-		'[#a/links]',
-	)
+	const text = file(section(2, 'a'), section(3, 'links'), section(2, 'b'), section(3, 'refs'), '[#a/links]')
 	expect(sound(renameInstructionId(text, 'a.md', 'a/links', 'refs'))).toContain('[#a/refs]')
 	expect(renameInstructionId(text.replace('#a/links', '#links'), 'a.md', 'a/links', 'refs')).toMatchObject({
 		status: 'ambiguous',
@@ -173,11 +171,9 @@ it('renames to an id another parent already uses', () => {
 })
 
 it('keeps the ending of each line of a file that mixes them', () => {
-	const text = file(section(2, 'A', 'a'), 'See [#a].')
-		.replace(/\n/g, '\r\n')
-		.replace('# T\r\n', '# T\n')
+	const text = file(section(2, 'a'), 'See [#a].').replace(/\n/g, '\r\n').replace('# T\r\n', '# T\n')
 	expect(renameInstructionId(text, 'a.md', 'a', 'b')).toEqual({
 		status: 'rewritten',
-		text: text.replace('id: a', 'id: b').replace('[#a]', '[#b]'),
+		text: text.replace('## a', '## b').replace('[#a]', '[#b]'),
 	})
 })

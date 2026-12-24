@@ -29,7 +29,7 @@ metadata:
 Route the request to one command.
 
 ## Commands
-<!-- ail id: commands -->
+<!-- section -->
 
 The commands this skill runs.
 
@@ -38,30 +38,36 @@ The commands this skill runs.
 | \`route\` | [route.md](references/route.md) |
 
 ### Route
-<!-- ail id: route; depends: #style, ref:demo.guide#tone -->
+<!-- ail depends: #style, ref:demo.guide#tone -->
 
 Route by the command name.
 
 ## Style
-<!-- ail id: style; depends: references/notes.md, references/gone.md -->
+<!-- ail depends: references/notes.md, references/gone.md -->
 
 Keep it short.
 
 ## Unused
-<!-- ail id: unused -->
+<!-- section -->
 
 Nothing reaches this.
 
 ## Done when
 
 - **C1.** The request reaches one command.
+
+Names the units.
+<!-- ail depends: #commands, #commands/route, #style, #unused -->
 `,
 	'references/route.md': `${head}# Route
 
 ## Steps
-<!-- ail id: steps; depends: ../SKILL.md#style -->
+<!-- ail depends: ../SKILL.md#style -->
 
 Pick the command.
+
+Names the units.
+<!-- ail depends: #steps -->
 `,
 	'references/notes.md': '# Notes\n\nA file that does not opt in.\n',
 	'references/demo.guide.default.md': `${head}# Demo guide
@@ -69,14 +75,17 @@ Pick the command.
 Root text of the guide.
 
 ## Tone
-<!-- ail id: tone -->
+<!-- section -->
 
 Plain tone.
 
 ## Other
-<!-- ail id: other -->
+<!-- section -->
 
 Other text.
+
+Names the units.
+<!-- ail depends: #tone, #other -->
 `,
 	'evals/evals.yaml': `trigger:
   - { id: fire-route, prompt: route a demo request, expect: fire }
@@ -95,12 +104,12 @@ rubrics:
 	'evals/files/overview/AGENTS.md': `${head}# Fixture agents
 
 ## Rules
-<!-- ail id: rules -->
+<!-- section -->
 
 Follow the rules.
-`,
+\nNames the units.\n<!-- ail depends: #rules -->\n`,
 	'evals/setup.sh': '#!/bin/sh\necho ready\n',
-	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- ail id: reply -->\n\nThe reply.\n`,
+	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- section -->\n\nThe reply.\n\nNames the units.\n<!-- ail depends: #reply -->\n`,
 	'evals/route/evals.yaml': `outcome:
   - { id: route-one, prompt: route the request, criteria: [C1] }
   - { id: route-two, prompt: route the request again }
@@ -127,12 +136,12 @@ metadata:
 ---
 
 # Titled demo
-<!-- ail id: top -->
+<!-- section -->
 
 Route the request to one command. See [the guide](references/guide.md).
 
 ## Commands
-<!-- ail id: commands -->
+<!-- section -->
 
 The commands this skill runs.
 
@@ -141,7 +150,7 @@ The commands this skill runs.
 | \`route\` | [route.md](references/route.md) |
 
 ### Route
-<!-- ail id: route -->
+<!-- section -->
 
 Route by the command name.
 
@@ -150,15 +159,18 @@ Route by the command name.
 Loose text with no id. Keep [the rules](references/rules.md).
 
 ### Nested
-<!-- ail id: nested -->
+<!-- section -->
 
 Nested under a section with no id.
 
 ## Done when
-<!-- ail id: done -->
+<!-- section -->
 
 - **C1.** The request reaches one command.
 - **C2.** The answer is short.
+
+Names the units.
+<!-- ail depends: #titled-demo, #commands, #route, #nested, #done-when -->
 `,
 	'references/guide.md': `---
 description: The guide of the titled demo.
@@ -167,7 +179,7 @@ metadata:
 ---
 
 # Guide
-<!-- ail id: gtop -->
+<!-- section -->
 
 Guide title text.
 
@@ -176,31 +188,40 @@ Guide title text.
 Loose guide text.
 
 ### Deep
-<!-- ail id: deep -->
+<!-- section -->
 
 Deep text under a section with no id.
 
 ## Tone
-<!-- ail id: tone -->
+<!-- section -->
 
 Plain tone.
+
+Names the units.
+<!-- ail depends: #guide, #deep, #tone -->
 `,
 	'references/rules.md': `${head}# Rules
-<!-- ail id: rules -->
+<!-- section -->
 
 Rule text.
 
 # Manner
-<!-- ail id: manner -->
+<!-- section -->
 
 Manner text.
+
+Names the units.
+<!-- ail depends: #rules, #manner -->
 `,
 	'references/route.md': `${head}# Route
 
 ## Steps
-<!-- ail id: steps -->
+<!-- section -->
 
 Pick the command.
+
+Names the units.
+<!-- ail depends: #steps -->
 `,
 	'evals/evals.yaml': `trigger:
   - { id: fire-route, prompt: route a titled demo request, expect: fire }
@@ -246,24 +267,30 @@ Load \`demo.guide\` with the \`reference\` skill. Load \`demo.flat\` with the \`
 Root text of the guide.
 
 ## Tone
-<!-- ail id: tone -->
+<!-- section -->
 
 Plain tone.
 
 ## Other
-<!-- ail id: other -->
+<!-- section -->
 
 Other text.
+
+Names the units.
+<!-- ail depends: #tone, #other -->
 `,
 		'references/demo.flat.default.md': `${head}# Flat guide
-<!-- ail id: flat -->
+<!-- section -->
 
 A reference with one section, on its title.
 
 ### Detail
-<!-- ail id: detail -->
+<!-- section -->
 
 Detail text.
+
+Names the units.
+<!-- ail depends: #flat-guide, #detail -->
 `,
 		'references/demo.front.default.md': `---
 description: A guide with front matter.
@@ -277,12 +304,15 @@ metadata:
 Front root text.
 
 ## Front part
-<!-- ail id: fpart -->
+<!-- section -->
 
 Front part text.
+
+Names the units.
+<!-- ail depends: #front-part -->
 `,
 		'references/demo.links.default.md': '# Links\n\nA reference that does not opt in. See [extra](extra.md).\n',
-		'references/extra.md': `${head}# Extra\n\nExtra root text.\n\n## Part\n<!-- ail id: part -->\n\nPart text.\n`,
+		'references/extra.md': `${head}# Extra\n\nExtra root text.\n\n## Part\n<!-- section -->\n\nPart text.\n\nNames the units.\n<!-- ail depends: #part -->\n`,
 		'evals/evals.yaml': `trigger:
   - { id: fire-route, prompt: route a reference demo request, expect: fire }
 outcome:
@@ -316,15 +346,18 @@ Route the request to one command.
 | \`route\` | [route.md](references/route.md) |
 
 ## Commands
-<!-- ail id: commands -->
+<!-- section -->
 
 The commands this skill runs.
 
 ## Done when
-<!-- ail id: done -->
+<!-- section -->
 
 - **C1.** The request reaches one command.
 - **C2.** It is short.
+
+Names the units.
+<!-- ail depends: #commands, #done-when -->
 `,
 	'evals/evals.yaml': `trigger:
   - { id: fire-route, prompt: route a definition demo request, expect: fire }
@@ -344,19 +377,19 @@ rubrics:
   C2:
     - contains: "short"
 `,
-	'evals/files/overview/AGENTS.md': `${head}# Fixture\n\n## Rules\n<!-- ail id: rules -->\n\nRules.\n`,
+	'evals/files/overview/AGENTS.md': `${head}# Fixture\n\n## Rules\n<!-- section -->\n\nRules.\n\nNames the units.\n<!-- ail depends: #rules -->\n`,
 	'evals/route/evals.yaml': `outcome:
   - { id: route-one, prompt: route the request, criteria: [C1], files: files/shared }
   - { id: route-two, prompt: route the request again, files: files/shared/sub }
 `,
-	'evals/route/files/shared/sub/deep.md': `${head}# Deep\n\n## B\n<!-- ail id: b -->\n\nB.\n`,
-	'evals/route/files/shared/top.md': `${head}# Top\n\n## A\n<!-- ail id: a -->\n\nA.\n`,
-	'evals/route/notes.md': `${head}# Notes of the eval folder\n\n## N\n<!-- ail id: n -->\n\nN.\n`,
+	'evals/route/files/shared/sub/deep.md': `${head}# Deep\n\n## B\n<!-- section -->\n\nB.\n\nNames the units.\n<!-- ail depends: #b -->\n`,
+	'evals/route/files/shared/top.md': `${head}# Top\n\n## A\n<!-- section -->\n\nA.\n\nNames the units.\n<!-- ail depends: #a -->\n`,
+	'evals/route/notes.md': `${head}# Notes of the eval folder\n\n## N\n<!-- section -->\n\nN.\n\nNames the units.\n<!-- ail depends: #n -->\n`,
 	'evals/setup.sh': '#!/bin/sh\necho hi\n',
-	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- ail id: reply -->\n\nReply text.\n`,
-	'evals/stubs/tree-reply.md': `${head}# Tree reply\n\n## Body\n<!-- ail id: body -->\n\nBody.\n`,
-	'evals/stubs/tree/AGENTS.md': `${head}# Written by the stub\n\n## Rules\n<!-- ail id: rules -->\n\nRules.\n`,
-	'references/route.md': `${head}# Route\n\n## Steps\n<!-- ail id: steps -->\n\nPick the command.\n`,
+	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- section -->\n\nReply text.\n\nNames the units.\n<!-- ail depends: #reply -->\n`,
+	'evals/stubs/tree-reply.md': `${head}# Tree reply\n\n## Body\n<!-- section -->\n\nBody.\n\nNames the units.\n<!-- ail depends: #body -->\n`,
+	'evals/stubs/tree/AGENTS.md': `${head}# Written by the stub\n\n## Rules\n<!-- section -->\n\nRules.\n\nNames the units.\n<!-- ail depends: #rules -->\n`,
+	'references/route.md': `${head}# Route\n\n## Steps\n<!-- section -->\n\nPick the command.\n\nNames the units.\n<!-- ail depends: #steps -->\n`,
 }
 
 /** Where the inner skill sits in `nestedSkillFiles`: inside the files folder of the outer skill's case `explain-case`. */
@@ -401,14 +434,14 @@ metadata:
 Route the request.
 
 ## Steps
-<!-- ail id: steps -->
+<!-- section -->
 
 Pick one.
 
 ## Done when
 
 - **C1.** It routes.
-`,
+\nNames the units.\n<!-- ail depends: #steps -->\n`,
 	[`${innerSkillPath}/evals/evals.yaml`]: `outcome:
   - { id: inner-case, prompt: route it, criteria: [C1] }
 rubrics:

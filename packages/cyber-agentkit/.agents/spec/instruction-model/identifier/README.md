@@ -38,8 +38,10 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 - **N3** (induced) Changing how a file opts in.
   <!-- ail sdd.from: instruction-model#R33 -->
 - **N4** (approved) Hyphenated annotation ids such as `impl-notes`. Those stay `name` in the Grammar, not Identifiers.
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
 - **N5** (approved) Changing id uniqueness. Entry ids stay scoped by address prefix, as [instruction-model](../README.md) R56 says.
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#753 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#753 -->
 
 ## Actors

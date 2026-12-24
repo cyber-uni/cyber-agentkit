@@ -23,7 +23,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a; depends: #a -->\nBody.\n'
+const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail depends: #a -->\nBody.\n'
 const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
 const write = (name: string, text: string) => {
 	const path = join(root, name)
@@ -56,10 +56,7 @@ describe('instruction format', () => {
 	})
 
 	it('E11: with --check, names the first line format would change, the end of the file included', async () => {
-		const file = write(
-			'AGENTS.md',
-			canonical.replace('<!-- ail id: a; depends: #a -->', '<!--ail id: a; depends: #a-->'),
-		)
+		const file = write('AGENTS.md', canonical.replace('<!-- ail depends: #a -->', '<!--ail depends: #a-->'))
 		const unended = write('END.md', canonical.slice(0, -1))
 		expect(await run(['format', '--check', file, unended], {}, 'json')).toBe(1)
 		const { files } = JSON.parse(printed())
@@ -201,13 +198,13 @@ describe('instruction format', () => {
 	})
 
 	it('E5: a refused file is left unchanged, its problems reported as instruction check reports them, and the run fails', async () => {
-		const text = '<!-- ail 1.0 -->\n# T\n## A\n<!--ail id: a-->\n## B\n<!-- ail id: a -->\n'
+		const text = '<!-- ail 1.0 -->\n# T\n## **A1** A\n## **A1** B\n'
 		const file = write('dup.md', text)
 		expect(await run(['format', file])).toBe(1)
 		expect(read(file)).toBe(text)
-		expect(printed()).toContain(`${file}: refused\n${file}:6: error duplicate-id: `)
+		expect(printed()).toContain(`${file}: refused\n${file}:4: error duplicate-id: `)
 		// an edge to another file is resolved relative to the file, as the check resolves it
-		const edge = write('edge.md', '<!-- ail 1.0 -->\n# T\n## A\n<!--ail id: a; depends: gone.md#x-->\n')
+		const edge = write('edge.md', '<!-- ail 1.0 -->\n# T\n## A\n<!--ail depends: gone.md#x-->\n')
 		stdout.mockClear()
 		expect(await run(['format', '--check', edge])).toBe(1)
 		expect(printed()).toMatch(/error unresolved-edge: .*gone\.md#x/)
@@ -291,7 +288,7 @@ describe('instruction format', () => {
 			write('a.md', canonical),
 			write('b.md', loose),
 			write('c.md', '# Plain\n'),
-			write('d.md', '<!-- ail 1.0 -->\n# T\n## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n'),
+			write('d.md', '<!-- ail 1.0 -->\n# T\n## **A1** A\n## **A1** B\n'),
 			join(root, 'e.md'),
 		]
 		const restore = () => write('b.md', loose)
@@ -306,7 +303,7 @@ describe('instruction format', () => {
 			'refused',
 			'not-found',
 		])
-		expect(report.problems).toMatchObject([{ file: files[3], line: 6, severity: 'error', code: 'duplicate-id' }])
+		expect(report.problems).toMatchObject([{ file: files[3], line: 4, severity: 'error', code: 'duplicate-id' }])
 		stdout.mockClear()
 		expect(await run(['format', '--check', ...files], {}, 'json')).toBe(1)
 		expect(printed()).toBe(first)
@@ -349,7 +346,11 @@ describe('instruction format', () => {
 	it("E10: each design example, as a file beside the files its edges name, formats through the command's lookup and stays", async () => {
 		const positions = ['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message']
 		const shape = (text: string, path: string) =>
-			JSON.stringify(parseInstructionFile(text, path), (key, value) => (positions.includes(key) ? undefined : value))
+			JSON.stringify(parseInstructionFile(text, path), (key, value) => {
+				if (positions.includes(key)) return undefined
+				// format migrates the old `id` key, so the warning about it goes with the key
+				return key === 'problems' ? value.filter((one: { code: string }) => one.code !== 'removed-id-key') : value
+			})
 		const examples = designExamples().map(({ text }, index) => {
 			// a fragment of the design, with no opt-in of its own, gets the opt-in comment before it
 			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
@@ -364,6 +365,7 @@ describe('instruction format', () => {
 		const paths = examples.map(({ path }) => path)
 		expect(await run(['format', ...paths], {}, 'json')).toBe(0)
 		for (const { input, path } of examples) expect(shape(read(path), path), input).toBe(shape(input, path))
+		for (const { path } of examples) expect(read(path)).not.toMatch(/<!-- ail id:/)
 		const formatted = paths.map(read)
 		stdout.mockClear()
 		expect(await run(['format', '--check', ...paths], {}, 'json')).toBe(0)

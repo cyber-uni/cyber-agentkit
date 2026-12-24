@@ -9,10 +9,8 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## API
-<!-- ail id: api -->
 
 ## References
-<!-- ail id: references -->
 
 references stays in prose.
 
@@ -23,14 +21,14 @@ references stays in prose.
 - **E1** (induced) one.
 
 ## Setup
-<!-- ail id: setup; depends: #references -->
+<!-- ail depends: #references -->
 `
 
 const other = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#references -->
+<!-- ail depends: ../SKILL.md#references -->
 
 references is named in prose.
 
@@ -54,10 +52,10 @@ it('R1, R2, R3, R4: moving updates the section and the depends edges in named fi
 	expect(moved?.status).toBe('rewritten')
 	if (moved?.status !== 'rewritten') return
 	const model = parseInstructionFile(moved.text, skill)
-	expect(model?.sections.find((section) => section.id === 'references')?.idPath).toBe('api/references')
+	expect(model?.sections.find((section) => section.id === 'references')?.idPath).toBe('example/api/references')
 	expect(moved.text).toContain('### References')
 	expect(moved.text).toContain('references stays in prose.')
-	expect(moved.text).toContain('<!-- ail id: setup; depends: #api/references -->')
+	expect(moved.text).toContain('<!-- ail depends: #api/references -->')
 	expect(moved.others).toHaveLength(1)
 	expect(moved.others[0]?.path).toBe(notes)
 	expect(moved.others[0]?.text).toContain('depends: ../SKILL.md#api/references')
@@ -71,13 +69,10 @@ it('R3: an edge that named a subsection or an entry of the moved text follows th
 # Example
 
 ## API
-<!-- ail id: api -->
 
 ## References
-<!-- ail id: references -->
 
 ### Extra
-<!-- ail id: extra -->
 
 - **E1** (induced) one.
 `
@@ -106,10 +101,8 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 # Example
 
 ## API
-<!-- ail id: api -->
 
 ### References
-<!-- ail id: references -->
 `
 	expect(moveInstructionSectionAcross(nested, skill, 'api', 'references', [{ text: other, path: notes }])).toEqual({
 		status: 'invalid-destination',
@@ -118,13 +111,10 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 # Example
 
 ## Extra
-<!-- ail id: extra -->
 
 ## API
-<!-- ail id: api -->
 
 ### Extra
-<!-- ail id: extra -->
 `
 	expect(moveInstructionSectionAcross(clash, skill, 'api/extra', undefined, [{ text: other, path: notes }])).toEqual({
 		status: 'duplicate-id',
@@ -133,20 +123,16 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 # Example
 
 ## A
-<!-- ail id: a -->
 
 ### Shared
-<!-- ail id: shared -->
 
 ## B
-<!-- ail id: b -->
 
 ### Shared
-<!-- ail id: shared -->
 `
 	expect(moveInstructionSectionAcross(text, skill, 'shared', 'a', [{ text: other, path: notes }])).toEqual({
 		status: 'ambiguous',
-		paths: ['a/shared', 'b/shared'],
+		paths: ['example/a/shared', 'example/b/shared'],
 	})
 })
 

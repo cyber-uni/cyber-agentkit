@@ -23,17 +23,15 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the package.
 
 ## Configure
-<!-- ail id: configure -->
 
 Write the config.
 
 ## Notes
-<!-- ail id: notes; depends: #configure -->
+<!-- ail depends: #configure -->
 `
 
 const write = (name: string, text: string) => {
@@ -62,7 +60,7 @@ describe('instruction merge', () => {
 		expect(printed()).toMatch(/merged configure into setup/)
 		const next = read(file)
 		expect(next).toContain('### Configure')
-		expect(next).not.toContain('<!-- ail id: configure -->')
+		expect(next).not.toContain('depends: #configure')
 		expect(next).toContain('depends: #setup')
 	})
 
@@ -78,13 +76,10 @@ describe('instruction merge', () => {
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 ### Inner
-<!-- ail id: inner -->
 
 ## Configure
-<!-- ail id: configure -->
 `
 		const file = write('AGENTS.md', nested)
 		expect(await run('merge', file, 'setup', 'inner')).toBe(1)
@@ -96,7 +91,7 @@ describe('instruction merge', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#configure -->\n\nconfigure stays in prose.\n',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n\nconfigure stays in prose.\n',
 		)
 		expect(await run('merge', file, 'setup', 'configure', '--also', also)).toBe(0)
 		expect(printed()).toMatch(/merged configure into setup/)

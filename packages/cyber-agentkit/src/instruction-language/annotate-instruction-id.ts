@@ -5,6 +5,7 @@ import {
 	isPrefixedKey,
 	parseAnnotation,
 	reservedSyntax,
+	splitCommas,
 	withoutKey,
 } from './annotations.js'
 import { type DeclarationIndex, findDeclaration } from './declaration.js'
@@ -117,12 +118,16 @@ function readsBack(
 	const values =
 		key === 'depends'
 			? after.edges.filter(owns).map((edge) => edge.group ?? edge.target)
-			: after.keys.filter((one) => one.key === key && owns(one)).flatMap((one) => one.values)
+			: [
+					...after.keys.filter((one) => one.key === key && owns(one)).flatMap((one) => one.values),
+					...recorded(after, { kind, index }, key),
+				]
 	const said = (model: InstructionModel, text: string) =>
 		JSON.stringify([
 			// Annotations aside, each declaration covers the text it did.
 			[...model.sections, ...(model.entries ?? [])].map(({ idPath, range }) => [
-				idPath,
+				// A claim renames its section and what is under it.
+				key === 'plugin' ? undefined : idPath,
 				withoutComments(text.slice(range.start, range.end)).replace(/\s+/g, ' ').trim(),
 			]),
 			(model.mentions ?? []).map(({ target, section, entry }) => [target, section, entry]),
@@ -145,6 +150,17 @@ function readsBack(
 		said(before, texts.before) === said(after, texts.after) &&
 		added.length === 0
 	)
+}
+
+/** The value of a record the model holds on the declaration itself, not among its `keys`. */
+function recorded(model: InstructionModel, { kind, index }: DeclarationIndex, key: string): string[] {
+	const one = kind === 'section' ? model.sections[index] : model.entries?.[index]
+	if (one === undefined) return []
+	if (key === 'from' && one.from !== undefined) return splitCommas(one.from).map(({ text }) => text.trim())
+	const section = kind === 'section' ? model.sections[index] : undefined
+	if (key === 'seal' && section?.seal !== undefined) return [section.seal]
+	if (key === 'plugin' && section?.namespace !== undefined) return [section.idPath as string]
+	return []
 }
 
 /** The comment with the key set: its value replaced where it stands, or the key added as the last one. */

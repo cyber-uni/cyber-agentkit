@@ -4,6 +4,4 @@
 
 ## Scope
 
-<!-- ail id: scope -->
-
 Review only the files the change touches.

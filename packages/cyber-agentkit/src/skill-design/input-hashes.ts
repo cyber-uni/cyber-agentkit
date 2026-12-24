@@ -53,6 +53,7 @@ import { walkReference } from './reference-walk.js'
 import { criteriaFiles, readSkill, type SkillFiles, sectionSpan } from './skill-files.js'
 import { findSkillPlugin, pluginSkills, type SkillPlugin } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
+import { stateMarks, withoutStateRecords } from './state-marks.js'
 import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
 import type { EvalsFile } from './verification-checks.js'
@@ -80,8 +81,11 @@ import type { EvalsFile } from './verification-checks.js'
 /** Whitespace and line wrapping are not changes (R179): every run of whitespace reads as one space. */
 const normalized = (text: string) => text.replace(/\s+/g, ' ').trim()
 
-/** One input's hash, of its text normalized. */
-const hashText = (text: string) => `sha256:${createHash('sha256').update(normalized(text)).digest('hex')}`
+/** One input's hash, of its text normalized, and without its state marks and their records (D14). */
+const hashText = (text: string) =>
+	`sha256:${createHash('sha256')
+		.update(normalized(withoutStateRecords(text)))
+		.digest('hex')}`
 
 /** A hash over named parts, each normalized, so a part cannot run into the next. */
 function hashOf(parts: [string, string][]): string {
@@ -666,6 +670,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	}
 	const read = scopesOf(skill, suite, all, options)
 	const inputs = Object.fromEntries(Object.entries(read.scopes).map(([scope, item]) => [scope, item.inputs]))
+	const states = Object.fromEntries(Object.entries(read.states).filter(([, marks]) => Object.keys(marks).length > 0))
 	const unresolvedEdges = new Set(Object.values(read.scopes).flatMap((item) => item.unresolved))
 	const scopes = Object.fromEntries(Object.entries(inputs).map(([scope, list]) => [scope, scopeHash(list)]))
 	return {
@@ -676,6 +681,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		inputs,
 		...(Object.keys(read.bases).length ? { bases: read.bases } : {}),
 		...(Object.keys(read.outside).length ? { outside: read.outside } : {}),
+		...(Object.keys(states).length ? { states } : {}),
 		...(unresolvedEdges.size ? { unresolvedEdges: [...unresolvedEdges].sort() } : {}),
 	}
 }
@@ -742,6 +748,33 @@ function withoutDeclared(coverage: InputCoverage, declarationsOf: (file: string)
 	return { ...coverage, texts }
 }
 
+/** The state marks in the text a scope covers, by file and by the heading or bold ID each is on (D14). */
+function statesOf(
+	covers: Record<string, InputCoverage>,
+	folder: string,
+	models: ReturnType<typeof skillModels>,
+): Record<string, string> {
+	const found = new Map<string, Set<number>>()
+	const out: Record<string, string> = {}
+	for (const { texts } of Object.values(covers))
+		for (const item of texts) {
+			if (item.opaque || item.unplaced || item.front) continue
+			const path = resolve(folder, item.file)
+			const text = models.written(item.file) ?? (isMarkdown(path) && isFile(path) ? readFileSync(path, 'utf8') : '')
+			for (const mark of stateMarks(modelText(text))) {
+				if (item.spans && !item.spans.some(({ start, end }) => mark.at >= start && mark.at < end)) continue
+				const seen = found.get(item.file) ?? new Set<number>()
+				found.set(item.file, seen)
+				if (seen.has(mark.at)) continue
+				seen.add(mark.at)
+				let key = `${item.file}#${mark.on}`
+				for (let at = 2; key in out; at++) key = `${item.file}#${mark.on} ${at}`
+				out[key] = mark.state
+			}
+		}
+	return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
+}
+
 /**
  * What each scope reads, by scope in the order trigger, root, then each eval folder: the walk `inputHashes` hashes
  * and `scopeClosures` names, so the two never drift apart.
@@ -751,7 +784,12 @@ function scopesOf(
 	suite: EvalSuite,
 	all: SuiteCase[],
 	options: InputOptions,
-): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
+): {
+	scopes: Record<string, ScopeInputs>
+	bases: Record<string, 'edges'>
+	outside: Record<string, string>
+	states: Record<string, Record<string, string>>
+} {
 	const written = readable(onDisk)
 	const models = skillModels(written, options.resolve, {
 		folderOf: options.folderOf,
@@ -1049,6 +1087,9 @@ function scopesOf(
 		),
 		bases,
 		outside,
+		states: Object.fromEntries(
+			Object.entries(scopes).map(([scope, { covers }]) => [scope, statesOf(covers, written.folder, models)]),
+		),
 	}
 }
 

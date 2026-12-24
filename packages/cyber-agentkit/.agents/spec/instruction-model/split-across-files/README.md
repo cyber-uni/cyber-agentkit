@@ -107,10 +107,12 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **R8** (induced) A new id that is not valid for a section, or that would give two sections under the same parent the same id, is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model -->
 - **R9** (approved) When a `depends` edge of that file or of a named other file that named the original section has no chosen part, no named file is rewritten. (UC1.5)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
   <!-- ail sdd.from: split#R8; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R10** (induced) With no other file named, the rewrite is the same-file split. (UC1.6)
   <!-- ail sdd.from: split#R1 -->
 - **R11** (approved) A named other file that does not opt in is left as written. It does not stop the split. (UC1.7)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R12** (induced) A `depends` edge that names the split file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
@@ -125,10 +127,12 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 **Adapters** (UC1)
 
 - **R15** (approved) The command `instruction split` with no other file named writes as the same-file split does. With other files named, it writes each rewritten named file, and writes none of them when the split is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.6)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
 - **R16** (induced) A `depends` edge of the split file or of a named other opted-in file that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. The rewritten edge is written as that declaration's new full id path. (UC1)
   <!-- ail sdd.from: split#R10; sdd.decided-by: cyber-agentkit#705 -->
 - **R17** (approved) The caller names the chosen part of a `depends` edge in a named other file by that file and the id of the section or entry that holds the edge. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 ## Open questions

@@ -43,23 +43,23 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-1: fails an id that is not a name', () => {
-		const md = `${optedMd}\n## Extra\n<!-- ail id: Not A Name -->\n`
+		const md = `${optedMd}\n## Extra\n<!-- ail plugin: Not A Name -->\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-1']).toMatchObject({ status: 'fail' })
 	})
 
 	it('INL-2: fails a section id used twice under one parent, and names it', () => {
-		const md = `${optedMd}\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n`
+		const md = `${optedMd}\n## **D1** One\n\n## **D1** Two\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({
 			status: 'fail',
-			message: expect.stringContaining('`dup`'),
+			message: expect.stringContaining('`D1`'),
 		})
 	})
 
 	it('INL-2: fails an entry id that equals the id of a nested section of its address', () => {
-		const md = `${optedMd}\n## One\n<!-- ail id: one -->\n\nText.\n<!-- ail id: dup -->\n\n### Inner\n<!-- ail id: dup -->\n`
+		const md = `${optedMd}\n## One\n\n**D1** Text.\n\n### **D1** Inner\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({
 			status: 'fail',
-			message: expect.stringContaining('`dup`'),
+			message: expect.stringContaining('`D1`'),
 		})
 	})
 
@@ -70,17 +70,16 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-2 and INL-3 apply to a reference that opts in, and pass the same id under different parents', () => {
-		const ref =
-			'<!-- ail 1.0 -->\n# A\n\n## X\n<!-- ail id: x -->\n### S\n<!-- ail id: s -->\n## Y\n<!-- ail id: y -->\n### S\n<!-- ail id: s -->\n'
+		const ref = '<!-- ail 1.0 -->\n# A\n\n## **X1** X\n\n### S\n\n## Y\n\n### S\n'
 		expect(statuses({ 'SKILL.md': goodSkillMd, 'references/a.md': ref })).toMatchObject({ 'INL-2': 'pass' })
-		const dup = `${ref}## Z\n<!-- ail id: x -->\n`
+		const dup = `${ref}\n## **X1** Z\n`
 		expect(
 			byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': dup })))['INL-2'],
 		).toMatchObject({
 			status: 'fail',
 			file: 'references/a.md',
 		})
-		const ambiguous = `${ref}## Link\n<!-- ail id: link; depends: #s -->\n`
+		const ambiguous = `${ref}\n## Link\n\n<!-- ail depends: #s -->\n`
 		expect(
 			byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': ambiguous })))['INL-3'],
 		).toMatchObject({
@@ -90,7 +89,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-3 fails an address that matches more than one section, INL-4 one that matches none', () => {
-		const md = `${optedMd}\n## X\n<!-- ail id: x -->\n### S\n<!-- ail id: s -->\n## Y\n<!-- ail id: y -->\n### S\n<!-- ail id: s -->\n## Link\n<!-- ail id: link; depends: #s, #nothing, references/gone.md -->\n`
+		const md = `${optedMd}\n## X\n### S\n## Y\n### S\n## Link\n<!-- ail depends: #s, #nothing, references/gone.md -->\n`
 		const outcomes = byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))
 		expect(outcomes['INL-3']).toMatchObject({ status: 'fail', message: expect.stringContaining('#s') })
 		expect(outcomes['INL-3']?.message).not.toContain('#nothing')
@@ -99,8 +98,8 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-4 passes an edge to a section of another file of the skill', () => {
-		const ref = '<!-- ail 1.0 -->\n# A\n\n## X\n<!-- ail id: x -->\n'
-		const md = `${optedMd}\n## Link\n<!-- ail id: link; depends: references/a.md#x -->\n`
+		const ref = '<!-- ail 1.0 -->\n# A\n\n## X\n'
+		const md = `${optedMd}\n## Link\n<!-- ail depends: references/a.md#x -->\n`
 		expect(statuses({ 'SKILL.md': md, 'references/a.md': ref })['INL-4']).toBe('pass')
 	})
 
@@ -111,17 +110,18 @@ describe('checkInstructionLanguage', () => {
 			status: 'fail',
 			file: 'SKILL.md',
 		})
-		const withSection = `${router}\n## Commands\n<!-- ail id: commands -->\n`
+		const withSection = `${router}\n## Commands\n`
 		expect(statuses({ 'SKILL.md': withSection, ...files })['INL-5']).toBe('pass')
 	})
 
 	it('INL-6: fails a skill with an eval suite and no done-when section, and passes once it has one', () => {
 		const evals = { 'evals/evals.yaml': 'cases: []\n' }
-		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': optedMd, ...evals })))['INL-6']).toMatchObject({
+		const without = optedMd.replace('## Done when', '## Finished')
+		expect(without).not.toBe(optedMd)
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': without, ...evals })))['INL-6']).toMatchObject({
 			status: 'fail',
 		})
-		const withSection = optedMd.replace('## Done when', '## Done when\n<!-- ail id: done-when -->')
-		expect(statuses({ 'SKILL.md': withSection, ...evals })['INL-6']).toBe('pass')
+		expect(statuses({ 'SKILL.md': optedMd, ...evals })['INL-6']).toBe('pass')
 	})
 
 	it('skips the required sections when only a reference opts in', () => {
@@ -134,7 +134,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-7: warns when an opted-in file is not in canonical form, and names instruction format', () => {
-		const md = `${optedMd}\n## Extra\n<!-- ail id: extra -->\nText.\n`
+		const md = `${optedMd}\n## Extra\n<!-- ail owner: me -->\nText.\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-7']).toMatchObject({
 			status: 'fail',
 			file: 'SKILL.md',
@@ -144,7 +144,7 @@ describe('checkInstructionLanguage', () => {
 
 	it('INL-7: passes a canonical opted-in skill, and does not warn for a file format refuses', () => {
 		expect(statuses({ 'SKILL.md': optedMd })['INL-7']).toBe('pass')
-		const refused = `${optedMd}\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n`
+		const refused = `${optedMd}\n## **D1** One\n\n## **D1** Two\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': refused })))['INL-7']).toMatchObject({
 			status: 'pass',
 		})
@@ -153,7 +153,7 @@ describe('checkInstructionLanguage', () => {
 	it('INL-7: warns for a reference that opts in and is not canonical', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- ail 1.0 -->\n# A\n## Extra\n<!-- ail id: extra -->\nText.\n',
+			'references/a.md': '<!-- ail 1.0 -->\n# A\n## Extra\n<!-- ail owner: me -->\nText.\n',
 		}
 		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-7']).toMatchObject({
 			status: 'fail',
@@ -163,21 +163,21 @@ describe('checkInstructionLanguage', () => {
 
 	it('INL-8: warns when a section links to a file its depends does not list, and passes when the link is declared', () => {
 		const files = { 'references/api.md': '# API\n' }
-		const undeclared = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [api](references/api.md).\n`
+		const undeclared = `${optedMd}\n## Route\n\nSee [api](references/api.md).\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': undeclared, ...files })))['INL-8']).toMatchObject({
 			status: 'fail',
 			file: 'SKILL.md',
 			message: expect.stringContaining('references/api.md'),
 		})
-		const declared = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [api](references/api.md).\n`
+		const declared = `${optedMd}\n## Route\n<!-- ail depends: references/api.md -->\n\nSee [api](references/api.md).\n`
 		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
 	})
 
 	it('INL-8: a depends on a file declares a link to a section of it, and a depends on a section does not declare a link to the file', () => {
-		const files = { 'references/api.md': '<!-- ail 1.0 -->\n# API\n\n## Auth\n<!-- ail id: auth -->\n' }
-		const sectionLink = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [auth](references/api.md#auth).\n`
+		const files = { 'references/api.md': '<!-- ail 1.0 -->\n# API\n\n## Auth\n' }
+		const sectionLink = `${optedMd}\n## Route\n<!-- ail depends: references/api.md -->\n\nSee [auth](references/api.md#auth).\n`
 		expect(statuses({ 'SKILL.md': sectionLink, ...files })['INL-8']).toBe('pass')
-		const fileLink = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md#auth -->\n\nSee [api](references/api.md).\n`
+		const fileLink = `${optedMd}\n## Route\n<!-- ail depends: references/api.md#auth -->\n\nSee [api](references/api.md).\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': fileLink, ...files })))['INL-8']).toMatchObject({
 			status: 'fail',
 			message: expect.stringContaining('references/api.md'),
@@ -188,44 +188,44 @@ describe('checkInstructionLanguage', () => {
 		const files = { 'references/api.md': '# API\n' }
 		const links = '<!-- ail depends: references/api.md -->\n\nSee [api](references/api.md).\n'
 		expect(statuses({ 'SKILL.md': `${optedMd}\n## Links\n${links}`, ...files })['INL-8']).toBe('pass')
-		const nested = `${optedMd}\n## Route\n<!-- ail id: route -->\n\n### Inner\n${links}`
+		const nested = `${optedMd}\n## Route\n\n### Inner\n${links}`
 		expect(statuses({ 'SKILL.md': nested, ...files })['INL-8']).toBe('pass')
 		// What a section with an id declares is its own, not the root's.
-		const elsewhere = `${optedMd}\n## Links\n\nSee [api](references/api.md).\n\n## Route\n<!-- ail id: route; depends: references/api.md -->\n`
+		const elsewhere = `${optedMd}\n## Links\n\nSee [api](references/api.md).\n\n## **R1** Route\n<!-- ail depends: references/api.md -->\n`
 		expect(statuses({ 'SKILL.md': elsewhere, ...files })['INL-8']).toBe('fail')
 	})
 
 	it('INL-8: a URL, a mailto link, a fence, and inline code raise no warning', () => {
-		const md = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [site](https://example.com), [mail](mailto:a@b.c), and \`[api](references/api.md)\`.\n\n\`\`\`\n[api](references/api.md)\n\`\`\`\n`
+		const md = `${optedMd}\n## Route\n\nSee [site](https://example.com), [mail](mailto:a@b.c), and \`[api](references/api.md)\`.\n\n\`\`\`\n[api](references/api.md)\n\`\`\`\n`
 		expect(statuses({ 'SKILL.md': md })['INL-8']).toBe('pass')
 	})
 
 	it('INL-8: a link in a nested section with no id is owned by the nearest section with an id', () => {
 		const files = { 'references/api.md': '# API\n' }
-		const md = `${optedMd}\n## Route\n<!-- ail id: route -->\n\n### Inner\n\nSee [api](references/api.md).\n`
+		const md = `${optedMd}\n## Route\n\n### Inner\n\nSee [api](references/api.md).\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, ...files })))['INL-8']).toMatchObject({
 			status: 'fail',
 			message: expect.stringContaining('references/api.md'),
 		})
-		const declared = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\n### Inner\n\nSee [api](references/api.md).\n`
+		const declared = `${optedMd}\n## Route\n<!-- ail depends: references/api.md -->\n\n### Inner\n\nSee [api](references/api.md).\n`
 		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
 	})
 
 	it('INL-8: an entry link is checked against that entry depends, not the section', () => {
 		const files = { 'references/api.md': '# API\n' }
-		const md = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [api](references/api.md).\n<!-- ail id: note -->\n`
+		const md = `${optedMd}\n## Route\n<!-- ail depends: references/api.md -->\n\n**N1** See [api](references/api.md).\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, ...files })))['INL-8']).toMatchObject({
 			status: 'fail',
 			message: expect.stringContaining('references/api.md'),
 		})
-		const declared = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [api](references/api.md).\n<!-- ail id: note; depends: references/api.md -->\n`
+		const declared = `${optedMd}\n## Route\n\n**N1** See [api](references/api.md).\n<!-- ail depends: references/api.md -->\n`
 		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
 	})
 
 	it('INL-8: warns for a reference that opts in and links outside its depends', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- ail 1.0 -->\n# A\n\n## Route\n<!-- ail id: route -->\n\nSee [b](b.md).\n',
+			'references/a.md': '<!-- ail 1.0 -->\n# A\n\n## Route\n\nSee [b](b.md).\n',
 			'references/b.md': '# B\n',
 		}
 		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-8']).toMatchObject({
@@ -294,8 +294,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 	})
 
 	it('E13: INL-3 fails an address on a short key that names more than one section, and INL-4 does not (R19)', () => {
-		const two =
-			'<!-- ail 1.0 -->\n\n# D\n\n## A\n\n<!-- ail id: a -->\n\n### X\n\n<!-- ail id: x -->\n\n## B\n\n<!-- ail id: b -->\n\n### X\n\n<!-- ail id: x -->\n'
+		const two = '<!-- ail 1.0 -->\n\n# D\n\n## A\n\n\n### X\n\n\n## B\n\n\n### X\n\n'
 		const found = outcomes(declares('  ail.imports.k: references/d.md\n  ail.depends: k#x\n'), {
 			'references/d.md': two,
 		})
@@ -326,7 +325,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 
 	it('E12: INL-8 says nothing of a link a dependency covers through a short key (R21)', () => {
 		const section = (depends: string) =>
-			`${declares('  ail.imports.a: references/a.md\n')}\n## Extra\n\n<!-- ail id: extra${depends} -->\n\nRead [a](references/a.md).\n`
+			`${declares('  ail.imports.a: references/a.md\n')}\n## Extra\n\n<!-- ail owner: me${depends} -->\n\nRead [a](references/a.md).\n`
 		expect(outcomes(section('; depends: a'))['INL-8']).toMatchObject({ status: 'pass' })
 		expect(outcomes(section(''))['INL-8']).toMatchObject({ status: 'fail' })
 	})
@@ -359,7 +358,7 @@ describe('asset targets in a skill (instruction-check R29)', () => {
 	})
 
 	it('E17: INL-7 leaves a file with an asset that is not there to INL-4, as format refuses it', () => {
-		const loose = `${md}\n## Extra\n<!-- ail id: extra -->\nText.\n`
+		const loose = `${md}\n## Extra\n<!-- ail owner: me -->\nText.\n`
 		const skill = makeSkill({ 'SKILL.md': loose })
 		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-7']).toMatchObject({ status: 'fail' })
 		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-7']).toMatchObject({ status: 'pass' })

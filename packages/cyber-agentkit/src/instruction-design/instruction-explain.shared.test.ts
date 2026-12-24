@@ -36,14 +36,17 @@ const guide = `<!-- ail 1.0 -->
 Root text.
 
 ## Tone
-<!-- ail id: tone -->
+<!-- section -->
 
 Plain tone.
 
 ## Other
-<!-- ail id: other -->
+<!-- section -->
 
 Other text.
+
+Names the units.
+<!-- ail depends: #tone, #other -->
 `
 
 /** A skill whose \`steps\` depend on the target, with one trigger case and the outcome case \`overview\`. */

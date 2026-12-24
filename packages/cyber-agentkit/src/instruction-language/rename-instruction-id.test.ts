@@ -7,7 +7,6 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Notes
-<!-- ail id: notes -->
 
 notes stays in prose.
 
@@ -22,7 +21,6 @@ notes in a fence
 <!-- ail depends: #notes -->
 
 ## Setup
-<!-- ail id: setup -->
 `
 
 it('R4: a file that does not opt in is not rewritten', () => {
@@ -30,14 +28,14 @@ it('R4: a file that does not opt in is not rewritten', () => {
 })
 
 it('R1, R2, R3, R7: renaming a section id updates the declaration and depends edges only', () => {
-	const renamed = renameInstructionId(optedIn, skill, 'notes', 'impl-notes')
+	const renamed = renameInstructionId(optedIn, skill, 'notes', 'Impl notes')
 	expect(renamed?.status).toBe('rewritten')
 	if (renamed?.status !== 'rewritten') return
-	expect(renamed.text).toContain('<!-- ail id: impl-notes -->')
+	expect(renamed.text).toContain('## Impl notes')
 	expect(renamed.text).toContain('<!-- ail depends: #impl-notes -->')
 	expect(renamed.text).toContain('notes stays in prose.')
 	expect(renamed.text).toContain('notes in a fence')
-	expect(renamed.text).not.toContain('<!-- ail id: notes -->')
+	expect(renamed.text).not.toContain('## Notes')
 	expect(renamed.text.split('#impl-notes').length - 1).toBe(2)
 })
 
@@ -54,6 +52,6 @@ it('R5: an address that names nothing is not rewritten', () => {
 })
 
 it('R6: an invalid or duplicate new id is not rewritten', () => {
-	expect(renameInstructionId(optedIn, skill, 'notes', 'Not An Id')).toEqual({ status: 'invalid-id' })
+	expect(renameInstructionId(optedIn, skill, 'notes', '123')).toEqual({ status: 'invalid-id' })
 	expect(renameInstructionId(optedIn, skill, 'notes', 'setup')).toEqual({ status: 'duplicate-id' })
 })

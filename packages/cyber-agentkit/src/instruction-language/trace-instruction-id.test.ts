@@ -7,7 +7,6 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Notes
-<!-- ail id: notes -->
 
 R4 is named in prose.
 
@@ -32,7 +31,7 @@ it('R1, R2: a declared id yields its range and the depends edges that name it', 
 	if (trace?.status !== 'found') return
 	expect(trace.kind).toBe('section')
 	expect(trace.id).toBe('notes')
-	expect(trace.idPath).toBe('notes')
+	expect(trace.idPath).toBe('example/notes')
 	expect(optedIn.slice(trace.range.start, trace.range.end)).toContain('## Notes')
 	expect(trace.dependents.map((one) => one.target)).toEqual(['#notes', '#notes'])
 	const entry = traceInstructionId(optedIn, skill, 'notes/E1')
@@ -52,20 +51,16 @@ it('R5: an address that names more than one declaration is ambiguous', () => {
 # Example
 
 ## A
-<!-- ail id: a -->
 
 ### Shared
-<!-- ail id: shared -->
 
 ## B
-<!-- ail id: b -->
 
 ### Shared
-<!-- ail id: shared -->
 `
 	expect(traceInstructionId(text, skill, 'shared')).toEqual({
 		status: 'ambiguous',
-		paths: ['a/shared', 'b/shared'],
+		paths: ['example/a/shared', 'example/b/shared'],
 	})
 })
 

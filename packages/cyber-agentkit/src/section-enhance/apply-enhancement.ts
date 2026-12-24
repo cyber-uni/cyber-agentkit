@@ -1,5 +1,5 @@
 import { readHeadingRun, withHeadingComment } from '../instruction-language/heading-annotation-run.js'
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { parseInstructionFile, sectionReach } from '../instruction-language/parse-instruction-file.js'
 import { whyNoModel } from '../instruction-language/repeated-declaration.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { normalizeText } from '../section-history/declared-sections.js'
@@ -140,7 +140,6 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	}
 	if (match.status === 'found') return refuse('section-exists', `${input.path} already holds the section ${key}`)
 	const section = normalizeText(change.section).trim()
-	const bare = key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : key
 	const head = section.slice(0, headingEnd(section))
 	// the canonical form of instruction-format R5, with the id first in the run of comments the section holds under its
 	// heading, so each of them is still read (R88); only the blank lines around the id are written, none in the text
@@ -148,14 +147,14 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const headLines = head.endsWith('\n') ? head.slice(0, -1).split('\n').length : head.split('\n').length
 	// a section that already carries an id is not given a second one: it is refused, not merged (instruction-enhance#R93)
 	const held = readHeadingRun(lines, headLines).comments.some((one) =>
-		one.annotation?.keys.some((annotated) => annotated.key === 'id'),
+		one.annotation?.keys.some((annotated) => annotated.key === 'plugin' || annotated.key === 'id'),
 	)
 	if (held)
 		return refuse(
 			'not-accepted',
-			`the section for ${key} already carries an id in its annotation; give it without one, so nothing is written`,
+			`the section for ${key} already carries a claim in its annotation; give it without one, so nothing is written`,
 		)
-	const withId = withHeadingComment(lines, headLines, `<!-- ail id: ${bare} -->`).join('\n').trimEnd()
+	const withId = withHeadingComment(lines, headLines, `<!-- ail plugin: ${key} -->`).join('\n').trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
 	if (parentKey === undefined) {
 		// before a managed region at the end of the file, so the region stays last and no section absorbs it (instruction-model R40)
@@ -166,8 +165,7 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const parent = matchSection(model.sections, parentKey)
 	if (parent.status !== 'found')
 		return refuse('parent-missing', `${input.path} holds no section ${parentKey} to put ${key} in`)
-	const reach = model.owned.sections.find((one) => one.section === parent.index)?.reach
-	if (!reach) return refuse('parent-missing', `${input.path} holds no section ${parentKey} to put ${key} in`)
+	const reach = sectionReach(model.sections, parent.index)
 	const before = text.slice(0, reach.end).trimEnd()
 	const after = text.slice(reach.end).replace(/^\s+/, '')
 	// one blank line keeps whatever follows, such as a managed region, apart from the new section

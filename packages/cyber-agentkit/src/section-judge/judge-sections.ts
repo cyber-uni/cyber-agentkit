@@ -200,27 +200,12 @@ export function placementProblem(
 	model: NonNullable<ReturnType<typeof parseInstructionFile>>,
 	key: string,
 ): { case: MisplacedSection['case']; line: number; message: string } | undefined {
-	const first = key.split('/')[0]
 	for (const problem of model.problems) {
-		if (problem.code !== 'duplicate-id' && problem.code !== 'invalid-id') continue
-		const raw = /^the id `([^`]+)`/.exec(problem.message)?.[1]
-		if (raw === undefined) continue
-		if (problem.code === 'invalid-id') {
-			if (raw === first) return { case: 'not-accepted', line: problem.line, message: problem.message }
-			continue
-		}
-		const at = problem.section ?? -1
-		const level = model.sections[at]?.level ?? 1
-		// the nearest ancestor with an id, lowering the level as the model's `parentOf` does
-		let parent: (typeof model.sections)[number] | undefined
-		for (let i = at - 1, up = level; i >= 0 && parent === undefined; i--) {
-			const above = model.sections[i]
-			if (!above || above.level >= up) continue
-			if (above.id !== undefined) parent = above
-			else up = above.level
-		}
-		if ((parent ? `${parent.idPath}/${raw}` : raw) === key)
-			return { case: 'held-twice', line: problem.line, message: problem.message }
+		if (problem.code === 'duplicate-id') {
+			if (/^the id `([^`]+)`/.exec(problem.message)?.[1] === key)
+				return { case: 'held-twice', line: problem.line, message: problem.message }
+		} else if (problem.code === 'invalid-id' && /^the claim `plugin: ([^`]+)`/.exec(problem.message)?.[1] === key)
+			return { case: 'not-accepted', line: problem.line, message: problem.message }
 	}
 	return undefined
 }

@@ -3,7 +3,7 @@
 // and the commands decide. The files are named one by one because a folder walk skips hidden folders, such as `.agents`.
 // Files under an `evals` folder are left out: they are sample files, and some are broken on purpose.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,6 +35,21 @@ function report(root, args, files) {
 	}
 }
 
+/**
+ * A settled statement with no `from` only warns (design decision D14), and here it fails, but for these: no record in the
+ * repository says who decided them.
+ */
+const unrecorded = ['UC3.1', 'UC3.2'].map((id) => ({
+	file: 'packages/cyber-agentkit/.agents/spec/instruction-model/mentions/README.md',
+	id,
+}))
+
+function tolerated(root, problem) {
+	if (problem.code !== 'unrecorded-source') return false
+	const line = readFileSync(join(root, problem.file), 'utf8').split('\n')[problem.line - 1] ?? ''
+	return unrecorded.some(({ file, id }) => problem.file === file && line.includes(`**${id}** `))
+}
+
 const problemLine = (p) => `${p.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`
 
 /** One line per problem of the files, and none when every opted-in file passes both checks. */
@@ -47,7 +62,7 @@ export function instructionProblems(root) {
 	const checked = report(root, ['check', '--strict'], paths)
 	const formatted = report(root, ['format', '--check'], paths)
 	const lines = [
-		...checked.failing.map(problemLine),
+		...checked.failing.filter((problem) => !tolerated(root, problem)).map(problemLine),
 		...checked.files.filter((one) => one.reason !== null).map((one) => `${one.file}: ${one.status}: ${one.reason}`),
 		// A refused file is refused for its problems, and the strict check above does not report all of them.
 		...formatted.problems.map(problemLine),

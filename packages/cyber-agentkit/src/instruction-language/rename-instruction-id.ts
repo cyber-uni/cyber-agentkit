@@ -12,11 +12,10 @@ import {
 	withoutOthers,
 	writtenAt,
 } from './rewrite-uses.js'
-import { entryIdGrammar, idGrammar, splitNamespace } from './section-address.js'
+import { addressSegment, headingAnchor, splitNamespace } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
-const sectionIdPattern = new RegExp(`^${idGrammar}$`)
-const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
+const claimNamePattern = new RegExp(`^${addressSegment}$`, 'u')
 
 /** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
 export type InstructionRename =
@@ -67,12 +66,17 @@ export function renameInstructionIdAcross(
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
-	if (!validNext(found.kind, declaresByLabel(source, path, found), nextId)) return { status: 'invalid-id' }
-	const nextPath = `${found.idPath.slice(0, -found.id.length)}${nextId}`
+	// A section named by its heading's anchor is renamed by writing its new heading text, or a bold ID.
+	const byAnchor = found.kind === 'section' && found.namespace === undefined && !declaresByLabel(source, path, found)
+	const nextSegment = byAnchor && !isIdentifier(nextId) ? headingAnchor(nextId) : nextId
+	if (nextSegment === undefined || /[\r\n]/.test(nextId)) return { status: 'invalid-id' }
+	if (!byAnchor && !validNext(found.kind, declaresByLabel(source, path, found), nextId)) return { status: 'invalid-id' }
+	// The declaration's own segment is the last of its path, which for a plugin's claim follows the namespace.
+	const nextPath = `${found.idPath.slice(0, -found.id.length)}${nextSegment}`
 	if ([...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === nextPath))
 		return { status: 'duplicate-id' }
 	return changeDeclarations(text, { path, model }, others, {
-		address: (use) => renamedAddress(use, found.idPath, nextId),
+		address: (use) => renamedAddress(use, found.idPath, nextSegment),
 		idPath: (use) =>
 			under(use.idPath, found.idPath) ? `${nextPath}${use.idPath.slice(found.idPath.length)}` : use.idPath,
 		edit: (rewritten) => {
@@ -93,6 +97,6 @@ function renamedAddress(use: InstructionUse, idPath: string, nextId: string): st
 }
 
 function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {
-	if (identifier) return isIdentifier(nextId)
-	return kind === 'section' ? sectionIdPattern.test(nextId) : entryIdPattern.test(nextId)
+	if (identifier || kind === 'entry') return isIdentifier(nextId)
+	return claimNamePattern.test(nextId)
 }

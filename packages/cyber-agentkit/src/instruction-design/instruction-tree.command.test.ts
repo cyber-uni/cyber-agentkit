@@ -65,12 +65,9 @@ describe('instruction tree', () => {
 
 describe('instruction trace', () => {
 	it('lists the declaration and the depends edges that name it', async () => {
-		const file = write(
-			'AGENTS.md',
-			'<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n\n## Other\n<!-- ail depends: #notes -->\n',
-		)
+		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
 		expect(await run('trace', file, 'notes')).toBe(0)
-		expect(printed()).toMatch(/id path: notes/)
+		expect(printed()).toMatch(/id path: t\/notes/)
 		expect(printed()).toMatch(/dependents: 1/)
 		expect(printed()).toMatch(/#notes/)
 	})
@@ -82,10 +79,7 @@ describe('instruction trace', () => {
 	})
 
 	it('lists a depends edge of a file named with --also', async () => {
-		const file = write(
-			'AGENTS.md',
-			'<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n\n## Other\n<!-- ail depends: #notes -->\n',
-		)
+		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
 		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
 		expect(await run('trace', file, 'notes', '--also', also)).toBe(0)
 		expect(printed()).toMatch(/dependents: 2/)

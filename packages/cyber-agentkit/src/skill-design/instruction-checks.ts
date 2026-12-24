@@ -25,7 +25,7 @@ export const instructionChecks = [
 	{
 		id: 'INL-2',
 		statement:
-			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and an entry id that equals the id of a nested section of its address is also a duplicate.',
+			'In a file that opts in, no bold ID is used twice under one parent, no two entries get the same address, and an entry id that equals the id of a nested section of its address is also a duplicate.',
 	},
 	{
 		id: 'INL-3',
@@ -318,7 +318,7 @@ export function checkInstructionLanguage(
 					id,
 					status: 'fail',
 					file: 'SKILL.md',
-					message: `\`SKILL.md\` has no section with the id \`${section}\`; add \`<!-- ail id: ${section} -->\` under its heading`,
+					message: `\`SKILL.md\` has no section with the id \`${section}\`; name a heading so that its anchor is that id`,
 				}
 	}
 	outcomes.push(
