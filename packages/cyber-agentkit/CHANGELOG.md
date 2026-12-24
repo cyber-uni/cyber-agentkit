@@ -1,5 +1,58 @@
 # cyber-agentkit
 
+## 3.0.0
+
+### Major Changes
+
+- a5cd60e: The agent instruction language records how settled each statement is, and every section has a visible id.
+  
+  **New**
+  
+  - State marks (`approved`, `decided`, `accepted`, `tentative`, `derived`, `borrowed`, `assumed`) on a section or a statement with a bold ID, with `from` and `seal` records. `instruction check` enforces them.
+  - `instruction state`, which reads a state and its `from`, and `instruction seal`, which writes a `seal` with `--yes`.
+  - The `init-cyber-agentkit` skill adds the line that explains the marks to your `AGENTS.md`.
+  - A change of state alone leaves a passing eval result current.
+  
+  **Breaking: the annotation key `id` is no longer read.**
+  
+  - Run `instruction format` on each opted-in file. It drops ids that match the heading, turns `id: plugin:name` into `plugin: plugin:name`, and rewrites references in the same file.
+  - References from other files to a dropped id are not rewritten. `instruction format` warns with the old and new address, and `instruction check` fails on each reference that no longer resolves.
+  - A section is named by its heading anchor or a bold ID in the heading, so an id path now includes every heading above it.
+  - An anchor alone does not narrow an eval case. To narrow one, give the section a bold ID, or name it in a `depends`, from the same file or another.
+  - Eval results recorded for skills that used `id` go out of date once.
+
+### Minor Changes
+
+- 560bd5e: A trigger case can now list `beside`: saved copies of another skill's `name` and `description`, such as `beside: [files/universal-plugin.md]`. Each run of the case offers the agent that skill, which does no work, beside the skill under test, so a request that belongs to it has somewhere to go. The result says which one took the request, or that none did.
+  
+  A change to a saved copy makes only its case stale. Cases without `beside` keep their recorded results. The `plugin-eval` backend reports a case with `beside` as not run.
+- c89ca76: References have a new tier, `local`, for changes one person makes in one repository. Its files are in `cyber-agentkit/references/` inside the git folder that every worktree of the clone shares, so each worktree reads the same ones, git never commits them, and deleting the clone deletes them. It applies over the `repo` tier, and a managed reference still applies over it.
+  
+  `reference create`, `customize`, and `delete`, and `harness add` and `harness remove`, take `--scope local`, and `reference where` lists the file. Outside a git repository there is no such tier: loading passes over it, and writing to it is refused.
+  
+  `skill test` never reads its sandbox settings from the `local` tier, since git shows no change there, and warns when it finds some.
+- 8ac2c08: An opted-in instruction file can now depend on an asset by its full file name, as `asset:issue-template.md`, written out or through a short key. The `unsupported-asset` warning is gone.
+  
+  `instruction check` and `skill check` now fail on an asset that is missing or that two plugins hold, whether a short key stands for it or a dependency names it, and on a `#` part on an asset, in a dependency or in square brackets. `instruction format` and `instruction explain` look for assets as the check does, and `skill test` marks a case stale when the asset it depends on changes.
+
+### Patch Changes
+
+- d91d306: `skill check` no longer warns (SHP-25) that a skill repeats a sibling skill when the repeated text is a default copy that `reference defaults` wrote from a reference in the skill's plugin. A copy you edited, a `.default.md` file the plugin has no reference for, and text you write in a skill yourself still warn.
+- 2d0a15f: The line `init-cyber-agentkit` adds now also tells agents to change an approved, decided, or accepted rule only after the owner okays it, to tell the owner about a conflict between rules, and what a rule with no mark means.
+  
+  A repository that already holds the earlier line keeps it. Run `init-cyber-agentkit` again to see both lines and choose.
+- b8a494c: `reference migrate --write` no longer stops with a file system error when it renames a reference kept as a folder and the new name is already a folder that holds files, or a file. The plan shows that rename as one to do by hand, says why, and `--write` migrates the rest.
+- 631e974: `skill test` no longer reuses a baseline, a recorded run without the skill, after a change to another skill that the run read by opening its files. Before, another skill of the plugin counted only when the run called it, so the skill could be compared with a result that no longer held. When it cannot be told which skills a run opened, such as when it searched the whole plugin or its tool calls were not recorded, every other skill counts.
+  
+  A baseline recorded before this version does not say which files its runs opened, so in a plugin with more than one skill it runs again once, and `baseline rerun:` says why.
+- 17e5070: `skill test` now counts a call to a stubbed skill however the model makes it. A call made by running the stub's reply script from a shell, with no skill call, was left out, so `skill-called` reported "found 0" for a call the stub had answered. A call made with the skill tool is still counted once. This covers stubs that run a reply script: those with `replies`, `patch`, or `files`.
+  
+  For a case with such a stub, baseline runs recorded before this release are not reused, so its next test runs the baseline again. Every other case keeps its recorded baseline.
+- dc2dc22: `skill check` now warns (SHP-11) about a Markdown file at a skill's root only when following links from `SKILL.md`, through each file they lead to, reaches it. A change or verdict record that nothing links no longer warns.
+  
+  A skill's own spec, `<skill-name>.spec.md`, now warns when it is linked: it is about the skill's design, not its run time, so an agent that loads it spends tokens on nothing it needs. Remove the link.
+- b41702e: `skill check` no longer stops with `URI malformed` when a link holds a stray percent sign, as in `[x](100%.md)` or `[x](a.md#100%)`. The link is read as it is written, so it is reported like any other broken link, with the file that holds it.
+
 ## 2.32.0
 
 ### Minor Changes
