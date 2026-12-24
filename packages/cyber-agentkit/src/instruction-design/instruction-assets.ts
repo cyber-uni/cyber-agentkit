@@ -32,13 +32,13 @@ function pluginAbove(path: string): SkillPlugin | undefined {
 }
 
 /**
- * The assets `instruction check` looks for: what `asset load` reads from the working folder, with the `assets/` folder of
- * the plugin that holds the file at the plugin tier, in place of any installed copy of it, and that of the skill that
- * holds the file as its default (instruction-check R29).
+ * The assets `instruction check` looks for: what `asset load` reads from the folder `root`, the working folder by
+ * default, with the `assets/` folder of the plugin that holds the file at the plugin tier, in place of any installed copy
+ * of it, and that of the skill that holds the file as its default (instruction-check R29).
  */
-export async function instructionAssets(plugin?: AssetPlugin): Promise<InstructionAssets> {
+export async function instructionAssets(plugin?: AssetPlugin, root = process.cwd()): Promise<InstructionAssets> {
 	const { layers } = await assetLayers({
-		root: process.cwd(),
+		root,
 		home: homedir(),
 		platform: process.platform,
 		env: process.env,
