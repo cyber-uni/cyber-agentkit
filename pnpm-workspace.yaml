@@ -42,3 +42,5 @@ overrides:
   # css-select 7 is what brings in domutils 4.
   'svgo>css-select': ^7.0.0
   'svgo>css-what': ^8.1.0
+  # sandbox-runtime 0.0.84 asks for zod 3, and imports only `zod/v3`, which zod 4 still ships.
+  '@anthropic-ai/sandbox-runtime>zod': ^4.6.6

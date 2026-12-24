@@ -186,6 +186,7 @@ overrides:
   '@emnapi/runtime': 1.11.3
   svgo>css-select: ^7.0.0
   svgo>css-what: ^8.1.0
+  '@anthropic-ai/sandbox-runtime>zod': ^4.6.6
 
 importers:
 
@@ -3479,9 +3480,6 @@ packages:
       '@yuku-toolchain/wasm':
         optional: true
 
-  zod@3.25.76:
-    resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -3495,7 +3493,7 @@ snapshots:
       '@pondwader/socks5-server': 1.0.10
       commander: 12.1.0
       node-forge: 1.4.4
-      zod: 3.25.76
+      zod: 4.6.7
 
   '@astrojs/astro2tsx@0.1.5':
     dependencies:
@@ -6584,8 +6582,6 @@ snapshots:
       '@yuku-toolchain/linux-x64': 0.30.0
       '@yuku-toolchain/win32-arm64': 0.30.0
       '@yuku-toolchain/win32-x64': 0.30.0
-
-  zod@3.25.76: {}
 
   zod@4.6.7: {}
 
