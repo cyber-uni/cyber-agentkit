@@ -21,6 +21,7 @@
 | R38 | holds | reader E13; command E21 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R38@e90e9ad076ab; instruction-enhance/realization.md#R38@e44597c64668 |
 | R40 | holds | command E10 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R40@7f7d47b8cdb1; instruction-enhance/realization.md#R40@517ec0482b61 |
 | R41 | holds | reader E9; command E23 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R41@71c37420e17e; instruction-enhance/realization.md#R41@6b0f32943951 |
+| R62 | holds | check-history E17; section-history.command E24 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/history/README.md#R62@b6e8207e9f37; instruction-enhance/realization.md#R62@0c81a2280c6c |
 
 ## Readiness
 
