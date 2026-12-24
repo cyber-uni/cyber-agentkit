@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, it } from 'node:test'
+import { after, describe, it } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import {
@@ -264,6 +264,7 @@ describe('compare', () => {
 
 describe('cli', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-drift-'))
+	after(() => rmSync(dir, { recursive: true, force: true }))
 	const docs = join(dir, 'skills.md')
 	const vendorBaseline = join(dir, 'vendor-baseline.json')
 	const vendorSource = {

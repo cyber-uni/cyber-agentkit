@@ -1,21 +1,13 @@
 #!/usr/bin/env node
 /**
- * Runs the package's vitest suite with every temp file it makes confined to one run folder.
- *
- * Fixtures call `mkdtemp(join(tmpdir(), ...))` and never remove what they make, and vitest keeps its
- * own `<nanoid>/ssr` module cache under `tmpdir()` that its main process does not clear. Left alone,
- * a run adds thousands of entries to the OS temp dir until it runs out of inodes (issue #298).
- *
- * This script points `TMPDIR`, `TMP` and `TEMP` at a fresh folder before vitest starts, so every
- * `os.tmpdir()` call in the run, and in vitest itself, lands there. It removes that folder when the
- * run ends, whatever the outcome, and then fails if the OS temp dir holds more entries than it did
- * before the run. Extra arguments are passed to vitest.
+ * Runs the package's vitest suite, then fails if the OS temp dir holds more entries than it did before
+ * the run. Vitest's global setup (`run-folder.mjs`) keeps the run's temp files in one folder and removes
+ * it (issues #298 and #809). Extra arguments are passed to vitest.
  */
 
 import { spawn } from 'node:child_process'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 
 const VITEST_ARGS = ['run', 'src']
 
@@ -24,11 +16,10 @@ export async function countTempEntries(dir = tmpdir()) {
 	return (await readdir(dir)).length
 }
 
-/** Runs vitest with the temp dir set to `sandbox`, resolves with its exit code. */
-export function runVitest(sandbox, args) {
-	const env = { ...process.env, TMPDIR: sandbox, TMP: sandbox, TEMP: sandbox }
+/** Runs vitest, resolves with its exit code. */
+export function runVitest(args) {
 	return new Promise((resolve, reject) => {
-		const child = spawn('vitest', [...VITEST_ARGS, ...args], { stdio: 'inherit', env })
+		const child = spawn('vitest', [...VITEST_ARGS, ...args], { stdio: 'inherit' })
 		const forward = (signal) => () => child.kill(signal)
 		const onInt = forward('SIGINT')
 		const onTerm = forward('SIGTERM')
@@ -45,13 +36,7 @@ export function runVitest(sandbox, args) {
 
 async function main() {
 	const before = await countTempEntries()
-	const sandbox = await mkdtemp(join(tmpdir(), 'cyber-agentkit-test-'))
-	let code
-	try {
-		code = await runVitest(sandbox, process.argv.slice(2))
-	} finally {
-		await rm(sandbox, { recursive: true, force: true })
-	}
+	const code = await runVitest(process.argv.slice(2))
 	const after = await countTempEntries()
 	if (after > before) {
 		console.error(
