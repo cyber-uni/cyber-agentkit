@@ -1,5 +1,6 @@
 import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
 import { isIdentifier } from './identifier.js'
+import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import {
@@ -51,6 +52,7 @@ export function renameInstructionId(text: string, path: string, address: string,
  * in that file and in each named other file (instruction-rename-across-files R1 to R12). Answers `not-opted-in` when the
  * renamed file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written. When the rename is refused,
  * no named file is rewritten. The given texts are not changed.
+ * `realPath` tells which paths name one file.
  */
 export function renameInstructionIdAcross(
 	text: string,
@@ -58,11 +60,13 @@ export function renameInstructionIdAcross(
 	address: string,
 	nextId: string,
 	others: readonly InstructionTraceFile[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionRenameAcross {
 	const source = normalizedText(text)
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
@@ -75,7 +79,7 @@ export function renameInstructionIdAcross(
 	const nextPath = `${found.idPath.slice(0, -found.id.length)}${nextSegment}`
 	if ([...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === nextPath))
 		return { status: 'duplicate-id' }
-	return changeDeclarations(text, { path, model }, others, {
+	return changeDeclarations(text, home, others, {
 		address: (use) => renamedAddress(use, found.idPath, nextSegment),
 		idPath: (use) =>
 			under(use.idPath, found.idPath) ? `${nextPath}${use.idPath.slice(found.idPath.length)}` : use.idPath,

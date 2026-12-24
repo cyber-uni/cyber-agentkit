@@ -1,0 +1,41 @@
+import type { InstructionModel } from './instruction-model.js'
+import { normalizePath } from './resolve-edges.js'
+
+/**
+ * The real path of the file at `path`, or `path` when nothing is there. Two paths with one real path are two names of
+ * one file, such as a symlink and what it points to. The library reads no file, so the caller tells it.
+ */
+export type InstructionRealPath = (path: string) => string
+
+/** A home file before its declarations change. Every use is matched against it, so none is matched halfway through. */
+export type InstructionHome = {
+	path: string
+	model: InstructionModel
+	/** What two names of one file have in common. */
+	fileOf: (path: string) => string
+	/** The other names the file at `path` was given by. */
+	otherNames: (path: string) => string[]
+}
+
+/** The home file at `path`, among the other files the caller named. Without `realPath` each path is a file of its own. */
+export function instructionHome(
+	path: string,
+	model: InstructionModel,
+	others: readonly { path: string }[],
+	realPath: InstructionRealPath = (path) => path,
+): InstructionHome {
+	const files = new Map<string, string>()
+	const fileOf = (path: string) => {
+		const name = normalizePath(path)
+		const file = files.get(name) ?? normalizePath(realPath(name))
+		files.set(name, file)
+		return file
+	}
+	const names = [...new Set([path, ...others.map((other) => other.path)].map(normalizePath))]
+	return {
+		path,
+		model,
+		fileOf,
+		otherNames: (path) => names.filter((name) => name !== normalizePath(path) && fileOf(name) === fileOf(path)),
+	}
+}

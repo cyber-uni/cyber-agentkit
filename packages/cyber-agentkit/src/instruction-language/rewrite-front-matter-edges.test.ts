@@ -37,10 +37,10 @@ AGENTS.md#references stays in prose.
 `
 
 const forms = [
-	['a plain string', (target: string) => `AGENTS.md#api, ${target}`],
-	['a quoted string', (target: string) => `"AGENTS.md#api, ${target}"`],
-	['a flow list', (target: string) => `["AGENTS.md#api", '${target}']`],
-	['a block list', (target: string) => `\n    - AGENTS.md#api\n    - ${target}`],
+	['a plain string', (target: string) => `AGENTS.md#api, ${target}`, 'AGENTS.md#api'],
+	['a quoted string', (target: string) => `"AGENTS.md#api, ${target}"`, '"AGENTS.md#api"'],
+	['a flow list', (target: string) => `["AGENTS.md#api", '${target}']`, '["AGENTS.md#api"]'],
+	['a block list', (target: string) => `\n    - AGENTS.md#api\n    - ${target}`, '\n    - AGENTS.md#api'],
 ] as const
 
 type Rewrite = ReturnType<
@@ -53,7 +53,7 @@ type Rewrite = ReturnType<
 const otherText = (rewrite: Rewrite) =>
 	rewrite?.status === 'rewritten' ? rewrite.others.map((other) => other.text) : rewrite
 
-describe.each(forms)('a depends edge written in front matter as %s', (_name, depends) => {
+describe.each(forms)('a depends edge written in front matter as %s', (_name, depends, api) => {
 	const other = { path: 'SKILL.md', text: skill(depends('AGENTS.md#references')) }
 	const pointingAt = (target: string) => [skill(depends(target))]
 
@@ -67,9 +67,9 @@ describe.each(forms)('a depends edge written in front matter as %s', (_name, dep
 		expect(otherText(moved)).toEqual(pointingAt('AGENTS.md#api/references'))
 	})
 
-	it('follows a merge', () => {
+	it('is taken out by a merge into a section the list names already', () => {
 		const merged = mergeInstructionSectionAcross(home, 'AGENTS.md', 'api', 'references', [other])
-		expect(otherText(merged)).toEqual(pointingAt('AGENTS.md#api'))
+		expect(otherText(merged)).toEqual([skill(api)])
 	})
 
 	it('names the chosen part after a split', () => {

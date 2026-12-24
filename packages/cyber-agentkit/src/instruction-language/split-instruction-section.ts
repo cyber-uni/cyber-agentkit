@@ -1,4 +1,5 @@
 import { isIdentifier } from './identifier.js'
+import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
@@ -79,6 +80,7 @@ export function splitInstructionSection(
  * each named other file, so the edge names the part the author chose (instruction-split-across-files R1 to R15).
  * Answers `not-opted-in` when the split file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written.
  * When the split is refused, no named file is rewritten. The given texts are not changed.
+ * `realPath` tells which paths name one file.
  */
 export function splitInstructionSectionAcross(
 	text: string,
@@ -86,10 +88,12 @@ export function splitInstructionSectionAcross(
 	address: string,
 	choice: InstructionSplitChoice,
 	others: readonly InstructionSplitOther[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionSplitAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planSplit(model, address, choice)
 	if (plan.status !== 'planned') return plan
@@ -105,19 +109,19 @@ export function splitInstructionSectionAcross(
 	const alone = edit(normalizedText(text))
 	if (typeof alone !== 'string') return alone
 	const moved = movedPaths(model, parseInstructionFile(alone, path) ?? model)
-	const home = { path, model }
-	const files = otherFiles(path, others).map((file) => ({
+	const files = otherFiles(home, others).map((file) => ({
 		...file,
 		model: parseInstructionFile(file.text, file.path) as InstructionModel,
 	}))
 	const part = (use: InstructionUse, file: { edges: InstructionSplitChoice['edges']; model: InstructionModel }) =>
 		partOf(use, plan, moved, { ...choice, edges: file.edges }, file.model)
-	const own = { ...home, text, edges: choice.edges }
+	const own = { path, model, text, edges: choice.edges }
 	const uses = dependentsAcross(home, files, (use, file = own) => part(use, file) === null)
 	if (uses.length > 0) return { status: 'missing-edge', uses }
 	return changeDeclarations(text, home, files, {
 		address: (use, file = own) => part(use, file) ?? undefined,
 		idPath: (use, file = own) => part(use, file) ?? use.idPath,
+		once: true,
 		edit,
 	})
 }

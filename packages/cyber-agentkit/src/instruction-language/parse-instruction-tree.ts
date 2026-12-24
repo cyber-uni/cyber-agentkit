@@ -441,30 +441,49 @@ export function annotationItemRange(
 	return itemsOf(tree, line, keyName).find((one) => one.item === item)?.range
 }
 
-/**
- * Where the `depends` target of an edge on `line` is written, and as what: itself, an address of a group, or a range.
- * Each call takes the next place not in `used`.
- */
+/** Where the target of an edge is written, and as what: itself, an address of a group, or a range. */
+export type DependsPlace = Pick<InstructionTargetMember, 'written'> & {
+	start: number
+	end: number
+	/** The item it is, or, in a group, is a part of. `parts` is where each part of the item starts. */
+	item: { start: number; end: number; parts: number[] }
+	/** Where each item of its list starts. */
+	list: number[]
+}
+
+/** The place of the `depends` target of an edge on `line`. Each call takes the next place not in `used`. */
 export function dependsTargetRange(
 	tree: InstructionTree,
 	line: number,
 	target: string,
 	used: Set<string>,
-): (Pick<InstructionTargetMember, 'written'> & { start: number; end: number }) | undefined {
-	for (const { item, range } of itemsOf(tree, line, 'depends')) {
-		for (const member of targetMembers(item)) {
+): DependsPlace | undefined {
+	for (const { item, range, list } of itemsOf(tree, line, 'depends')) {
+		const members = targetMembers(item)
+		for (const member of members) {
 			const start = range.start + member.start
 			const place = `${start} ${member.target}`
 			if (member.target !== target || used.has(place)) continue
 			used.add(place)
-			return { start, end: range.start + member.end, written: member.written }
+			const parts = [...new Set(members.map((one) => range.start + one.start))]
+			return {
+				start,
+				end: range.start + member.end,
+				written: member.written,
+				item: { start: range.start, end: range.end, parts },
+				list,
+			}
 		}
 	}
 	return undefined
 }
 
 /** The items of a key in the comments that start on `line`, or, for `depends`, of the front matter that holds it. */
-function itemsOf(tree: InstructionTree, line: number, keyName: string): { item: string; range: InstructionRange }[] {
+function itemsOf(
+	tree: InstructionTree,
+	line: number,
+	keyName: string,
+): { item: string; range: InstructionRange; list: number[] }[] {
 	const keys = collect(tree.root)
 		.filter((node) => node.kind === 'html' && node.range.startLine === line)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])
@@ -473,12 +492,13 @@ function itemsOf(tree: InstructionTree, line: number, keyName: string): { item: 
 	// An edge of the front matter has the line of its key, which is above the end of its items.
 	if (front !== undefined && line <= (front.ranges.at(-1)?.endLine ?? 0))
 		keys.push({ ...front } as (typeof keys)[number])
-	return keys.flatMap((key) =>
-		key.items.flatMap((item, index) => {
+	return keys.flatMap((key) => {
+		const list = key.ranges.map(({ start }) => start)
+		return key.items.flatMap((item, index) => {
 			const range = key.ranges[index]
-			return range === undefined ? [] : [{ item, range }]
-		}),
-	)
+			return range === undefined ? [] : [{ item, range, list }]
+		})
+	})
 }
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {

@@ -1,8 +1,9 @@
 import { findDeclaration } from './declaration.js'
+import { type InstructionHome, type InstructionRealPath, instructionHome } from './instruction-home.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import { type InstructionHome, type InstructionUse, otherFiles, usesOf } from './rewrite-uses.js'
+import { type InstructionUse, otherFiles, usesOf } from './rewrite-uses.js'
 
 /** One file the caller names for an across-files trace (instruction-trace-across-files K1). */
 export type InstructionTraceFile = {
@@ -56,7 +57,7 @@ export function dependentsAcross<File extends InstructionTraceFile>(
 			.sort((a, b) => a.line - b.line)
 	return [
 		...dependentsIn(home.model),
-		...otherFiles(home.path, others).flatMap((other) =>
+		...otherFiles(home, others).flatMap((other) =>
 			dependentsIn(parseInstructionFile(other.text, other.path) as InstructionModel, other),
 		),
 	]
@@ -74,21 +75,23 @@ export function traceInstructionId(text: string, path: string, address: string):
  * Lists the same-file trace of an address, then every `depends` edge and mention of each named other file whose path and
  * address name that declaration (instruction-trace-across-files R1 to R10). Answers `not-opted-in` when the traced file does
  * not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in adds no dependent. A whole-file edge, a `ref:` edge, and a URL add
- * none.
+ * none. `realPath` tells which paths name one file.
  */
 export function traceInstructionIdAcross(
 	text: string,
 	path: string,
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
+	realPath?: InstructionRealPath,
 ): InstructionTrace {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const unread = repeatedAmong(path, others)
+	const home = instructionHome(path, model, others, realPath)
+	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const { kind, id, idPath, range } = found
-	const dependents = dependentsAcross({ path, model }, others, (use) => use.kind === kind && use.idPath === idPath)
+	const dependents = dependentsAcross(home, others, (use) => use.kind === kind && use.idPath === idPath)
 	return { status: 'found', kind, id, idPath, range, dependents }
 }

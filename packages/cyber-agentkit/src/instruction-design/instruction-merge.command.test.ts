@@ -111,4 +111,15 @@ describe('instruction merge', () => {
 		expect(read(file)).toBe(optedIn)
 		expect(read(also)).toContain('depends: AGENTS.md#configure')
 	})
+
+	it('writes a target once when a list named both sections', async () => {
+		const file = write('AGENTS.md', optedIn.replace('#configure', '#setup, #configure'))
+		const also = write(
+			'SKILL.md',
+			'---\nmetadata:\n  ail: "1.0"\n  ail.depends:\n    - AGENTS.md#setup\n    - AGENTS.md#configure\n---\n# Skill\n',
+		)
+		expect(await run('merge', file, 'setup', 'configure', '--also', also)).toBe(0)
+		expect(read(file)).toContain('<!-- ail depends: #setup -->')
+		expect(read(also)).toContain('ail.depends:\n    - AGENTS.md#setup\n---')
+	})
 })

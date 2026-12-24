@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -302,9 +302,17 @@ function compareCommand({
 	})
 }
 
-/** The text of a file, or why it cannot be read. */
+/** The path of a file with every symlink in it followed, or the path as given when nothing is there. */
+function realPath(path: string): string {
+	try {
+		return realpathSync.native(path)
+	} catch {
+		return path
+	}
+}
+
 function sameInstructionPath(left: string, right: string): boolean {
-	const fold = (path: string) => resolve(path.replace(/\\/g, '/'))
+	const fold = (path: string) => realPath(resolve(path.replace(/\\/g, '/')))
 	return fold(left) === fold(right)
 }
 
@@ -666,7 +674,7 @@ function traceCommand(): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const traced = traceInstructionIdAcross(text, path, args.id, others)
+			const traced = traceInstructionIdAcross(text, path, args.id, others, realPath)
 			refuseRepeated(traced)
 			if (traced.status === 'not-opted-in')
 				return fail(
@@ -796,7 +804,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string; nextId: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others)
+			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others, realPath)
 			refuseRepeated(renamed)
 			if (renamed.status === 'not-opted-in')
 				return fail(
@@ -962,7 +970,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const deleted = deleteInstructionIdAcross(text, path, args.id, others)
+			const deleted = deleteInstructionIdAcross(text, path, args.id, others, realPath)
 			refuseRepeated(deleted)
 			if (deleted.status === 'not-opted-in')
 				return fail(
@@ -1037,7 +1045,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string; to?: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others)
+			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others, realPath)
 			refuseRepeated(moved)
 			if (moved.status === 'not-opted-in')
 				return fail(
@@ -1136,9 +1144,15 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[]; also?: string[] },
 		) {
 			const { text, path } = readInstructionFile(args.file)
-			const alsoFiles = (args.also ?? []).map((file) => ({ given: file, ...readInstructionFile(file) }))
+			const alsoFiles = (args.also ?? []).map((file) => readInstructionFile(file))
 			const edges: Record<string, string> = {}
-			const otherEdges = new Map(alsoFiles.map((file) => [file.path, {} as Record<string, string>]))
+			// A file has one set of parts, whatever name of it `--edge` or `--also` gives.
+			const edgesOf = new Map([[realPath(path), edges]])
+			const edgesIn = (file: string) => {
+				const found = edgesOf.get(realPath(file)) ?? {}
+				edgesOf.set(realPath(file), found)
+				return found
+			}
 			for (const item of args.edge ?? []) {
 				const cut = item.indexOf('=')
 				if (cut <= 0 || cut === item.length - 1)
@@ -1151,17 +1165,14 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					const dependent = left.slice(hash + 1)
 					if (dependent.length === 0)
 						return fail('bad-edge', `--edge ${item} is not <file>#<dependent>=<part>`, exitCodes.usage)
-					const match = alsoFiles.find(
-						(file) => sameInstructionPath(file.given, token) || sameInstructionPath(file.path, token),
-					)
+					const match = alsoFiles.find((file) => sameInstructionPath(file.path, token))
 					if (match === undefined)
 						return fail(
 							'bad-edge',
 							`--edge ${item} names ${token}, which is not a file named with --also`,
 							exitCodes.usage,
 						)
-					const bucket = otherEdges.get(match.path)
-					if (bucket !== undefined) bucket[dependent] = part
+					edgesIn(match.path)[dependent] = part
 					continue
 				}
 				edges[left] = part
@@ -1171,7 +1182,8 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				path,
 				args.id,
 				{ at: args.at, nextId: args['next-id'], edges },
-				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: otherEdges.get(file.path) ?? {} })),
+				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: edgesIn(file.path) })),
+				realPath,
 			)
 			refuseRepeated(split)
 			if (split.status === 'not-opted-in')
@@ -1261,7 +1273,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		async run(this: { format: Format }, args: { file: string; keep: string; from: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others)
+			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others, realPath)
 			refuseRepeated(merged)
 			if (merged.status === 'not-opted-in')
 				return fail(
