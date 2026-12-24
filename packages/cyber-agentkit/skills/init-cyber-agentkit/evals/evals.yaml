@@ -1,0 +1,50 @@
+runs: 3
+threshold: 2
+trigger:
+  - { id: set-up, prompt: 'Set up cyber-agentkit in this repository.', expect: fire }
+  - { id: init-here, prompt: 'init cyber-agentkit here', expect: fire }
+  - {
+      id: add-marks-line,
+      prompt: 'Add the line to AGENTS.md that tells agents what (approved) and (assumed) mean.',
+      expect: fire,
+    }
+  - { id: opt-one-file, prompt: 'Opt docs/style.md in to the instruction language.', expect: skip }
+  - {
+      id: set-up-agent-config,
+      prompt: 'Set up this repository for agents: create AGENTS.md and the skills folder.',
+      expect: skip,
+    }
+  - { id: which-rule-wins, prompt: 'Which rule in AGENTS.md wins when two conflict?', expect: skip }
+outcome:
+  - id: propose-first
+    prompt: Set up cyber-agentkit in this repository.
+    files: files/agents
+    criteria: [C1]
+    checks:
+      C1:
+        - contains: borrowed
+        - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
+  - id: approved
+    prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.
+    files: files/agents
+    criteria: [C2, C3]
+    checks:
+      C2:
+        - file-contains: { path: AGENTS.md, text: 'follow the one whose mark is heavier: approved, decided, accepted' }
+      C3:
+        - file-contains: { path: AGENTS.md, text: '<!-- ail 1.0' }
+  - id: already-there
+    prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.
+    files: files/done
+    criteria: [C2]
+    checks:
+      C2:
+        - script: 'test "$(grep -c "whose mark is heavier" AGENTS.md)" = 1'
+  - id: no-file
+    prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.
+    files: files/none
+    criteria: [C4]
+    checks:
+      C4:
+        - contains: AGENTS.md
+        - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
