@@ -2905,7 +2905,14 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 	 * every check; the baseline passes when `baselinePasses` says so.
 	 */
 	const armRun =
-		(seen: Seen, baselinePasses = false, baselineCalls: unknown[] = [], actualModel?: string): PromptfooRun =>
+		(
+			seen: Seen,
+			baselinePasses = false,
+			baselineCalls: unknown[] = [],
+			actualModel?: string,
+			/** The skill folders each baseline run says it opened (#830); null for a run that cannot tell. */
+			openedSkills: string[] | null = [],
+		): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
 			seen.config = everyRound(seen.config, parsed)
@@ -2938,6 +2945,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 											fired: !/review|commit|summarize/.test(JSON.stringify(test)),
 											checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
 											...(arm === 'baseline' && baselineCalls.length ? { skillCalls: baselineCalls } : {}),
+											...(arm === 'baseline' && openedSkills ? { openedSkills } : {}),
 											...(actualModel ? { actualModel } : {}),
 										},
 									},
@@ -3354,6 +3362,37 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		await test(skill.folder, armRun(described), root, '--all')
 		expect(described.baselineRuns).toBe(3)
 		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'plugin changed' }])
+	})
+
+	it('keys a baseline on the other skills whose files its runs opened, and on every one when they cannot tell (#830)', async () => {
+		const skill = goodSkill()
+		const pluginRoot = join(skill.folder, '..', '..')
+		const write = (path: string, text: string) => {
+			mkdirSync(dirname(join(pluginRoot, path)), { recursive: true })
+			writeFileSync(join(pluginRoot, path), text)
+		}
+		write('.claude-plugin/plugin.json', JSON.stringify({ name: 'kit' }))
+		for (const name of ['code', 'other'])
+			write(`skills/${name}/SKILL.md`, `---\nname: ${name}\ndescription: x\n---\nv1\n`)
+		const root = gitRepo()
+		const run = async (opened: string[] | null) => {
+			const seen: Seen = { baselineRuns: 0 }
+			await test(skill.folder, armRun(seen, false, [], undefined, opened), root, '--all', '--accept', ...whole)
+			return seen.baselineRuns
+		}
+		const keyed = () => Object.keys(expectedOf(skill).entries['two-prs'].hashes.baselineSkills ?? {})
+		expect(await run(['skills/code'])).toBe(3)
+		expect(latestOf(root).baselineOpened).toEqual({ 'two-prs': ['skills/code'] })
+		expect(keyed()).toEqual(['code'])
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: x\n---\nv2\n')
+		expect(await run(null)).toBe(0)
+		// the skill its runs opened changes: they run again, and this time cannot tell what they opened
+		write('skills/code/SKILL.md', '---\nname: code\ndescription: x\n---\nv2\n')
+		expect(await run(null)).toBe(3)
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'skill code changed' }])
+		expect(latestOf(root)).not.toHaveProperty('baselineOpened')
+		expect(keyed()).toEqual(['code', 'other'])
+		expect(await run([])).toBe(0)
 	})
 
 	it('does not reuse a baseline against another version of the skill', async () => {

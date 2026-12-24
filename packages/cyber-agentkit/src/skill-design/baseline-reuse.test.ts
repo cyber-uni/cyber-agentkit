@@ -436,9 +436,96 @@ describe('a baseline keyed on the other skills its runs called (#566)', () => {
 	it("records the calls of a fresh baseline's runs, and those of the entry a reused one comes from", () => {
 		const file = recordedEntry(['code'])
 		const reusing = withReusedBaselines(plan, baselineKeys(plan, inputs, here, recordedCalls(file)), file)
-		expect(baselineCalls(reusing, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['code'] })
-		expect(baselineCalls(plan, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['other'] })
-		expect(baselineCalls(plan, undefined, file)).toEqual({})
+		const ran = { baselineCalls: { 'two-prs': ['other'] }, baselineOpened: { 'two-prs': [] } }
+		expect(baselineCalls(reusing, ran, file)).toEqual({ 'two-prs': ['code'] })
+		expect(baselineCalls(plan, ran, file)).toEqual({ 'two-prs': ['other'] })
+		// the runs that top a reused baseline up count beside it (#568, #830)
+		expect(baselineCalls({ ...reusing, runs: 5 }, ran, file)).toEqual({ 'two-prs': ['code', 'other'] })
+	})
+})
+
+describe('a baseline keyed on the other skills whose files its runs opened (#830)', () => {
+	const make = () => {
+		const root = plugin({
+			'skills/code/SKILL.md': '---\nname: write-code\ndescription: write code\n---\nCode.\n',
+			'skills/code/scripts/rules.mjs': 'v1',
+		})
+		const here = { ...context, skillFolder: join(root, 'skills', 'release-notes') }
+		/** The entry a test writes after its baseline runs said they called and opened these. */
+		const record = (ran: Parameters<typeof baselineCalls>[1]) => {
+			const keys = baselineKeys(plan, inputs, here, baselineCalls(plan, ran, undefined))
+			const key = keys.keys['two-prs'] as string
+			const hashes = {
+				case: 'sha256:case',
+				scope: 'sha256:root',
+				baseline: key,
+				baselineParts: keys.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
+				...(keys.skills['two-prs'] ? { baselineSkills: keys.skills['two-prs'] } : {}),
+				baselineGrading: keys.grading?.['two-prs'] as Record<string, string>,
+			}
+			return fileWith(entry(key, { hashes }))
+		}
+		const next = (file: ExpectedFile) =>
+			withReusedBaselines(plan, baselineKeys(plan, inputs, here, recordedCalls(file)), file).cases[1]
+		return { root, here, record, next, change: (path: string) => writeFileSync(join(root, path), 'v2') }
+	}
+
+	it('runs a baseline again after a change to a skill its runs opened without calling it, and names the skill', () => {
+		const { record, next, change } = make()
+		const opened = record({ baselineOpened: { 'two-prs': ['skills/code'] } })
+		const none = record({ baselineOpened: { 'two-prs': [] } })
+		expect(Object.keys(opened.entries['two-prs']?.hashes?.baselineSkills ?? {})).toEqual(['write-code'])
+		expect(next(opened)?.baselineFrom).toBeDefined()
+		change('skills/code/scripts/rules.mjs')
+		expect(next(opened)?.baselineFrom).toBeUndefined()
+		expect(next(opened)?.baselineRerun).toBe('skill write-code changed')
+		// one whose runs touched no other skill is still reused
+		expect(next(none)?.baselineFrom).toBeDefined()
+	})
+
+	it('counts every other skill when a run does not say what it opened', () => {
+		const { record, next, change } = make()
+		const file = record({ baselineCalls: { 'two-prs': ['notes:write-code'] } })
+		expect(Object.keys(file.entries['two-prs']?.hashes?.baselineSkills ?? {})).toEqual(['other', 'write-code'])
+		expect(next(file)?.baselineFrom).toBeDefined()
+		change('skills/other/notes.md')
+		expect(next(file)?.baselineRerun).toBe('skill other changed')
+	})
+
+	it('leaves out the skill under test and a folder that is no skill, which the plugin part covers', () => {
+		const { here } = make()
+		expect(calledSkillHashes(here.skillFolder, ['./skills/release-notes', './skills/shared'])).toEqual({})
+	})
+
+	it('never reuses an entry recorded before the files a run opened were, whatever it says was called', () => {
+		const { here, record, next } = make()
+		const partOf = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
+		for (const called of [[], ['write-code'], ['other', 'write-code']]) {
+			const file = record({ baselineCalls: { 'two-prs': called }, baselineOpened: { 'two-prs': [] } })
+			const hashes = file.entries['two-prs']?.hashes as NonNullable<ExpectedEntry['hashes']>
+			// as it was written then: the part holds the called skills' hashes alone
+			hashes.baselineParts = { ...hashes.baselineParts, skills: partOf(calledSkillHashes(here.skillFolder, called)) }
+			hashes.baseline = `sha256:${createHash('sha256').update(JSON.stringify(hashes.baselineParts)).digest('hex')}`
+			expect(recordedCalls(file)).toEqual({})
+			expect(next(file)?.baselineFrom).toBeUndefined()
+			expect(next(file)?.baselineRerun).toBe("its entry does not record which other skills' files its runs opened")
+			// a resumed test that had planned to reuse it records no key for it
+			const resumed = { ...plan, cases: [{ ...outcome, baselineFrom: { at: 'x', runs: 3, criteria: {} } }] }
+			const calls = baselineCalls(resumed, {}, file)
+			expect(calls).toEqual({})
+			expect(baselineKeys(resumed, inputs, here, calls).keys).toEqual({})
+		}
+	})
+
+	it('keeps the key of a skill whose plugin holds no other skill, and of one in no plugin', () => {
+		const root = mkdtempSync(join(tmpdir(), 'baseline-lone-'))
+		mkdirSync(join(root, '.claude-plugin'))
+		writeFileSync(join(root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'notes' }))
+		mkdirSync(join(root, 'skills', 'release-notes'), { recursive: true })
+		writeFileSync(join(root, 'skills', 'release-notes', 'SKILL.md'), '---\nname: release-notes\n---\n')
+		const empty = createHash('sha256').update('{}').digest('hex').slice(0, 16)
+		for (const skillFolder of [join(root, 'skills', 'release-notes'), context.skillFolder])
+			expect(baselineKeys(plan, inputs, { ...context, skillFolder }).parts['two-prs']?.skills).toBe(empty)
 	})
 })
 

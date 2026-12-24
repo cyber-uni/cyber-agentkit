@@ -37,7 +37,9 @@ Each outcome case also runs without the skill, which is the baseline, or against
 
 A run without the skill never reads the skill, so a case reuses its expected entry's baseline runs while nothing they
 depend on has changed: the case, the shared settings, what the plugin shows a run without the skill, the harness, the
-sandbox, and the model and judge. The result lists each case that did, as `baselineReused`, and each case whose
+sandbox, and the model and judge. Another skill of the plugin counts with all its files when a run without the skill
+called it or opened one of its files, and so does every other skill when `skill test` cannot tell which ones a run
+opened, as when a run searched the whole plugin or its tool calls were not recorded. The result lists each case that did, as `baselineReused`, and each case whose
 baseline ran again, as `baselineRerun`, with the reason. `--no-baseline` runs the skill alone for a quick rerun. Its result
 cannot tell whether a case is too easy without the skill.
 

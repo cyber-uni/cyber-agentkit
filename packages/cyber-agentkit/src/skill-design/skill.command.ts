@@ -972,7 +972,8 @@ function testCommand({
 		}
 		// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551),
 		// and one that cannot says why (#562).
-		// A key covers the other skills the entry's baseline called (#566); the one recorded covers those the runs called.
+		// A key covers the other skills the entry's baseline called or opened (#566, #830); the one recorded covers those
+		// the runs did.
 		const sandbox = testSandbox(layers, args.sandbox)
 		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
 		const expectedFile = keyed
@@ -1268,7 +1269,7 @@ function testCommand({
 							planned.plan,
 							inputs,
 							{ ...baselineContext, ranOn: ranModels(ran.result) },
-							baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
+							baselineCalls(planned.plan, ran.result, expectedFile),
 						)
 					: undefined
 		} catch (error) {
