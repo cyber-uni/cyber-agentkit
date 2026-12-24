@@ -5,8 +5,17 @@ The grammars are in [`ail-textmate`](../ail-textmate). `pnpm build` copies them 
 ## Publishing
 
 The `publish-vscode` workflow builds one `.vsix` and publishes it to the VS Code Marketplace and to Open VSX. It is
-started by hand, from the Actions tab or with `gh workflow run publish-vscode`. To release a new version, change
-`version` in `package.json` first; a run with a version a registry already holds passes over that registry.
+started by hand, from the Actions tab or with `gh workflow run publish-vscode`. A run with a version a
+registry already holds passes over that registry.
+
+To release a new version:
+
+1. Add a changeset for `vscode-ail` with each change that users will notice (`pnpm changeset`).
+2. Merge the `chore: version packages` pull request. It sets the version and the changelog, and the release then adds the
+   tag and the GitHub release. It publishes nothing to npm, since the package is private.
+3. Start the `publish-vscode` workflow on `main` and approve it.
+
+A change to the grammar in `ail-textmate` reaches users through this extension, so its changeset names `vscode-ail`.
 
 The publisher is `unional`, on both registries. It is part of the extension's permanent id, `unional.vscode-ail`, so do
 not change it.
