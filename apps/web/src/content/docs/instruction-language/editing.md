@@ -18,8 +18,8 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `annotate` | Sets or removes one key, such as `depends` | Yes |
 | `rename`, `delete` | Rewords a heading or changes an id, or removes one | Yes |
 | `move`, `split`, `merge` | Restructures sections | Yes |
-| `source` | Prints a state and where it came from | No |
-| `seal` | Records the text a settled state covers | Yes |
+| `state` | Prints a state and where it came from | No |
+| `seal` | Records the text a settled state covers | With `--yes` |
 
 ## Check
 
