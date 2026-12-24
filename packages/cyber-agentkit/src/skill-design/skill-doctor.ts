@@ -82,13 +82,19 @@ function answerOf(name: string, layers: ReferenceLayers, display: (path: string)
 	}
 }
 
+/** The flag that names a tier a customizer writes; the repository's is the default. */
+function scopeFlag(tier: 'repo' | 'local' | 'user'): string {
+	return tier === 'repo' ? '' : ` --scope ${tier}`
+}
+
 /** Who answers a fix for the document a tier holds. */
 function ownerAction(name: string, answer: Answer, verb: 'Fix' | 'Review'): string {
 	const file = answer.file ?? name
 	switch (answer.tier) {
 		case 'repo':
+		case 'local':
 		case 'user':
-			return `${verb} ${file}, the ${answer.tier} copy: \`reference customize ${name}\` revises it, and \`reference delete ${name}${answer.tier === 'user' ? ' --scope user' : ''}\` removes it so the tier below answers.`
+			return `${verb} ${file}, the ${answer.tier} copy: \`reference customize ${name}${scopeFlag(answer.tier)}\` revises it, and \`reference delete ${name}${scopeFlag(answer.tier)}\` removes it so the tier below answers.`
 		case 'project':
 			return `${verb} ${file}, the copy a project folder holds for the work inside it.`
 		case 'managed':

@@ -38,8 +38,7 @@ one harness's model names; the harness in use resolves them.
 - **K14** (assumed) **Effort.** How hard a model thinks, apart from its tier: `low`, `medium`, `high`, `xhigh`, or `max`. "extra
   high" and "extra-high" are accepted as `xhigh`. A role may carry no effort, which leaves the harness's own.
   <!-- ail -->
-- **K15** (assumed) **Role list.** The reference `skill-design.roles`: one entry per role, each with a tier and an optional effort.
-  It is a named reference, so repository and user tiers customize it as they do `skill-design.autonomy`.
+- **K15** (assumed) **Role list.** The reference `skill-design.roles`: one entry per role, each with a tier and an optional effort. It is a named reference, so repository, local, and user tiers customize it as they do `skill-design.autonomy`.
   <!-- ail -->
 - **K17** (assumed) **Run declaration.** The `tier`, `effort`, or list of tiers an eval case or eval file states for the runs of
   its cases. It uses the names of the roles (K13, K14) and extends the `runs` role for that case. The existing
@@ -109,7 +108,7 @@ it, the triager is that session and no subagent starts.
 - **Trigger:** a team or user wants a role on a different tier or effort.
 - **Entry points:** skill (primary): `/skill customize`, which hands the entries to the `reference` skill's Customize
   mode on `skill-design.roles`.
-- **Inputs:** a tier, an effort, or both, per role; the tier of the reference (`repo` or `user`).
+- **Inputs:** a tier, an effort, or both, per role; the tier of the reference (`repo`, `local`, or `user`).
 - **Success:** the next hand-off for that role uses the new tier and effort, and every other role keeps its entry.
   An entry names only what it changes; the rest comes from the next tier down, as the `reference` spec composes it.
 - **Extensions:**
@@ -220,8 +219,7 @@ it, the triager is that session and no subagent starts.
 
 **Customizing**
 
-- **R211** (induced) A tier or effort set at the `repo` or `user` tier of `skill-design.roles` changes that role's next
-  hand-off and no other role's. An entry changes only the parts it names.
+- **R211** (induced) A tier or effort set at the `repo`, `local`, or `user` tier of `skill-design.roles` changes that role's next hand-off and no other role's. An entry changes only the parts it names.
   <!-- ail sdd.from: UC31 -->
 - **R212** (induced) An entry the list cannot read is ignored, its part falls back to the default, and the report names it.
   <!-- ail sdd.from: UC31.1 -->

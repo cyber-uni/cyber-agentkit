@@ -98,6 +98,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC9.8
 
 Record before 2026-12-23: (assumed)
@@ -156,6 +158,8 @@ Changed for issue 813: names the folder in the way. Updated through the command:
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC22.7
 
 Record before 2026-12-23: (assumed)
@@ -171,6 +175,8 @@ Record before 2026-12-23: (assumed)
 ## UC22.10
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## UC23.1
 
@@ -212,6 +218,8 @@ Record before 2026-12-23: (induced, UC18)
 
 Record before 2026-12-23: (induced, UC20, UC18)
 
+cyber-agentkit#805 adds the `local` tier. Its file is personal and applies over the others, so its generator reads them. Updated through the command: text.
+
 ## R109
 
 Record before 2026-12-23: (induced, UC18)
@@ -244,15 +252,21 @@ Record before 2026-12-23: (induced, UC22)
 
 Record before 2026-12-23: (induced, UC22, E75)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R124
 
 Record before 2026-12-23: (induced, UC22)
 
 Changed for issue 813: a folder rename onto a folder that holds files stopped the run with a file system error. Updated through the command: text.
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R155
 
 Record before 2026-12-23: (induced, UC22)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R125
 
@@ -266,11 +280,15 @@ Record before 2026-12-23: (induced, UC22)
 
 Record before 2026-12-23: (induced, UC23)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R226
 
 Induced from the fix that keeps reference writes from following links elsewhere.
 
 Changed after review: defines the repository, and says what delete removes and what defaults --check does. Updated through the command: text.
+
+cyber-agentkit#805 adds the `local` tier. The tier's folder is inside `.git`, so the guard opens exactly that folder. Updated through the command: text.
 
 ## R227
 
@@ -279,6 +297,8 @@ Induced from the fix that keeps migrate from following links elsewhere. A manual
 Changed after review: renames that links meet no longer block other files, run twice, or bring a renamed file back. Updated through the command: text.
 
 Re-review F11, F12, S12: a link to a moved file keeps its whole name; a kept name still takes its content changes; the new name stays free. Updated through the command: text.
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R228
 

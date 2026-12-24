@@ -5,15 +5,15 @@ import { skillName } from '../skills/skill-folder.js'
 import { candidateFiles } from './reference-contribution.js'
 import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
-import { canonical, repoReferencesDir, userReferencesDir } from './reference-layers.js'
+import { canonical, localReferencesDir, repoReferencesDir, userReferencesDir } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName, requireName } from './reference-name.js'
 import type { ResolvedReference } from './resolve-reference.js'
 
 /**
- * Where a write lands: the repo or user tier, a folder's project section, or a plugin's or a skill's
+ * Where a write lands: the repo, local, or user tier, a folder's project section, or a plugin's or a skill's
  * source folder in the repository.
  */
-export type WriteScope = 'repo' | 'user' | 'project' | 'plugin' | 'default'
+export type WriteScope = 'repo' | 'local' | 'user' | 'project' | 'plugin' | 'default'
 
 export type WriteTarget = {
 	scope: WriteScope
@@ -89,8 +89,8 @@ export function checkPlaces(args: TargetArgs, flags: string): void {
 }
 
 export function checkScope(scope: string | undefined): void {
-	if (scope !== undefined && scope !== 'repo' && scope !== 'user') {
-		throw new ReferenceFailure('option-invalid', `--scope is repo or user; got "${scope}".`)
+	if (scope !== undefined && scope !== 'repo' && scope !== 'local' && scope !== 'user') {
+		throw new ReferenceFailure('option-invalid', `--scope is repo, local, or user; got "${scope}".`)
 	}
 }
 
@@ -116,7 +116,8 @@ export function sourceFolder(value: string, root: string, kind: 'plugin' | 'skil
 
 /**
  * The file a write acts on, for `--scope`, `--in`, `--plugin`, or `--default`. The usage rules are
- * `checkPlaces`'; this checks that a source folder qualifies (`folder-invalid`).
+ * `checkPlaces`'; this checks that a source folder qualifies (`folder-invalid`), and that the `local` tier has a
+ * git repository to be in (`local-outside-repository`).
  */
 export function writeTarget(name: ReferenceName, args: TargetArgs): WriteTarget {
 	const { root, home, scope, plugin, default: skill } = args
@@ -132,6 +133,17 @@ export function writeTarget(name: ReferenceName, args: TargetArgs): WriteTarget 
 		const { folder, path } = inFolder(args.in, root)
 		const dir = join(path, '.agents', 'references')
 		return { scope: 'project', dir, path: join(dir, `${name.name}.md`), folder, folderPath: path }
+	}
+	if (scope === 'local') {
+		const dir = localReferencesDir(resolve(root))
+		if (dir === undefined) {
+			throw new ReferenceFailure(
+				'local-outside-repository',
+				`${resolve(root)} is not in a git repository, or git cannot read it, so it has no local tier: its files are kept in the repository's git folder.`,
+				{ help: 'Write to the repository with --scope repo, or for yourself everywhere with --scope user.' },
+			)
+		}
+		return { scope, dir, path: join(dir, `${name.name}.md`) }
 	}
 	const dir = scope === 'user' ? userReferencesDir(home) : repoReferencesDir(resolve(root))
 	return { scope: scope === 'user' ? 'user' : 'repo', dir, path: join(dir, `${name.name}.md`) }
@@ -155,7 +167,7 @@ export function dataFormat(resolved: ResolvedReference): Exclude<ReferenceFormat
 }
 
 /**
- * The file a customization creates at a `repo` or `user` target that holds none: for a name whose main document is a
+ * The file a customization creates at a `repo`, `local`, or `user` target that holds none: for a name whose main document is a
  * data file, a file with that document's extension (R92, R203), else `<name>.md`.
  */
 export function createdFile(target: Pick<WriteTarget, 'dir'>, name: string, resolved: ResolvedReference): string {
@@ -174,6 +186,7 @@ export function metadataFile(target: WriteTarget, name: string): string {
 /** Who a place reaches, as `where` and a write's report say it. */
 export function reachOf(target: Pick<WriteTarget, 'scope' | 'folder'>): string {
 	if (target.scope === 'user') return 'only you, in every repository'
+	if (target.scope === 'local') return 'only you, in every worktree of this repository'
 	if (target.scope === 'project') return `everyone working in ${target.folder}`
 	return 'everyone working in this repository'
 }

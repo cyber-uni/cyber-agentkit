@@ -175,7 +175,7 @@
 				{
 					"title": "Check the references a plugin's source folder ships.",
 					"args": ["check", "--plugin", "packages/my-plugin"],
-					"explain": "Each file in the folder's `references/` is checked as `<plugin>/<name>`, composed through the plugin's own stack, though the plugin is not installed. No repo or user file joins."
+					"explain": "Each file in the folder's `references/` is checked as `<plugin>/<name>`, composed through the plugin's own stack, though the plugin is not installed. No repo, local, or user file joins."
 				}
 			]
 		},

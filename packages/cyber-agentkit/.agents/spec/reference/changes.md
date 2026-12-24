@@ -84,9 +84,13 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## K2
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## K4
 
@@ -95,6 +99,8 @@ Record before 2026-12-23: (assumed)
 ## K5
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## K6
 
@@ -132,6 +138,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## K17
 
 Record before 2026-12-23: (assumed)
@@ -143,6 +151,8 @@ Record before 2026-12-23: (assumed)
 ## K33
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## K34
 
@@ -160,6 +170,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## K24
 
 Record before 2026-12-23: (assumed)
@@ -167,6 +179,8 @@ Record before 2026-12-23: (assumed)
 ## K26
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## K27
 
@@ -273,6 +287,8 @@ Record before 2026-12-23: (induced, UC1, UC7, E2)
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC7; removed sdd.from UC7.
 
 For cyber-agentkit#744: `instruction-model#UC7` was the migration's wrong reading of `UC7`, which is `resolve#UC7`.
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R39
 

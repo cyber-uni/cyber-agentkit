@@ -210,6 +210,20 @@ describe('resolveTestSandbox (#302)', () => {
 		])
 	})
 
+	it('never reads a local file, whether it chooses a template or changes one, and says so (#805)', () => {
+		const off = chosen('local', 'cyber-agentkit/skill-design.test.sandbox.folder-only')
+		const loosened = tier('local', { 'claude-code': 'hook: false\n' })
+		const result = resolve([off, loosened, own()])
+		expect(result).toMatchObject({ settings: claudeCode, from: 'plugin' })
+		expect('warnings' in result && result.warnings).toEqual([
+			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox from the local tier'),
+			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox.claude-code from the local tier'),
+		])
+		expect(resolve([loosened, own()], 'claude-code')).toMatchObject({ settings: claudeCode })
+		const repo = chosen('repo', 'cyber-agentkit/skill-design.test.sandbox.folder-only')
+		expect(resolve([loosened, repo, own()])).toMatchObject({ settings: folderOnly, from: 'repo' })
+	})
+
 	it('never reads a skill’s default or a project section', () => {
 		const skill = tier('default', { '': 'extends: skill-design.test.sandbox.folder-only\n' }, { skill: 'x' })
 		const project = tier('project', { '': 'extends: skill-design.test.sandbox.folder-only\n' })

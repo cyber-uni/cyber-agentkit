@@ -19,7 +19,7 @@ check; other warnings are passed on.
 | E70 | a warning `load` raises for a checked name's document | a defect in the document itself fails it; any other is passed on |
 | E71 | a warning `load` raises for a checked name's project section | passed on, naming its file, never a failure |
 | E39 | `load` of a document failing its interface | printed, with a warning naming the check |
-| E68 | a `repo`, `user`, or project-section file hidden by a higher `replace` or `remove` | `check` warns, never a failure (R112) |
+| E68 | a `repo`, `local`, `user`, or project-section file hidden by a higher `replace` or `remove` | `check` warns, never a failure (R112) |
 
 ## Families
 

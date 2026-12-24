@@ -29,7 +29,7 @@ function rowLine(row: MigrationRow): string {
 	const where = row.folder === undefined ? row.tier : `${row.tier} ${row.folder}`
 	const change = row.manual === undefined ? `${row.from} → ${row.to}` : `${row.from}: manual: ${row.manual}`
 	const by = row.by === undefined ? '' : ` (by ${row.by})`
-	const user = row.tier === 'user' ? '; a user file, which no git history restores' : ''
+	const user = row.tier === 'user' || row.tier === 'local' ? `; a ${row.tier} file, which no git history restores` : ''
 	return `${row.path} (${where}): ${row.form}: ${change}${by}${user}`
 }
 
@@ -46,7 +46,7 @@ export function migrateCommand(layersFor: LayersFor, path = defaultReferencePath
 	return command({
 		name: 'migrate',
 		description:
-			'Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo and user tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.',
+			'Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo, user, and local tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.',
 		arguments: [
 			{
 				name: 'names',
@@ -68,7 +68,7 @@ export function migrateCommand(layersFor: LayersFor, path = defaultReferencePath
 				type: t.string().optional(),
 			},
 			write: {
-				description: 'Apply the changes. It edits `user` files too, which no git history restores.',
+				description: 'Apply the changes. It edits `user` and `local` files too, which no git history restores.',
 				type: t.boolean().optional(),
 			},
 		},

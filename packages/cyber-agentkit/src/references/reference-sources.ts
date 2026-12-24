@@ -47,7 +47,7 @@ export type SourceCatalog = {
 }
 
 /** The tiers whose generated document goes stale at load (R101): a plugin's or a default's own file is compared only by `check`. */
-export const staleTiers: ReadonlySet<ReferenceTier> = new Set(['repo', 'user', 'project'])
+export const staleTiers: ReadonlySet<ReferenceTier> = new Set(['repo', 'local', 'user', 'project'])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)

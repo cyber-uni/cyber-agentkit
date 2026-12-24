@@ -1,6 +1,6 @@
 ---
 title: How a name resolves
-description: How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
+description: How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 ---
 
 A skill asks for a name. The `reference` command finds every file that holds it, orders them, and applies each one over
@@ -13,6 +13,7 @@ From highest to lowest:
 | Tier | Folder | Who it reaches |
 | --- | --- | --- |
 | managed | `references/` beside the managed-policy files of the detected harness, such as `/etc/claude-code/references` on Linux | Every user of that harness on the machine |
+| local | `cyber-agentkit/references/` in the git folder all worktrees of the clone share, such as `.git/cyber-agentkit/references/` | One person, in one repository |
 | repo | `.agents/references/` at the repository root | Everyone working in the repository |
 | user | `~/.agents/references/` | One person, in every repository |
 | plugin | Each plugin's `references/` folder | Everyone who has the plugin |
@@ -49,10 +50,11 @@ Contributions apply bottom first, each over the result of everything below it:
 1. **The stack**: the plugins and the skill's default, in the order `extends` gives them.
 2. The user contribution.
 3. The repo contribution.
-4. The managed contribution.
+4. The local contribution.
+5. The managed contribution.
 
-A higher contribution wins where they conflict. A repository's text wins over a user's, and an administrator's wins over
-both.
+A higher contribution wins where they conflict. A repository's text wins over a user's, your
+local text wins over the repository's, and an administrator's wins over all of them.
 
 When a user removes a section and the repository's file also holds that section,
 the repository's section comes back, because the repository applies after the user.
@@ -133,13 +135,13 @@ extends: [default, acme-release, house-style]
 
 How the stack is chosen:
 
-- The highest `extends` written in the managed, repo, or user tier builds the stack. A plugin or the default it leaves
+- The highest `extends` written in the managed, local, repo, or user tier builds the stack. A plugin or the default it leaves
   out is not used. A lower tier's `extends` that differs warns `extends-not-used`.
 - With no `extends` written in those tiers, the plugins' own `extends` order them, and the default sits lowest.
 - Plugins that nothing orders make the name `ambiguous`. The answer lists each `<plugin>/<name>`, and `default`, as
   options. [Customizing a reference](/cyber-agentkit/reference-system/customizing/#when-two-plugins-hold-one-name) shows how
   to settle it.
-- A plugin that holds the name, but that no repo or user `extends` lists and no `declined` names, warns
+- A plugin that holds the name, but that no repo, local, or user `extends` lists and no `declined` names, warns
   `plugin-not-selected`. A user-tier `extends` can pick only plugins the harness has enabled.
 - A step not installed, or not holding the name, is skipped with a warning. When every step is missing, the
   `extends` counts as not written.
@@ -169,13 +171,13 @@ takes the name of the file whose `extends` lists it. Down the chain, that name f
 merges from the bottom up. A cycle makes the name ambiguous. When two steps build on the same base, that base applies
 once.
 
-Only a step written in a managed, repo, or user file may name another reference. A plugin's own `extends` naming one is
+Only a step written in a managed, local, repo, or user file may name another reference. A plugin's own `extends` naming one is
 skipped with `extends-step-not-allowed`.
 
 ### Qualified names
 
 A qualified name, `<plugin>/<name>`, builds that plugin's own stack. A written `extends` is not used for it. Managed,
-repo, and user contributions still apply over it.
+local, repo, and user contributions still apply over it.
 
 ### Sibling plugins on one base: the diamond
 

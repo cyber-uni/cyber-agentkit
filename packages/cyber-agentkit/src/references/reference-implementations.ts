@@ -3,14 +3,14 @@ import { checkResolved, interfaceLookup } from './reference-check.js'
 import type { ReferenceWarning } from './reference-codes.js'
 import { ReferenceFailure } from './reference-error.js'
 import { type InterfaceCardinality, interfaceIdOf, interfaceSuffix, readImplements } from './reference-interface.js'
-import type { ReferenceLayer, ReferenceLayers, ReferenceTier } from './reference-layers.js'
+import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers, type ReferenceTier } from './reference-layers.js'
 import { type FamilyName, isFamilyName, parseFamily, parseReferenceName } from './reference-name.js'
 import { type ResolvedReference, type ResolveOptions, referenceNames, resolveReference } from './resolve-reference.js'
 
 export type ReferenceImplementation = {
 	/**
 	 * What a consumer loads: a plugin's implementation by its qualified name, `<plugin>/<name>`; a
-	 * `repo` or `user` implementation of a `many` interface by its bare name (R35).
+	 * `repo`, `local`, or `user` implementation of a `many` interface by its bare name (R35).
 	 */
 	pin: string
 	description: string
@@ -23,7 +23,7 @@ export type ReferenceImplementation = {
 	capability?: string
 	verified?: string[]
 	name: string
-	/** `plugin`, or the `repo` or `user` tier of a bare-name implementation. */
+	/** `plugin`, or the `repo`, `local`, or `user` tier of a bare-name implementation. */
 	tier: ReferenceTier
 	version: number
 }
@@ -67,11 +67,11 @@ function belongsElsewhere(name: string, declared: string | undefined, id: string
 	return declared !== undefined && declared !== id && (name === declared || name.startsWith(`${declared}.`))
 }
 
-/** The highest `repo` or `user` file with a body the document holds: what makes the bare name its own. */
+/** The highest `repo`, `local`, or `user` file with a body the document holds: what makes the bare name its own. */
 function ownTier(resolved: ResolvedReference): ReferenceTier | undefined {
 	const top = resolved.trace.layers.find(
 		(layer) =>
-			(layer.tier === 'repo' || layer.tier === 'user') &&
+			isCustomizerTier(layer.tier) &&
 			layer.file &&
 			(layer.outcome === 'used' || layer.outcome === 'stale') &&
 			!layer.selection &&
@@ -108,8 +108,8 @@ export type ImplementationsOf<Id extends string> = string extends Id
  * The implementations of interface `id` a consumer may load, each checked as `check` would on its
  * composed document, and every candidate left out with why (R35). A candidate is a name in the
  * interface's namespace (`<id>` or `<id>.<key>`) or a reference that declares `implements: <id>@<n>`:
- * a plugin's, pinned by its qualified name, or, for a `many` interface, a `repo` or `user` one,
- * pinned by its bare name. When a `repo` or `user` implementation answers the bare name, a plugin's
+ * a plugin's, pinned by its qualified name, or, for a `many` interface, a `repo`, `local`, or `user` one,
+ * pinned by its bare name. When a `repo`, `local`, or `user` implementation answers the bare name, a plugin's
  * of that name is left out (C1, J3), since loading the bare name returns the other. Plugins holding
  * a name no `extends` orders are all left out until a customizer picks one (R87). A skill's default
  * is never listed: it has no qualified name to pin. An unknown interface throws.

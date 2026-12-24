@@ -238,7 +238,8 @@ function readLegacy(
  * writes it. The reference system resolves the name from the managed, repo, and user tiers and this plugin's own copy:
  * a metadata file's `extends` names a template, `<plugin>/skill-design.test.sandbox.<template>`, and the file's own
  * settings merge over it key by key. Another plugin's copy, a skill's default, and a project section never answer on
- * their own, so nothing a skill or another plugin ships can choose or loosen the sandbox; a managed, repo, or user
+ * their own, so nothing a skill or another plugin ships can choose or loosen the sandbox. Nor does a `local` file
+ * (#805): it is in the git folder, where a sandboxed agent may write and git shows no change. A managed, repo, or user
  * file may still take a template from another plugin by naming it. Answers a problem, rather than run in a sandbox the
  * user did not mean, for an unknown template, a document with an unknown key or a bad value, a missing step, an
  * `extends` cycle, or settings left incomplete.
@@ -341,6 +342,11 @@ export function resolveTestSandbox(
 						`sandbox-not-chosen: ${at} from plugin ${layer.plugin} is not read; only the managed, repo, and user tiers, --sandbox, and ${sandboxPlugin}'s own copy set the sandbox`,
 					)
 			}
+			for (const layer of layers.layers)
+				if (layer.tier === 'local' && layerNames(layer).includes(at))
+					warnings.push(
+						`sandbox-not-chosen: ${at} from the local tier is not read, since git does not show a change there; choose the sandbox with --sandbox, or in the managed, repo, or user tier`,
+					)
 		}
 		return {
 			settings,

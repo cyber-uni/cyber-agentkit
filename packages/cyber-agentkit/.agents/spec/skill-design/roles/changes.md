@@ -142,6 +142,8 @@ Record before 2026-12-23: (induced, UC32.1)
 
 Record before 2026-12-23: (induced, UC31)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R212
 
 Record before 2026-12-23: (induced, UC31.1)
@@ -165,6 +167,8 @@ For cyber-agentkit#744: given a state, `assumed`, as it names no source.
 ## K15
 
 For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## K17
 

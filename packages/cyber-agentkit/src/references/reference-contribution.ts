@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import type { WarnFn } from './reference-codes.js'
 import { hasBody, type MergeOperation, parseDocument, readMergeOperation, withoutMark } from './reference-document.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
-import type { ReferenceLayer } from './reference-layers.js'
+import { isCustomizerTier, type ReferenceLayer } from './reference-layers.js'
 import {
 	defaultLayoutFinding,
 	legacyRewrite,
@@ -73,7 +73,7 @@ export function readContribution(
 			warnAt(display(stray))('default-in-tier', "it is ignored: a default goes in a skill's references/ folder")
 		}
 	}
-	if (layer.tier === 'repo' || layer.tier === 'user') warnQualifiedOverrides(layer, name, { display, without, warnAt })
+	if (isCustomizerTier(layer.tier)) warnQualifiedOverrides(layer, name, { display, without, warnAt })
 	// The name's own files answer first, then each older name's, in K30 order within each (R67, R97).
 	const owner = layer.tier === 'plugin' || layer.tier === 'default'
 	const filed = [name, ...(owner ? [] : older)]

@@ -27,12 +27,15 @@ export type GeneratorBase = {
 
 /**
  * The layers the generator reads for a target (R84): never the tier above it, nor personal text in a
- * shared file. A `repo` or folder target leaves out the `user` tier; a `user` target leaves out the
- * `repo` tier and every plugin found only through a repository's `package.json` (R13).
+ * shared file. A `repo` or folder target leaves out the `user` and `local` tiers; a `user` target leaves out the
+ * `repo` and `local` tiers and every plugin found only through a repository's `package.json` (R13). A `local` target
+ * reads both, since both apply below it and its file is personal.
  */
 export function baseLayers(layers: ReferenceLayers, target: Pick<WriteTarget, 'scope'>): ReferenceLayers {
+	if (target.scope === 'local') return layers
 	const user = target.scope === 'user'
 	const kept = layers.layers.filter((layer: ReferenceLayer) => {
+		if (layer.tier === 'local') return false
 		if (user) return layer.tier !== 'repo' && !(layer.tier === 'plugin' && layer.origin === 'dependency')
 		return layer.tier !== 'user'
 	})
@@ -51,7 +54,7 @@ function structureOnly(contribution: Contribution, steps: ExtendsStep[] | undefi
  * still builds the stack, and the target file adds only its `extends`, or `steps` in its place (the
  * picks; `null` for none). For a folder target, the main document is followed by the project sections
  * of the folders above it and the package plugins' sections for its own folder (R84), never the
- * target's own or a deeper one; a `repo` or `user` target gets the main document alone.
+ * target's own or a deeper one; a `repo`, `local`, or `user` target gets the main document alone.
  */
 export function resolveBase(
 	name: ReferenceName,

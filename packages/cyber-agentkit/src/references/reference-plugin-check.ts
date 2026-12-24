@@ -17,7 +17,7 @@ import { withDefault } from './skill-defaults.js'
 /**
  * The layers a plugin's source folder is checked through (#455): the folder's `references/` as that plugin's tier,
  * in place of any installed copy of it, beside every other plugin read here, which its `extends` may name. No
- * managed, repo, user, or project tier joins: what is checked is what the plugin ships, as its own stack composes it.
+ * managed, local, repo, user, or project tier joins: what is checked is what the plugin ships, as its own stack composes it.
  */
 export function pluginSourceLayers(
 	layers: ReferenceLayers,

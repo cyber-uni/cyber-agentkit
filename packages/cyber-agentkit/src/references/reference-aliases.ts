@@ -295,7 +295,7 @@ export function shownName(name: string, index: AliasIndex): string {
 }
 
 /**
- * `aliases` on a contribution other than an owner's (a managed, `repo`, or `user` one) is ignored with
+ * `aliases` on a contribution other than an owner's (a managed, `local`, `repo`, or `user` one) is ignored with
  * an `alias-invalid` warning: only the owner renames a name (UC19.4). A project section's is warned
  * about as a key a section does not carry (R110).
  */

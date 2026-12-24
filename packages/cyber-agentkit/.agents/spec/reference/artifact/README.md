@@ -40,7 +40,7 @@ IDs are shared across the parent and its children.
     <!-- ail -->
   - **UC38.6** (assumed) A managed `replace` or `remove`: drops the artifact contribution too, as it drops project sections (UC10.4).
     <!-- ail -->
-  - **UC38.7** (assumed) A qualified name `<plugin>/<name>`: the artifact still applies, as the `user` and `repo` tiers do (R2).
+  - **UC38.7** (assumed) A qualified name `<plugin>/<name>`: the artifact still applies, as the `user`, `repo`, and `local` tiers do (R2).
     <!-- ail -->
   - **UC38.8** (assumed) The artifact's text carries a merge marker: the marker is ignored with a warning. Its text only adds; only a
     waiver sets text aside.

@@ -14,7 +14,7 @@ import { validateWrite, type WriteCommand } from './reference-write-checks.js'
 
 /** Where a write goes; a folder is relative to `cwd`. Pass at most one of `scope`, `in`, `pluginFolder`, and `default`. */
 export type PlaceOptions = {
-	/** `repo` (default) or `user`. */
+	/** `repo` (default), `local`, or `user`. */
 	scope?: string | undefined
 	/** A folder strictly below the root, which must exist and not be git-ignored: its project section. */
 	in?: string | undefined
@@ -28,7 +28,7 @@ export type PlaceOptions = {
 
 export type CreateReferenceOptions = LoadReferenceOptions &
 	PlaceOptions & {
-		/** `replace`, `patch` (default in the `repo` and `user` tiers), `combine`, or `remove`. */
+		/** `replace`, `patch` (default in the `repo`, `local`, and `user` tiers), `combine`, or `remove`. */
 		merge?: string | undefined
 		/** A file whose text is written as it is, frontmatter included. */
 		template?: string | undefined

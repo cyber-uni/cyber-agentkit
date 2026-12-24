@@ -58,7 +58,7 @@ if (harness !== 'unknown') skillsDirectories(harness)
 | --- | --- |
 | Harness knowledge | Which harness is running, and what it holds: managed-policy locations, plugin storage, installed and enabled plugins, skill naming and directories, how to run it headless |
 | Plugin dependencies | What a plugin declares it needs, whether the running harness has it, and the steps to settle the rest |
-| Reference documents | Named documents an agent reads on demand, composed from contributions in the managed, repo, user, plugin, and default tiers, with a `reference` command and skill |
+| Reference documents | Named documents an agent reads on demand, composed from contributions in the managed, local, repo, user, plugin, and default tiers, with a `reference` command and skill |
 | Skill tooling | The `skill` command and skill: find, check, test, and examine a skill, and vet a third-party one before installing it |
 | Instruction tooling | The `instruction` command and skill, which compare two wordings of an AGENTS.md section by running them, and `prose-update`, which updates prose a tool wrote without losing the owner's edits |
 | Worktrees | Leasing git worktrees to concurrent agent sessions, so two agents never share a checkout |

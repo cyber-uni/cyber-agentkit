@@ -59,6 +59,7 @@ npx -y cyber-agentkit reference create acme-bugs.labels --plugin plugins/acme-bu
 | --- | --- |
 | (none) | `.agents/references/<name>.md` at the root, for everyone in the repository |
 | `--in <folder>` | `<folder>/.agents/references/<name>.md`, a project section |
+| `--scope local` | the git folder of the clone, for you in this repository alone |
 | `--scope user` | `~/.agents/references/<name>.md`, for you in every repository |
 | `--plugin <plugin folder>` | `references/<name>.md` in the plugin's source folder |
 | `--default <skill folder>` | `references/<name>.default.md` in the skill's source folder |

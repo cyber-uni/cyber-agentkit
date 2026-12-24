@@ -117,7 +117,7 @@ export function hiddenWarning(
 }
 
 /**
- * Starts a contribution: in the `repo` or `user` tier, a folder's project section, or a plugin's or
+ * Starts a contribution: in the `repo`, `local`, or `user` tier, a folder's project section, or a plugin's or
  * a skill's source folder, from a template or an interface's stub. Every check runs first, in the
  * order `validateWrite` gives; a file a contribution above hides is written all the same, with a
  * warning naming it (R26).

@@ -195,7 +195,8 @@ export function referenceTag(name: string, content: string): string {
 }
 
 export const scopeOption: StringOption = {
-	description: 'Tier to write: repo (default), `.agents/references/` at the root, or user, `~/.agents/references/`.',
+	description:
+		'Tier to write: repo (default), `.agents/references/` at the root; local, only you in this repository, kept in the git folder its worktrees share and never committed; or user, `~/.agents/references/`.',
 	type: t.string().optional(),
 }
 

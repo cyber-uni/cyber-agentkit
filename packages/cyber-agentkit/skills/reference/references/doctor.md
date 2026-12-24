@@ -8,7 +8,7 @@ The doctor runs a capability reference's Detect on this machine and reports wher
 2. Run `load <name> --trace`. When the name is not `found`, report its status and message, run nothing, and stop.
 3. Run `check <name>`. When it fails a `capability` check, report it, run nothing, and stop: without System, Detect, and Verified in order there is nothing to run.
 
-From the trace, note the `used` layers: the file that answered, its tier, and, for a plugin tier, the plugin's name and folder. A repo or user layer means a local patch changed what the plugin says; the report names it. The plugin's **repository** is the `repository` its manifest names: read it from `.claude-plugin/plugin.json` in the plugin's folder, else `plugin.json`, else `package.json`, as a URL or as `repository.url`. A plugin whose manifest names none has no repository to report to.
+From the trace, note the `used` layers: the file that answered, its tier, and, for a plugin tier, the plugin's name and folder. A repo, local, or user layer means a local patch changed what the plugin says; the report names it. The plugin's **repository** is the `repository` its manifest names: read it from `.claude-plugin/plugin.json` in the plugin's folder, else `plugin.json`, else `package.json`, as a URL or as `repository.url`. A plugin whose manifest names none has no repository to report to.
 
 ## 2. Read what to run
 
@@ -43,7 +43,7 @@ Then find the Verified entry that covers the version and tier found. An entry co
 
 Write the report so the user can send it to the reference's author as it stands: no home-folder path, host name, token, or account name from what the commands printed. Give:
 
-1. The capability reference's name, and the tier and plugin that answered it; when a repo or user layer applies, say a local patch is in use.
+1. The capability reference's name, and the tier and plugin that answered it; when a repo, local, or user layer applies, say a local patch is in use.
 2. The version and tier found, and how; or that the system was not detected, or which tool is missing.
 3. Each feature that disagrees, with its lines, its mark, and what was found; or that none does, and how many features carry no version line.
 4. The Verified entry that covers what was found, or that none does.

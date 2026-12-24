@@ -9,7 +9,13 @@ import { tryRead } from './reference-contribution.js'
 import { parseDocument } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions } from './reference-format.js'
-import { type ReferenceLayers, repoReferencesDir, userReferencesDir } from './reference-layers.js'
+import {
+	isCustomizerTier,
+	localReferencesDir,
+	type ReferenceLayers,
+	repoReferencesDir,
+	userReferencesDir,
+} from './reference-layers.js'
 import {
 	defaultLayoutFinding,
 	type LegacyFinding,
@@ -28,7 +34,7 @@ import { linkRefusal, type WriteBound, writeBound } from './reference-write-loca
 import { bareName, sourceFolder } from './reference-write-target.js'
 
 /** Where a migrated file sits: a tier `migrate` reads by default, or a source folder it was given. */
-export type MigrationTier = 'repo' | 'user' | 'project' | 'plugin' | 'default'
+export type MigrationTier = 'repo' | 'local' | 'user' | 'project' | 'plugin' | 'default'
 
 /** One change of the plan (R121). */
 export type MigrationRow = {
@@ -147,7 +153,7 @@ function heldFiles(place: Place): Held[] {
 	return held
 }
 
-/** The places a run reads (R123): a source folder alone, or the `repo` and `user` tiers and every project section. */
+/** The places a run reads (R123): a source folder alone, or the `repo`, `user`, and `local` tiers and every project section. */
 function placesOf(layers: ReferenceLayers, root: string, options: MigrateOptions): Place[] {
 	if (options.plugin !== undefined && options.default !== undefined) {
 		throw new ReferenceFailure('options-conflict', 'pass one of --plugin and --default.')
@@ -158,23 +164,29 @@ function placesOf(layers: ReferenceLayers, root: string, options: MigrateOptions
 	if (options.default !== undefined) {
 		return [{ tier: 'default', dir: join(sourceFolder(options.default, root, 'skill'), 'references') }]
 	}
+	const local = localReferencesDir(root)
 	const places: Place[] = [
 		{ tier: 'repo', dir: repoReferencesDir(root) },
 		{ tier: 'user', dir: userReferencesDir(options.home) },
+		...(local === undefined ? [] : [{ tier: 'local' as const, dir: local }]),
 		...projectFolders(root, layers.projects).folders.map(({ folder, dir }) => ({
 			tier: 'project' as const,
 			dir,
 			folder,
 		})),
 	]
-	// Folders that lead to one place are read once. A repository folder that only links to the user's own
-	// is left out, so the user tier reads it as the person's.
+	// Folders that lead to one place are read once. A repository folder that only links to the person's
+	// own, or to the local tier's, is left out, so that tier reads it.
 	const where = (dir: string) => linkLocation(dir)?.real ?? resolve(dir)
-	const own = where(userReferencesDir(options.home))
+	const own = new Set([userReferencesDir(options.home), ...(local === undefined ? [] : [local])].map(where))
 	const seen = new Set<string>()
 	return places.filter(({ tier, dir }) => {
 		const key = where(dir)
-		const borrowed = tier !== 'user' && key === own && linkRefusal(dir, writeBound(tier, root, options.home), root)
+		const borrowed =
+			tier !== 'user' &&
+			tier !== 'local' &&
+			own.has(key) &&
+			linkRefusal(dir, writeBound(tier, root, options.home), root)
 		if (seen.has(key) || borrowed) return false
 		seen.add(key)
 		return true
@@ -214,8 +226,8 @@ function holdsName(place: Place, name: string): boolean {
 
 /**
  * Finds every file in a legacy form (K37), or under a name a plugin renamed, and returns the plan
- * (R121). With `write`, it applies each change that is not manual. It reads the `repo` tier, the
- * `user` tier, and every project section below the root, or only a plugin's or a skill's source
+ * (R121). With `write`, it applies each change that is not manual. It reads the `repo`,
+ * `user`, and `local` tiers, and every project section below the root, or only a plugin's or a skill's source
  * folder in the repository (R123), and never changes a managed folder or an installed copy.
  */
 export function migrateReferences(layers: ReferenceLayers, options: MigrateOptions): MigrateResult {
@@ -229,7 +241,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 	)
 	/** Each place with the files the run takes from it: all, or those of the names given. */
 	const scoped = places.map((place) => {
-		const renames = place.tier === 'repo' || place.tier === 'user' || place.tier === 'project'
+		const renames = isCustomizerTier(place.tier) || place.tier === 'project'
 		const held = heldFiles(place)
 		if (place.tier === 'default') held.push(...oldDefaults(place, names, held))
 		const taken = held.flatMap((file) => {
@@ -279,7 +291,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 						for (const finding of legacy.findings) rows.push(rowOf(base, finding))
 						Object.assign(keys, legacy.keys)
 					}
-					if (place.tier === 'repo' || place.tier === 'user') {
+					if (isCustomizerTier(place.tier)) {
 						const written = 'extends' in keys ? keys['extends'] : metadata['extends']
 						const moved = movedRow(written, file.name, aliases, base)
 						if (moved) {
@@ -626,7 +638,7 @@ function rewriteExtends(value: unknown, inner: string, aliases: AliasIndex, move
 }
 
 /**
- * The row of a `repo` or `user` file whose `extends` names a plugin for a name that moved to another
+ * The row of a `repo`, `local`, or `user` file whose `extends` names a plugin for a name that moved to another
  * plugin (R155), and the `extends` it becomes; `undefined` when no step names one. When a step moved
  * under another name, the row is manual and `extends` is left as written.
  */

@@ -188,7 +188,7 @@ function expand(
 			if (!trusted && item.name !== inner) {
 				warn(
 					'extends-step-not-allowed',
-					`${who} names ${stepLabel(step)} in its extends; only a managed, repo, or user file may pick another reference, so that entry is skipped`,
+					`${who} names ${stepLabel(step)} in its extends; only a managed, local, repo, or user file may pick another reference, so that entry is skipped`,
 				)
 				continue
 			}
@@ -266,7 +266,7 @@ export type Plan = {
 	replaced: { target: string; step: string }[]
 	/** Who replaced a step's own `extends`, for the trace. */
 	replacedBy: string
-	/** The managed, `repo`, or `user` contribution whose written `extends` built the stack. */
+	/** The managed, `local`, `repo`, or `user` contribution whose written `extends` built the stack. */
 	builder?: Contribution
 }
 
@@ -275,7 +275,7 @@ export type Failure = { status: 'missing' | 'ambiguous'; message: string; cause?
 const noWarn: WarnFn = () => {}
 
 /**
- * Decides the stack: the highest written `extends` in the managed, repo, and user tiers; else
+ * Decides the stack: the highest written `extends` in the managed, local, repo, and user tiers; else
  * the plugins' own `extends`; for a qualified name, that plugin's own stack.
  */
 export function plan(

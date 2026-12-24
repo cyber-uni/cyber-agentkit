@@ -20,9 +20,9 @@ A file with no `notice` in its frontmatter is not a version 1 form, but `check` 
 `migrate` adds the notice, so an agent that opens the file by path learns that another tier may override it.
 
 `reference migrate` finds these files, and the files under a name a plugin renamed, and prints the
-plan: each file, its tier, and the change. It writes nothing until you add `--write`. It reads the repo
-tier, the user tier, and every project section. With `--plugin <folder>` or `--default <folder>`, it
-reads only that folder instead. A user-tier file has no git history to
+plan: each file, its tier, and the change. It writes nothing until you add `--write`. It reads the repo,
+user, and local tiers, and every project section. With `--plugin <folder>` or `--default <folder>`, it
+reads only that folder instead. A user-tier or local-tier file has no git history to
 restore it, so read its rows before you apply them. No earlier version read a qualified-name override, so
 applying one turns on an override that never applied. A change it cannot make safely is a `manual` row
 that says what to do. These are:
