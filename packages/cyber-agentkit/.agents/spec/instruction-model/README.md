@@ -1,20 +1,18 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  mentions: ./mentions/README.md
-  labels: ./labels/README.md
-  resolve-edges: ../../../src/instruction-language/resolve-edges.ts
-  test: ../skill-design/test/README.md
-  resolve: ../reference/resolve/README.md
-  front-matter: ../../../src/instruction-language/front-matter.ts
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  agents: ../../../AGENTS.md
-  heading-comments: ./heading-comments/README.md
 metadata:
   ail: "1.0"
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.mentions: ./mentions/README.md
+  ail.imports.labels: ./labels/README.md
+  ail.imports.resolve-edges: ../../../src/instruction-language/resolve-edges.ts
+  ail.imports.test: ../skill-design/test/README.md
+  ail.imports.resolve: ../reference/resolve/README.md
+  ail.imports.front-matter: ../../../src/instruction-language/front-matter.ts
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.agents: ../../../AGENTS.md
+  ail.imports.heading-comments: ./heading-comments/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-model — an opted-in agent instruction file is read into a model of its sections, ids, and dependency edges

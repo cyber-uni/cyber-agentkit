@@ -1,14 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-format/README.md
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - lookup-instruction-file.test.ts
-imports:
-  instruction-format: ../../.agents/spec/instruction-format/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 
 # Reading the other file an edge names

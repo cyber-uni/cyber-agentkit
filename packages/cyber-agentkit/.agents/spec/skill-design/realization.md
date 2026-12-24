@@ -1,15 +1,13 @@
 ---
-imports:
-  input-hashes: ../../../src/skill-design/input-hashes.ts
-  stale-cases: ../../../src/skill-design/stale-cases.ts
-  dependency-closure: ../../../src/skill-design/dependency-closure.ts
-  reference-compose: ../../../src/references/reference-compose.ts
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  record-keys: ../../../src/instruction-language/record-keys.ts
-implements:
-  skill-design: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.skill-design: ./README.md
+  ail.imports.input-hashes: ../../../src/skill-design/input-hashes.ts
+  ail.imports.stale-cases: ../../../src/skill-design/stale-cases.ts
+  ail.imports.dependency-closure: ../../../src/skill-design/dependency-closure.ts
+  ail.imports.reference-compose: ../../../src/references/reference-compose.ts
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.record-keys: ../../../src/instruction-language/record-keys.ts
 ---
 
 # Realization: skill-design

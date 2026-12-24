@@ -1,14 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/history/README.md
 tests:
   - declared-sections.test.ts
-imports:
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
-  history: ../../.agents/spec/instruction-enhance/history/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.history: ../../.agents/spec/instruction-enhance/history/README.md
 ---
 
 # A plugin's declared sections, read from its folder or from a git ref

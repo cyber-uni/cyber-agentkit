@@ -1,25 +1,23 @@
 ---
-imports:
-  reference-document: ../../../src/references/reference-document.ts
-  reference-compose: ../../../src/references/reference-compose.ts
-  resolve-reference: ../../../src/references/resolve-reference.ts
-  canonical-composed-text: ../../../src/references/canonical-composed-text.ts
-  reference-project-sections: ../../../src/references/reference-project-sections.ts
-  reference-codes: ../../../src/references/reference-codes.ts
-  reference-where: ../../../src/references/reference-where.ts
-  reference-customize: ../../../src/references/reference-customize.ts
-  reference-contribution: ../../../src/references/reference-contribution.ts
-  create-reference: ../../../src/references/create-reference.ts
-  reference-bundle: ../../../src/references/reference-bundle.ts
-  reference-loads: ../../../src/references/reference-loads.ts
-  reference-write-checks: ../../../src/references/reference-write-checks.ts
-  reference-write: ../../../src/references/reference-write.ts
-  reference-migrate: ../../../src/references/reference-migrate.ts
-  reference-write-location: ../../../src/references/reference-write-location.ts
-implements:
-  reference: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.reference: ./README.md
+  ail.imports.reference-document: ../../../src/references/reference-document.ts
+  ail.imports.reference-compose: ../../../src/references/reference-compose.ts
+  ail.imports.resolve-reference: ../../../src/references/resolve-reference.ts
+  ail.imports.canonical-composed-text: ../../../src/references/canonical-composed-text.ts
+  ail.imports.reference-project-sections: ../../../src/references/reference-project-sections.ts
+  ail.imports.reference-codes: ../../../src/references/reference-codes.ts
+  ail.imports.reference-where: ../../../src/references/reference-where.ts
+  ail.imports.reference-customize: ../../../src/references/reference-customize.ts
+  ail.imports.reference-contribution: ../../../src/references/reference-contribution.ts
+  ail.imports.create-reference: ../../../src/references/create-reference.ts
+  ail.imports.reference-bundle: ../../../src/references/reference-bundle.ts
+  ail.imports.reference-loads: ../../../src/references/reference-loads.ts
+  ail.imports.reference-write-checks: ../../../src/references/reference-write-checks.ts
+  ail.imports.reference-write: ../../../src/references/reference-write.ts
+  ail.imports.reference-migrate: ../../../src/references/reference-migrate.ts
+  ail.imports.reference-write-location: ../../../src/references/reference-write-location.ts
 ---
 
 # Realization: reference

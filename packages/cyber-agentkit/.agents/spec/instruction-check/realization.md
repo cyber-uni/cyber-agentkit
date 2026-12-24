@@ -1,15 +1,13 @@
 ---
-imports:
-  instruction-command: ../../../src/instruction-design/instruction.command.ts
-  check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
-  find-section: ../../../src/instruction-language/find-section.ts
-  resolve-edges: ../../../src/instruction-language/resolve-edges.ts
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  missed-opt-in: ../../../src/instruction-language/missed-opt-in.ts
-implements:
-  instruction-check: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-check: ./README.md
+  ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
+  ail.imports.check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
+  ail.imports.find-section: ../../../src/instruction-language/find-section.ts
+  ail.imports.resolve-edges: ../../../src/instruction-language/resolve-edges.ts
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.missed-opt-in: ../../../src/instruction-language/missed-opt-in.ts
 ---
 
 # Realization: instruction-check

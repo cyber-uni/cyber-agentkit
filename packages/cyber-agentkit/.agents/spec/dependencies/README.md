@@ -1,9 +1,8 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # dependencies — a user learns what a plugin needs, what is missing, and what to run

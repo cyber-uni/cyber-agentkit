@@ -1,20 +1,15 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/judge/README.md
 tests:
   - judge-sections.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  judge: ../../.agents/spec/instruction-enhance/judge/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
-  history: ../../.agents/spec/instruction-enhance/history/README.md
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.judge: ../../.agents/spec/instruction-enhance/judge/README.md
+  ail.imports.history: ../../.agents/spec/instruction-enhance/history/README.md
+  ail.imports.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Judge each plugin section of an instruction file against its history

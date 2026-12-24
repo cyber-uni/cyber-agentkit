@@ -1,18 +1,15 @@
 ---
-implements:
-  - ../../.agents/spec/skill-design/check/README.md
 tests:
   - instruction-checks.test.ts
   - skill.command.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  skill-design: ../../.agents/spec/skill-design/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.check: ../../.agents/spec/skill-design/check/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.skill-design: ../../.agents/spec/skill-design/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Structural checks of a skill that opts in to the instruction language

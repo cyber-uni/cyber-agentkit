@@ -1,16 +1,14 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  resolve: ../resolve/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  instruction-model: ../../instruction-model/README.md
-  resolve-reference: ../../../../src/references/resolve-reference.ts
-  heading-block: ../../instruction-model/heading-block/README.md
-  instruction-format: ../../instruction-format/README.md
 metadata:
   ail: "1.0"
+  ail.imports.resolve: ../resolve/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.resolve-reference: ../../../../src/references/resolve-reference.ts
+  ail.imports.heading-block: ../../instruction-model/heading-block/README.md
+  ail.imports.instruction-format: ../../instruction-format/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # reference/annotations — composition carries each section's annotation comments through the layers

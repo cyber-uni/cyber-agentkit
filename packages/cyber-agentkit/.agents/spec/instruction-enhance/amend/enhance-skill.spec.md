@@ -1,14 +1,10 @@
 ---
-implements:
-  - ../README.md
-  - README.md
 tests:
   - ../../../../skills/enhance/evals/evals.yaml
-imports:
-  amend: ./README.md
-  instruction-enhance: ../README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../README.md
+  ail.implements.amend: ./README.md
 ---
 
 # The `enhance` skill: the owner dialogue over the plan

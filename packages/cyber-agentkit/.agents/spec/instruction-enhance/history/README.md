@@ -1,18 +1,16 @@
 ---
 spec-type: behavioral
 status: draft
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  history: ../../prose-update/history/README.md
-  section-history-command: ../../../../src/section-history/section-history.command.ts
-  instruction-check: ../../instruction-check/README.md
-  instruction-enhance: ../README.md
-  check-history: ../../../../src/section-history/check-history.spec.md
-  section-history-commands: ../../../../src/section-history/section-history-commands.spec.md
-  glossary: ../../glossary.md
 metadata:
   ail: "1.0"
+  ail.imports.history: ../../prose-update/history/README.md
+  ail.imports.section-history-command: ../../../../src/section-history/section-history.command.ts
+  ail.imports.instruction-check: ../../instruction-check/README.md
+  ail.imports.instruction-enhance: ../README.md
+  ail.imports.check-history: ../../../../src/section-history/check-history.spec.md
+  ail.imports.section-history-commands: ../../../../src/section-history/section-history-commands.spec.md
+  ail.imports.glossary: ../../glossary.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # history — a plugin retires a section's wording, and a check requires an entry whenever a section's wording changes

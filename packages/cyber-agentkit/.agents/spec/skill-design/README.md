@@ -1,18 +1,18 @@
 ---
 spec-type: behavioral
 status: draft
-imports:
-  check: check/README.md
-  fix: fix/README.md
-  test: test/README.md
-  create: create/README.md
-  skillify: skillify/README.md
-  enhance: enhance/README.md
-  customize: customize/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  instruction-model: ../instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.imports.check: check/README.md
+  ail.imports.fix: fix/README.md
+  ail.imports.test: test/README.md
+  ail.imports.create: create/README.md
+  ail.imports.skillify: skillify/README.md
+  ail.imports.enhance: enhance/README.md
+  ail.imports.customize: customize/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.category-score: ../../../src/skill-design/category-score.ts
 ---
 
 # skill-design: a skill author designs a skill through aspects they can swap one at a time
@@ -105,7 +105,7 @@ aspect with its own and keeps the rest.
   Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227).
   <!-- ail sdd.from: agent-instruction-language -->
 - **K20** (induced) **Category.** What an eval case is for: corpus, acceptance, trigger, unit, or edge. A case names its own; without one, an outcome case is acceptance and a trigger case is trigger. Each category has a weight, which the skill's evals may change; by default corpus and acceptance weigh the same and the most, then trigger, then unit, then edge.
-  <!-- ail sdd.from: src/skill-design/category-score.ts -->
+  <!-- ail sdd.from: category-score -->
 
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.

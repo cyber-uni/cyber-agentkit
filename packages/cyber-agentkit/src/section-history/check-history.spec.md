@@ -1,13 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/history/README.md
 tests:
   - check-history.test.ts
-imports:
-  history: ../../.agents/spec/instruction-enhance/history/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
 metadata:
   ail: "1.0"
+  ail.implements.history: ../../.agents/spec/instruction-enhance/history/README.md
+  ail.imports.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
 ---
 
 # Check that a changed section's wording was retired

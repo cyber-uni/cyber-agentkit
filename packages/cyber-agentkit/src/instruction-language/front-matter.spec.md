@@ -1,12 +1,9 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - front-matter.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 
 # Front matter: the block a file opens with, and the front matter the opt-in is read from

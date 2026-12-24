@@ -34,7 +34,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/asset-name.ts",
+							"item": "asset-name",
 							"resolved": []
 						}
 					]
@@ -49,7 +49,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -113,12 +113,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -152,7 +152,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -309,7 +309,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -325,7 +325,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -399,7 +399,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/resolve-asset.ts",
+							"item": "resolve-asset",
 							"resolved": []
 						}
 					]
@@ -415,7 +415,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/asset.command.ts",
+							"item": "asset-command",
 							"resolved": []
 						}
 					]
@@ -424,7 +424,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/resolve-asset.ts",
+							"item": "resolve-asset",
 							"resolved": []
 						}
 					]
@@ -433,7 +433,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/resolve-asset.ts",
+							"item": "resolve-asset",
 							"resolved": []
 						}
 					]
@@ -442,12 +442,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -456,12 +456,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -470,17 +470,17 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -489,12 +489,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -563,7 +563,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -599,12 +599,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -613,12 +613,12 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -31538,7 +31538,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/category-score.ts",
+							"item": "category-score",
 							"resolved": []
 						}
 					]
@@ -34091,7 +34091,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-phases.ts",
+							"item": "test-phases",
 							"resolved": []
 						}
 					]
@@ -34377,7 +34377,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-batches.ts",
+							"item": "test-batches",
 							"resolved": []
 						}
 					]
@@ -35432,7 +35432,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -35448,7 +35448,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -35464,7 +35464,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -35480,7 +35480,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -35496,7 +35496,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/copy-asset.ts",
+							"item": "copy-asset",
 							"resolved": []
 						}
 					]
@@ -35517,7 +35517,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -35533,7 +35533,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -35549,7 +35549,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -35565,7 +35565,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/link-location.ts",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -35781,7 +35781,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35797,7 +35797,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35813,7 +35813,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35829,7 +35829,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35845,7 +35845,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35861,7 +35861,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35877,7 +35877,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35893,7 +35893,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35909,7 +35909,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35925,7 +35925,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35941,7 +35941,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/select-asset.ts",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -35974,7 +35974,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -35990,7 +35990,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36006,7 +36006,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36022,7 +36022,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36038,12 +36038,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36059,12 +36059,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36080,7 +36080,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36096,12 +36096,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36117,12 +36117,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36138,12 +36138,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36159,12 +36159,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36180,7 +36180,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36196,12 +36196,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36217,12 +36217,12 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/project-location.ts",
+							"item": "project-location",
 							"resolved": []
 						}
 					]
@@ -36238,7 +36238,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -36254,7 +36254,7 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "src/assets/skill-assets.ts",
+							"item": "skill-assets",
 							"resolved": []
 						}
 					]
@@ -46447,7 +46447,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						}
 					]
@@ -46456,7 +46456,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46472,7 +46472,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46488,7 +46488,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46504,7 +46504,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46520,7 +46520,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46536,7 +46536,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{
@@ -46552,7 +46552,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
+							"item": "test-rounds",
 							"resolved": []
 						},
 						{

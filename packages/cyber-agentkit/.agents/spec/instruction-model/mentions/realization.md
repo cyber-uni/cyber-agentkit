@@ -1,11 +1,9 @@
 ---
-implements:
-  mentions: ./README.md
-imports:
-  short-keys: ../../../../src/instruction-language/short-keys.ts
-  parse-mentions: ../../../../src/instruction-language/parse-mentions.ts
 metadata:
   ail: "1.0"
+  ail.implements.mentions: ./README.md
+  ail.imports.short-keys: ../../../../src/instruction-language/short-keys.ts
+  ail.imports.parse-mentions: ../../../../src/instruction-language/parse-mentions.ts
 ---
 
 # Realization: instruction-model mentions

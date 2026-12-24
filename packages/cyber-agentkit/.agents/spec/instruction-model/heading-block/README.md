@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-format: ../../instruction-format/README.md
-  annotations: ../../reference/annotations/README.md
-  heading-comments: ../heading-comments/README.md
+  ail.imports.instruction-format: ../../instruction-format/README.md
+  ail.imports.annotations: ../../reference/annotations/README.md
+  ail.imports.heading-comments: ../heading-comments/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-heading-block — format and composition space a heading's comments as one block

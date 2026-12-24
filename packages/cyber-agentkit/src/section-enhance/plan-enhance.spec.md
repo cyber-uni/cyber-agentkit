@@ -1,16 +1,12 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
 tests:
   - plan-enhance.test.ts
-imports:
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
-  judge: ../../.agents/spec/instruction-enhance/judge/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.judge: ../../.agents/spec/instruction-enhance/judge/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Plan what to offer for each plugin section

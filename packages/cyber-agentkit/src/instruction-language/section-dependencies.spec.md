@@ -1,15 +1,11 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - section-dependencies.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-explain: ../../.agents/spec/instruction-explain/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Section dependencies: models in, what each section depends on and what depends on it out

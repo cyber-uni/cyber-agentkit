@@ -1,16 +1,12 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
-  - ../../.agents/spec/instruction-format/README.md
 tests:
   - annotations.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.imports.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Annotations: the `key: value` keys of an HTML comment

@@ -1,12 +1,9 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - section-address.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 
 # Section address: which section an address names

@@ -1,29 +1,27 @@
 ---
-imports:
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  section-address: ../../../src/instruction-language/section-address.ts
-  resolve-edges: ../../../src/instruction-language/resolve-edges.ts
-  instruction-model-schema: ../../../src/instruction-language/instruction-model-schema.ts
-  design-examples-fixture: ../../../src/instruction-language/design-examples.fixture.ts
-  find-section: ../../../src/instruction-language/find-section.ts
-  check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
-  dependency-closure: ../../../src/skill-design/dependency-closure.ts
-  front-matter: ../../../src/instruction-language/front-matter.ts
-  input-hashes: ../../../src/skill-design/input-hashes.ts
-  reference-compose: ../../../src/references/reference-compose.ts
-  judge-sections: ../../../src/section-judge/judge-sections.ts
-  apply-enhancement: ../../../src/section-enhance/apply-enhancement.ts
-  enhance-files: ../../../src/section-enhance/enhance-files.ts
-  recognise-sections: ../../../src/section-enhance/recognise-sections.ts
-  heading-annotation-run: ../../../src/instruction-language/heading-annotation-run.ts
-  annotations: ../../../src/instruction-language/annotations.ts
-  lookup-instruction-file: ../../../src/instruction-design/lookup-instruction-file.ts
-  short-keys: ../../../src/instruction-language/short-keys.ts
-implements:
-  instruction-model: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ./README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.section-address: ../../../src/instruction-language/section-address.ts
+  ail.imports.resolve-edges: ../../../src/instruction-language/resolve-edges.ts
+  ail.imports.instruction-model-schema: ../../../src/instruction-language/instruction-model-schema.ts
+  ail.imports.design-examples-fixture: ../../../src/instruction-language/design-examples.fixture.ts
+  ail.imports.find-section: ../../../src/instruction-language/find-section.ts
+  ail.imports.check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
+  ail.imports.dependency-closure: ../../../src/skill-design/dependency-closure.ts
+  ail.imports.front-matter: ../../../src/instruction-language/front-matter.ts
+  ail.imports.input-hashes: ../../../src/skill-design/input-hashes.ts
+  ail.imports.reference-compose: ../../../src/references/reference-compose.ts
+  ail.imports.judge-sections: ../../../src/section-judge/judge-sections.ts
+  ail.imports.apply-enhancement: ../../../src/section-enhance/apply-enhancement.ts
+  ail.imports.enhance-files: ../../../src/section-enhance/enhance-files.ts
+  ail.imports.recognise-sections: ../../../src/section-enhance/recognise-sections.ts
+  ail.imports.heading-annotation-run: ../../../src/instruction-language/heading-annotation-run.ts
+  ail.imports.annotations: ../../../src/instruction-language/annotations.ts
+  ail.imports.lookup-instruction-file: ../../../src/instruction-design/lookup-instruction-file.ts
+  ail.imports.short-keys: ../../../src/instruction-language/short-keys.ts
 ---
 
 # Realization: instruction-model

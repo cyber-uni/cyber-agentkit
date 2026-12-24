@@ -1,18 +1,14 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
-  - ../../.agents/spec/instruction-model/imports/spec.md
 tests:
   - short-keys.test.ts
   - asset-targets.test.ts
   - repeated-declaration.test.ts
   - short-key-changes.test.ts
   - ../references/reference-short-keys.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.implements.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Short keys: declarations in, what each key stands for out

@@ -1,13 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/skill-design/test/README.md
 tests:
   - stale-cases.test.ts
   - declaration-inputs.test.ts
-imports:
-  test: ../../.agents/spec/skill-design/test/README.md
 metadata:
   ail: "1.0"
+  ail.implements.test: ../../.agents/spec/skill-design/test/README.md
 ---
 
 # Stale cases: which cases run, and what the report says of the rest

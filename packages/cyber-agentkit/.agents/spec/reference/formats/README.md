@@ -1,13 +1,11 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  resolve: ../resolve/README.md
-  write: ../write/README.md
-  skill-design: ../../skill-design/README.md
 metadata:
   ail: "1.0"
+  ail.imports.resolve: ../resolve/README.md
+  ail.imports.write: ../write/README.md
+  ail.imports.skill-design: ../../skill-design/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # reference/formats — a name can be answered by a file that is not Markdown

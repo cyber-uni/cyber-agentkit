@@ -1,14 +1,11 @@
 ---
-implements:
-  - ../../.agents/spec/skill-design/test/README.md
 tests:
   - declaration-text.test.ts
-imports:
-  test: ../../.agents/spec/skill-design/test/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.test: ../../.agents/spec/skill-design/test/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Declaration text: a file's text without the short keys it declares

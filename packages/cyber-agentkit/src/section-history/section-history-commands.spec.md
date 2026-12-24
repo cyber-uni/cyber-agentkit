@@ -1,14 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/history/README.md
 tests:
   - section-history.command.test.ts
-imports:
-  history: ../../.agents/spec/instruction-enhance/history/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.history: ../../.agents/spec/instruction-enhance/history/README.md
 ---
 
 # The `instruction history check` and `instruction history retire` commands

@@ -1,17 +1,13 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
 tests:
   - apply-enhancement.test.ts
-imports:
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  history: ../../.agents/spec/instruction-enhance/history/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.history: ../../.agents/spec/instruction-enhance/history/README.md
+  ail.imports.instruction-format: ../../.agents/spec/instruction-format/README.md
 ---
 
 # Write one approved change into an instruction file's text

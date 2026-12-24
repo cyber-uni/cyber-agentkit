@@ -1,8 +1,8 @@
 ---
-implements:
-  - ../../.agents/spec/prose-update/README.md
 tests:
   - classify.test.ts
+metadata:
+  ail.implements.prose-update: ../../.agents/spec/prose-update/README.md
 ---
 
 # Classify a found text against an offered wording and a history

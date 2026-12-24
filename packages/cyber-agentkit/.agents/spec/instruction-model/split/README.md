@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  trace: ../trace/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.trace: ../trace/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-split — splitting a section into two keeps every same-file `depends` edge pointing at the part the author chose

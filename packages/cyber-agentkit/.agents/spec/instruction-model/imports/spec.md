@@ -1,15 +1,13 @@
 ---
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  instruction-init: ../../instruction-init/README.md
-  undeclared-links: ../../skill-design/undeclared-links/README.md
-  mentions: ../mentions/README.md
-  instruction-explain: ../../instruction-explain/README.md
-  test: ../../skill-design/test/README.md
 metadata:
   ail: "1.0"
+  ail.imports.instruction-model: ../README.md
+  ail.imports.instruction-init: ../../instruction-init/README.md
+  ail.imports.undeclared-links: ../../skill-design/undeclared-links/README.md
+  ail.imports.mentions: ../mentions/README.md
+  ail.imports.instruction-explain: ../../instruction-explain/README.md
+  ail.imports.test: ../../skill-design/test/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # imports — a target has a short key a file can use in its place

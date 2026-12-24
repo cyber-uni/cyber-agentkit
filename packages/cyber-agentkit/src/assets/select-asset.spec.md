@@ -1,10 +1,10 @@
 ---
-implements:
-  asset: ../../.agents/spec/asset/README.md
 tests:
   - select-asset.test.ts
 metadata:
   ail: "1.0"
+  ail.implements.asset: ../../.agents/spec/asset/README.md
+  ail.imports.select-asset: ./select-asset.ts
 ---
 
 # Selecting what answers an asset name
@@ -18,27 +18,27 @@ Writes and removes the selection file of a name.
 - **E1** (induced) a full file name is selected among the plugins and the skill that hold a file of exactly that name, in `<name>.select`; an option that holds none is refused.
   <!-- ail sdd.from: asset#{R79, R88} -->
 - **E2** (induced) a project selection file whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`: nothing is written or removed.
-  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R79, select-asset -->
 - **E3** (induced) in the user scope, a link is followed wherever it leads.
-  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R79, select-asset -->
 - **E4** (induced) a project selection that a link leads into a `.git` or `node_modules` folder is refused with `path-invalid`: nothing is written or removed.
-  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R79, select-asset -->
 - **E5** (induced) writing a selection whose folder does not exist because a link leads there is refused with `path-invalid`, naming the link.
-  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R79, select-asset -->
 - **E6** (induced) a selection that reaches the `.git` or `node_modules` of the repository is refused when that folder is itself a link.
-  <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R97, select-asset -->
 - **E7** (induced) a selection link inside the git repository is followed from a nested workspace root.
-  <!-- ail sdd.from: asset#K11, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#K11, select-asset -->
 - **E8** (induced) in the home folder, links under the project `assets/` folder are followed.
-  <!-- ail sdd.from: asset#R99, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R99, select-asset -->
 - **E9** (induced) the root's own links are followed before the repository is looked for.
-  <!-- ail sdd.from: asset#K11, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#K11, select-asset -->
 - **E10** (induced) clearing removes a selection link that dangles.
-  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R79, select-asset -->
 - **E11** (induced) a selection that a link takes to a place inside `node_modules` at any depth is refused.
-  <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R97, select-asset -->
 - **E12** (induced) a project `assets/` folder that is a link to a folder that does not exist is refused, naming the link.
-  <!-- ail sdd.from: asset#R98, src/assets/select-asset.ts -->
+  <!-- ail sdd.from: asset#R98, select-asset -->
 - **E13** (induced) for a bare name, an option whose file is empty is refused, saying so, and is not listed; a full file name keeps it.
   <!-- ail sdd.from: asset#R100 -->
 

@@ -1,18 +1,14 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
 tests:
   - adopt-sections.test.ts
-imports:
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  history: ../../.agents/spec/instruction-enhance/history/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.history: ../../.agents/spec/instruction-enhance/history/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Opt an AGENTS.md in and give an id to the plugin's sections it holds

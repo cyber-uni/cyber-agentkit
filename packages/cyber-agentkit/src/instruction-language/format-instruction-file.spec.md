@@ -1,14 +1,11 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-format/README.md
 tests:
   - format-instruction-file.test.ts
-imports:
-  instruction-format: ../../.agents/spec/instruction-format/README.md
-  heading-block: ../../.agents/spec/instruction-model/heading-block/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.imports.heading-block: ../../.agents/spec/instruction-model/heading-block/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Format an instruction file: text in, canonical text out

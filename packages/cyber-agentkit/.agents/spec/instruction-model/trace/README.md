@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  syntax-tree: ../syntax-tree/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.syntax-tree: ../syntax-tree/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-trace — a tool lists where a declared id is declared and which `depends` edges name it

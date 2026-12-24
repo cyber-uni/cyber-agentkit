@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-format: ../instruction-format/README.md
-  instruction-model: ../instruction-model/README.md
-  imports: ../instruction-model/imports/spec.md
+  ail.imports.instruction-format: ../instruction-format/README.md
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.imports: ../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-init — opt a file in to the instruction language and give its sections ids in one operation

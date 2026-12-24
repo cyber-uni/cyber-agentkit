@@ -550,6 +550,8 @@ Induced from `src/skill-design/test-batches.ts` `splitIntoBatches` and the `driv
 
 The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): "goes on with" could be read two ways; the author's choice is named. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test-batches; removed sdd.from src/skill-design/test-batches.ts; imports entry test-batches.
+
 ## R251
 
 Induced from `src/skill-design/test-batches.ts` and `src/skill-design/test-batch-result.ts`, with the Council's answer on cyber-agentkit#793: "Batches stay: a batch limits what one command may spend, and rounds run inside it."
@@ -565,6 +567,8 @@ Induced from `src/skill-design/test-phases.ts` `sampleLighterPhases`; no stateme
 The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): when the sample applies, which limit it is counted against, and what the report says of it were undecided; checked against `sampleLighterPhases` and its call in `skill.command.ts`. Updated through the command: text.
 
 The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): which weight is heaviest, what "alone" is counted over, and how the rest are picked had two readings each; worded as `sampleLighterPhases` decides them. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test-phases; removed sdd.from src/skill-design/test-phases.ts; imports entry test-phases.
 
 ## R163.1
 

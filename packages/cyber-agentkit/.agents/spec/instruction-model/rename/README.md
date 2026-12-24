@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  identifier: ../identifier/README.md
-  trace: ../trace/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.identifier: ../identifier/README.md
+  ail.imports.trace: ../trace/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-rename — renaming a declared id updates that declaration and every same-file `depends` edge that names it

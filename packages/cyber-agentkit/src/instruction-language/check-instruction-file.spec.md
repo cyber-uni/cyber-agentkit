@@ -1,19 +1,15 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-check/README.md
 tests:
   - check-instruction-file.test.ts
   - missed-opt-in.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-check: ../../.agents/spec/instruction-check/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-check: ../../.agents/spec/instruction-check/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Check an instruction file: text and path in, problems out

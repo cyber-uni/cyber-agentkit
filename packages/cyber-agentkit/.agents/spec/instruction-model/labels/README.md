@@ -3,10 +3,8 @@ spec-type: behavioral
 status: ready
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-labels — a list item in an opted-in instruction file declares its entry id through a bold leading label

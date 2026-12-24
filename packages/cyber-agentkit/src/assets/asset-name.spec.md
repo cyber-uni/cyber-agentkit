@@ -1,10 +1,9 @@
 ---
-implements:
-  asset: ../../.agents/spec/asset/README.md
 tests:
   - asset-name.test.ts
 metadata:
   ail: "1.0"
+  ail.implements.asset: ../../.agents/spec/asset/README.md
 ---
 
 # What an asset name is

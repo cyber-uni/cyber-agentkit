@@ -1,11 +1,10 @@
 ---
 spec-type: behavioral
 status: draft
-imports:
-  enhance: ../enhance/README.md
-  instruction-model: ../../instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.imports.enhance: ../enhance/README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
 ---
 
 # skill-design/fix — the failures that check or test found are repaired

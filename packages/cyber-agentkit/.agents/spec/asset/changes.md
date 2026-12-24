@@ -98,6 +98,8 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: a lin
 
 Reconcile of the fix for writes through links, induced from src/assets/skill-assets.ts (writeAsset, deleteAsset): dangling targets, assets/ leading out of the repository, and create through a link. Updated through the command: state assumed to induced; text; added sdd.from src/assets/skill-assets.ts.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; removed sdd.from src/assets/skill-assets.ts.
+
 ## UC2.1
 
 Record before 2026-12-23: (assumed)
@@ -153,6 +155,8 @@ Cold review of the fix for writes through links: the text said more, or less, th
 Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; removed sdd.from src/assets/skill-assets.ts.
 
 ## R3
 
@@ -230,6 +234,8 @@ Second round of the fix for writes through links: refusals of looping links and 
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from copy-asset; removed sdd.from src/assets/copy-asset.ts.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -268,6 +274,8 @@ The dangling-link refusal moved to R98, to keep the criterion short. Updated thr
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from select-asset; removed sdd.from src/assets/select-asset.ts.
+
 ## K7
 
 From the Council, cyber-agentkit#795 P1, revised: an asset is named by its full file name, because an extension is needed to separate `x.bat` and `x.json`.
@@ -275,6 +283,8 @@ From the Council, cyber-agentkit#795 P1, revised: an asset is named by its full 
 ## K8
 
 From the code: the extensions the resolver tries, in their order.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from asset-name; removed sdd.from src/assets/asset-name.ts; imports entry asset-name.
 
 ## K9
 
@@ -371,6 +381,8 @@ Reconcile of cyber-agentkit#798 from src/assets/resolve-asset.ts: a tier file wi
 Cold review of the Reconcile: the sentence did not define empty, nor say what happens to the folder's other files or when nothing is below. From src/assets/resolve-asset.ts. Updated through the command: text.
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: an empty file in one of two plugins had two readings. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-asset; removed sdd.from src/assets/resolve-asset.ts; imports entry resolve-asset.
 
 ## R6.1
 
@@ -478,6 +490,8 @@ Induced from src/assets/asset.command.ts by the Reconcile of cyber-agentkit#798:
 
 Cites the source file it was induced from. Updated through the command: added sdd.from src/assets/asset.command.ts.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from asset-command; removed sdd.from src/assets/asset.command.ts; imports entry asset-command.
+
 ## R93.1
 
 Induced from asset-command: the edge follows how the code is split.
@@ -485,6 +499,8 @@ Induced from asset-command: the edge follows how the code is split.
 ## R94
 
 Induced by the Reconcile of cyber-agentkit#798: R92 passes an empty file over, and nothing on this rung said a full file name differs. R81 is directed, so it is not edited.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-asset; removed sdd.from src/assets/resolve-asset.ts.
 
 ## R94.1
 
@@ -500,9 +516,13 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: nothi
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: a plugin without the file had two readings. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-asset; removed sdd.from src/assets/resolve-asset.ts.
+
 ## UC2.7
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: this path had no extension.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from select-asset; added sdd.from copy-asset; removed sdd.from src/assets/select-asset.ts; removed sdd.from src/assets/copy-asset.ts; imports entry select-asset; imports entry copy-asset.
 
 ## R95.1
 
@@ -532,17 +552,23 @@ Third round of the fix for writes through links, after a cold review. Updated th
 
 Final round of the fix for writes through links, after a re-review. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; added sdd.from link-location; removed sdd.from src/assets/skill-assets.ts; removed sdd.from src/assets/link-location.ts; imports entry skill-assets; imports entry link-location.
+
 ## UC2.8
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
 
 Final round of the fix for writes through links, after a re-review. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; added sdd.from select-asset; removed sdd.from src/assets/skill-assets.ts; removed sdd.from src/assets/select-asset.ts.
+
 ## R96
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; added sdd.from link-location; removed sdd.from src/assets/skill-assets.ts; removed sdd.from src/assets/link-location.ts.
 
 ## R97
 
@@ -553,6 +579,8 @@ Third round of the fix for writes through links, after a cold review. Updated th
 One simple rule for tool folders at any depth. Updated through the command: text.
 
 Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; added sdd.from copy-asset; removed sdd.from src/assets/skill-assets.ts; removed sdd.from src/assets/copy-asset.ts.
 
 ## R96.1
 
@@ -586,6 +614,8 @@ Final round of the fix for writes through links, after a re-review. Updated thro
 
 A by-path create follows the same rule. Updated through the command: added sdd.from src/assets/skill-assets.ts.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from select-asset; added sdd.from link-location; added sdd.from skill-assets; removed sdd.from src/assets/select-asset.ts; removed sdd.from src/assets/link-location.ts; removed sdd.from src/assets/skill-assets.ts.
+
 ## R98.1
 
 Induced from select-asset: the edge follows how the code is split.
@@ -594,11 +624,15 @@ Induced from select-asset: the edge follows how the code is split.
 
 Third round of the fix for writes through links, after a cold review.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; removed sdd.from src/assets/skill-assets.ts.
+
 ## R99
 
 Third round of the fix for writes through links, after a cold review.
 
 The selection follows the same rule. Updated through the command: added sdd.from src/assets/select-asset.ts.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-assets; added sdd.from select-asset; removed sdd.from src/assets/skill-assets.ts; removed sdd.from src/assets/select-asset.ts.
 
 ## R98.2
 

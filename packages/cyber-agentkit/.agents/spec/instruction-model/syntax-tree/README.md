@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  identifier: ../identifier/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.identifier: ../identifier/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-syntax-tree — an opted-in instruction file is read into a syntax tree of its Markdown and AIL nodes

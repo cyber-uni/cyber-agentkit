@@ -1,16 +1,14 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  instruction-model: ../instruction-model/README.md
-  instruction-format: ../instruction-format/README.md
-  check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
-  mentions: ../instruction-model/mentions/README.md
-  imports: ../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.instruction-format: ../instruction-format/README.md
+  ail.imports.check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
+  ail.imports.mentions: ../instruction-model/mentions/README.md
+  ail.imports.imports: ../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-check — an author or CI learns whether an instruction file has structural problems, and can print a section by its address

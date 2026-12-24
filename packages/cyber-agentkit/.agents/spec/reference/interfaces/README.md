@@ -1,11 +1,9 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
-imports:
-  resolve: ../resolve/README.md
+  ail.imports.resolve: ../resolve/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # reference/interfaces — an implementation is known to meet the interface it declares

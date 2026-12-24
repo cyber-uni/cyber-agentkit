@@ -1,13 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-compare/README.md
 tests:
   - wording.test.ts
   - instruction.command.test.ts
-imports:
-  instruction-compare: ../../.agents/spec/instruction-compare/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-compare: ../../.agents/spec/instruction-compare/README.md
 ---
 
 # Reading a wording by name: a file, a section address, or a heading

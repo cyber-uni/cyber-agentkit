@@ -1,10 +1,9 @@
 ---
-implements:
-  asset: ../../.agents/spec/asset/README.md
 tests:
   - asset-where.test.ts
 metadata:
   ail: "1.0"
+  ail.implements.asset: ../../.agents/spec/asset/README.md
 ---
 
 # Where an override of an asset is written
