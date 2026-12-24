@@ -139,10 +139,21 @@ The agent instruction language and the `instruction` commands are experimental. 
 [agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
 with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` comment before its
-first heading. The model keeps that version as written and, when it is dotted numbers, as those numbers. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
-first non-blank line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge (the item as written, and that item read as a URL, a `ref:` reference, or a path with an optional address; a group such as `spec.md#{R1, R3..R5}` is one edge per id, each with the `group` it is written in), the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
+first heading. The model keeps that version as written and, when it is dotted numbers, as those numbers. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, its id, which is the heading's anchor or a bold ID in the heading, and whether it is a `unit`), each paragraph or list item that carries an annotation or starts with a bold ID (an entry, in `entries`, with its source range and, when it has a bold ID, its id, found by `<section path>/<entry id>`), each `depends` edge (the item as written, and that item read as a URL, a `ref:` reference, or a path with an optional address; a group such as `spec.md#{R1, R3..R5}` is one edge per id, each with the `group` it is written in), the text each unit owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
 does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). A key is a bare name or exactly one `tool.key`; a key with more than one dot is a malformed part and is not kept. `parseKey` reads a key into that one name, or into the tool name and the key name, and `formatKey` writes it back. The syntax tree keeps each of those names with its source range. The reader is lenient: it never throws on content, and a duplicate id, an
-extra id, an edge or a mention that names nothing, or reserved syntax is a problem in the model.
+edge or a mention that names nothing, or reserved syntax is a problem in the model.
+
+A section is a `unit` when its heading has a bold ID, a plugin claims it, or a `depends` of the same file names it. Only a
+unit owns text of its own. A unit and an entry have a `name`, the ids of the units above it and its own, which is what
+eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `formatInstructionFile`
+takes it out.
+
+A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`.
+`checkInstructionFile` checks them. `findStatementState(text, path, address)` answers the state an address has and where
+it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
+state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
+only when the owner confirmed that text. It writes no file. The commands are `instruction state`, which only reads, and
+`instruction seal`, which writes only with `--yes`.
 
 ```ts
 import { parseInstructionFile, resolveInstructionEdges } from 'cyber-agentkit'
@@ -196,11 +207,12 @@ every same-file `depends` edge that names that declaration.
 `traceInstructionIdAcross(text, path, address, others)` adds every `depends` edge of each named other file whose path
 and address name that declaration. `instruction trace <file> <id> --also <other>` does the same read.
 
-`proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form.
+`proposeInstructionInit(text, path)` proposes the opt-in and, when the file does not yet opt in, `depends` from the relative links each section already has. It proposes no ids, since each heading has one. It returns the written text in canonical form.
 `instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
-that named it. Every other character stays as written.
+that named it. For a section named by its heading anchor, `nextId` is the new heading text, or a bold ID to put in front
+of it. Every other character stays as written.
 `renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
@@ -212,8 +224,9 @@ rename is refused, no named file is rewritten.
 leaves all other text as written. It answers `invalid-key` for an id or an unknown bare key, `invalid-value` for a value that
 would not read back, and `unplaceable` when no place for the annotation keeps the rest of the file meaning what it did. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
 
-`deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
-an entry. Every other character stays as written. When a same-file
+`deleteInstructionId(text, path, address)` removes that declaration's bold ID or plugin's claim so the address no longer
+names a section or an entry. A section named only by its heading anchor answers `invalid-id`. Every other character
+stays as written. When a same-file
 `depends` edge still names the declaration, or goes through its id as `#a/b` goes through `a`, it writes nothing.
 `deleteInstructionIdAcross(text, path, address, others)` also refuses when a `depends` edge of a named other file still
 names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
@@ -229,21 +242,21 @@ named other file whose path names the moved file and whose address named a decla
 other file that does not opt in is left as written. When the move is refused, no named file is rewritten.
 `instruction move <file> <id> [--to <destination>]` does the same-file rewrite in place. `instruction move <file> <id> [--to <destination>] --also <other>` also rewrites that other file.
 
-`splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. A `depends` edge that named a declaration in the second part follows that declaration's new id path, with no chosen part.
+`splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, names the second part `nextId` (that heading's anchor, or a bold ID to put on it), and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. A `depends` edge that named a declaration in the second part follows that declaration's new id path, with no chosen part.
 `splitInstructionSectionAcross(text, path, address, { at, nextId, edges }, others)` also rewrites every `depends` edge of each named other file whose path names the split file and whose address named the original section, or a declaration in the second part. The keys of `edges` are the id of the entry or of the section that holds the edge or mention, or its line, as `line:12`. When one has no part, the answer is `missing-edge` with every such edge and mention in `uses`. A named other file that does not opt in is left as written. When the split is refused, no named file is rewritten.
 `instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same-file rewrite in place. `instruction split <file> <id> --at <heading> --next-id <nextId> --also <other> --edge <other>#<dependent>=<part>` also rewrites that other file.
 
-`mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section.
+`mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps both headings, and rewrites every same-file `depends` edge that named `from` so it names `keep`.
 `mergeInstructionSectionAcross(text, path, keep, from, others)` also rewrites every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
 `instruction merge <file> <keep> <from>` does the same-file rewrite in place. `instruction merge <file> <keep> <from> --also <other>` also rewrites that other file.
 
-Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
-on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
+Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a plugin's claim:
+`<!-- ail plugin: buddy-agent-harness:delegation -->` under a heading. A claim in any other
 file, such as a skill or a reference file, is an
-invalid id. In such a file a section ends before a managed region at the end of the file, a `<!-- name:begin -->` comment and a later `<!-- name:end -->` comment of the same name after the last heading, so the last section keeps the text it has without the region; the model reports each such region as an `excluded-region` problem, which `checkInstructionFile` gives as an `info` that fails nothing. The id is unique with its namespace, so two plugins can each keep a `delegation` section. The section keeps the
-bare id as `id`, gains a `namespace`, and its id path begins with `plugin:id`. An address may leave the namespace out, and then
+invalid id. In such a file a section ends before a managed region at the end of the file, a `<!-- name:begin -->` comment and a later `<!-- name:end -->` comment of the same name after the last heading, so the last section keeps the text it has without the region; the model reports each such region as an `excluded-region` problem, which `checkInstructionFile` gives as an `info` that fails nothing. The claim is unique with its namespace, so two plugins can each keep a `delegation` section. The section takes the
+claim's last part as `id`, gains a `namespace`, and its id path is the claim. An address may leave the namespace out, and then
 it names a section when only one matches. An address that equals a section's full id path names that section even when others
-match with the namespace left out, so `delegation` is the owner's own section. Otherwise it is ambiguous, with each full id
+match with the namespace left out. Otherwise it is ambiguous, with each full id
 path, when more than one matches. Namespaces are part of the experimental language.
 
 `findInstructionSection(text, path, address)` and `instruction find` name an entry as they name a section, and answer its source range (the paragraph's lines, or the whole list item) and its text. An edge and a lookup match an address the same way, so an address that is ambiguous for one is ambiguous for the other. The model names an annotated paragraph or list item an entry (`entries`, type `InstructionEntry`) and one `key: value` part of an annotation a key (`keys`, type `InstructionKey`); the published `entries` field of earlier versions, which held the keys, is now `keys`.
@@ -252,11 +265,12 @@ path, when more than one matches. Namespaces are part of the experimental langua
 
 `cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
 an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
-it, `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` goes before the first
+it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own `<!-- ail 1.0 -->` goes before the first
 heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
 markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
 does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
-two annotations of one element is left as it is, with its problems, and fails the run.
+two annotations of one element (other than `depends`, `plugin`, `seal`, and `from`, which are merged) is left as it is,
+with its problems, and fails the run. A problem about a state does not stop `format`.
 
 In CI, `--check` writes nothing, lists each opted-in file that is not in canonical form, and fails when there is one.
 `instruction check --strict` takes the same files and folders, and fails on a broken reference or a likely typo:
@@ -310,14 +324,14 @@ section belongs in a global file that does not opt in, the `tell-where` item nam
 `alternative`, and nothing is written there unless the owner picks it (`to`, or `--to <key>=repository`). The section
 file also keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
 part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
-the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in, or whose frontmatter writes a declaration twice.
+the section's claim, so a reworded heading does not hide it, and refuses a file that does not opt in, or whose frontmatter writes a declaration twice.
 `enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
 the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
 picked in `to`. A section the file holds carries the plugin's current wording as `text`, and `resolve` also writes a
 chosen text for a plugin-written section left as it is (`nothing`, `already-global`), so the skill's agent can offer the newer
 wording when the plugin's `stale-when` test is met; the owner's own section (`leave`) never takes one, and an approval alone
-writes nothing there. A global file that does not opt in gives no verdicts, so the plan reads it only for the section's id: a
-section it carries under that id is `already-global`, and one it holds without an id is for the skill's agent to find with the
+writes nothing there. A global file that does not opt in gives no verdicts, so the plan reads it only for the section's claim: a
+section it claims is `already-global`, and one it holds without a claim is for the skill's agent to find with the
 coverage test, which it applies to the repository file and the global file, opted in or not. A repository file and a global file that are
 the same file (a symlink) are written once. `cyber-agentkit instruction enhance
 <file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
