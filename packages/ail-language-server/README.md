@@ -42,7 +42,7 @@ Markdown file that does not opt in, which got nothing from the server.
 | [Emacs](#emacs) | yes, in a terminal | 30.2, eglot 1.27 | colors and errors |
 | [Emacs](#emacs) with its bundled eglot | yes, in a terminal | 30.2, eglot 1.17.30 | errors only |
 | [Sublime Text](#sublime-text) | yes | build 4215, LSP 2.16.0 | colors and errors |
-| [JetBrains IDEs](#jetbrains-ides) | **no** | none | untested |
+| [PyCharm](#jetbrains-ides) | yes | 2026.3.2 (open-source build), LSP4IJ 0.31.1 | colors and errors |
 
 Which token types get a color of their own is up to your color scheme.
 
@@ -144,16 +144,15 @@ graphical Emacs, and Emacs 31 were not run.
 
 ### JetBrains IDEs
 
-**Not run, so not supported.** The open-source PyCharm 2026.3.2 build asks on first start to accept the JetBrains
-open-source build terms, which also cover IntelliJ IDEA, and that was not done. The steps below follow the
-[LSP4IJ documentation](https://github.com/redhat-developer/lsp4ij/blob/0.31.1/docs/UserDefinedLanguageServer.md) and
-have never been tried with this server.
+Only PyCharm was run. Other JetBrains IDEs that take the LSP4IJ plugin should work the same way, but were not tried.
 
 1. Install the **LSP4IJ** plugin.
 2. In **Settings > Languages & Frameworks > Language Servers**, press **+**.
 3. On the **Server** tab, name it `ail` and set the command to
    `node /path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs --stdio`.
-4. On the **Mappings** tab, add the file name pattern `*.md` with the language ID `markdown`.
+4. On the **Mappings** tab, add the file name pattern `*.md`. It worked with the language ID left empty.
+
+Under the default dark theme, the `ail` comment and states stand out, while IDs and mentions look close to plain text.
 
 ## What it does not do
 
