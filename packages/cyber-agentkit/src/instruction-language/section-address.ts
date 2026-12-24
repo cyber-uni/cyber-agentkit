@@ -141,19 +141,26 @@ export type SectionMatch =
 	/** `paths` is the full id path of each section the address matches, in file order. */
 	| { status: 'ambiguous'; paths: string[] }
 
+/** The id path, and the path of anchors, of the file's title: its one level-1 heading, when it has exactly one. */
+function titlePaths(sections: readonly Matchable[]): string[] {
+	const [title, ...more] = sections.filter((section) => section.level === 1)
+	if (title === undefined || more.length > 0) return []
+	return [title.idPath, title.anchorPath].filter((path) => path !== undefined)
+}
+
+/** What the matcher reads of a section; an entry has no level. */
+type Matchable = Pick<InstructionSection, 'idPath' | 'anchorPath'> & { level?: number }
+
 /**
  * Finds the section an address names: a section matches when its id path, or its path of heading anchors, equals the
  * address or ends with it at a `/` boundary, so a bare id matches each section with that id. The namespace of a plugin's
  * claim may be left out of the address, so `delegation` matches `plugin:delegation`. One match is found, none is `none`,
  * and more than one is `ambiguous` with each full id path, so two headings of one text under one parent are reported
- * once something refers to them. An address equal to one section's full id path names that section when every other
- * match differs from it only by namespace. A section with no id has no path and never matches. The items may be a file's
+ * once something refers to them. An address equal to one section's full id path, or naming one section of the owner's
+ * with the title left out, names that section when every other match is a plugin's of the same name. A section with no id has no path and never matches. The items may be a file's
  * sections and its entries together.
  */
-export function matchSection(
-	sections: readonly Pick<InstructionSection, 'idPath' | 'anchorPath'>[],
-	address: string,
-): SectionMatch {
+export function matchSection(sections: readonly Matchable[], address: string): SectionMatch {
 	const found: { index: number; path: string; anchors: string | undefined }[] = []
 	const names = (value: string) => value === address || value.endsWith(`/${address}`)
 	sections.forEach((section, index) => {
@@ -165,17 +172,29 @@ export function matchSection(
 	})
 	if (found.length === 0) return { status: 'none' }
 	if (found.length === 1) return { status: 'found', index: (found[0] as { index: number }).index }
-	// An exact match wins among sections that differ only by namespace, and over a plugin's section that sits under the
-	// same headings, so a section's full id path always names it.
+	// The owner's own section wins over a plugin's of the same name (design decision D10, Q1 O3). An id path starts with
+	// the file's title, so the owner's section is named by its path with or without it.
+	const title = titlePaths(sections)
+	const untitled = (path: string) => {
+		const above = title.find((one) => path.startsWith(`${one}/`))
+		return above === undefined ? path : path.slice(above.length + 1)
+	}
+	const isAddress = (path: string | undefined) => path !== undefined && (path === address || untitled(path) === address)
+	const own = found.filter(
+		(item) => splitNamespace(item.path).namespace === undefined && (isAddress(item.path) || isAddress(item.anchors)),
+	)
+	// A full id path always names its section, over a plugin's section that sits under the same headings.
 	const exact = found.filter((item) => item.path === address)
-	const [only] = exact
+	const [only] = exact.length === 1 ? exact : own.length === 1 ? own : []
 	if (
 		only &&
-		exact.length === 1 &&
 		found.every(
 			(item) =>
-				withoutNamespace(item.path) === withoutNamespace(only.path) ||
-				(item.anchors === address && splitNamespace(item.path).namespace !== undefined),
+				item === only ||
+				(splitNamespace(item.path).namespace !== undefined &&
+					(withoutNamespace(item.path) === untitled(only.path) ||
+						withoutNamespace(item.path) === withoutNamespace(only.path) ||
+						isAddress(item.anchors))),
 		)
 	) {
 		return { status: 'found', index: only.index }

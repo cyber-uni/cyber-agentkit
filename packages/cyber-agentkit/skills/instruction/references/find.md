@@ -16,8 +16,7 @@ finds the section after its heading was reworded; an anchor does not. It reads t
    owner's own section. Name the section by its `id path` in a later call.
 4. When the command fails, tell the three failures apart: the file does not opt in, so it has no sections with ids; no
    section of the file matches the address; or `section-ambiguous`, where the address matches more than one section.
-   An address equal to a section's full id path wins over sections that differ from it only by namespace, so
-   a top-level `delegation` names the owner's own beside `buddy-agent-harness:delegation`; one under a title is ambiguous
-   with it, as a top-level `b` beside a nested `a/b` is. For `section-ambiguous`, list the candidate id paths it prints, namespaces included,
+   The owner's own section wins over a plugin's of the same name, so `delegation` names the owner's, under the file's
+   title, beside `buddy-agent-harness:delegation`; a `b` under the title beside a nested `a/b` stays ambiguous. For `section-ambiguous`, list the candidate id paths it prints, namespaces included,
    and ask the author to name one of them: add the namespace when the candidates differ by it, else lengthen the
    address. Name the file and the address, and print no text as the section.

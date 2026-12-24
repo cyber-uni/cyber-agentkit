@@ -194,10 +194,10 @@ it('E12: an edge that leaves out a namespace resolves on one match and is ambigu
 		`${head}## A\n<!-- ail plugin: plug:a -->\n\n## A\n<!-- ail depends: #t/a, #a -->\n`,
 		'AGENTS.md',
 	)
-	// the owner's full id path names the owner's own section, and the trailing part alone names both
+	// the owner's section is named by its full id path, and with the title left out
 	expect(exact?.edges.map((edge) => [edge.id, edge.status, edge.reason])).toEqual([
 		['t/a', 'resolved', undefined],
-		['a', 'unresolved', 'ambiguous'],
+		['a', 'resolved', undefined],
 	])
 	const reached = exact?.sections[(matchSection(exact.sections, 't/a') as { index: number }).index]
 	expect(reached).toMatchObject({ idPath: 't/a' })

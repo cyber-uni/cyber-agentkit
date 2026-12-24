@@ -36,3 +36,24 @@ describe('a depends on an anchor in another file (D15)', () => {
 		expect(branches).not.toBe(before)
 	})
 })
+
+describe("a bare name that the owner's section and a plugin's claim share (D10)", () => {
+	const agents = (own = 'Ours.', theirs = 'Theirs.') =>
+		`<!-- ail 1.0 -->\n\n# Shared\n\n## Shipping\n\n<!-- ail plugin: plug:releases -->\n\n${theirs}\n\n## Releases\n\n${own}\n`
+
+	it("reads the owner's section for an eval case's inputs", () => {
+		const skill = makeSkill({
+			'SKILL.md':
+				'---\nname: s\ndescription: S.\nmetadata:\n  ail: "1.0"\n  ail.depends: references/AGENTS.md#releases\n---\n\n# S\n',
+			'references/AGENTS.md': agents(),
+			'evals/evals.yaml': 'outcome:\n  - { id: one, prompt: go }\n',
+		})
+		const hash = (text: string) => {
+			writeFileSync(join(skill.folder, 'references/AGENTS.md'), text)
+			return (inputHashes(readSkill(skill.folder) as SkillFiles, []) as InputHashes).scopes['root']
+		}
+		const before = hash(agents())
+		expect(hash(agents(undefined, 'Changed.'))).toBe(before)
+		expect(hash(agents('Changed.'))).not.toBe(before)
+	})
+})

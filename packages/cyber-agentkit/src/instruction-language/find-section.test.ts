@@ -149,13 +149,13 @@ it('E11: a found section answers the id it declares and its full id path', () =>
 	expect(found).toMatchObject({ id: 'references', idPath: 'project/skills/references' })
 })
 
-it('E12: an address with no namespace finds the one match, and is ambiguous with each full id path when two match', () => {
+it("E12: an address with no namespace finds the one match or the owner's own section, and is ambiguous with each full id path when two plugins match", () => {
 	const found = findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'rules')
 	if (found.status !== 'found') throw new Error('not found')
 	expect(found.idPath).toBe('buddy-agent-harness:delegation/rules')
-	expect(findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'delegation')).toEqual({
-		status: 'ambiguous',
-		paths: ['buddy-agent-harness:delegation', 'other-plugin:delegation', 'agents/delegation'],
+	expect(findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'delegation')).toMatchObject({
+		status: 'found',
+		idPath: 'agents/delegation',
 	})
 	expect(findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'agents/delegation')).toMatchObject({
 		status: 'found',
