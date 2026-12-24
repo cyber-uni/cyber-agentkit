@@ -2,7 +2,6 @@
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the package.
 
@@ -10,4 +9,4 @@ Install the package.
 Write the config.
 
 ## Notes
-<!-- ail id: notes; depends: #setup -->
+<!-- ail depends: #setup -->

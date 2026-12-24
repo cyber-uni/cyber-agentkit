@@ -2,7 +2,6 @@
 # Example
 
 ## Notes
-<!-- ail id: notes -->
 
 notes stays in prose.
 

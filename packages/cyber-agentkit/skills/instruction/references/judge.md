@@ -9,7 +9,7 @@ are current, outdated, or edited, before offering to change any of them. Do not 
    judge. Run `judge <file> --root <plugin root>`, repeating `--root` for more plugins. With no `--root`, the working
    folder is the one plugin root.
 2. It prints one line per section, `<plugin>:<id>: <verdict>`, and exits 0 whenever judging ran. The exit code says
-   nothing about the verdicts. A section is found by its id, so a reworded heading keeps its verdict.
+   nothing about the verdicts. A section is found by the plugin's claim, so a reworded heading keeps its verdict.
 3. Report each section with its verdict and say what it means, then offer the next step in the table. Offer a step; do
    not take it unasked.
 

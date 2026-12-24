@@ -13,7 +13,7 @@ plugin root. The folder holds, for each section, `<id>.md` and its history `<id>
 
 A section file is a section only when its front matter holds the marker `instruction-section: 1`, beside any metadata.
 Its wording is its body. The body opens with one heading line, has no later heading at the same or a higher level
-(deeper subsections are fine), and holds no `<!-- ail id: ... -->` comment. Front matter, a leading BOM, leading blank
+(deeper subsections are fine), and holds no claim comment (`<!-- ail plugin: ... -->`). Front matter, a leading BOM, leading blank
 lines, trailing whitespace, and the line-ending style are not part of the wording.
 
 ## 1. Retire before rewording
@@ -47,7 +47,7 @@ A failure names each section by its history key and gives one code. Do what the 
 | `history-entry-missing` | the wording changed and the history gained no entry | undo the edit, run `retire` with the baseline wording, then edit again; or add the entry for the baseline wording |
 | `history-entry-differs` | the newest entry holds other text than the wording at the baseline | make the newest entry the baseline wording; the message says when a lower entry holds it |
 | `section-marker-lost` | a history sits beside a section file without the marker | restore `instruction-section: 1` in the section's front matter |
-| `section-body-malformed` | the body breaks a rule, named in the message (no leading heading, a later heading at the same or a higher level, an id comment) | fix the body |
+| `section-body-malformed` | the body breaks a rule, named in the message (no leading heading, a later heading at the same or a higher level, a claim comment) | fix the body |
 | `section-id-invalid` | a marked file's id path is one `retire` refuses | rename the file to a plain id path |
 | `baseline-unreadable` | git cannot resolve the ref, a git read failed, or the baseline's manifest does not parse; on stderr with the cause | fix the ref; in a shallow CI checkout fetch the base ref, such as `fetch-depth: 0` on `actions/checkout` |
 

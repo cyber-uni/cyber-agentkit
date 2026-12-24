@@ -2,6 +2,6 @@
 # Project
 
 ## Delegation
-<!-- ail id: demo:delegation -->
+<!-- ail plugin: demo:delegation -->
 
 Hand work to a subagent.

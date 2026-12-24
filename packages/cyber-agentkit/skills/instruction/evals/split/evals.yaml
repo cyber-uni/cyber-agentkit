@@ -7,7 +7,7 @@ outcome:
     criteria: [C18]
     checks:
       C18:
-        - script: 'grep -q "ail id: setup" AGENTS.md && grep -q "ail id: configure" AGENTS.md && grep -q "depends: #configure" AGENTS.md && grep -q "^## Configure" AGENTS.md'
+        - script: 'grep -q "depends: #configure" AGENTS.md && grep -q "^## Configure" AGENTS.md'
         - regex: '[Ss]plit|configure'
   - id: split-across
     prompt: Split the setup section of AGENTS.md at the Configure heading, give the
@@ -17,5 +17,5 @@ outcome:
     criteria: [C18]
     checks:
       C18:
-        - script: 'grep -q "ail id: configure" AGENTS.md && grep -q "depends: #configure"
+        - script: 'grep -q "^## Configure" AGENTS.md && grep -q "depends: #configure"
             AGENTS.md && grep -qF "[AGENTS.md#configure]" verdicts.md'

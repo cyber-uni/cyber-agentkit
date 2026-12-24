@@ -2,11 +2,8 @@
 # Guide
 
 ## Setup
-<!-- ail id: setup -->
-
 Install the tool.
 
-## Other
-<!-- ail id: other -->
+## **S1** Other
 
 Other text.

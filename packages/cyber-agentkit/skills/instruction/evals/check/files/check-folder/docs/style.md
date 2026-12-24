@@ -4,6 +4,4 @@
 
 ## Names
 
-<!-- ail id: names -->
-
 Use full words in names.

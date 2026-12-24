@@ -2,6 +2,6 @@
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: AGENTS.md#other -->
+<!-- ail depends: AGENTS.md#S1 -->
 
 The other section was followed.

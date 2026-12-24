@@ -1,11 +1,14 @@
-# Rename a declared id
+# Rename a section or an id
 
-Rename a declared id in an opted-in instruction file and rewrite every `depends` edge and mention
+Rename what a section or an entry is named by in an opted-in instruction file and rewrite every `depends` edge and mention
 (an address in square brackets in the text, such as `[#setup]`) that named it, in that file and,
 when the author names other files, in those files, leaving every other character as written. Writes each rewritten file
 in place. A named other file that does not opt in is left as written.
 
-1. Take the file, the address, and the new id the author names. When any is missing, ask for it. When the author names
+A section named by its heading anchor takes new heading text (`<next-id>` is that text, quoted), which rewords the
+heading, or a bold ID such as `S1`, which is put in front of the text. A bold ID takes a new bold ID.
+
+1. Take the file, the address, and the new heading text or id the author names. When any is missing, ask for it. When the author names
    other files whose `depends` edges should follow, take those too.
 2. Write only when the author asked to rename that id. Then run `rename <file> <address> <next-id>`. When other files
    were named, add `--also <file>` for each.

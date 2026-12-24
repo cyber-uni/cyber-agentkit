@@ -2,11 +2,11 @@
 # Project
 
 ## Delegation
-<!-- ail id: one:delegation -->
+<!-- ail plugin: one:delegation -->
 
 Hand routine work to a cheaper subagent.
 
 ## Delegation for reviews
-<!-- ail id: two:delegation -->
+<!-- ail plugin: two:delegation -->
 
 Ask a fresh subagent to review the change.

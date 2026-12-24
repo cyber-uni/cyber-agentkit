@@ -2,6 +2,6 @@
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: AGENTS.md#setup -->
+<!-- ail depends: AGENTS.md#setup -->
 
 The setup section was followed.

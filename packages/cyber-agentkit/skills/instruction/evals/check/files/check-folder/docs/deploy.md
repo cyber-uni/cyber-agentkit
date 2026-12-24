@@ -2,14 +2,10 @@
 
 # Deploy
 
-## Before
-
-<!-- ail id: steps -->
+## **S1** Before
 
 Run the tests.
 
-## After
-
-<!-- ail id: steps -->
+## **S1** After
 
 Watch the logs.
