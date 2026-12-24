@@ -148,10 +148,11 @@ eval inputs are called. The key `id` is no longer read: it is a `removed-id-key`
 takes it out.
 
 A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`.
-`checkInstructionFile` checks them. `findStatementSource(text, path, address)` answers the state an address has and where
-it came from, and `sealInstructionSection(text, path, address)` writes the `seal` of a section whose state is `approved`,
-`decided`, or `accepted`; call it only when the owner confirmed the text. `instruction source` and `instruction seal` do
-the same. Both names are provisional.
+`checkInstructionFile` checks them. `findStatementState(text, path, address)` answers the state an address has and where
+it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
+state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
+only when the owner confirmed that text. It writes no file. The commands are `instruction state`, which only reads, and
+`instruction seal`, which writes only with `--yes`.
 
 ```ts
 import { parseInstructionFile, resolveInstructionEdges } from 'cyber-agentkit'
