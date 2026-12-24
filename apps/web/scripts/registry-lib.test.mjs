@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import {
 	capabilityListRow,
 	checkEntryLinks,
@@ -16,6 +16,7 @@ import {
 
 const base = 'https://github.com/cyber-uni/cyber-agentkit'
 const repo = mkdtempSync(join(tmpdir(), 'registry-'))
+after(() => rmSync(repo, { recursive: true, force: true }))
 mkdirSync(join(repo, 'packages/x'), { recursive: true })
 writeFileSync(join(repo, 'packages/x/a.md'), 'a')
 

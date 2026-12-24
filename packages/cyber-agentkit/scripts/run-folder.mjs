@@ -6,16 +6,48 @@
  *
  * This is vitest's global setup, so it applies however the run starts: the full command, `vitest`
  * run directly, and watch mode, where the folder lasts until vitest closes. It points `TMPDIR`, `TMP`
- * and `TEMP` at a fresh folder before the workers start, and removes only the folder it made.
+ * and `TEMP` at a fresh folder before the workers start, and removes the folder it made.
+ *
+ * A run killed with `SIGKILL` (a command timeout, out of memory) removes nothing. So the folder's name
+ * holds the run's process id, and each run first removes the folders of runs that are gone.
  */
 
 import { existsSync, rmSync } from 'node:fs'
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, readdir, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const VARS = ['TMPDIR', 'TMP', 'TEMP']
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
+// Kept short: the sandbox tests put Unix sockets under this folder, and a socket path has a low limit.
+const PREFIX = 'cak-'
+const RUN_FOLDER = /^cak-(\d+)-[A-Za-z0-9]{6}$/
+// A process in another PID namespace looks gone, so a folder in recent use is left alone.
+const STALE_AFTER_MS = 60 * 60 * 1000
+
+function isRunning(pid) {
+	try {
+		process.kill(pid, 0)
+		return true
+	} catch (error) {
+		return error.code !== 'ESRCH'
+	}
+}
+
+/** Removes the run folders in `dir` whose run is gone and that have not changed for an hour. */
+export async function removeStaleRunFolders(dir = tmpdir(), now = Date.now()) {
+	for (const name of await readdir(dir)) {
+		const pid = RUN_FOLDER.exec(name)?.[1]
+		if (!pid || isRunning(Number(pid))) continue
+		const folder = join(dir, name)
+		try {
+			if (now - (await stat(folder)).mtimeMs < STALE_AFTER_MS) continue
+			rmSync(folder, { recursive: true, force: true })
+		} catch {
+			// Another run removed it first, or it belongs to another user.
+		}
+	}
+}
 
 /**
  * Removes a folder that the signalled workers may still be writing to for a moment. `rmSync` can stop
@@ -31,7 +63,8 @@ function removeWhileWritten(folder) {
 }
 
 export default async function setup() {
-	const folder = await mkdtemp(join(tmpdir(), 'cyber-agentkit-test-'))
+	await removeStaleRunFolders()
+	const folder = await mkdtemp(join(tmpdir(), `${PREFIX}${process.pid}-`))
 	const previous = VARS.map((name) => [name, process.env[name]])
 	for (const name of VARS) process.env[name] = folder
 
