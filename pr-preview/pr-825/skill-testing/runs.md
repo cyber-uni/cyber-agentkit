@@ -89,7 +89,8 @@ Runs drive Claude Code by default.
 - `--backend plugin-eval` runs the cases on Claude Code's own `claude plugin eval` instead of promptfoo. It has no
   custom-code graders, so a criterion with a `script` check is reported as not tested. It runs every case on one plugin
   copy, so a case with stubs is not run (`stubs-unsupported:`) unless you pass `--sequential`. A plugin that declares
-  `dependencies` stops it with `error: dependency-unsupported:`.
+  `dependencies` stops it with `error: dependency-unsupported:`. A case with `beside` is not run either
+  (`beside-unsupported:`); run it on promptfoo.
 
 ## The budget
 

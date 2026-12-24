@@ -100,8 +100,7 @@ and its own name for the section.
 claim. Only an `AGENTS.md` or a `CLAUDE.md` takes this key.
 
 You can leave the plugin's name out of an address when only one section matches. If you also have a `## Delegation`
-section of your own under a title, `#delegation` is ambiguous: name yours by a longer path, such as
-`#agentsmd/delegation`.
+section of your own, `#delegation` names yours, and `#buddy-agent-harness:delegation` names the plugin's.
 
 The [`enhance` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/enhance/) uses these names to offer you a plugin's
 newer wording of a section it owns, without touching yours.
