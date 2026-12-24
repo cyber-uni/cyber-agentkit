@@ -1,0 +1,54 @@
+{
+	"name": "ail-textmate",
+	"version": "0.0.0",
+	"private": true,
+	"description": "TextMate grammar that adds the agent instruction language (AIL) to Markdown, for VS Code and Shiki.",
+	"homepage": "https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-textmate",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cyber-uni/cyber-agentkit.git",
+		"directory": "packages/ail-textmate"
+	},
+	"license": "MIT",
+	"author": "unional <homawong@gmail.com>",
+	"type": "module",
+	"keywords": [
+		"textmate",
+		"grammar",
+		"markdown",
+		"shiki",
+		"agent instruction language"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"exports": {
+		".": {
+			"types": "./src/index.d.ts",
+			"default": "./src/index.js"
+		},
+		"./syntaxes/*": "./syntaxes/*",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"LICENSE",
+		"src/index.js",
+		"src/index.d.ts",
+		"syntaxes"
+	],
+	"scripts": {
+		"lint": "biome check .",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"verify": "pnpm typecheck && pnpm lint && pnpm test"
+	},
+	"devDependencies": {
+		"@shikijs/langs": "4.7.0",
+		"@types/node": "^24.10.1",
+		"shiki": "4.7.0",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2",
+		"vscode-oniguruma": "2.0.1",
+		"vscode-textmate": "9.4.1"
+	}
+}

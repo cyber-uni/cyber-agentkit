@@ -1,0 +1,66 @@
+{
+	"name": "vscode-ail",
+	"displayName": "Agent Instruction Language",
+	"description": "Colors the syntax of the agent instruction language (AIL) in Markdown files.",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"publisher": "cyber-uni",
+	"license": "MIT",
+	"homepage": "https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/vscode-ail",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cyber-uni/cyber-agentkit.git",
+		"directory": "packages/vscode-ail"
+	},
+	"engines": {
+		"vscode": "^1.90.0"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"keywords": [
+		"markdown",
+		"agent instruction language",
+		"AGENTS.md"
+	],
+	"contributes": {
+		"grammars": [
+			{
+				"scopeName": "ail.injection.markdown",
+				"path": "./syntaxes/ail.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown"
+				]
+			},
+			{
+				"scopeName": "ail.frontmatter.injection.markdown",
+				"path": "./syntaxes/ail-frontmatter.tmLanguage.json",
+				"injectTo": [
+					"text.html.markdown"
+				]
+			}
+		]
+	},
+	"files": [
+		"LICENSE",
+		"README.md",
+		"syntaxes"
+	],
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"lint": "biome check .",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"verify": "pnpm typecheck && pnpm lint && pnpm test"
+	},
+	"devDependencies": {
+		"@types/node": "^24.10.1",
+		"@vscode/vsce": "4.1.1",
+		"ail-textmate": "workspace:*",
+		"ovsx": "1.5.0",
+		"fflate": "^0.8.2",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	}
+}
