@@ -3,7 +3,7 @@ import { annotateInstructionId } from './annotate-instruction-id.js'
 import { checkInstructionFile } from './check-instruction-file.js'
 import { formatInstructionFile } from './format-instruction-file.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { findStatementSource, sealInstructionSection } from './statement-records.js'
+import { findStatementState, sealInstructionSection } from './statement-records.js'
 import { fingerprint, statementStates } from './states.js'
 
 const path = 'AGENTS.md'
@@ -181,7 +181,7 @@ describe('writing the records (D14)', () => {
 			const answer = write(text, address, 'from', ['package.json'])
 			expect(answer.status, address).toBe('rewritten')
 			if (answer.status === 'rewritten')
-				expect(findStatementSource(answer.text, path, address)).toMatchObject({ from: 'package.json' })
+				expect(findStatementState(answer.text, path, address)).toMatchObject({ from: 'package.json' })
 		}
 	})
 
@@ -200,7 +200,7 @@ describe('looking up where a statement came from (D14)', () => {
 		'### **S1** Own',
 		'## B\n\n### Plain',
 	)
-	const source = (address: string) => findStatementSource(text, path, address)
+	const source = (address: string) => findStatementState(text, path, address)
 
 	it('answers the own state and `from`', () => {
 		expect(source('R1')).toEqual({
@@ -229,7 +229,7 @@ describe('looking up where a statement came from (D14)', () => {
 	it('answers what else stops it', () => {
 		expect(source('zz')).toEqual({ status: 'not-found' })
 		expect(source('plain')).toMatchObject({ status: 'ambiguous' })
-		expect(findStatementSource('# T\n', path, 'a').status).toBe('not-opted-in')
+		expect(findStatementState('# T\n', path, 'a').status).toBe('not-opted-in')
 	})
 })
 

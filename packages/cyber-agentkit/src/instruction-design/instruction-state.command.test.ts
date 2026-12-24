@@ -35,17 +35,55 @@ async function run(args: string[]): Promise<number> {
 	}
 }
 
-describe('instruction source and seal (D14)', () => {
-	it('looks up where the state of a section came from', async () => {
-		expect(await run(['source', write(), 'a'])).toBe(0)
+const file = () => readFileSync(join(root, 'AGENTS.md'), 'utf8')
+/** A sealed section whose text has changed since, so its seal is broken. */
+const broken = async () => {
+	const at = write()
+	await run(['seal', '--yes', at, 'a'])
+	writeFileSync(at, file().replace('Keep it.', 'Keep both.'))
+	stdout.mockClear()
+	return at
+}
+
+describe('instruction state and seal (D14)', () => {
+	it('looks up where the state of a section came from, and writes nothing', async () => {
+		expect(await run(['state', write(), 'a'])).toBe(0)
 		expect(printed()).toContain('t/a: approved, from owner 2026-12-23')
+		expect(file()).toBe(text)
 	})
 
-	it('writes the seal of a settled section', async () => {
-		const file = write()
-		expect(await run(['seal', file, 'a'])).toBe(0)
-		expect(readFileSync(file, 'utf8')).toMatch(
-			/<!-- ail seal: [0-9a-f]{8}; from: owner 2026-12-23 -->|<!-- ail from: owner 2026-12-23; seal: [0-9a-f]{8} -->/,
-		)
+	it('without --yes, shows the covered text and the seal, and writes nothing', async () => {
+		expect(await run(['seal', write(), 'a'])).toBe(0)
+		expect(printed()).toMatch(/would seal with [0-9a-f]{8}; nothing written/)
+		expect(printed()).toContain('covered text:\n## A\nKeep it.')
+		expect(file()).toBe(text)
+	})
+
+	it('with --yes, writes the seal of a settled section', async () => {
+		expect(await run(['seal', '--yes', write(), 'a'])).toBe(0)
+		expect(file()).toMatch(/seal: [0-9a-f]{8}/)
+		expect(file()).toContain('from: owner 2026-12-23')
+	})
+
+	it('with --from, sets the record in the same write', async () => {
+		expect(await run(['seal', '--yes', '--from', 'Ada, 2026-12-24', write(), 'a'])).toBe(0)
+		expect(file()).toContain('from: Ada, 2026-12-24')
+		expect(file()).toMatch(/seal: [0-9a-f]{8}/)
+		expect(file()).not.toContain('owner 2026-12-23')
+	})
+
+	it('says the record is still the old one when a broken seal is renewed without --from', async () => {
+		const at = await broken()
+		expect(await run(['seal', at, 'a'])).toBe(0)
+		expect(printed()).toContain('`from` would still say `owner 2026-12-23`')
+		stdout.mockClear()
+		expect(await run(['seal', '--yes', at, 'a'])).toBe(0)
+		expect(printed()).toContain('`from` still says `owner 2026-12-23`')
+	})
+
+	it('says nothing of an old record when --from gives a new one', async () => {
+		const at = await broken()
+		expect(await run(['seal', '--yes', '--from', 'Ada 2026-12-24', at, 'a'])).toBe(0)
+		expect(printed()).not.toContain('still say')
 	})
 })

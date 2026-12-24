@@ -21,8 +21,8 @@ that.
 | `split` | splits a declared section at a heading inside it and points each `depends` edge and mention that named the original at the part you choose, in that file and in each file `--also` names |
 | `merge` | merges two declared sections of the same parent, keeping both headings and rewriting every `depends` edge and mention that named the second, in that file and in each file `--also` names |
 | `explain` | shows what each section of an opted-in file reads, reaches, and is read by, and what a change to it would make stale; `--section` narrows it to one section, and `--case` lists everything an eval case's scope reads and the case's own definition, the same inputs `skill test` hashes, and each edge that did not resolve |
-| `source` | prints the state of a section or a rule and who or what it came from |
-| `seal` | writes the fingerprint of the text a settled state covers, on the owner's confirmation |
+| `state` | prints the state of a section or a rule and who or what it came from |
+| `seal` | shows the text a settled state covers, and on the owner's confirmation writes its fingerprint |
 | `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 
 ```text

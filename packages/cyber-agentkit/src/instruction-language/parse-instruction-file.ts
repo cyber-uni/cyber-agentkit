@@ -82,6 +82,8 @@ export type InstructionLayout = {
 	headings: { line: number; last: number }[]
 	comments: InstructionLayoutComment[]
 	declared: readonly WrittenDeclaration[]
+	/** The text a `seal` covers, by the index of each section with a settled state (design D14). */
+	covered: ReadonlyMap<number, string>
 }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
@@ -442,6 +444,7 @@ function readInstruction(
 	}
 
 	// What each annotation comment annotates, for the layout a rewrite reads (instruction-format R1, R7).
+	const coveredTexts = new Map<number, string>()
 	const targets = new Map<Comment, InstructionLayoutTarget>()
 	const firstHeading = headings[0]?.line ?? lines.length
 	// What each comment reads to, and whether it is the file annotation: a comment before the first heading, other than
@@ -694,7 +697,9 @@ function readInstruction(
 			if (labelled.has(index) && section.state === undefined && stated(parentOf(index))) missing(name, index, line)
 			records(section, name, index, line)
 			if (section.state === undefined || !settledStates.includes(section.state)) return
-			const sealed = fingerprint(sealedText(index))
+			const text = sealedText(index)
+			coveredTexts.set(index, text)
+			const sealed = fingerprint(text)
 			section.covered = sealed
 			if (section.seal === undefined)
 				problems.push({
@@ -958,6 +963,7 @@ function readInstruction(
 		body: bodyLine,
 		headings: headings.map(({ line, last }) => ({ line, last })),
 		declared,
+		covered: coveredTexts,
 		comments: comments.map((comment) => {
 			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)

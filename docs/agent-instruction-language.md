@@ -622,7 +622,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 
 ### D14. A statement says how settled it is
 
-**Decision.** A section or a statement can carry a **state**, one visible word in parentheses, that says who or what it came from. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Built, 2026-12-23: the parser reads the states, `instruction check` checks them and their records, `instruction source` looks up a `from`, and `instruction seal` writes a `seal`.
+**Decision.** A section or a statement can carry a **state**, one visible word in parentheses, that says who or what it came from. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Built, 2026-12-23: the parser reads the states, `instruction check` checks them and their records, `instruction state` answers the state of a section or a statement and its `from`, reading only, and `instruction seal` writes a `seal`, showing the covered text first and writing only with `--yes`, with `--from` to set the record in the same write.
 
 ```markdown
 ## Testing
@@ -709,7 +709,6 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 **Open.**
 
 - The final wording of the explaining line. A changed wording needs a new test.
-- The names `instruction source`, which looks up a `from`, and `instruction seal` are provisional. Both belong with the `instruction` commands ([D11](#d11-the-instruction-commands-and-the-order-they-ship-in)).
 
 ### D15. Every id is visible
 

@@ -97,8 +97,9 @@ Keep every test small.
 - Under a section with a state, everything with a bold ID needs a state of its own. Other text is covered by the state
   above it.
 - A `seal` records the text a settled section covers. When that text changes, the check fails until the owner confirms
-  it. Write it with `instruction seal`, on the owner's answer only.
-- `instruction source` prints a state and where it came from.
+  it. `instruction seal` shows that text and writes nothing until you add `--yes`; add `--from` to record who confirmed
+  it and when. Write it on the owner's answer only.
+- `instruction state` prints a state and where it came from. It only reads.
 
 ## Targets
 

@@ -73,7 +73,7 @@ export type {
 } from './split-instruction-section.js'
 export { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
 export type { InstructionSeal, InstructionStatement } from './statement-records.js'
-export { findStatementSource, sealInstructionSection } from './statement-records.js'
+export { findStatementState, sealInstructionSection } from './statement-records.js'
 export type { StatementState } from './states.js'
 export { fingerprint, statementStates } from './states.js'
 export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'

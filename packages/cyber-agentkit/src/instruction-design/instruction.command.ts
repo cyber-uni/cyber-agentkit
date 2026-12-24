@@ -27,7 +27,7 @@ import {
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
-import { findStatementSource, sealInstructionSection } from '../instruction-language/statement-records.js'
+import { findStatementState, sealInstructionSection } from '../instruction-language/statement-records.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -1313,21 +1313,21 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
-function sourceCommand(): cli.Command {
+function stateCommand(): cli.Command {
 	return command({
-		name: 'source',
+		name: 'state',
 		description:
-			'Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. Changes no file. The name of this command is provisional.',
+			'Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. It only reads: it never sets a state, and changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{ name: 'id', description: 'The address of a section or an entry.', type: t.string() },
 		],
 		examples: [
-			{ command: 'cyber-agentkit instruction source AGENTS.md R2', description: 'Say where the state of R2 came from' },
+			{ command: 'cyber-agentkit instruction state AGENTS.md R2', description: 'Say where the state of R2 came from' },
 		],
 		run(this: { format: Format }, args: { file: string; id: string }) {
 			const { text, path } = readInstructionFile(args.file)
-			const found = findStatementSource(text, path, args.id)
+			const found = findStatementState(text, path, args.id)
 			refuseRepeated(found)
 			if (found.status === 'not-opted-in')
 				return fail('not-opted-in', `${args.file} does not opt in to the instruction language, so it has no states`)
@@ -1364,17 +1364,31 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'seal',
 		description:
-			'Write the `seal` of a section whose state is `approved`, `decided`, or `accepted`: the fingerprint of the text the state covers now, which `check` compares. Writing or renewing it says the owner confirmed that text, so an agent runs it only on their answer. Writes the file in place.',
+			"Seal a section whose state is `approved`, `decided`, or `accepted`: the `seal` is the fingerprint of the text the state covers now, which `check` compares. Without `--yes`, prints the text the state covers and what would be written, and writes nothing. With `--yes`, writes the file in place. Writing or renewing a seal says the owner confirmed that text, so an agent passes `--yes` only on their answer. `--from` sets the section's `from` in the same write.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{ name: 'id', description: 'The address of the section.', type: t.string() },
 		],
+		options: {
+			yes: { description: 'Write the seal. Without it, the file is unchanged.', type: t.boolean().optional() },
+			from: {
+				description: "Who confirmed the text and when, to set as the section's `from` in the same write.",
+				type: t.string().optional(),
+			},
+		},
 		examples: [
-			{ command: 'cyber-agentkit instruction seal AGENTS.md testing', description: 'Seal the Testing section' },
+			{
+				command: 'cyber-agentkit instruction seal AGENTS.md testing',
+				description: 'Show the text the state of Testing covers, and the seal it would take',
+			},
+			{
+				command: "cyber-agentkit instruction seal --yes --from 'Ada 2026-12-24' AGENTS.md testing",
+				description: 'Seal it, and record who confirmed the text',
+			},
 		],
-		run(this: { format: Format }, args: { file: string; id: string }) {
+		run(this: { format: Format }, args: { file: string; id: string; yes?: boolean | undefined; from?: string }) {
 			const { text, path } = readInstructionFile(args.file)
-			const sealed = sealInstructionSection(text, path, args.id)
+			const sealed = sealInstructionSection(text, path, args.id, args.from)
 			refuseRepeated(sealed)
 			if (sealed.status === 'not-opted-in')
 				return fail('not-opted-in', `${args.file} does not opt in to the instruction language, so it has no states`)
@@ -1388,17 +1402,32 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (sealed.status === 'not-settled')
 				return fail('not-settled', `${args.id} is no section with the state approved, decided, or accepted`)
 			if (sealed.status === 'repeated-key')
-				return fail('repeated-key', `${args.id} has seal more than once; keep one of them first`)
+				return fail('repeated-key', `${args.id} has seal or from more than once; keep one of them first`)
+			if (sealed.status === 'invalid-value') return fail('invalid-value', '`--from` cannot be written as given')
 			if (sealed.status !== 'rewritten' && sealed.status !== 'unchanged')
 				return fail('unplaceable', `no place for the seal of ${args.id} leaves ${args.file} meaning what it did`)
-			if (sealed.status === 'rewritten') (writeFile ?? writeFileSync)(path, sealed.text)
+			const write = args.yes === true && sealed.status === 'rewritten'
+			if (write) (writeFile ?? writeFileSync)(path, sealed.text)
+			const status = sealed.status === 'unchanged' ? 'unchanged' : write ? 'written' : 'proposed'
+			const { seal, covered, from = null } = sealed
+			const stale = sealed.oldFrom
+				? `\`from\` ${write ? 'still says' : 'would still say'} ${from === null ? 'nothing' : `\`${from}\``}, the record of the old text: give \`--from\` to say who confirmed this one`
+				: undefined
+			const said = {
+				unchanged: `already sealed with ${seal}`,
+				written: `sealed with ${seal}`,
+				proposed: `would seal with ${seal}; nothing written, run with --yes once the owner confirms this text`,
+			}[status]
+			const lines = [
+				`${args.file}: ${args.id}: ${said}`,
+				`from: ${from ?? 'not recorded'}`,
+				...(stale ? [stale] : []),
+				'covered text:',
+				covered,
+			]
 			return result(
-				{ file: args.file, id: args.id, status: sealed.status },
-				{
-					render: {
-						text: () => `${args.file}: ${args.id}: ${sealed.status === 'rewritten' ? 'sealed' : 'already sealed'}\n`,
-					},
-				},
+				{ file: args.file, id: args.id, status, seal, from, covered, note: stale ?? null },
+				{ render: { text: () => `${lines.join('\n')}\n` } },
 			)
 		},
 	})
@@ -1560,7 +1589,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			treeCommand(),
 			traceCommand(),
 			annotateCommand(options),
-			sourceCommand(),
+			stateCommand(),
 			sealCommand(options),
 			renameCommand(options),
 			deleteCommand(options),
