@@ -1,33 +1,52 @@
 # Agent Instruction Language for VS Code
 
-Colors the syntax of the
-[agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
-(AIL) in Markdown files, such as `AGENTS.md` and `SKILL.md`. It uses your theme's colors and adds none of its own. It
-ships grammars and no code.
+Syntax highlighter for the
+[Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) (AIL) in Markdown files,
+such as `AGENTS.md` and `SKILL.md`.
 
-This extension is not published yet. The publisher name in its manifest, `cyber-uni`, is a placeholder the owner has not
-confirmed. [CONTRIBUTING.md](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/vscode-ail/CONTRIBUTING.md)
-says how it is published.
+![An AIL file in VS Code, with its comments, IDs, states, and mentions colored](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/example.png)
 
-## What is colored
+## What is AIL?
 
-- `ail` comments: the tag, the version, the keys, and their targets (paths, URLs, `ref:`, `asset:`, short keys, groups,
-  and ranges)
-- A bold ID that leads a heading, a list item, or a paragraph, such as `**R1**`
-- A state after a bold ID or alone on a line, such as `(approved)`
-- A mention, such as `[#R4]`
-- The `ail` keys under `metadata` in front matter
+AIL is a small set of additions to Markdown for the files AI agents read. It lets you name a rule, record what it depends
+on, and say how settled it is. The file stays ordinary Markdown. AIL is experimental, so its syntax may change.
+
+New to it? [Get started with AIL](https://cyber-uni.github.io/cyber-agentkit/instruction-language/start/).
+
+## Install
+
+Search for **Agent Instruction Language** in the Extensions view, or run:
+
+```sh
+code --install-extension unional.vscode-ail
+```
+
+There is nothing to set up. Open a Markdown file that uses AIL, and your theme colors it.
+
+## What it highlights
+
+| Syntax | Example |
+| --- | --- |
+| Comments, with their keys and targets | `<!-- ail depends: docs/style.md -->` |
+| IDs | `**R1**` |
+| States | `(approved)` |
+| Mentions | `[#R1]` |
+| Front matter keys | `ail.depends: docs/style.md` |
+
+It only adds color. To find broken references or rename a section, use the
+[`cyber-agentkit` commands](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/).
 
 ## Known limits
 
-- **A file that does not opt in is colored too.** A grammar cannot tell whether a file opts in, so a bold ID or a
-  mention in any Markdown file is colored.
-- A mention in a heading is colored, though the language reads none there.
-- A bold ID at the start of a line inside a paragraph is colored, though it declares nothing there.
-- A state alone on a line is colored wherever the line is.
-- A front matter key is colored when it is indented, whether or not it sits under `metadata`.
+The highlighter matches text patterns, so it sometimes colors text that AIL does not read:
 
-## Build and install
+- IDs, states, and mentions in Markdown files that do not use AIL
+- Mentions in headings
+- A bold ID that starts a line in the middle of a paragraph
+- Any state alone on a line
+- Indented `ail` keys in front matter that are not under `metadata`
+
+## Build from source
 
 From the root of the repository:
 

@@ -8,9 +8,8 @@ The `publish-vscode-ail` workflow builds one `.vsix` and publishes it to the VS 
 started by hand, from the Actions tab or with `gh workflow run publish-vscode-ail`. To release a new version, change
 `version` in `package.json` first; a run with a version a registry already holds passes over that registry.
 
-The publisher is the `publisher` line in `package.json`. `cyber-uni` is a placeholder the owner has not confirmed.
-Change that line before the setup below if another publisher owns the extension: it becomes part of the extension's
-permanent id.
+The publisher is `unional`, on both registries. It is part of the extension's permanent id, `unional.vscode-ail`, so do
+not change it.
 
 ### Once, on GitHub
 

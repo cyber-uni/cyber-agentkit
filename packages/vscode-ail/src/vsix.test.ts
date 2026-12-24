@@ -15,11 +15,12 @@ const manifest = () => {
 }
 
 describe('the built .vsix', () => {
-	it('holds the grammars, the README, the license, and no source or test files', () => {
+	it('holds the grammars, the README, the license, the icon, and no source or test files', () => {
 		expect(Object.keys(files).sort()).toEqual([
 			'[Content_Types].xml',
 			'extension.vsixmanifest',
 			'extension/LICENSE.txt',
+			'extension/images/icon.png',
 			'extension/package.json',
 			'extension/readme.md',
 			'extension/syntaxes/ail-frontmatter.tmLanguage.json',
