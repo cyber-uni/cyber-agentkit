@@ -15,5 +15,6 @@ outcome:
     criteria: [C19]
     checks:
       C19:
-        - script: '! grep -q "depends: #configure" AGENTS.md && awk "/^## Setup$/{s=1;next} /^## /{s=0} s && /^### Configure$/{f=1} END{exit !f}" AGENTS.md && grep -q "depends: #setup"
+        - script:
+            '! grep -q "depends: #configure" AGENTS.md && awk "/^## Setup$/{s=1;next} /^## /{s=0} s && /^### Configure$/{f=1} END{exit !f}" AGENTS.md && grep -q "depends: #setup"
             AGENTS.md && grep -qF "[AGENTS.md#setup]" verdicts.md'
