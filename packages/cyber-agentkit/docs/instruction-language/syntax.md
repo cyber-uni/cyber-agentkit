@@ -32,19 +32,22 @@ the formal grammar and the reason for each decision.
 | Position | Describes | Takes |
 | --- | --- | --- |
 | Before the first heading | The file, when it has no front matter | The version, `depends` |
-| Under a heading, blank lines allowed | The section | `id`, `depends` |
-| On the line right after a paragraph | The paragraph | `id`, `depends` |
-| Indented, at the end of a list item | The list item | `depends` |
+| Under a heading, blank lines allowed | The section | `depends`, `plugin`, `seal`, `from` |
+| On the line right after a paragraph | The paragraph | `depends`, `from` |
+| Indented, at the end of a list item | The list item | `depends`, `from` |
 
 Other comments may sit between a heading and its `ail` comment. The first line that is neither blank nor a comment ends
-the group. Several `ail` comments under one heading add up.
+the group. Give each file, section, list item, and paragraph one `ail` comment: a second one is read, with a warning,
+and `format` merges them. Another tool's keys may sit in a comment of their own.
 
 ### Keys
 
 | Key | Holds |
 | --- | --- |
-| `id` | One id |
 | `depends` | One or more targets |
+| `plugin` | A plugin's claim, `<plugin>:<name>`, on a section of an `AGENTS.md` or `CLAUDE.md` |
+| `from` | Who or what a [state](#states) came from |
+| `seal` | A fingerprint of the text a settled state covers |
 | `<tool>.<key>`, such as `sdd.state` | Another tool's data. AIL keeps it and doesn't read it |
 
 Any other key without a `.` belongs to AIL, so the check warns about it. A tool that stores its own data puts its name
@@ -54,13 +57,48 @@ in front.
 
 | Form | Written | Example |
 | --- | --- | --- |
-| Section id | In a comment | `commit-discipline` |
-| Section id with a plugin's name | In a comment, in `AGENTS.md` or `CLAUDE.md` only | `buddy-agent-harness:delegation` |
-| Identifier | As a bold label starting a heading or a list item | `**R4**`, `**UC3.2**` |
-| Paragraph id | In a comment after the paragraph | `no-push`, `UC7.1` |
+| Section id | The heading's Markdown anchor | `commit-discipline` |
+| Identifier | As a bold label starting a heading, a list item, or a paragraph | `**R4**`, `**UC3.2**` |
+| Plugin's claim | In the key `plugin`, in `AGENTS.md` or `CLAUDE.md` only | `buddy-agent-harness:delegation` |
 
 An Identifier is one to three capital letters, a number, and optional dotted numbers. After the bold label comes a
-space, one of `.` `:` `)` `|`, a long dash, or the end of the line.
+space, one of `.` `:` `)` `|`, a long dash, or the end of the line. The key `id` is no longer read.
+
+## States
+
+A state says how settled a section or a rule is: who or what it came from. It is visible text. Every rule binds, whatever
+its state.
+
+| State | Means | Heaviest first |
+| --- | --- | --- |
+| `(approved)` | The owner wrote the text or approved its wording | Settled |
+| `(decided)` | The owner said it firmly in their own words | Settled |
+| `(accepted)` | The owner said ok to a proposal | Settled, open to challenge |
+| `(tentative)` | The owner hedged | |
+| `(derived)` | Worked out from the project | Needs `from` |
+| `(borrowed)` | Comes from outside the project | Needs `from` |
+| `(assumed)` | Nothing is behind it | |
+
+```markdown
+## Testing
+
+<!-- ail seal: 4a857fc7; from: owner 2026-12-23 -->
+
+(approved)
+
+Keep every test small.
+
+- **R2** (derived) Name files `*.test.js`.
+  <!-- ail from: package.json -->
+```
+
+- On a rule, write the state right after its bold ID.
+- On a section, write it alone on the line under the heading, after the comment, with a blank line after it.
+- Under a section with a state, everything with a bold ID needs a state of its own. Other text is covered by the state
+  above it.
+- A `seal` records the text a settled section covers. When that text changes, the check fails until the owner confirms
+  it. Write it with `instruction seal`, on the owner's answer only.
+- `instruction source` prints a state and where it came from.
 
 ## Targets
 
