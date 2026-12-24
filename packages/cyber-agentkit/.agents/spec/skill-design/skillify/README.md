@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skillify-skill: ../../../../skills/skillify/SKILL.md
 ---
 
 # skill-design/skillify — an author gets a working skill from work already done
@@ -13,7 +14,9 @@ contract apply here; IDs are shared across the parent and its children. The crit
 
 ## Use cases
 
-### UC2 — Turn work already done into a skill (A1.2)
+### **UC2** (induced) — Turn work already done into a skill (A1.2)
+
+<!-- ail sdd.from: skillify-skill -->
 
 - **Trigger:** the author has already done the job some other way (in a session, as instructions in a document, or in
   another skill) and wants it as a skill.

@@ -3,6 +3,7 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.references-reference-contract: ../../../../src/references/reference-contract.ts
 ---
 
 # reference/contracts — two parties share one exact text, and a version names it
@@ -33,7 +34,9 @@ version to one text, and a function and a command check a report's opening lines
 
 ## Use Cases
 
-### UC34 — Declare a contract (A6.9)
+### **UC34** (induced) — Declare a contract (A6.9)
+
+<!-- ail sdd.from: references-reference-contract -->
 
 - **Trigger:** a plugin author ships rules two parties share, such as a delegator and a delegatee.
 - **Entry points:** Code: a `<id>.contract` reference with a `contract:` block; `reference check`.
@@ -48,7 +51,9 @@ version to one text, and a function and a command check a report's opening lines
   - **UC34.3** (assumed) The body still carries a version line: `check` fails it; the version lives in the block.
     <!-- ail -->
 
-### UC35 — Quote a contract in a brief (A1.4)
+### **UC35** (induced) — Quote a contract in a brief (A1.4)
+
+<!-- ail sdd.from: references-reference-contract -->
 
 - **Trigger:** a skill delegates work and writes the brief.
 - **Entry points:** Skill: the `reference` skill's Inspect mode. Code: `reference excerpt <name> <party>`.
@@ -59,7 +64,9 @@ version to one text, and a function and a command check a report's opening lines
   - **UC35.1** (assumed) The name is not a contract, or the party is not one it lists: the command refuses with a code.
     <!-- ail -->
 
-### UC36 — Keep one version to one text (A6.9, A5.1)
+### **UC36** (induced) — Keep one version to one text (A6.9, A5.1)
+
+<!-- ail sdd.from: references-reference-contract -->
 
 - **Trigger:** an author edits a contract, or a customizer changes what it composes to.
 - **Entry points:** Code: `reference check`, `reference check --since <ref>`.
@@ -72,7 +79,9 @@ version to one text, and a function and a command check a report's opening lines
   - **UC36.2** (assumed) The change is to frontmatter or trailing whitespace only: it is not a change to the text.
     <!-- ail -->
 
-### UC37 — Check a report (A1.4)
+### **UC37** (induced) — Check a report (A1.4)
+
+<!-- ail sdd.from: references-reference-contract -->
 
 - **Trigger:** a delegator receives a report and must decide whether to use it.
 - **Entry points:** Skill: the `reference` skill's Inspect mode. Code: `reference check-report <name> <file>`;

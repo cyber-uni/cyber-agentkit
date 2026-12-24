@@ -2,6 +2,7 @@
 spec-type: behavioral
 metadata:
   ail: "1.0"
+  ail.imports.history: ../../../../src/prose-update/history.ts
 ---
 
 # history — the wordings a tool has retired are read from and added to a history text
@@ -10,7 +11,9 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 
 ## Use cases
 
-### UC3 — Read and extend the history (A1.1)
+### **UC3** (induced) — Read and extend the history (A1.1)
+
+<!-- ail sdd.from: history -->
 
 - **Trigger:** a skill passes a history text to read, or a wording author retires a wording.
 - **Entry points:** Code: `parseHistory`, `retire`. Skill: `/prose-update` parses the history text it is given (R17).

@@ -4,6 +4,7 @@ metadata:
   ail: "1.0"
   ail.imports.resolve: ../resolve/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
 # reference/interfaces — an implementation is known to meet the interface it declares
@@ -24,7 +25,9 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### UC6 — Publish and check interfaces (A6.3)
+### **UC6** (induced) — Publish and check interfaces (A6.3)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a plugin author publishes an interface, or wants to know a contribution meets the interface it
   declares; or a consumer wants the implementations it can load; or CI wants every warning load would raise, for every
@@ -82,7 +85,9 @@ IDs are shared across the parent and its children.
     never fail. A project section declares no `implements` (K24), so it is not checked against an interface.
     <!-- ail -->
 
-### UC15 — Implement another skill's interface (A6.4)
+### **UC15** (induced) — Implement another skill's interface (A6.4)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a plugin author wants their plugin to answer an interface another skill publishes with a full document
   of its own, not by building on the owner's default: for example, `cyber-asana` shipping the blueprint
@@ -117,7 +122,9 @@ IDs are shared across the parent and its children.
   - **UC15.7** (assumed) The author wants to change only some of the owner's sections: that is extending, UC7, not this.
     <!-- ail -->
 
-### UC24 — Pick or list for a family of interfaces (A5.3, A3.1)
+### **UC24** (induced) — Pick or list for a family of interfaces (A5.3, A3.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a customizer wants one plugin to answer every interface of a family, such as the aspects of a skill
   that publishes one interface per aspect; or wants to see, for each interface of the family, which implementation

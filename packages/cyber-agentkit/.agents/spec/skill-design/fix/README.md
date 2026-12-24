@@ -5,6 +5,7 @@ metadata:
   ail: "1.0"
   ail.imports.enhance: ../enhance/README.md
   ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.skill-fix: ../../../../skills/skill/references/fix.md
 ---
 
 # skill-design/fix — the failures that check or test found are repaired
@@ -14,7 +15,9 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### UC4 — Fix what check or test found (A1.4)
+### **UC4** (induced) — Fix what check or test found (A1.4)
+
+<!-- ail sdd.from: skill-fix -->
 
 - **Trigger:** failures were reported, by a `check` or `test` run that just ended or by an earlier result, and the
   author, or an agent, wants them repaired.

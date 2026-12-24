@@ -2,6 +2,7 @@
 spec-type: behavioral
 metadata:
   ail: "1.0"
+  ail.imports.prose-update-skill: ../../../../skills/prose-update/SKILL.md
 ---
 
 # update — a calling skill gets the recommended updated prose for text the owner may have edited
@@ -10,7 +11,9 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ## Use cases
 
-### UC5 — Recommend updated prose (A2.1, A2.2, A3.1, A3.2)
+### **UC5** (induced) — Recommend updated prose (A2.1, A2.2, A3.1, A3.2)
+
+<!-- ail sdd.from: prose-update-skill -->
 
 - **Trigger:** a skill writes prose the owner may have edited, and a newer wording is available.
 - **Entry points:** Skill: `/prose-update` (the way to reuse this capability).
@@ -26,7 +29,9 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
   - **UC5.3** (assumed) The offered wording is empty: refused (R33).
     <!-- ail -->
 
-### UC1 — Get the mechanical facts and the merged text (A2.3, A1.2)
+### **UC1** (induced) — Get the mechanical facts and the merged text (A2.3, A1.2)
+
+<!-- ail sdd.from: prose-update-skill -->
 
 - **Trigger:** a skill's script, or a program using the library, needs the outcome for each part without judgment, or
   an author wants to know whether a revision was an append.

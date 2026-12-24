@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-skill: ../../../../skills/skill/SKILL.md
 ---
 
 # skill-design/roles — each hand-off to a subagent names one role, and one list gives every role its tier and effort
@@ -74,7 +75,9 @@ it, the triager is that session and no subagent starts.
 
 ## Use cases
 
-### UC30 — Hand work to a role (A1.10)
+### **UC30** (induced) — Hand work to a role (A1.10)
+
+<!-- ail sdd.from: skill-skill -->
 
 - **Trigger:** a command reaches a step that goes to a fresh subagent.
 - **Entry points:** skill (primary): every `/skill` command that names a role in the table above.
@@ -103,7 +106,9 @@ it, the triager is that session and no subagent starts.
   - **UC30.7** (assumed) A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
     <!-- ail -->
 
-### UC31 — Customize the roles (A3.6)
+### **UC31** (induced) — Customize the roles (A3.6)
+
+<!-- ail sdd.from: skill-skill -->
 
 - **Trigger:** a team or user wants a role on a different tier or effort.
 - **Entry points:** skill (primary): `/skill customize`, which hands the entries to the `reference` skill's Customize
@@ -121,7 +126,9 @@ it, the triager is that session and no subagent starts.
     for that command's hand-offs; the report names it.
     <!-- ail -->
 
-### UC32 — Declare the tier and effort of an eval case (A1.11)
+### **UC32** (induced) — Declare the tier and effort of an eval case (A1.11)
+
+<!-- ail sdd.from: skill-skill -->
 
 - **Trigger:** an author knows a case needs a stronger or a cheaper model, or wants to know how a case fares on one.
 - **Entry points:** skill (primary): the eval file the skill's `test` and `report` read, by editing a case or the file's top

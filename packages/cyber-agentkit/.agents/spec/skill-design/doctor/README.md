@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-doctor: ../../../../skills/skill/references/doctor.md
 ---
 
 # skill-design/doctor — a skill's user knows whether its references work as installed and configured here
@@ -17,7 +18,9 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 ## Use cases
 
-### UC28 — Examine whether a skill's references work here (A1.8)
+### **UC28** (induced) — Examine whether a skill's references work here (A1.8)
+
+<!-- ail sdd.from: skill-doctor -->
 
 - **Trigger:** a skill misbehaves in one repository, a team that customizes references updates a plugin, or a
   session-start hook wants an early warning.

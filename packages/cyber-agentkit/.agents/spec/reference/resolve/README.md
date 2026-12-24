@@ -5,6 +5,7 @@ metadata:
   ail.imports.formats: ../formats/README.md
   ail.imports.skill-design: ../../skill-design/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
 # reference/resolve — a name is answered with the document its contributions compose, with a trace of why
@@ -14,7 +15,9 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### UC1 — Resolve names (A1.1)
+### **UC1** (induced) — Resolve names (A1.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a consumer's instructions name one or more references to load.
 - **Entry points:** Skill: the `reference` skill's Load mode, which runs `load`. Code: `loadReference`.
@@ -69,7 +72,9 @@ IDs are shared across the parent and its children.
   - **UC1.23** (assumed) A contribution whose `metadata` is not a map: it contributes no `metadata` keys, with a warning, and still answers (R175).
     <!-- ail sdd.from: R105 -->
 
-### UC2 — Explain a resolution (A2.1)
+### **UC2** (induced) — Explain a resolution (A2.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** someone asks what an agent reads for a name and why, or where a customization of it would go.
 - **Entry points:** Skill: the `reference` skill's Inspect mode. Code: `load` with a trace, and `where`;
@@ -94,7 +99,9 @@ IDs are shared across the parent and its children.
     not apply: as R212 and R213 say.
     <!-- ail -->
 
-### UC3 — List and search (A3.1)
+### **UC3** (induced) — List and search (A3.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** someone wants the names that exist, to load one or customize one.
 - **Entry points:** Skill: the `reference` skill's Find mode. Code: `list`, `search`; `listReferences`,
@@ -123,7 +130,9 @@ IDs are shared across the parent and its children.
     warning.
     <!-- ail -->
 
-### UC7 — Build on other contributions (A5.1, A6.2)
+### **UC7** (induced) — Build on other contributions (A5.1, A6.2)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** an author (a plugin author, or a customizer in the `repo`, `local`, or `user` tier) wants a
   contribution to build on other plugins' contributions, or on the loading skill's default, in a chosen order and way.
@@ -155,7 +164,9 @@ IDs are shared across the parent and its children.
   - **UC7.6** (assumed) More than one of `local`, `repo`, and `user` writes `extends`: only the highest is used, and under a `repo` one the `user` one is not (R8, R100), so the user's own pick never reaches the repository's stack.
     <!-- ail -->
 
-### UC10 — Confirm a managed contribution is in effect (A4.1)
+### **UC10** (induced) — Confirm a managed contribution is in effect (A4.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** an admin has placed `<name>.md` in a harness's managed folder, by hand or through device management,
   and wants to confirm it is in effect.
@@ -181,7 +192,9 @@ IDs are shared across the parent and its children.
   - **UC10.4** (assumed) A managed `replace` or `remove` drops every project section too.
     <!-- ail -->
 
-### UC19 — Rename a name (A6.5)
+### **UC19** (induced) — Rename a name (A6.5)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a plugin author renames a name their plugin owns, for example to a neutral name other plugins can
   implement.
@@ -218,7 +231,9 @@ IDs are shared across the parent and its children.
   - **UC19.11** (assumed) A name moves from one plugin to another: as R154 says.
     <!-- ail -->
 
-### UC21 — Scope a package's plugin to its folder (A8.2)
+### **UC21** (induced) — Scope a package's plugin to its folder (A8.2)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** one package of a monorepo lists a plugin in its own `package.json` that the rest of the repository does
   not use, such as a billing package that tracks issues in Jira while the repository uses GitHub.

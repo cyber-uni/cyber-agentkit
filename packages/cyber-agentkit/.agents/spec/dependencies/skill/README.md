@@ -3,6 +3,7 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.dependencies: ../README.md
+  ail.imports.dependency-skill: ../../../../skills/dependency/SKILL.md
 ---
 
 # dependencies/skill — a user asks `/dependency doctor` and learns what a plugin needs, without anything changing
@@ -12,7 +13,9 @@ parent and this child. The skill's eval cases hold the functional detail.
 
 ## Use Cases
 
-### UC4 — Examine a plugin's dependencies through the skill (A1.1)
+### **UC4** (induced) — Examine a plugin's dependencies through the skill (A1.1)
+
+<!-- ail sdd.from: dependency-skill -->
 
 - **Trigger:** a user asks whether a plugin has what it needs, or why it fails to load, in words or as
   `/dependency doctor`.

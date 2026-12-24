@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-check: ../../../../skills/skill/references/check.md
 ---
 
 # skill-design/check — an author knows whether a skill as written meets each aspect's criteria, without running it
@@ -12,7 +13,9 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### UC3 — Check a skill as written (A1.3)
+### **UC3** (induced) — Check a skill as written (A1.3)
+
+<!-- ail sdd.from: skill-check -->
 
 - **Trigger:** the author wants to know whether the skill is soundly built as written, meaning its structure,
   description, and instructions meet each aspect's criteria, before running it.

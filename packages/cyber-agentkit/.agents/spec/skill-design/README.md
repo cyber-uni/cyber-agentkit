@@ -13,6 +13,8 @@ metadata:
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.category-score: ../../../src/skill-design/category-score.ts
+  ail.imports.skill-help: ../../../skills/skill/references/help.md
+  ail.imports.reference-create: ../../../skills/reference/references/create.md
 ---
 
 # skill-design: a skill author designs a skill through aspects they can swap one at a time
@@ -138,7 +140,9 @@ in the design-spec skill.
 
 ## Use cases
 
-### UC11 — Ship a new open aspect or an implementation (A4.1, A4.2)
+### **UC11** (induced) — Ship a new open aspect or an implementation (A4.1, A4.2)
+
+<!-- ail sdd.from: reference-create -->
 
 - **Trigger:** a plugin author wants to add an open aspect, or ship their own implementation of an existing aspect.
 - **Entry points:** skill (primary): the `reference` skill's Create and Inspect modes. Code: `reference create`,
@@ -160,7 +164,9 @@ in the design-spec skill.
     five (K2).
     <!-- ail -->
 
-### UC25 — Learn the commands (A1.7)
+### **UC25** (induced) — Learn the commands (A1.7)
+
+<!-- ail sdd.from: skill-help -->
 
 - **Trigger:** an author does not know which command fits, or runs `/skill` with no request.
 - **Entry points:** skill (primary): `/skill help`, and a bare `/skill`.

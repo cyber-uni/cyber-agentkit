@@ -149,7 +149,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 ## Use cases
 
-### UC1 — Get the model of a skill (A1.1)
+### **UC1** (induced) — Get the model of a skill (A1.1)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** a tool asks for the model of a skill's instruction file.
 - **Entry points:** library call, primary. Skill and command deliveries are other slices.
@@ -160,7 +162,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC1.1** (directed) The file does not opt in: no model is returned, and the tool carries on as it does today.
     <!-- ail sdd.decided-by: cyber-agentkit#657 -->
 
-### UC2 — Get the model of a reference file (A1.2)
+### **UC2** (induced) — Get the model of a reference file (A1.2)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** a tool asks for the model of a reference file under a skill that opts in, in the form R33 allows for a file with front matter or without it.
 - **Entry points:** library call, primary.
@@ -173,7 +177,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
     <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
     <!-- ail sdd.from: R33; sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 
-### UC3 — Find what does not resolve (A1.3)
+### **UC3** (induced) — Find what does not resolve (A1.3)
+
+<!-- ail sdd.from: agent-instruction-language, resolve-edges -->
 
 - **Trigger:** a check asks the model for edges that resolve to nothing, and for ids declared twice.
 - **Entry points:** library call, primary.
@@ -191,7 +197,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
     <!-- ail from: Council 2026-12-14 P4 -->
     <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
 
-### UC4 — Read a file with parts the reader does not know (A1.4, A2.4)
+### **UC4** (induced) — Read a file with parts the reader does not know (A1.4, A2.4)
+
+<!-- ail sdd.from: agent-instruction-language -->
 
 - **Trigger:** a tool asks for the model of an opted-in file that holds an annotation key, a comment, or syntax the
   reader does not know.
@@ -210,7 +218,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC4.5** (directed) The untagged opt-in comment or the untagged opt-in front matter key that came before the tag, as the design's [Compatibility and migration](../../../../../docs/agent-instruction-language.md#compatibility-and-migration) lists them, for example `<!-- instruction-lang: 1.0 -->`: neither is read, so the file does not opt in by it, with no deprecation warning and no fallback.
     <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q30, O66} -->
 
-### UC5 — Opt a file in without breaking it (A2.1)
+### **UC5** (induced) — Opt a file in without breaking it (A2.1)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** an author adds the opt-in declaration to a file.
 - **Entry points:** library call, primary (the file is read by it); the author does not invoke it.
@@ -218,7 +228,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Success:** the file is read into a model, and a tool that does not read the language sees the file as it did before.
 - **Extensions:** none, the declaration and annotations are the design's host-compatible syntax.
 
-### UC6 — Find a section by id (A1.5, A2.2)
+### **UC6** (induced) — Find a section by id (A1.5, A2.2)
+
+<!-- ail sdd.from: agent-instruction-language -->
 
 - **Trigger:** a tool asks for the section of an `AGENTS.md` or `CLAUDE.md` that an address names.
 - **Entry points:** library call, primary. The command that prints the section is the entry point of [instruction-check](../instruction-check/README.md) UC2.
@@ -242,7 +254,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC6.7** (induced) The address equals one section's full id path while others match it with the namespace left out: that section is found, as R28 says.
     <!-- ail sdd.from: R28; sdd.decided-by: Council 2026-12-14 {Q1, O3} -->
 
-### UC7 — Keep two plugins' sections of one name in one file (A2.3)
+### **UC7** (induced) — Keep two plugins' sections of one name in one file (A2.3)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** two plugins each add a section with the same bare id, such as `delegation`, to one user's `AGENTS.md`, each id carrying its plugin's namespace (K10).
 - **Entry points:** library call, primary (the file is read by it); the plugin does not invoke it. The check of [instruction-check](../instruction-check/README.md) UC1 is the delivery that reports.
@@ -254,7 +268,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC7.2** (induced) The file is of the core or the skill profile: an id with a namespace is not a valid id and is reported as one, so the sections are not kept.
     <!-- ail sdd.from: R29 -->
 
-### UC8 — Read which plugin claims a section (A1.6)
+### **UC8** (induced) — Read which plugin claims a section (A1.6)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** a tool asks the model, or the finder, for the namespace of a section of an `AGENTS.md`.
 - **Entry points:** library call, primary.
@@ -264,7 +280,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC8.1** (induced) The section's id has no namespace: it comes back with no namespace, as the owner's own.
     <!-- ail sdd.from: K10 -->
 
-### UC9 — Give an entry an id and find it (A1.7)
+### **UC9** (induced) — Give an entry an id and find it (A1.7)
+
+<!-- ail sdd.from: parse-instruction-file -->
 
 - **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation, or whose list item has a bold leading label (K12), or asks for the entry an address names.
 - **Entry points:** library call, primary. The command that reports problems is [instruction-check](../instruction-check/README.md) UC1.

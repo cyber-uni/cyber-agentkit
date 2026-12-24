@@ -3,6 +3,8 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.dependency-reference: ../../../src/dependencies/dependency-reference.ts
+  ail.imports.plugin-dependencies: ../../../src/dependencies/plugin-dependencies.ts
 ---
 
 # dependencies — a user learns what a plugin needs, what is missing, and what to run
@@ -72,7 +74,9 @@ dependency*):
 A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the agent level what `depcheck` and
 `knip` do for packages.
 
-### UC1 — Examine a plugin's dependencies (A1.1, A4.1)
+### **UC1** (induced) — Examine a plugin's dependencies (A1.1, A4.1)
+
+<!-- ail sdd.from: plugin-dependencies -->
 
 - **Trigger:** a plugin fails to work, or a user wants to know before using it whether it has what it needs.
 - **Entry points:**
@@ -101,7 +105,9 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC1.6** (assumed) The command is called wrongly (an unknown option, a plugin root that does not exist): a usage error.
     <!-- ail -->
 
-### UC2 — Read and judge a declared list (A2.1, A2.2, A4.1)
+### **UC2** (induced) — Read and judge a declared list (A2.1, A2.2, A4.1)
+
+<!-- ail sdd.from: plugin-dependencies -->
 
 - **Trigger:** `universal-plugin` build or validate, or a sibling tool, needs the list or needs it compared with what
   is installed.
@@ -119,7 +125,9 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC2.4** (assumed) No source lists any, or a manifest cannot be parsed: as UC1.1 and UC1.2.
     <!-- ail -->
 
-### UC3 — Learn how to handle dependencies from the shipped reference (A3.1)
+### **UC3** (induced) — Learn how to handle dependencies from the shipped reference (A3.1)
+
+<!-- ail sdd.from: dependency-reference -->
 
 - **Trigger:** a plugin's README or skill points an agent at the reference because a plugin it needs is missing.
 - **Entry points:** Skill: the `reference` skill loads `plugin-dependencies` by name.
