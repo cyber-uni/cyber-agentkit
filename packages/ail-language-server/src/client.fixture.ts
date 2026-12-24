@@ -23,8 +23,9 @@ const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.
 /** A token as `[text, type]`, with its position and whether it declares. */
 export type ReadToken = { text: string; type: string; line: number; character: number; declaration: boolean }
 
-export async function startClient(root: string) {
-	const child: ChildProcess = spawn(process.execPath, [bin, '--stdio'], { stdio: ['pipe', 'pipe', 'inherit'] })
+/** `server` is the script to start: this package's own by default, or a bundle of it. */
+export async function startClient(root: string, server = bin) {
+	const child: ChildProcess = spawn(process.execPath, [server, '--stdio'], { stdio: ['pipe', 'pipe', 'inherit'] })
 	const connection = createProtocolConnection(
 		new StreamMessageReader(child.stdout as NodeJS.ReadableStream),
 		new StreamMessageWriter(child.stdin as NodeJS.WritableStream),

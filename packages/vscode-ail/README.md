@@ -1,6 +1,6 @@
 # Agent Instruction Language (AIL) for VS Code
 
-Syntax highlighter for the
+Syntax highlighting and check errors, as you type, for the
 [Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) in Markdown files,
 such as `AGENTS.md` and `SKILL.md`.
 
@@ -21,7 +21,10 @@ Search for **Agent Instruction Language (AIL)** in the Extensions view, or run:
 code --install-extension unional.vscode-ail
 ```
 
-There is nothing to set up. Open a Markdown file that uses AIL, and your theme colors it.
+There is nothing else to install or set up, Node included. Open a Markdown file that uses AIL: your theme colors it, and
+its mistakes are underlined.
+
+It needs VS Code 1.101 or later. An older VS Code keeps version 0.1.0, which only colors.
 
 ## What it highlights
 
@@ -33,13 +36,28 @@ There is nothing to set up. Open a Markdown file that uses AIL, and your theme c
 | Mentions | `[#R1]` |
 | Front matter keys | `ail.depends: docs/style.md` |
 
-It only adds color. To find broken references or rename a section, use the
+## What it checks
+
+Mention `[#R9]` in a file that declares no R9, and the line is underlined before you save. Fix it, and the error goes
+away.
+
+![A mention of a missing ID, underlined and listed in the Problems panel](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/check-error.png)
+
+These are the errors and warnings that `cyber-agentkit instruction check` reports. Only a file that opts in to AIL, with
+`<!-- ail 1.0 -->` or `ail: "1.0"` in its front matter, is checked. The extension reports nothing in any other file.
+
+- **In VS Code for the web**, such as vscode.dev and github.dev, files are colored but not checked. The checker needs
+  the desktop app or a remote machine.
+- **In Restricted Mode**, files are colored and checked as usual. The checker reads the files that yours names, and runs
+  nothing from the workspace.
+
+To rename a section or fix a file from the command line, use the
 [`cyber-agentkit` commands](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/).
 
 ## Known limits
 
 VS Code colors a file by matching text patterns, without parsing it. So this extension sometimes colors text that AIL
-does not read. The `cyber-agentkit` commands use a real parser and are not affected.
+does not read. The errors come from a real parser and are not affected.
 
 These are colored although AIL does not read them:
 
