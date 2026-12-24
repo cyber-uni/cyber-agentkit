@@ -214,8 +214,7 @@ IDs are shared across the parent and its children.
   - **UC22.4** (assumed) A legacy `merge` or `overrides` in a project section: removed, since a project section carries neither
     (K24).
     <!-- ail -->
-  - **UC22.5** (assumed) A file under an older name whose new name already has a file in that folder, or an older name that two
-    sources rename differently: manual, and nothing is moved.
+  - **UC22.5** (assumed) A file under an older name whose new name already has a file in that folder, a reference in its folder form whose new name is a folder that holds files or is not a folder, or an older name that two sources rename differently: manual, and nothing is moved.
     <!-- ail -->
   - **UC22.6** (assumed) A `user` file: changed like the others with `--write`. No git history restores it, so its rows say so.
     <!-- ail -->
@@ -318,9 +317,7 @@ Edge IDs are in [graph.md](./graph.md).
   only that folder's `references/`, which must qualify (R24). It never reads to change a managed folder, an installed
   plugin, or an installed skill.
   <!-- ail sdd.from: UC22 -->
-- **R124** (induced) A `repo`, `user`, or project-section file filed under an older name, from a rename table (K38) of a
-  plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file.
-  When the new name already has a file in that folder, or two sources give different new names, the row is manual.
+- **R124** (induced) A `repo`, `user`, or project-section file filed under an older name, from a rename table (K38) of a plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file. When the new name already has a file in that folder, or two sources give different new names, the row is manual. When the file is in its folder form and the new name is a folder that holds anything, or is not a folder, the rename is a manual row saying which, every file of the old name keeps its name, and the other rows still apply; an empty folder of the new name is replaced.
   <!-- ail sdd.from: UC22 -->
 - **R155** (induced) In a `repo` or `user` file, each `extends` step that names a plugin for a name that moved from it
   (R154), the file's own name for a bare step or the step's `<plugin>/<name>`, is rewritten to the new owner: the new
