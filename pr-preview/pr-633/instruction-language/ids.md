@@ -42,7 +42,17 @@ A list item or a paragraph takes its id from a bold label at its start:
 
 An item's own comment goes on an indented line at its end. A paragraph's goes on the very next line.
 
-Table rows can't declare an id yet.
+A table row can't declare an id. Declare it on a rule, and cite it in the row:
+
+```markdown
+| Rule | When |
+| --- | --- |
+| [#R1] | Every export |
+
+- **R1** The file name holds the date.
+```
+
+The table can come before or after the rules it cites. Keep the full rule in the statement, and let the row summarize it.
 
 ## The same id in two places
 
