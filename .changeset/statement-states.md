@@ -1,5 +1,5 @@
 ---
-"cyber-agentkit": minor
+"cyber-agentkit": major
 ---
 
 The agent instruction language records how settled each statement is, and every section has a visible id.
