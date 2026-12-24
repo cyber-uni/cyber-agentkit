@@ -1,0 +1,25 @@
+// Runs the language server that this extension carries, so check errors show as the user types.
+import { join } from 'node:path'
+import type { ExtensionContext } from 'vscode'
+import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
+import { documentSelector } from './document-selector.js'
+
+let client: LanguageClient | undefined
+
+export async function activate(context: ExtensionContext): Promise<void> {
+	client = new LanguageClient(
+		'ail',
+		'Agent Instruction Language',
+		// A `module` server runs in the Node that VS Code brings, so the user needs none.
+		{ module: join(context.extensionPath, 'dist', 'server.mjs'), transport: TransportKind.stdio },
+		{
+			documentSelector,
+			// The grammars color every AIL file already, also where the server cannot run. The server's tokens would give the
+			// same text other colors a moment later, and could take the place of the ones VS Code has for prompt files.
+			middleware: { provideDocumentSemanticTokens: () => null },
+		},
+	)
+	await client.start()
+}
+
+export const deactivate = (): Promise<void> | undefined => client?.stop()

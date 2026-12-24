@@ -89,6 +89,7 @@ and Warp are left out because none has a verified signal. See
 | --- | --- |
 | `packages/cyber-agentkit` | The published library |
 | [`packages/ail-language-server`](packages/ail-language-server/README.md) | A language server for the agent instruction language, with [setup steps per editor](packages/ail-language-server/README.md#editors) |
+| [`packages/vscode-ail`](packages/vscode-ail/README.md) | The VS Code extension for the agent instruction language: colors, and check errors as you type |
 | `.research/` | Vendor findings, each claim recorded with a source URL |
 | `apps/web` | The documentation site |
 

@@ -32,6 +32,9 @@ full path if your editor does not find it.
 
 ## Editors
 
+For VS Code, install the [extension](../vscode-ail/README.md), which carries this server. The other editors are set up by
+hand.
+
 Only an editor marked **run** is supported. Each was run on Linux with a file that opts in and has one error, and with a
 Markdown file that does not opt in, which got nothing from the server.
 
@@ -165,4 +168,4 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
   environment names the harness, which it usually does not.
 - A comment with text after its `-->` is reported but not colored.
 - In VS Code, a server can add color but not remove what the
-  [grammar](../ail-textmate/README.md) colors. No VS Code client is included here.
+  [grammar](../ail-textmate/README.md) colors. So the VS Code extension takes only the errors from this server.

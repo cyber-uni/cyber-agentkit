@@ -2,6 +2,41 @@
 
 The grammars are in [`ail-textmate`](../ail-textmate). `pnpm build` copies them into `syntaxes/`; do not edit the copy.
 
+The check errors come from [`ail-language-server`](../ail-language-server). `pnpm build` bundles three files into `dist/`,
+so the `.vsix` needs nothing from npm:
+
+| File | What it is |
+| --- | --- |
+| `extension.js` | Starts the server in the Node that VS Code brings |
+| `server.mjs` | The server, with `cyber-agentkit` bundled from its source in this repository |
+| `browser.js` | An empty entry for VS Code for the web, which loads an extension that has code only when it has a `browser` entry. Without it, the web loses the colors too |
+
+The build also writes `ThirdPartyNotices.txt`, the licenses of the npm packages inside the bundles.
+
+`engines.vscode` is 1.101 because that is the first version whose Node (22) can run the server. `@types/vscode` stays at
+the same version, or packaging fails.
+
+`untrustedWorkspaces` is `true` because the server only reads files. If a change makes it run something from the
+workspace, change that too.
+
+## Trying the extension
+
+The tests read the built `.vsix` and run its server, but do not start VS Code. Before a release, and after a change to
+`src/`, try the `.vsix` in a VS Code with folders of its own, so your installation is not touched:
+
+```sh
+pnpm turbo build --filter vscode-ail
+code --user-data-dir /tmp/ail-data --extensions-dir /tmp/ail-extensions --install-extension packages/vscode-ail/dist/vscode-ail.vsix
+code --user-data-dir /tmp/ail-data --extensions-dir /tmp/ail-extensions .
+```
+
+On WSL, `code` opens the Windows installation. Download the Linux build and use its `bin/code`, with
+`DONT_PROMPT_WSL_INSTALL=1` set.
+
+In a file that starts with `<!-- ail 1.0 -->`, type `[#R9]`: the line is underlined at once, and is clean again when you
+remove it. For the web, unzip the `.vsix` and run
+`npx @vscode/test-web --extensionDevelopmentPath <the unzipped extension folder> <a folder with an AIL file>`.
+
 ## Publishing
 
 The `publish-vscode` workflow builds one `.vsix` and publishes it to the VS Code Marketplace and to Open VSX. It is
@@ -16,7 +51,8 @@ To release a new version:
    publishes `cyber-agentkit` when that has changes waiting.
 3. Start the `publish-vscode` workflow on `main` and approve it.
 
-A change to the grammar in `ail-textmate` reaches users through this extension, so its changeset names `vscode-ail`.
+A change to the grammar in `ail-textmate`, to `ail-language-server`, or to what `cyber-agentkit`'s instruction check
+reports reaches users through this extension, so its changeset names `vscode-ail`.
 
 The publisher is `unional`, on both registries. It is part of the extension's permanent id, `unional.vscode-ail`, so do
 not change it.
