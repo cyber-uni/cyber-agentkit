@@ -75,7 +75,8 @@ the load.
 For SHP-27, name the reference where the link was, say to load it with the `reference` skill, and describe the fallback without a link to each file, such as "the bundled defaults in `references/`".
 
 **Trigger.** Rewrite the description as Draft says; for TRG-4, use the failed cases in the `test` result. For TRG-3, leave out
-what the body already says of how the skill works, such as the files it reads and writes. For TRG-5 and
+what the body already says of how the skill works, such as the files it reads and writes: name the result in the user's words, not the file it lands in, unless a user
+would type that file name. For TRG-5 and
 TRG-6, set the description to exactly `By name only` and move what it said to the body or `README.md`. For TRG-7, name
 the job and the words users type for it. For TRG-8, change whichever of the description and the body is out of date.
 For TRG-9, add an `argument-hint` that lists what the user types, such as `"<command> [skill]"`. For TRG-10, rewrite the
