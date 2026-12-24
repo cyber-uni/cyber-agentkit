@@ -344,7 +344,7 @@ function ailOf(
 					: { malformed: malformed.map((part) => ({ text: part.text, range: itemRange(comment, range, part) })) }),
 			}
 	}
-	if (node.type === 'heading' || node.type === 'listItem') {
+	if (node.type === 'heading' || node.type === 'listItem' || (top && node.type === 'paragraph')) {
 		const identifier = identifierOf(node, children, top)
 		if (identifier !== undefined) {
 			ail.identifier = identifier.id

@@ -239,3 +239,39 @@ describe('a reference from another file after a migration (D15)', () => {
 		})
 	})
 })
+
+describe('what else names a section or a paragraph (D15)', () => {
+	it('takes the anchor of a heading that is a bare label, which declares nothing', () => {
+		const text = file('### UC18')
+		expect(ids(text)).toEqual(['t', 'uc18'])
+		expect(model(text).sections[1]?.unit).toBeUndefined()
+	})
+
+	it('declares nothing for a paragraph that writes `#` before its bold label', () => {
+		expect(model(file('**#R7** Text.')).entries).toBeUndefined()
+		expect(check(`${file('**#R7** Text.')}\nSee [#R7].\n`).failing).toEqual(['unresolved-mention'])
+	})
+
+	it('names two units that would share a name by their whole paths', () => {
+		const text = file('## A', '### **S1** One', '## B', '### **S1** Two')
+		expect(
+			model(text)
+				.sections.filter((one) => one.unit)
+				.map((one) => one.name),
+		).toEqual(['t/a/S1', 't/b/S1'])
+	})
+})
+
+describe("a paragraph's bold ID (D15)", () => {
+	const file = '<!-- ail 1.0 -->\n\n## A\n\n**R7** Keep one type per file.\n'
+
+	it('is renamed', () => {
+		const renamed = renameInstructionId(file, 'AGENTS.md', 'R7', 'R8')
+		expect(renamed).toMatchObject({ text: expect.stringContaining('\n**R8** Keep one type per file.\n') })
+	})
+
+	it('is deleted with the space after it', () => {
+		const deleted = deleteInstructionId(file, 'AGENTS.md', 'R7')
+		expect(deleted).toMatchObject({ text: expect.stringContaining('\nKeep one type per file.\n') })
+	})
+})

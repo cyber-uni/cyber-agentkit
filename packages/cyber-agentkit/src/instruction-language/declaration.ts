@@ -119,9 +119,9 @@ export function droppedDeclaration(source: string, path: string, declaration: De
 	const written = writtenId(source, path, declaration)
 	if (written === undefined || written.form === 'heading') return undefined
 	if (written.form === 'label') {
-		// In a heading, the space that parted the label from its text goes with it.
-		const inHeading = /(?:^|\n) {0,3}#{1,6}[ \t]+$/.test(source.slice(0, written.start))
-		const space = inHeading ? (/^[ \t]*/.exec(source.slice(written.end))?.[0] ?? '') : ''
+		// In a heading or at the start of a paragraph, the space that parted the label from its text goes with it.
+		const leads = /(?:^|\n)(?: {0,3}#{1,6}[ \t]+)?$/.test(source.slice(0, written.start))
+		const space = leads ? (/^[ \t]*/.exec(source.slice(written.end))?.[0] ?? '') : ''
 		return { start: written.start, end: written.end + space.length, text: '' }
 	}
 	const { start, end } = written.comment
