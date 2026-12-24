@@ -150,6 +150,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Changed for issue 813: names the folder in the way. Updated through the command: text.
+
 ## UC22.6
 
 Record before 2026-12-23: (assumed)
@@ -245,6 +247,8 @@ Record before 2026-12-23: (induced, UC22, E75)
 ## R124
 
 Record before 2026-12-23: (induced, UC22)
+
+Changed for issue 813: a folder rename onto a folder that holds files stopped the run with a file system error. Updated through the command: text.
 
 ## R155
 

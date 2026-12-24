@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -402,6 +402,97 @@ describe('renames (R124)', () => {
 
 		expect(row?.manual).toMatch(/"new" already has a file/)
 		expect(read(join(root, '.agents/references/old.md'))).toBe('old\n')
+	})
+
+	describe('a reference kept as a folder, whose new name is already there (UC22.5)', () => {
+		const renames = { a: { '_renames.yaml': 'old: new\n' } }
+		const mine = { '.agents/references/old/README.md': 'mine\n' }
+		const second = { '.agents/references/z.md': '---\nmerge: first-wins\n---\n\nz\n' }
+
+		function oldRow(rows: MigrateResult['rows']) {
+			return rows.find(({ name, form }) => name === 'old' && form === 'renamed')
+		}
+
+		it('is a manual row beside a folder that holds other files, and the rest is still migrated', () => {
+			const { root, home, layers } = setup(
+				{ ...mine, '.agents/references/new/notes.txt': 'notes\n', ...second },
+				renames,
+			)
+			const dir = join(root, '.agents/references')
+
+			const planned = oldRow(migrateReferences(layers, { home }).rows)
+			const result = migrateReferences(layers, { home, write: true })
+
+			expect(planned?.manual).toContain(`${join(dir, 'new')} is a folder that already holds files.`)
+			expect(planned).not.toHaveProperty('to')
+			expect(result.written).toBe(true)
+			expect(oldRow(result.rows)).toEqual(planned)
+			expect(read(join(dir, 'old/README.md'))).toBe('mine\n')
+			expect(readdirSync(join(dir, 'new'))).toEqual(['notes.txt'])
+			expect(read(join(dir, 'new/notes.txt'))).toBe('notes\n')
+			expect(read(join(dir, 'z.md'))).toBe('---\nmerge: replace\n---\n\nz\n')
+		})
+
+		it('replaces an empty folder of the new name', () => {
+			const { root, home, layers } = setup(mine, renames)
+			const dir = join(root, '.agents/references')
+			mkdirSync(join(dir, 'new'))
+
+			const result = migrateReferences(layers, { home, write: true })
+
+			expect(oldRow(result.rows)?.to).toBe('new/')
+			expect(read(join(dir, 'new/README.md'))).toBe('mine\n')
+			expect(existsSync(join(dir, 'old'))).toBe(false)
+		})
+
+		it('is a manual row when a file has the name of the new folder', () => {
+			const { root, home, layers } = setup({ ...mine, '.agents/references/new': 'a file\n' }, renames)
+			const dir = join(root, '.agents/references')
+
+			const result = migrateReferences(layers, { home, write: true })
+
+			expect(oldRow(result.rows)?.manual).toContain(`${join(dir, 'new')} is already there and is not a folder.`)
+			expect(read(join(dir, 'new'))).toBe('a file\n')
+			expect(read(join(dir, 'old/README.md'))).toBe('mine\n')
+		})
+
+		it('is a manual row when the new name is a single file', () => {
+			const { root, home, layers } = setup({ ...mine, '.agents/references/new.md': 'theirs\n' }, renames)
+
+			const result = migrateReferences(layers, { home, write: true })
+
+			expect(oldRow(result.rows)?.manual).toMatch(/"new" already has a file in that folder/)
+			expect(read(join(root, '.agents/references/new.md'))).toBe('theirs\n')
+			expect(read(join(root, '.agents/references/old/README.md'))).toBe('mine\n')
+		})
+
+		it('keeps every file of the name, so none moves without the folder', () => {
+			const { root, home, layers } = setup(
+				{ ...mine, '.agents/references/old.json': '{}\n', '.agents/references/new/notes.txt': 'notes\n' },
+				renames,
+			)
+
+			const result = migrateReferences(layers, { home, write: true })
+
+			expect(result.rows.filter(({ form }) => form === 'renamed').map(({ to }) => to)).toEqual([undefined, undefined])
+			expect(existsSync(join(root, '.agents/references/old.json'))).toBe(true)
+			expect(existsSync(join(root, '.agents/references/new.json'))).toBe(false)
+		})
+
+		it('renames the first of two older names that take one new name, and leaves the second', () => {
+			const { root, home, layers } = setup(
+				{ ...mine, '.agents/references/older/README.md': 'older\n' },
+				{ a: { '_renames.yaml': 'old: new\nolder: new\n' } },
+			)
+			const dir = join(root, '.agents/references')
+
+			const { rows } = migrateReferences(layers, { home, write: true })
+
+			expect(oldRow(rows)?.to).toBe('new/')
+			expect(rows.find(({ name }) => name === 'older')?.manual).toMatch(/"new" already has a file in that folder/)
+			expect(read(join(dir, 'new/README.md'))).toBe('mine\n')
+			expect(read(join(dir, 'older/README.md'))).toBe('older\n')
+		})
 	})
 
 	it('is a manual row when two sources rename an older name differently (UC22.5)', () => {
