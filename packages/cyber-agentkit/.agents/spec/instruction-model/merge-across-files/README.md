@@ -92,8 +92,8 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the merged file and whose address named the dropped section names the kept section after the rewrite. An edge whose address named a declaration under the dropped section names that declaration at its new id path under the kept section. Each rewritten edge is written as that full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (directed) Every character outside the merged section text and those edges is unchanged, in the merged file and in each named other file. The wording of every remaining heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **R4** (directed) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites is unchanged, in the merged file and in each named other file. The wording of every remaining heading and of every section body is unchanged. (UC1)
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -122,6 +122,17 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **R14** (approved) The command `instruction merge` with no other file named writes as the same-file merge does. With other files named, it writes each rewritten named file, and writes none of them when the merge is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R15** (approved) A merge follows the ids of the dropped section and of the declarations under it into each cited key ([trace](../trace/README.md) K3) of each named other opted-in file: after it, no cited use there is left naming the dropped id. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R16** (approved) The command `instruction merge` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, refuses the merge with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

@@ -79,8 +79,8 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
 - **R2** (directed) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **R3** (directed) Every character outside the rewritten declaration and those edges is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R3** (directed) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites is unchanged. (UC1)
+  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
@@ -94,6 +94,11 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R8** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R9** (approved) A rename follows the id into each cited key ([trace](../trace/README.md) K3): after it, each cited item that named the declaration or went through its id does so under the new id, so none is left stale. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R10** (assumed) A cited item is rewritten as a mention is: it keeps its short key and the rest of its id path, and a bare item stays bare. The rename is refused, with nothing written, when a range cannot be rewritten or a cited use would break, with the same code as for an edge, and the refusal names the key. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

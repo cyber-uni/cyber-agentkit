@@ -89,8 +89,8 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the renamed file and whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
-- **R4** (directed) Every character outside the rewritten declaration and those edges is unchanged, in the renamed file and in each named other file. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R4** (directed) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites is unchanged, in the renamed file and in each named other file. (UC1)
+  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
@@ -117,6 +117,17 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **R13** (approved) The command `instruction rename` with no other file named writes as the same-file rename does. With other files named, it writes each rewritten named file, and writes none of them when the rename is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.4)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R14** (approved) A rename follows the id into each cited key ([trace](../trace/README.md) K3) of each named other opted-in file: after it, each cited item there that named the declaration or went through its id does so under the new id. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R15** (approved) The command `instruction rename` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R16** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, refuses the rename with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

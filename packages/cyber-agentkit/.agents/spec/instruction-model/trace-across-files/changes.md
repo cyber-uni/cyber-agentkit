@@ -56,6 +56,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797, changed what a trace lists. K1 now names mentions (mentions R6), cited uses, and uses that go through the id. Stays induced. Updated through the command: text.
+
 ## K2
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -103,3 +105,17 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R12
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
+
+Settled by the Council, as relayed on 2026-12-24 by the session coordinating cyber-agentkit#750; these words are not in the text of comment 8043860797: files are named with `--also`, never searched for; each result names the key a use was found in.
+
+## R13
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "make `trace` also list the uses that go through an ID, marked as such: `delete` counts them and `trace` does not."
+
+## R14
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."

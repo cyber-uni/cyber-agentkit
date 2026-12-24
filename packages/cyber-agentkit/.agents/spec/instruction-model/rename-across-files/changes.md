@@ -90,6 +90,10 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+2026-12-24: the Council settled that text outside the change stays byte for byte (relayed by the session coordinating cyber-agentkit#750), and that the commands follow cited keys (comment 8043860797). The cited items the change rewrites are now named as part of the change. Updated through the command: text; added sdd.decided-by Council 2026-12-24.
+
+2026-12-24, spec judge round 1 (claude-opus-5-6), finding F4; mentions R8 has these commands rewrite mentions. Updated through the command: text.
+
 ## R5
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -113,3 +117,17 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R14
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
+
+2026-12-24, spec judge round 1 (claude-opus-5-6), finding F7. Updated through the command: text.
+
+## R15
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: the commands follow the keys the caller names, and it applies to trace, rename, delete, move, split, and merge. Spec judge round 1, finding F2.
+
+## R16
+
+Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council. Spec judge round 1, finding F1.

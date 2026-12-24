@@ -117,3 +117,17 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R13
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
+
+## R14
+
+Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council.
+
+2026-12-24, spec judge round 1 (claude-opus-5-6), finding F7, F14. Updated through the command: text.
+
+## R15
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: the commands follow the keys the caller names, and it applies to trace, rename, delete, move, split, and merge. Spec judge round 1, finding F2.

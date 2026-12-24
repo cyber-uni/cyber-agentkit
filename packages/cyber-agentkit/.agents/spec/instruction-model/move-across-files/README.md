@@ -92,8 +92,8 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.from: move#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (directed) Every character outside the moved section text and those edges is unchanged, in the moved file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **R4** (directed) Every character outside the moved section text, those edges, and the mentions and cited items the move rewrites is unchanged, in the moved file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
@@ -122,6 +122,17 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R14** (approved) The command `instruction move` with no other file named writes as the same-file move does. With other files named, it writes each rewritten named file, and writes none of them when the move is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R15** (approved) A move follows the ids in the moved text into each cited key ([trace](../trace/README.md) K3) of each named other opted-in file: after it, each cited use there names the declaration it named before. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R16** (approved) The command `instruction move` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, refuses the move with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

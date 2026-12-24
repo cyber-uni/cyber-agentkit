@@ -104,6 +104,11 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R11** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R12** (approved) A move follows the ids in the moved text into each cited key ([trace](../trace/README.md) K3): after it, each cited use names the declaration it named before. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R13** (assumed) A cited item is rewritten as an edge is. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The move is refused, with nothing written, when a range cannot be rewritten or a cited use would break, with the same code as for an edge, and the refusal names the key. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

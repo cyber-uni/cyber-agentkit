@@ -116,6 +116,11 @@ Today splitting a section is a hand edit. Edges that named the original id still
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R13** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R14** (approved) A split follows the ids of the split section and of the declarations in it into each cited key ([trace](../trace/README.md) K3): after it, each of those cited uses names the part the author chose, or the declaration it named before. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R15** (assumed) A cited use that names the split section needs a chosen part, as an edge does; without one the split is refused, the refusal names the key, and nothing is written. A cited use of a declaration in the second part names it at its new id path, with no chosen part. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. A range that cannot be rewritten or a use that would break refuses the split, with the same code as for an edge. (UC1)
+  <!-- ail -->
 
 ## Open questions
 
