@@ -148,7 +148,8 @@ unit owns text of its own. A unit and an entry have a `name`, the ids of the uni
 eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `formatInstructionFile`
 takes it out.
 
-A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`.
+A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`. `stateRange`
+is the source range of the state word.
 `checkInstructionFile` checks them. `findStatementState(text, path, address)` answers the state an address has and where
 it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
 state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
@@ -191,6 +192,8 @@ one of its sections then has the reason `repeated-declaration`.
 An `asset:<file name>` edge or declaration has `parsed.kind` `asset`. It stays unchecked unless you pass `resolveInstructionEdges` a fourth
 argument, an `InstructionAssetLookup` that answers whether an asset of that file name is there, or pass the same function as
 `assets` in the options of `checkInstructionFile`. `formatInstructionFile` takes the same lookup as its fourth argument.
+`instructionAssets(plugin, root)`, from `cyber-agentkit`, answers the lookup `instruction check` uses: give it the folder to
+read assets from, the working folder by default, and call its answer with the path of the file being checked.
 
 The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `repeated-declaration` with
 the `path`, `line`, and `message` of a file whose frontmatter writes a declaration twice, `not-found`, `ambiguous` with
