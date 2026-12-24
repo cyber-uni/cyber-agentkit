@@ -600,6 +600,11 @@ function readInstruction(
 	/** Reads the states where they are written, and checks each against its records (design D14). */
 	function readStates() {
 		const stateLines = new Set<number>()
+		/** Where the word of `(state)` sits on line `line`, which holds it. */
+		const stateRange = (line: number, state: string): InstructionRange => {
+			const start = (offsets[line] as number) + (lines[line] as string).indexOf(`(${state})`) + 1
+			return { start, end: start + state.length, startLine: line + 1, endLine: line + 1 }
+		}
 		headings.forEach((heading, index) => {
 			const run = readHeadingRun(lines, heading.last + 1)
 			let at = run.end
@@ -627,6 +632,7 @@ function readInstruction(
 				return
 			}
 			;(sections[index] as InstructionSection).state = state
+			;(sections[index] as InstructionSection).stateRange = stateRange(at, state)
 		})
 
 		const sectionAt = (line: number) => headings.filter((heading) => heading.line < line).length - 1
@@ -636,7 +642,9 @@ function readInstruction(
 				: (lines[line] as string).trimStart()
 		for (const entry of entries) {
 			const state = entry.id === undefined ? undefined : statementStateOf(textAt(entry.line - 1, entry.kind))
-			if (state !== undefined) entry.state = state
+			if (state === undefined) continue
+			entry.state = state
+			entry.stateRange = stateRange(entry.line - 1, state)
 		}
 		const blocks = [
 			...[...paragraphs.keys()].map((line) => ({ line, kind: 'paragraph' as const })),
