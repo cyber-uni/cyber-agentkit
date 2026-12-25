@@ -34,15 +34,46 @@ npx -y --prefix="$(mktemp -d)" cyber-agentkit reference list
 ## As an agent plugin
 
 The plugin is named `cyber-agentkit`. Its `plugin.json` declares four harnesses: `claude-code`,
-`cursor`, `codex`, and `copilot-cli`. In Claude Code, add the marketplace and install it:
+`cursor`, `codex`, and `copilot-cli`. The commands here use the `cyber-uni/marketplace` marketplace, whose
+catalog names itself `cyber-uni`. To use another marketplace that lists the plugin, such as your company's,
+add its source and put the name its catalog gives itself after the `@`.
 
-```text
-/plugin marketplace add cyber-uni/marketplace
-/plugin install cyber-agentkit@cyber-uni
+In Claude Code:
+
+```sh
+claude plugin marketplace add cyber-uni/marketplace
+claude plugin install cyber-agentkit@cyber-uni
 ```
 
-For Cursor, Codex, and Copilot CLI, install the plugin with that harness's own plugin command. The
-package ships a manifest for each: `.claude-plugin`, `.cursor-plugin`, and `.codex-plugin`.
+In Codex:
+
+```sh
+codex plugin marketplace add cyber-uni/marketplace
+codex plugin add cyber-agentkit@cyber-uni
+```
+
+In Copilot CLI:
+
+```sh
+copilot plugin marketplace add cyber-uni/marketplace
+copilot plugin install cyber-agentkit@cyber-uni
+```
+
+In Copilot in VS Code 1.114 or later, open this link on your own machine. VS Code asks you to confirm. The link
+does not work in a remote window or in VS Code for the web.
+
+```text
+vscode://chat-plugin/install?source=cyber-uni/marketplace&plugin=cyber-agentkit
+```
+
+For Cursor, install the plugin with Cursor's own plugin command. The package ships a `.cursor-plugin`
+manifest.
+
+### From VS Code
+
+With the [AIL extension](https://marketplace.visualstudio.com/items?itemName=unional.vscode-ail), run
+**Agent Instruction Language: Install cyber-agentkit Plugin** from the Command Palette. Pick the harnesses, then a
+marketplace for each.
 
 ## Check it works
 
