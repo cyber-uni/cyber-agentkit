@@ -1,0 +1,114 @@
+{
+	"version": 2,
+	"skill": "dogfood",
+	"at": "2026-12-25T19:10:17.117Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"model": "mid",
+	"cost": 1.7102,
+	"totalRuns": 27,
+	"totalsFrom": {
+		"runs": ["2026-12-22T17:52:12.091Z", "2026-12-25T19:10:17.117Z"],
+		"entries": 8
+	},
+	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6"],
+	"reported": {
+		"scripts": "sha256:c28ae7584cdd47e2e6a8b04891add9d5eade035b7d34b2b9dbdcac613be4abbf",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"help-bare": {
+			"scope": "help",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2611,
+					"max": 0.0872,
+					"input": 120481,
+					"output": 1165,
+					"durationMs": 49093
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2327,
+					"max": 0.0778,
+					"input": 56792,
+					"output": 557,
+					"durationMs": 43322
+				}
+			},
+			"at": "2026-12-25T19:10:17.117Z",
+			"baselineRuns": 3,
+			"hashes": {
+				"case": "sha256:48ef1518ac59bdc7f553803428573e3afb7f553d78f49c83436332e1a0cb8bae",
+				"scope": "sha256:1dd40ef7d670fc77e17a3704982b7c7d359c540e1deab57a5b054d11819bf87c",
+				"baseline": "sha256:9b50f7ddeb8caadb8da955f5fc53da3a04af81de84c1d8876c19204777c22555",
+				"baselineParts": {
+					"case": "544be17d167ea5f6",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "c5809aaf3d49bcaf",
+					"skills": "a68dcb9d44b3b812"
+				},
+				"baselineGrading": {
+					"C6": "0fefe0905c0aad69"
+				}
+			}
+		}
+	},
+	"inputs": {
+		"sha256:1dd40ef7d670fc77e17a3704982b7c7d359c540e1deab57a5b054d11819bf87c": {
+			"SKILL.md front matter": "sha256:10f3e0f4f4af797c78fa221025f356ea8d9941fd2055f17e0b2c746cda4ed002",
+			"SKILL.md shared text": "sha256:7032eb3cf5707a8a1997dc88cae3f212a675ba03a5cf0760f62bd93c0bdcc6fb",
+			"SKILL.md ## Modes": "sha256:ac71b425fd040fcd4cebacec60086c5c7f64cd9dc1c809d5fc67c6132a229f75",
+			"SKILL.md ## Steps": "sha256:b96642b707960e7100dfb20fe86fa5447d3cbda93e9a79e8f0d5ad99403ec506",
+			"SKILL.md router row for references/help.md": "sha256:9a4371d3060b807e2f0311a16af584dd07d3315378aed09e87aaad9588d27d0a",
+			"references/help.md": "sha256:60d373cf01dbb19fe081cc5fb87cf672d5512d4ffb1f04b5da9046029eb802d1",
+			"reference dogfood.claude-code": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference dogfood.claude-code ## On": "sha256:447614f42d3ee4c30aa97545f8ce7c5d116c6f2294ff0dae684ebb960d9ec1eb",
+			"reference dogfood.claude-code ## Off": "sha256:df4320c7ef6cfa5582021dabf2ebae4483e2f5e7d9e7d455e02e844fcb5879f1",
+			"reference dogfood.claude-code ## Status": "sha256:b613d079a3fe455221384aa12177990364849cc4e952e11b0d0362b1b53de618",
+			"reference dogfood.claude-code ## Sync": "sha256:63a6dbfff44b8e38af71f557ac64d073395e9e8b6385fb1a1619c06e385d7b79",
+			"reference dogfood.codex": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference dogfood.codex ## On": "sha256:bd88a486dee85c5615f94c0183e899cc64223dd71b46e4116cab73dc51585ea0",
+			"reference dogfood.codex ## Off": "sha256:4a27b388f776137377a07471a0a028445bb761b369e6546c7350a1ddde1f2521",
+			"reference dogfood.codex ## Status": "sha256:1b856c0210191332755c78e2cfac30095bde132d16669ce63af299f2980fe59e",
+			"reference dogfood.codex ## Sync": "sha256:90f67e1de42a3b841006fe5d7d10bf0d3bcb4f401067053ff2af6bd3ad33675f",
+			"reference dogfood.copilot-cli": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference dogfood.copilot-cli ## On": "sha256:0dbf31767034707ed235284b00f6054a61841b482e825dfc894f50cbef7cef3a",
+			"reference dogfood.copilot-cli ## Off": "sha256:de739fa8d2662ae5c307a7e2024ccfee2d38590d0ef4bb628645f8133d5907f3",
+			"reference dogfood.copilot-cli ## Status": "sha256:4f2ea28dc8d0aa8344e7c5fc0a21f2eb25b9f1fe33eff7b422637e9a86746625",
+			"reference dogfood.copilot-cli ## Sync": "sha256:f7520891866d17b89daaa38b75587b646f0c6bac2d234451744ece85bcb2ab43",
+			"reference dogfood.cursor": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference dogfood.cursor ## On": "sha256:b6783caf630d82e2e39eceb545e7d21f36bae1b4d86e37ea41dbe18060e82db6",
+			"reference dogfood.cursor ## Off": "sha256:3ab013c2ce18806f445eab3866478833502146f2c0f0820ae7cee709794f1142",
+			"reference dogfood.cursor ## Status": "sha256:af62f6662c72b0e1f61fcdda2aa876c462cf6052fd5d37a0fbaec6e8e095db74",
+			"reference dogfood.cursor ## Sync": "sha256:f699bb502192ed3560ab6ef68b3d089e4df8f11e51760a0c0c18872f12f374d6",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		}
+	}
+}

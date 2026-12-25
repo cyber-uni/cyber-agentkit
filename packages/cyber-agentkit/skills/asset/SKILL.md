@@ -16,6 +16,7 @@ For a Markdown document layered across tiers, use the `reference` skill.
 
 | The request | Run |
 | --- | --- |
+| no arguments, or `help`: what each mode does | `help`: run no script, and follow [help.md](references/help.md) |
 | see which assets a skill holds | `list` |
 | read a text asset | `show <path>` |
 | add a new asset | `create <path>` |
@@ -70,3 +71,5 @@ Before reporting done, check each of these against the result. Report any that f
 - **C8.** After an approved `delete`, the named asset is gone and every other asset is still there.
 - **C9.** An approved override has the same file name as the asset it replaces and is in the project or user assets
   folder, and the skill's own file did not change.
+- **C10.** With no arguments, or `help`, the reply listed every mode with what it does, no script ran, and no file
+  changed.
