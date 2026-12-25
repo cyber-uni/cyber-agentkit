@@ -50,7 +50,9 @@ export function deleteInstructionTextAcross(
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const span =
-		found.kind === 'entry' ? found.range : withoutLeadIn(source, subtree(model.sections, found.index, sectionsEnd(source, model)))
+		found.kind === 'entry'
+			? found.range
+			: withoutLeadIn(source, subtree(model.sections, found.index, sectionsEnd(source, model)))
 	// What is in the text goes by where it is written: an id path does not nest one entry in another.
 	const gone = declaredWithin(model, span)
 	const firstLine = lineOf(source, span.start)
