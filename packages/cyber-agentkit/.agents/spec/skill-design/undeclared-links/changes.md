@@ -8,6 +8,8 @@ For cyber-agentkit#744: no longer cites `instruction-init Q3`, which names no pl
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`; no longer cites `instruction-init Q3`, which names no place to look it up.
 
+Recorded the use case its group heading already names, so the criterion cites one (cyber-agentkit#867). Text and state unchanged. Updated through the command: added sdd.serves UC1.
+
 ## Q1
 
 For cyber-agentkit#744: the line held `(directed, cyber-agentkit#666)`, now its state and annotation.

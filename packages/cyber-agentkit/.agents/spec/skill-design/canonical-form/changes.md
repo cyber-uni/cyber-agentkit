@@ -56,6 +56,8 @@ No change record was written for this statement when it was added. Git first hol
 
 No change record was written for this statement when it was added. Git first holds it in 8c0e72a0a (2026-12-20), the draft of this spec. This entry dates from 2026-12-24.
 
+Recorded the use case its group heading already names, so the criterion cites one (cyber-agentkit#867). Text and state unchanged. Updated through the command: added sdd.serves UC1.
+
 ## UC1
 
 No change record was written for this use case when it was added. Git holds its title since 8c0e72a0a (2026-12-20). Its heading got its state and source in 8c0e72a0a (2026-12-20), which wrote no record. This entry dates from 2026-12-24.

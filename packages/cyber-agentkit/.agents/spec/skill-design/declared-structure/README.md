@@ -96,7 +96,7 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 - **R6** (directed) The report of a skill that does not opt in names guessed headings and links as the source. (UC1.1, K3)
   <!-- ail sdd.decided-by: cyber-agentkit#663 -->
 - **R7** (induced) `skill structure` still reports and never fails on a low isolation or a wide blast radius. (N3)
-  <!-- ail sdd.decided-by: cyber-agentkit#538 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#538; sdd.serves: UC1, UC2 -->
 - **R8** (induced) When the folder holds no `SKILL.md`, or the evals cannot be read, `skill structure` fails as it does today. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#538 -->
 

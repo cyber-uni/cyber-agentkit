@@ -78,7 +78,7 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 - **R5** (induced) A coupling link to a section is declared when the owner's `depends` names that section, or names the file that holds it as a whole. A `depends` that names only a section of a file does not declare a link to the file as a whole. (UC1, K2)
   <!-- ail sdd.decided-by: cyber-agentkit#666 -->
 - **R6** (assumed) A URL, a `mailto` link, an absolute path, and a link inside a fence or inline code raise no coupling warning. (K1)
-  <!-- ail -->
+  <!-- ail sdd.serves: UC1 -->
 
 ## Open questions
 

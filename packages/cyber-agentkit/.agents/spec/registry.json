@@ -32758,6 +32758,13 @@
 							"resolved": [
 								".agents/spec/instruction-format/README.md#K2"
 							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/canonical-form/README.md#UC1"
+							]
 						}
 					]
 				},
@@ -33614,6 +33621,20 @@
 				},
 				"R7": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/declared-structure/README.md#UC1"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC2",
+							"resolved": [
+								".agents/spec/skill-design/declared-structure/README.md#UC2"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#538",
@@ -37811,7 +37832,15 @@
 					]
 				},
 				"R6": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/undeclared-links/README.md#UC1"
+							]
+						}
+					]
 				},
 				"UC1": {
 					"references": []
