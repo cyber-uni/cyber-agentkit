@@ -360,3 +360,8 @@ file as `grok`. R8 now watches Grok's public Discovery section
 - Added E-CC-H19: a `PreToolUse` hook runs for a subagent's tool calls too, and its input names the folder the call was
   made from. `skill test` records from it which skills' files a baseline run opened
   ([cyber-agentkit#830](https://github.com/cyber-uni/cyber-agentkit/issues/830)).
+
+## 2026-12-24 (plugin component locations)
+
+- Added E-CC-D24: where Claude Code finds each plugin component, and that `bin/` is on the Bash tool's `PATH`. `skill
+  test` counts these in every baseline key ([cyber-agentkit#869](https://github.com/cyber-uni/cyber-agentkit/issues/869)).
