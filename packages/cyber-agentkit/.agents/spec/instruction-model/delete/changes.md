@@ -181,3 +181,7 @@ Updated through the command: text.
 Spec judge round 1, F11. The delete cannot take out a heading anchor; a removal takes out the heading.
 
 Updated through the command: text.
+
+## R11.1
+
+Induced from the split of this change, cyber-agentkit#750: removal with text is one piece, and the command an adapter over it, tested at the command.

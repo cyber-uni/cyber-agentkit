@@ -10,6 +10,7 @@ import { annotateInstructionId } from '../instruction-language/annotate-instruct
 import { splitItems } from '../instruction-language/annotations.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { deleteInstructionIdAcross } from '../instruction-language/delete-instruction-id.js'
+import { deleteInstructionTextAcross } from '../instruction-language/delete-instruction-text.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
 import { mergeInstructionSectionAcross } from '../instruction-language/merge-instruction-section.js'
@@ -946,7 +947,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'delete',
 		description:
-			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file. An item of the key `from`, or of a key named with `--cites`, that names the declaration or goes through its id counts as a use too.',
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file. An item of the key `from`, or of a key named with `--cites`, that names the declaration or goes through its id counts as a use too. With `--with-text`, removes the whole entry, or the section with everything under it and the comments that describe something there; it prints that text and writes nothing unless `--yes` is also given. It is refused while a use outside the removed text still names an id in it, and every such use is listed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -963,6 +964,15 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				type: t.array(t.string()).optional(),
 			},
 			cites: citesOption,
+			'with-text': {
+				description:
+					'Remove the whole entry, or the section with everything under it, not only the id. Without `--yes`, print the text and write nothing.',
+				type: t.boolean().optional(),
+			},
+			yes: {
+				description: 'With `--with-text`, write the file without the text. It does nothing without `--with-text`.',
+				type: t.boolean().optional(),
+			},
 		},
 		examples: [
 			{
@@ -973,11 +983,26 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				command: 'cyber-agentkit instruction delete spec.md R4 --also verdicts.md',
 				description: 'Delete R4 after checking verdicts.md for a depends edge or a mention that still names it',
 			},
+			{
+				command: 'cyber-agentkit instruction delete --with-text spec.md R4 --also verdicts.md',
+				description: 'Show the text of the entry R4 that would be removed; add --yes to remove it',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; also?: string[]; cites?: string[] }) {
+		async run(
+			this: { format: Format },
+			args: {
+				file: string
+				id: string
+				also?: string[]
+				cites?: string[]
+				'with-text'?: boolean | undefined
+				yes?: boolean | undefined
+			},
+		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const deleted = deleteInstructionIdAcross(text, path, args.id, others, realPath, args.cites)
+			const remove = args['with-text'] === true ? deleteInstructionTextAcross : deleteInstructionIdAcross
+			const deleted = remove(text, path, args.id, others, realPath, args.cites)
 			refuseRepeated(deleted)
 			if (deleted.status === 'not-opted-in')
 				return fail(
@@ -1005,9 +1030,20 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'has-dependents',
 					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}`).join(', ')}`,
 				)
+			const removed = 'removed' in deleted ? deleted.removed : undefined
+			if (removed !== undefined && args.yes !== true)
+				return result(
+					{ file: args.file, id: args.id, status: 'proposed', removed },
+					{
+						render: {
+							text: () =>
+								`${args.file}: ${args.id}: would remove this text; nothing written, run with --yes to remove it\n${removed}`,
+						},
+					},
+				)
 			writeChange(writeFile, { path, text }, [], { text: deleted.text, others: [] })
 			return result(
-				{ file: args.file, id: args.id, status: 'rewritten' },
+				{ file: args.file, id: args.id, status: 'rewritten', ...(removed === undefined ? {} : { removed }) },
 				{ render: { text: () => `${args.file}: deleted ${args.id}\n` } },
 			)
 		},
@@ -1616,7 +1652,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in, print a section by id, say where a state came from, seal a section whose state is settled, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in, print a section by id, say where a state came from, seal a section whose state is settled, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id or a whole entry or section, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(plugin),

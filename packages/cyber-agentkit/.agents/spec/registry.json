@@ -13932,6 +13932,92 @@
 				"R19"
 			]
 		},
+		".agents/spec/instruction-model/delete-across-files/realization.md": {
+			"statements": {
+				"R16.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R17.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R18.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R18.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R21.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R22.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R22.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R23.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		".agents/spec/instruction-model/delete-across-files/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -14497,6 +14583,83 @@
 				"R12",
 				"R16"
 			]
+		},
+		".agents/spec/instruction-model/delete/realization.md": {
+			"statements": {
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R13.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R14.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R15.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R17.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R18.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R19.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
 		},
 		".agents/spec/instruction-model/delete/verdicts.md": {
 			"statements": {},
@@ -41646,6 +41809,110 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R236",
 								".agents/spec/skill-design/test/README.md#R254"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/instruction-language/delete-instruction-text.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R11",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R11"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R20",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R20"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R13",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R13"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R14",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R14"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-across-files#R21",
+							"resolved": [
+								".agents/spec/instruction-model/delete-across-files/README.md#R21"
+							]
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R19",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R19"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R17",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R17"
+							]
+						}
+					]
+				},
+				"E8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R17",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R17"
+							]
+						}
+					]
+				},
+				"E9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R15",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R15"
 							]
 						}
 					]

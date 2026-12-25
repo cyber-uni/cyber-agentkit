@@ -99,3 +99,42 @@ describe('instruction delete', () => {
 		expect(read(also)).toBe('<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
 	})
 })
+
+describe('instruction delete --with-text', () => {
+	const listed = `<!-- ail 1.0 -->
+# Spec
+
+- **R1** one.
+- **R2** two.
+`
+
+	it('shows the text and writes nothing without --yes', async () => {
+		const file = write('spec.md', listed)
+		expect(await run(['delete', '--with-text', file, 'R1'])).toBe(0)
+		expect(printed()).toMatch(/nothing written/)
+		expect(printed()).toContain('- **R1** one.')
+		expect(read(file)).toBe(listed)
+	})
+
+	it('writes the file without the text with --yes', async () => {
+		const file = write('spec.md', listed)
+		expect(await run(['delete', '--with-text', '--yes', file, 'R1'])).toBe(0)
+		expect(printed()).toMatch(/deleted R1/)
+		expect(read(file)).toBe('<!-- ail 1.0 -->\n# Spec\n\n- **R2** two.\n')
+	})
+
+	it.each([[[]], [['--yes']]])('a use in a named file refuses it, with no text shown %j', async (yes) => {
+		const file = write('spec.md', listed)
+		const other = write('verdicts.md', '<!-- ail 1.0 -->\n# Verdicts\n\n[spec.md#R1] and [spec.md#R1]\n')
+		expect(await run(['delete', '--with-text', ...yes, file, 'R1', '--also', other])).not.toBe(0)
+		expect(errors()).toContain(`${other}:4: spec.md#R1`)
+		expect(printed()).not.toContain('one.')
+		expect(read(file)).toBe(listed)
+	})
+
+	it('without --with-text, --yes changes nothing about the delete of the id', async () => {
+		const file = write('spec.md', listed)
+		expect(await run(['delete', '--yes', file, 'R1'])).toBe(0)
+		expect(read(file)).toBe(listed.replace('**R1**', ''))
+	})
+})

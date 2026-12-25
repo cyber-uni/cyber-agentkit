@@ -1,0 +1,144 @@
+import { expect, it } from 'vitest'
+import { deleteInstructionText, deleteInstructionTextAcross } from './delete-instruction-text.js'
+
+const spec = 'spec.md'
+
+const removed = (source: string, address: string) => {
+	const result = deleteInstructionText(source, spec, address)
+	if (result.status !== 'rewritten') throw new Error(result.status)
+	return result
+}
+const dependents = (
+	source: string,
+	address: string,
+	others: { path: string; text: string }[] = [],
+	cites?: string[],
+) => {
+	const result = deleteInstructionTextAcross(source, spec, address, others, undefined, cites)
+	return result.status === 'has-dependents'
+		? result.dependents.map(({ file = spec, line, target, key }) => `${file}:${line} ${target}${key ? ` ${key}` : ''}`)
+		: result.status
+}
+
+const entries = `<!-- ail 1.0 -->
+# Spec
+
+- **R1** one.
+- **R2** two, see [#R2.1].
+  <!-- ail depends: #R2.1 -->
+  - **R2.1** nested.
+    <!-- ail from: #R2 -->
+- **R3** three.
+`
+
+it('E1: an entry goes whole, with what is nested in it and its comments', () => {
+	expect(removed(entries, 'R2')).toEqual({
+		status: 'rewritten',
+		text: '<!-- ail 1.0 -->\n# Spec\n\n- **R1** one.\n- **R3** three.\n',
+		removed:
+			'- **R2** two, see [#R2.1].\n  <!-- ail depends: #R2.1 -->\n  - **R2.1** nested.\n    <!-- ail from: #R2 -->\n',
+	})
+})
+
+const sections = `<!-- ail 1.0 -->
+# Spec
+
+Kept prose.
+
+## Old rules
+<!-- ail from: #Old-rules -->
+
+- **R4** four.
+  - **R4.1** nested.
+
+### Detail
+
+More of [#R4.1].
+
+## Next
+
+Last.
+`
+
+it('E2: a section named by its heading anchor goes with everything under it', () => {
+	const result = removed(sections, 'old-rules')
+	expect(result.text).toBe('<!-- ail 1.0 -->\n# Spec\n\nKept prose.\n\n## Next\n\nLast.\n')
+	expect(result.removed).toContain('## Old rules\n<!-- ail from: #Old-rules -->')
+	expect(result.removed).toContain('### Detail\n\nMore of [#R4.1].\n\n')
+})
+
+it('E3: a use outside the text of anything in it refuses, and each one is listed', () => {
+	const used = `<!-- ail 1.0 -->
+# Spec
+<!-- ail from: #R4.1 -->
+
+## **S1** Old
+<!-- ail depends: #R4 -->
+
+- **R4** four.
+  - **R4.1** nested.
+
+## Next
+<!-- ail depends: #S1, #S1/R4; sdd.from: #R4 -->
+
+See [#{R3..R5}] and [#R4.1].
+`
+	const other = {
+		path: 'verdicts.md',
+		text: '<!-- ail 1.0 -->\n# Verdicts\n<!-- ail depends: spec.md#R4.1 -->\n\n[spec.md#S1]\n',
+	}
+	expect(dependents(used, 'S1', [other], ['sdd.from'])).toEqual([
+		'spec.md:3 #R4.1 from',
+		'spec.md:12 #S1',
+		'spec.md:12 #S1/R4',
+		'spec.md:12 #R4 sdd.from',
+		'spec.md:14 #R4',
+		'spec.md:14 #R4.1',
+		'verdicts.md:3 spec.md#R4.1',
+		'verdicts.md:5 spec.md#S1',
+	])
+})
+
+it('E3: a use that goes through the id of a section in the text refuses', () => {
+	const through = '<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n### **S2** B\n\n## Other\n\n[#S1/S2]\n'
+	expect(dependents(through, 'S1')).toEqual(['spec.md:10 #S1/S2'])
+})
+
+it('E4: uses inside the removed text do not count', () => {
+	expect(deleteInstructionText(sections, spec, 'old-rules').status).toBe('rewritten')
+	expect(deleteInstructionText(entries, spec, 'R2').status).toBe('rewritten')
+})
+
+it('E5: a named file that does not opt in adds no use, and a named file is checked, never rewritten', () => {
+	const others = [{ path: 'notes.md', text: '# Notes\n\n[spec.md#R1]\n' }]
+	expect(dependents(entries, 'R1', others)).toBe('rewritten')
+})
+
+it('E6: a file that does not opt in, and an address that names nothing or more than one, remove nothing', () => {
+	expect(deleteInstructionText('# Title\n\n- **R1** one.\n', spec, 'R1').status).toBe('not-opted-in')
+	expect(deleteInstructionText(entries, spec, 'R9').status).toBe('not-found')
+	const twice = '<!-- ail 1.0 -->\n## **S1** A\n\n- **R1** one.\n\n## **S2** B\n\n- **R1** one.\n'
+	expect(deleteInstructionText(twice, spec, 'R1').status).toBe('ambiguous')
+})
+
+it('E7: where two blank lines would meet, one is left', () => {
+	const source = '<!-- ail 1.0 -->\n# Spec\n\nbefore\n\n**R1** gone.\n\n\nafter  \n'
+	expect(removed(source, 'R1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\nbefore\n\nafter  \n')
+})
+
+it('E8: a byte order mark and the line breaks of the file stay, in the text and in the removed text', () => {
+	const source = '\uFEFF<!-- ail 1.0 -->\r\n# Spec\r\n\r\n- **R1** one.\r\n- **R2** two.\r\n'
+	expect(removed(source, 'R1')).toEqual({
+		status: 'rewritten',
+		text: '\uFEFF<!-- ail 1.0 -->\r\n# Spec\r\n\r\n- **R2** two.\r\n',
+		removed: '- **R1** one.\r\n',
+	})
+})
+
+it('E9: the last lines of a file with no final line break can be removed', () => {
+	const source = '<!-- ail 1.0 -->\n# Spec\n\n- **R1** one.\n- **R2** two.'
+	expect(removed(source, 'R2')).toMatchObject({
+		text: '<!-- ail 1.0 -->\n# Spec\n\n- **R1** one.\n',
+		removed: '- **R2** two.',
+	})
+})
