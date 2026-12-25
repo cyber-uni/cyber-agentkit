@@ -1,18 +1,21 @@
 {
 	"version": 2,
 	"skill": "dogfood",
-	"at": "2026-12-22T17:52:12.091Z",
+	"at": "2026-12-25T19:10:17.117Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
 	"model": "mid",
-	"cost": 1.2163,
+	"cost": 1.7102,
 	"totalRuns": 27,
-	"durationMs": 40882,
-	"criteria": ["C1", "C2", "C3", "C4", "C5"],
+	"totalsFrom": {
+		"runs": ["2026-12-22T17:52:12.091Z", "2026-12-25T19:10:17.117Z"],
+		"entries": 8
+	},
+	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6"],
 	"reported": {
-		"scripts": "sha256:de51cf022832eaac98357ebf77122726fd8b7db4137de2d1d52ab0ef9dd6846b",
+		"scripts": "sha256:c28ae7584cdd47e2e6a8b04891add9d5eade035b7d34b2b9dbdcac613be4abbf",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},
