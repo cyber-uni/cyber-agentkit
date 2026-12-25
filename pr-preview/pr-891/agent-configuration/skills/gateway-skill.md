@@ -1,72 +1,80 @@
 # Gateway Skill
 
-> What gateway skills are — user-invoked workflow entrypoints that activate and route opt-in agent workflows.
+> What gateway skills are — a skill that is the way in to an agent definition, and invokes that agent.
 
-**Gateway skills** are user-invoked workflow entrypoints. They activate an opt-in workflow, gather missing intent, load the workflow's rules, and route the request to the right next skill or action.
+A **gateway skill** is the way in to an [agent definition](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/). The user, or the agent in the session, reaches the skill, and the skill invokes the agent to do the work.
 
-They are for workflows that should not be always on, but need more than a single narrow command once invoked.
+A skill that sends a request to one of its own commands is a [router skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/).
+
+## Why put a skill in front of an agent
+
+The two artifacts give different things:
+
+- **The skill** gives a name the user can type, and a description that a request can match.
+- **The agent definition** gives a separate context, a system prompt, and limits that a skill cannot express, such as a tool allowlist or `maxTurns`. See [What still requires an agent definition](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/#what-still-requires-an-agent-definition).
+
+A gateway skill joins them. The session keeps only what the agent returns, not the files it read on the way.
 
 ## Responsibilities
 
-A gateway skill's job splits along the [Required / Optional / Delegated](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) axis.
+- **Brief the agent** — the agent starts without the conversation, so the skill passes on the task, what the user named, and what to return.
+- **Invoke the agent** — by name.
+- **Hand back the result** — report what the agent returned.
 
-**Required** — the front door of the workflow:
+Keep the agent's rules in the agent definition. A gateway skill that repeats them leaves two copies to keep in step.
 
-- **Activation** — the user explicitly invokes the workflow, such as `$sdd` or "use SDD for this feature"
-- **Intake** — when the request is underspecified, the skill asks what kind of work the user wants to do, against its own fixed operation menu
-- **Context loading** — the skill loads the rules, constraints, and terms needed for the workflow
-- **Routing** — the skill sends the work to a narrower skill, tool, or implementation path
+## Example
 
-**Optional** — continuing to shape the current work after routing; still scoped to the requested workflow, not global agent behavior.
+A project wants `/security-audit` to run in an agent that can read files and nothing else. The agent definition holds the role and the limits:
 
-**Delegated** — voice and judgment during intake and routing. A gateway does not own its own tone: it tries to load a persona by name and falls back to a bundled default if the consumer hasn't supplied one. That's what lets a consumer change how the gateway sounds without forking its operation menu — see the [worked example](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/#worked-example-a-gateway-delegates-its-voice-to-a-persona).
+```markdown
+---
+name: security-auditor
+description: Audits a change for security defects. Invoked by the security-audit skill.
+tools: [Read, Grep, Glob]
+model: sonnet
+---
 
-A gateway skill should stay at the user-facing boundary: it does not own the workflow's internal delegate selection, detailed lifecycle transitions, or artifact-specific correctness rules unless those are themselves part of the user-facing intake surface.
-
-## Why not use always-on configuration
-
-Always-on [agent configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) is appropriate when a rule should apply to every task in a repo. A gateway skill is appropriate when the workflow is optional.
-
-Spec-Driven Development is a good example: not every edit in a repository needs SDD, but once the user opts in, the SDD workflow beneath the gateway needs the lifecycle, gate, and freeze rules in context.
-
-## Gateway Skill vs Other Concepts
-
-A gateway skill is close kin to a [Command](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) — both are meant to be reached by the user, not fired on stray context — but they differ on two of the three axes that distinguish any skill (see [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/#kinds-of-skill)):
-
-| Concept | Selection | Effect |
-|---|---|---|
-| Gateway skill | situational or explicit — `$sdd` or "use SDD for this feature" name it directly; a description match on an unlabeled request for a governed, spec-first change catches it situationally | routing — hands off to a narrower skill or action |
-| Command | explicit only — `/name`, never auto-matched | action — the command itself is the work |
-| Skill (default) | situational | action |
-| Governance | by-name | reference |
-| Discipline | event | stance |
-
-A Command's whole point is that auto-invocation is suppressed — that's what makes it safe for deployments and releases. A gateway skill keeps the situational path open: it can still activate from a description match, because its job is to catch the user before they've named the workflow, not just to wait until they do. What it never does is perform the work itself — it routes, the way a Command acts.
-
-## Example: SDD
-
-`$sdd` is the gateway skill for Spec-Driven Development.
-
-With enough detail, it routes directly:
-
-```text
-use SDD to create a spec for auth
+You are a security auditor. Report each defect with its file, its line,
+and the input that triggers it. Change nothing.
 ```
 
-With no detail, it conducts intake:
+The gateway skill is the way in:
 
-```text
-$sdd
+```markdown
+---
+name: security-audit
+description: Audit a change for security defects. Use it for "is this safe", or "audit this branch".
+---
+
+# Security audit
+
+1. Invoke the `security-auditor` agent. Name the files or the branch to audit.
+2. Report the defects it returns, and change nothing until the user says which to fix.
 ```
 
-The agent should ask what SDD work the user wants to do: create a new feature, backfill an existing feature, validate a spec, implement an approved spec, or manage existing specs.
+Save the first as `.claude/agents/security-auditor.md` and the second as `.agents/skills/security-audit/SKILL.md`, or wherever your harness reads skills. Not every harness loads agent definitions from a plugin: see [Plugin components](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/#plugin-components).
+
+### In Claude Code: fork the skill
+
+Claude Code can do the invocation from frontmatter. With [`context: fork`](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent) and `agent`, the skill runs in that agent, and the skill body becomes the agent's task:
+
+```markdown
+---
+name: security-audit
+description: Audit a change for security defects. Use it for "is this safe", or "audit this branch".
+context: fork
+agent: security-auditor
+---
+
+Audit $ARGUMENTS for security defects.
+```
+
+A forked skill does not see the conversation, so the body and the arguments must say all the agent needs.
 
 ## Related
 
-- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — on-demand workflows; Selection, Visibility, and Effect axes
-- [Responsibility](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) — Required / Optional / Delegated, and the gateway-persona seam
-- [Commands](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) — the explicit-only, action-effect counterpart
-- [Verbs and skill names](https://cyber-uni.github.io/cyber-agentkit/concepts/verbs/#router-skills-with-no-arguments) — what a router skill does with no arguments, and what `help` and `status` mean
-- [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — domain rules loaded on demand
-- [Disciplines](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
-- [Spec-Driven Development](https://cyberuni.github.io/cyberplace/sdd/spec-driven-development/) — the workflow `$sdd` activates
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — the way in to several commands
+- [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — what an agent definition holds
+- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
+- [Claude Code — subagents](https://code.claude.com/docs/en/sub-agents) — agent-definition frontmatter
