@@ -13,7 +13,7 @@ import {
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
 import {
 	promptfooHookSource,
@@ -25,6 +25,21 @@ import { sandboxFaults } from './sandbox-faults.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
 import { copyPlugin } from './skill-plugin.js'
 import { usageLimits } from './usage-limits.js'
+
+/**
+ * How long a test, and each process it starts, may take. These tests start Node, git and the script sandbox, which
+ * take several times longer on a busy computer than Vitest's 5 seconds allows for (#890). The processes need a limit
+ * of their own: Vitest cannot stop a test that waits in `execFileSync`.
+ */
+const LIMIT = 30_000
+vi.setConfig({ testTimeout: LIMIT })
+/** Options that kill a started process at the limit, which fails its test. */
+const bounded = { timeout: LIMIT, killSignal: 'SIGKILL' } as const
+
+/** Runs the script a test wrote in `root`, which loads the provider and prints what came back. */
+function runDriver(root: string, env: NodeJS.ProcessEnv = process.env): string {
+	return execFileSync('node', [join(root, 'run.mjs')], { ...bounded, encoding: 'utf8', env })
+}
 
 /** The script sandbox's CLI, which the provider resolves from the npx install it runs in. */
 const srt = join(dirname(createRequire(import.meta.url).resolve('@anthropic-ai/sandbox-runtime')), 'cli.js')
@@ -46,7 +61,10 @@ const sandboxDown = (() => {
 		}),
 	)
 	try {
-		execFileSync(process.execPath, [srt, '--settings', join(settings, 's.json'), '-c', 'true'], { stdio: 'pipe' })
+		execFileSync(process.execPath, [srt, '--settings', join(settings, 's.json'), '-c', 'true'], {
+			...bounded,
+			stdio: 'pipe',
+		})
 		return undefined
 	} catch (error) {
 		return String((error as { stderr?: unknown }).stderr || (error as Error).message).trim() || 'it exited non-zero'
@@ -207,14 +225,11 @@ console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.
 `,
 	)
 	return JSON.parse(
-		execFileSync('node', [join(root, 'run.mjs')], {
-			encoding: 'utf8',
-			env: {
-				...process.env,
-				...(removes ? { FAKE_RUN_REMOVES: removes } : {}),
-				...(read ? { FAKE_READ: JSON.stringify(read) } : {}),
-				...(stubCalls ? { FAKE_STUB_CALLS: JSON.stringify(stubCalls) } : {}),
-			},
+		runDriver(root, {
+			...process.env,
+			...(removes ? { FAKE_RUN_REMOVES: removes } : {}),
+			...(read ? { FAKE_READ: JSON.stringify(read) } : {}),
+			...(stubCalls ? { FAKE_STUB_CALLS: JSON.stringify(stubCalls) } : {}),
 		}),
 	)
 }
@@ -398,9 +413,7 @@ const provider = new Provider({ config: { arm: 'skill', skillName: 'demo', isola
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
 `,
 		)
-		expect(JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).error).toBe(
-			'sandbox: the test config names no sandbox settings',
-		)
+		expect(JSON.parse(runDriver(root)).error).toBe('sandbox: the test config names no sandbox settings')
 	})
 
 	it('in a folder-only run, makes no sandbox mount point in a plugin copy or a dependency copy (#302)', () => {
@@ -509,9 +522,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(rubrics)} } })))
 `,
 		)
-		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, OUTSIDE: outside } }),
-		)
+		const response = JSON.parse(runDriver(root, { ...process.env, OUTSIDE: outside }))
 		return { ...response, outside }
 	}
 
@@ -565,12 +576,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(JSON.stringify(rubrics))} } })))
 `,
 		)
-		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: { ...process.env, SKILL_CALLS: JSON.stringify(calls) },
-			}),
-		)
+		const response = JSON.parse(runDriver(root, { ...process.env, SKILL_CALLS: JSON.stringify(calls) }))
 		return response.metadata.checks
 	}
 
@@ -610,12 +616,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: ${JSON.str
 console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { vars: { kind: 'outcome', rubrics: '{}' } })))
 `,
 		)
-		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: { ...process.env, CALLS: JSON.stringify({ hooked, reported }) },
-			}),
-		)
+		const response = JSON.parse(runDriver(root, { ...process.env, CALLS: JSON.stringify({ hooked, reported }) }))
 		expect(response.error).toBeUndefined()
 		return response.metadata.openedSkills
 	}
@@ -764,9 +765,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
 `,
 		)
-		const { metadata } = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, OUTSIDE: outside } }),
-		)
+		const { metadata } = JSON.parse(runDriver(root, { ...process.env, OUTSIDE: outside }))
 		expect(metadata.sandbox).toEqual({ enabled: false })
 		expect(metadata.readOutside[1]).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } })
 		expect(metadata.wroteOutside).toEqual([join(outside, 'escaped.txt')])
@@ -834,9 +833,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
 `,
 		)
-		return JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, ...env } }),
-		)
+		return JSON.parse(runDriver(root, { ...process.env, ...env }))
 	}
 
 	it.skipIf(process.platform === 'win32')('runs when a run is logged in', () => {
@@ -892,10 +889,7 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		)
 		const pidFile = join(root, 'pid')
 		const started = Date.now()
-		const out = execFileSync('node', [join(root, 'run.mjs')], {
-			encoding: 'utf8',
-			env: { ...process.env, PID_FILE: pidFile },
-		})
+		const out = runDriver(root, { ...process.env, PID_FILE: pidFile })
 		expect(Date.now() - started).toBeLessThan(15000)
 		expect(JSON.parse(out)).toMatchObject({ error: 'time limit' })
 		const alive = (pid: number) => {
@@ -929,7 +923,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline'
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}'${caseModel ? `, model: '${caseModel}'` : ''} } })))
 `,
 		)
-		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.model
+		return JSON.parse(runDriver(root)).metadata.model
 	}
 
 	it("runs on the run's model, or on the case's own when it names one", () => {
@@ -974,7 +968,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline'
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
 `,
 		)
-		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.actualModel
+		return JSON.parse(runDriver(root)).metadata.actualModel
 	}
 
 	/** A transcript's assistant entry: one content block of the reply `id`, from a subagent when `sidechain`. */
@@ -1057,7 +1051,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline'
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}'${subagentTool ? `, subagentTool: '${subagentTool}'` : ''} } })))
 `,
 		)
-		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.tools
+		return JSON.parse(runDriver(root)).metadata.tools
 	}
 
 	it("adds the case's subagent tool to the run's tools, and leaves it out for any other case", () => {
@@ -1108,15 +1102,12 @@ console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { v
 `,
 		)
 		return JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: {
-					...process.env,
-					SKILL_CALLED: skillCalled ? '1' : '0',
-					...(commandRecord ? { COMMAND_RECORD: commandRecord } : {}),
-					...(innerCalls ? { INNER_SKILL_CALLS: JSON.stringify(innerCalls) } : {}),
-					...(noOther ? { NO_OTHER_CALL: '1' } : {}),
-				},
+			runDriver(root, {
+				...process.env,
+				SKILL_CALLED: skillCalled ? '1' : '0',
+				...(commandRecord ? { COMMAND_RECORD: commandRecord } : {}),
+				...(innerCalls ? { INNER_SKILL_CALLS: JSON.stringify(innerCalls) } : {}),
+				...(noOther ? { NO_OTHER_CALL: '1' } : {}),
 			}),
 		)
 	}
@@ -1198,10 +1189,7 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 `,
 		)
 		return JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: { ...process.env, TOKENS: String(tokens), ...(turnCap ? { TURN_ERR: '1' } : {}) },
-			}),
+			runDriver(root, { ...process.env, TOKENS: String(tokens), ...(turnCap ? { TURN_ERR: '1' } : {}) }),
 		)
 	}
 
@@ -1271,7 +1259,7 @@ const response = await provider.callApi('hi', { test: { description: 'case-a' },
 await afterEach({ result: { response, vars: { kind: ${JSON.stringify(kind)} }, testCase: { description: 'case-a' }, provider: { label: ${JSON.stringify(arm === 'skill' ? 'with-skill' : 'baseline')} }, repeatIndex: 1, latencyMs: 1234, success: ${!skipped}${checked ? ", gradingResult: { componentResults: [{ assertion: { metric: 'C1' } }] }" : ''} } })
 `,
 		)
-		execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })
+		runDriver(root)
 		const raw = existsSync(file) ? readFileSync(file, 'utf8') : ''
 		return {
 			raw,
@@ -1314,7 +1302,7 @@ await afterEach({ result: { response, vars: { kind: ${JSON.stringify(kind)} }, t
 await afterEach({ result: { response: { error: ${JSON.stringify(error)} }, vars: { kind: 'outcome' }, testCase: { description: 'case-a' }, provider: { label: 'with-skill' }, repeatIndex: 0 } })
 `,
 		)
-		execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })
+		runDriver(root)
 		const line = JSON.parse(readFileSync(join(root, 'progress.jsonl'), 'utf8').trim())
 		expect(line).toMatchObject({ outcome: 'not run', reason: 'Not logged in · Please run /login' })
 	})
@@ -1357,7 +1345,7 @@ await afterEach({ result: { response, vars: { kind: 'outcome' }, testCase: { des
 console.log(JSON.stringify(response))
 `,
 		)
-		const response = JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))
+		const response = JSON.parse(runDriver(root))
 		const file = join(root, 'progress.jsonl')
 		return { response, line: existsSync(file) ? JSON.parse(readFileSync(file, 'utf8').trim()) : undefined }
 	}
@@ -1448,9 +1436,7 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 `,
 		)
 		const seenFile = join(root, 'seen.json')
-		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, SEEN_FILE: seenFile } }),
-		)
+		const response = JSON.parse(runDriver(root, { ...process.env, SEEN_FILE: seenFile }))
 		return { response, seen: JSON.parse(readFileSync(seenFile, 'utf8')) }
 	}
 
@@ -1567,10 +1553,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(rubrics)} } })))
 `,
 		)
-		const out = execFileSync('node', [join(root, 'run.mjs')], {
-			encoding: 'utf8',
-			env: { ...process.env, EDIT_PLUGIN: edit ? '1' : '0' },
-		})
+		const out = runDriver(root, { ...process.env, EDIT_PLUGIN: edit ? '1' : '0' })
 		return { response: JSON.parse(out), source }
 	}
 
@@ -1622,7 +1605,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(JSON.stringify(rubrics))} } })))
 `,
 		)
-		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))
+		return JSON.parse(runDriver(root))
 	}
 
 	it.skipIf(!sandboxStarts)(
@@ -1689,7 +1672,7 @@ const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', s
 console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome' } })))
 `,
 		)
-		return JSON.parse(JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).output)
+		return JSON.parse(JSON.parse(runDriver(root)).output)
 	}
 
 	it('makes ahead, in every folder of the copy, each path the shell sandbox mounts over, so a cd into the copy keeps the shell working (E-CC-D20)', () => {
@@ -1772,16 +1755,13 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 `,
 		)
 		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: {
-					...process.env,
-					OUTSIDE: outside,
-					...(writes ? { FAKE_RUN_WRITES: writes } : {}),
-					...(shell ? { FAKE_RUN_SHELL: shell } : {}),
-					// pnpm's bin shim puts this package's own node_modules, which holds the script sandbox, on NODE_PATH.
-					...(unsandboxed ? { NODE_PATH: '' } : {}),
-				},
+			runDriver(root, {
+				...process.env,
+				OUTSIDE: outside,
+				...(writes ? { FAKE_RUN_WRITES: writes } : {}),
+				...(shell ? { FAKE_RUN_SHELL: shell } : {}),
+				// pnpm's bin shim puts this package's own node_modules, which holds the script sandbox, on NODE_PATH.
+				...(unsandboxed ? { NODE_PATH: '' } : {}),
 			}),
 		)
 		return { response, outside }
@@ -1963,16 +1943,11 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 `,
 		)
 		// pnpm's bin shim puts this package's own node_modules on NODE_PATH, which holds the script sandbox.
-		const response = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, NODE_PATH: '' } }),
-		)
+		const response = JSON.parse(runDriver(root, { ...process.env, NODE_PATH: '' }))
 		expect(response.error).toMatch(/^sandbox: the script sandbox \(@anthropic-ai\/sandbox-runtime\) is not installed/)
 		// skill test names the CLI it installed, which the provider takes over any beside promptfoo (#835).
 		const named = JSON.parse(
-			execFileSync('node', [join(root, 'run.mjs')], {
-				encoding: 'utf8',
-				env: { ...process.env, NODE_PATH: '', SKILL_TEST_SANDBOX_CLI: join(root, 'no-cli.js') },
-			}),
+			runDriver(root, { ...process.env, NODE_PATH: '', SKILL_TEST_SANDBOX_CLI: join(root, 'no-cli.js') }),
 		)
 		expect(named.error).toMatch(/^sandbox: the script sandbox cannot start/)
 	})
@@ -2015,7 +1990,7 @@ for (const repeatIndex of [0, 1, 2]) {
 console.log(JSON.stringify(responses))
 `,
 		)
-		const responses = JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))
+		const responses = JSON.parse(runDriver(root))
 		expect(readFileSync(calls, 'utf8')).toBe('x')
 		expect(JSON.parse(readFileSync(limitFile, 'utf8'))).toEqual({
 			text: limitText,
@@ -2065,7 +2040,7 @@ for (const arm of ['skill', 'baseline']) {
 console.log(JSON.stringify(out))
 `,
 		)
-		const [skill, baseline] = JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))
+		const [skill, baseline] = JSON.parse(runDriver(root))
 		expect(skill.output).toBe('ok')
 		expect(baseline.metadata).toMatchObject({ skipped: true })
 		expect(JSON.parse(readFileSync(progressFile, 'utf8').trim())).toMatchObject({
@@ -2099,7 +2074,7 @@ for (const repeatIndex of [0, 1, 2, 3, 4]) {
 console.log(JSON.stringify(out))
 `,
 		)
-		expect(JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))).toEqual([
+		expect(JSON.parse(runDriver(root))).toEqual([
 			'skill:ok',
 			'baseline:ok',
 			'skill:ok',
