@@ -216,3 +216,11 @@ describe('a cited use in a named other file refuses the whole change', () => {
 		expect(renameInstructionIdAcross(home, spec, 'R4', 'R6', range, undefined, cites)).toEqual(refused('README.md#R4'))
 	})
 })
+
+it('delete is refused by a cited use that only goes through the id', () => {
+	const text = '<!-- ail 1.0 -->\n# T\n\n## **A1** a\n\n### **B1** b\n\n## C\n<!-- ail from: #A1/B1 -->\n'
+	expect(deleteInstructionId(text, spec, 'A1')).toEqual({
+		status: 'has-dependents',
+		dependents: [{ target: '#A1/B1', line: 9, key: 'from' }],
+	})
+})
