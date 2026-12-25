@@ -50,12 +50,12 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that edits opted-in instruction files | Delete a declared id, alone or with its text, only when nothing that stays, in that file or in each named other file, still names it |
+| A1 | A1 tool that edits opted-in instruction files | Delete a declared id, alone or with its text, only when nothing that stays, in that file or in each named other file, still names it |
 | A2 | A2 instruction file author (never invokes) | Have the rest of each named file stay byte for byte as written |
 
 ## Use cases
 
-### **UC1** (directed) — A tool deletes a declared id after checking named files (A1.1, A2)
+### **UC1** (directed) — A tool deletes a declared id after checking named files (A1, A2)
 <!-- ail -->
 
 - **Trigger:** a tool asks to delete an address, and names other files whose `depends` edges should be checked.
@@ -85,7 +85,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
 - **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
-### **UC3** (directed) — A tool removes a declaration with its text after checking named files (A1.1, A2)
+### **UC3** (directed) — A tool removes a declaration with its text after checking named files (A1, A2)
 
 <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
