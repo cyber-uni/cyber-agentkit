@@ -16,7 +16,8 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `init` | Opts a file in and proposes dependencies | With `--yes` |
 | `format` | Puts the comments in the standard layout | Unless `--check` |
 | `annotate` | Sets or removes one key, such as `depends` | Yes |
-| `rename`, `delete` | Rewords a heading or changes an id, or removes one | Yes |
+| `rename` | Rewords a heading or changes an id | Yes |
+| `delete` | Removes an id, or with `--with-text` a whole entry or section | Yes; with `--with-text`, only with `--yes` |
 | `move`, `split`, `merge` | Restructures sections | Yes |
 | `state` | Prints a state and where it came from | No |
 | `seal` | Records the text a settled state covers | With `--yes` |
@@ -116,6 +117,28 @@ cyber-agentkit instruction merge AGENTS.md setup configure
 $ cyber-agentkit instruction delete spec.md UC2/R1 --format text
 error: has-dependents: UC2/R1 is still named: spec.md:9: #UC2/R1
 ```
+
+### Delete the text too
+
+`delete --with-text` removes the whole entry, or the section with everything under it, and the comments that belong to it.
+A section named only by its heading anchor can be removed this way. Without `--yes` it prints the text and writes nothing:
+
+```text
+$ cyber-agentkit instruction delete --with-text spec.md R4 --also verdicts.md --format text
+spec.md: R4: would remove this text; nothing written, run with --yes to remove it
+- **R4** (approved) Each branch is kept for a week.
+```
+
+Run it again with `--yes` to write the file. It is refused, with nothing written, while a dependency, a mention, or a
+cited id outside the removed text still names an id in that text, in the file or in a file named with `--also`. The error
+lists every such use. Uses inside the removed text don't count. Take them out or point them elsewhere yourself; the
+command never removes one. Text outside the removed part stays as written, except that where two blank lines would meet,
+one is left.
+
+A comment right above the next heading that is not an `ail` annotation, such as the opening marker of a managed block,
+stays when the section before it goes. The command also refuses when the text that stays would not read as it did: a
+numbered item that would become part of a paragraph, a `(approved)` line or an annotation that would move to a heading,
+a link that would lose its definition, or one marker of a `<!-- name:begin -->` and `<!-- name:end -->` pair left without the other. Edit the file by hand then.
 
 When a `move`, a `split`, or a `merge` leaves a `depends` list naming one target twice, the target is kept once, in the
 place of the first. Mentions in the text are not taken out.
