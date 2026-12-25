@@ -1,4 +1,4 @@
-# reference/skill — decision graph
+# reference/consume — decision graph
 
 Decisions a consumer can observe. Criteria in [README.md](./README.md) cite the edge IDs; the parent's
 [graph](../graph.md) holds the edges every child shares.

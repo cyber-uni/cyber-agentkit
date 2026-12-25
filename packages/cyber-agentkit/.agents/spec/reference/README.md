@@ -294,7 +294,7 @@ Shared terms: [glossary](../glossary.md).
 | [annotations](./annotations/README.md) | resolve's UC1.24, UC1.25 | Annotation composition |
 | [write](./write/README.md) | UC5, UC9, UC11, UC18, UC20, UC22, UC23 | Writing, Migrating |
 | [interfaces](./interfaces/README.md) | UC6, UC15, UC24 | Interfaces, Families |
-| [skill](./skill/README.md) | UC4, UC12, UC17 | Fallback, Load |
+| [consume](consume/README.md) | UC4, UC12, UC17 | Fallback, Load |
 | [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |

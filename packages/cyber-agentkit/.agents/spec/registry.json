@@ -27294,6 +27294,224 @@
 			},
 			"retired": []
 		},
+		".agents/spec/reference/consume/graph.md": {
+			"statements": {},
+			"retired": []
+		},
+		".agents/spec/reference/consume/README.md": {
+			"statements": {
+				"R21": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R59": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R88": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R89": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC12",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC12"
+							]
+						}
+					]
+				},
+				"R90": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC17",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC17"
+							]
+						}
+					]
+				},
+				"R91": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC17",
+							"resolved": [
+								".agents/spec/reference/consume/README.md#UC17"
+							]
+						}
+					]
+				},
+				"UC4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC4.1": {
+					"references": []
+				},
+				"UC4.2": {
+					"references": []
+				},
+				"UC4.3": {
+					"references": []
+				},
+				"UC4.4": {
+					"references": []
+				},
+				"UC4.5": {
+					"references": []
+				},
+				"UC4.6": {
+					"references": []
+				},
+				"UC4.7": {
+					"references": []
+				},
+				"UC4.8": {
+					"references": []
+				},
+				"UC12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC12.1": {
+					"references": []
+				},
+				"UC12.2": {
+					"references": []
+				},
+				"UC12.3": {
+					"references": []
+				},
+				"UC12.4": {
+					"references": []
+				},
+				"UC12.5": {
+					"references": []
+				},
+				"UC17": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC17.1": {
+					"references": []
+				},
+				"UC17.2": {
+					"references": []
+				},
+				"UC17.3": {
+					"references": []
+				},
+				"UC17.5": {
+					"references": []
+				},
+				"UC25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC25.1": {
+					"references": []
+				},
+				"UC25.2": {
+					"references": []
+				},
+				"UC25.3": {
+					"references": []
+				},
+				"UC25.4": {
+					"references": []
+				},
+				"UC25.5": {
+					"references": []
+				},
+				"UC28": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC28.1": {
+					"references": []
+				},
+				"UC28.2": {
+					"references": []
+				}
+			},
+			"retired": [
+				"Q6",
+				"UC12.6",
+				"UC17.4"
+			]
+		},
 		".agents/spec/reference/contracts/graph.md": {
 			"statements": {},
 			"retired": []
@@ -31020,224 +31238,6 @@
 				"R199",
 				"R200",
 				"R201"
-			]
-		},
-		".agents/spec/reference/skill/graph.md": {
-			"statements": {},
-			"retired": []
-		},
-		".agents/spec/reference/skill/README.md": {
-			"statements": {
-				"R21": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R22": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R23": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R59": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R88": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R89": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC12",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC12"
-							]
-						}
-					]
-				},
-				"R90": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC17",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC17"
-							]
-						}
-					]
-				},
-				"R91": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC17",
-							"resolved": [
-								".agents/spec/reference/skill/README.md#UC17"
-							]
-						}
-					]
-				},
-				"UC4": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "reference-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC4.1": {
-					"references": []
-				},
-				"UC4.2": {
-					"references": []
-				},
-				"UC4.3": {
-					"references": []
-				},
-				"UC4.4": {
-					"references": []
-				},
-				"UC4.5": {
-					"references": []
-				},
-				"UC4.6": {
-					"references": []
-				},
-				"UC4.7": {
-					"references": []
-				},
-				"UC4.8": {
-					"references": []
-				},
-				"UC12": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "reference-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC12.1": {
-					"references": []
-				},
-				"UC12.2": {
-					"references": []
-				},
-				"UC12.3": {
-					"references": []
-				},
-				"UC12.4": {
-					"references": []
-				},
-				"UC12.5": {
-					"references": []
-				},
-				"UC17": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "reference-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC17.1": {
-					"references": []
-				},
-				"UC17.2": {
-					"references": []
-				},
-				"UC17.3": {
-					"references": []
-				},
-				"UC17.5": {
-					"references": []
-				},
-				"UC25": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "reference-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC25.1": {
-					"references": []
-				},
-				"UC25.2": {
-					"references": []
-				},
-				"UC25.3": {
-					"references": []
-				},
-				"UC25.4": {
-					"references": []
-				},
-				"UC25.5": {
-					"references": []
-				},
-				"UC28": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "reference-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC28.1": {
-					"references": []
-				},
-				"UC28.2": {
-					"references": []
-				}
-			},
-			"retired": [
-				"Q6",
-				"UC12.6",
-				"UC17.4"
 			]
 		},
 		".agents/spec/reference/verdicts.md": {

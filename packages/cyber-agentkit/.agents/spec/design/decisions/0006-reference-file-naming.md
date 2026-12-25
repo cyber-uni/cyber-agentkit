@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-11-15). Settles question Q22 from the Council: a skill's bundled copy of an interface
 document is named `references/<id>.interface.default.md` (O1). The design lives in the [reference spec](../../reference/README.md)
-(K8, K13, K31, K32, K38, R14) and the [skill use case](../../reference/skill/README.md) (UC25).
+(K8, K13, K31, K32, K38, R14) and the [skill use case](../../reference/consume/README.md) (UC25).
 
 ## Decision
 

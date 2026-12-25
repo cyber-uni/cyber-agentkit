@@ -5,7 +5,7 @@ metadata:
   ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
-# reference/skill — a skill loads the references it names, and carries on when one is not answered
+# reference/consume — a skill loads the references it names, and carries on when one is not answered
 
 Part of [reference](../README.md). Its What, key terms, actors, adapters, names, and output contract apply here;
 IDs are shared across the parent and its children.
