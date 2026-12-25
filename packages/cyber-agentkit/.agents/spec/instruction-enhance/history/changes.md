@@ -389,3 +389,11 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 6b4e5916a (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: section-history-command`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 6b4e5916a (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: section-history-command, check-history`.

@@ -687,3 +687,11 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 04c71561f (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: format-instruction-file`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 04c71561f (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: format-instruction-file`.

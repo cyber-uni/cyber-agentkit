@@ -1641,3 +1641,39 @@ Induced from how the code is split in cyber-agentkit#795: reader calls short-key
 ## R36.7
 
 Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 165205c94 (2026-12-13). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 165205c94 (2026-12-13). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+## UC3
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 165205c94 (2026-12-13). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: agent-instruction-language, resolve-edges`.
+
+## UC4
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 165205c94 (2026-12-13). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: agent-instruction-language`.
+
+## UC5
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 165205c94 (2026-12-13). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+## UC6
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit affc62bc9 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: agent-instruction-language`.
+
+## UC7
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4eded25a3 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+## UC8
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4eded25a3 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+## UC9
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4a5f7ab25 (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
