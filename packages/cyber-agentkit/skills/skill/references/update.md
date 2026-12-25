@@ -34,7 +34,7 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 
 ## 3. Check, then test
 
-1. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
+1. Run `skill structure` as [isolation](isolation.md) says and report its `summary`. When the skill scores badly,
    restructure it only when the author asked for it; otherwise suggest the change with the numbers behind it, and make
    none. The score never blocks the run.
 2. Run [check](check.md). Follow [fix](fix.md) for each failure it finds, at the same level, and stop when `check` still

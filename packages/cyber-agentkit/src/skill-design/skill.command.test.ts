@@ -612,9 +612,20 @@ describe('skill structure (#538)', () => {
 		expect(report.parts[0]).toHaveProperty('cases')
 	})
 
+	it('opens the report with a summary that gives each number to quote', async () => {
+		await structure(scopedSkill().folder)
+		const report = JSON.parse(printed())
+		expect(Object.keys(report).slice(0, 2)).toEqual(['skill', 'summary'])
+		expect(report.summary).toEqual([
+			expect.stringMatching(/^isolation: audit [\d.]+, /),
+			expect.stringMatching(/^widest shared part: .+, blast radius \d+ cases in \d+ scopes \(.+\), cohesion [\d.]+/),
+		])
+	})
+
 	it('prints the numbers as text, and never fails on a low score', async () => {
 		const code = await run(['node', 'cyber-agentkit', 'skill', 'structure', scopedSkill().folder, '--format', 'text'])
 		expect(code).toBe(0)
+		expect(printed()).toMatch(/\nisolation: .+\nwidest shared part: .+blast radius/)
 		expect(printed()).toMatch(/scope write: \d+ cases, isolation [\d.]+ \(\d+ of \d+ files private, \d+ parts\)/)
 		expect(printed()).toMatch(/part SKILL\.md front matter: .*, required in every routed skill/)
 	})

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { inputHashes } from './input-hashes.js'
 import { optedInSkill, scopedSkill } from './skill-design.fixtures.js'
-import { coChange, fileOf, measureStructure, predictStale, structureSource } from './structure-measure.js'
+import {
+	coChange,
+	fileOf,
+	measureStructure,
+	predictStale,
+	structureSource,
+	structureSummary,
+} from './structure-measure.js'
 
 const measured = () => {
 	const hashes = inputHashes(scopedSkill(), ['C1', 'C2', 'C3'])
@@ -90,6 +97,31 @@ describe('measureStructure (#537)', () => {
 
 	it('is empty when the scope inputs were not recorded', () => {
 		expect(measureStructure({})).toEqual({ cases: 0, scopes: [], parts: [] })
+	})
+
+	it('sums up isolation, and the widest shared part a layout can change', () => {
+		const [isolation, widest] = structureSummary(
+			routed({ write: { 'reference style': 'h' }, announce: { 'reference style': 'h' } }),
+		)
+		expect(isolation).toBe('isolation: announce 0.5, changelog 1, root 1, trigger 1, write 0.5')
+		expect(widest).toMatch(
+			/^widest shared part: reference style, blast radius 0 cases in 2 scopes \(announce, write\), cohesion [\d.]+$/,
+		)
+	})
+
+	it('says a part every routed skill has is no reason to restructure, when no other part is shared', () => {
+		expect(structureSummary(routed())[1]).toMatch(
+			/^widest shared part: .+, blast radius \d+ cases in \d scopes \(.+\), cohesion [\d.]+; every routed skill has this part, so it is no reason to restructure$/,
+		)
+	})
+
+	it('says so when nothing is shared, or nothing was measured', () => {
+		const none = 'widest shared part: none, so no blast radius or cohesion to report'
+		expect(structureSummary(measureStructure({ inputs: { root: { 'SKILL.md body': 'h' } } }))).toEqual([
+			'isolation: root 1',
+			none,
+		])
+		expect(structureSummary(measureStructure({}))).toEqual(['isolation: no scope', none])
 	})
 })
 
