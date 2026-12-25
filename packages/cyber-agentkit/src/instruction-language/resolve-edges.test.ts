@@ -263,3 +263,23 @@ it("E14: an edge names a section or an entry by the same address, and an entry's
 	])
 	expect(model.problems.map((problem) => problem.code)).toEqual(Array(3).fill('unresolved-edge'))
 })
+
+it('E15: a range with a bare number as its end stays unresolved, and the message gives the full form', () => {
+	const why = (depends: string) => {
+		const model = parse(depends)
+		expect(model.edges.map((edge) => [edge.status, edge.reason])).toEqual([['unresolved', 'invalid-target']])
+		return model.problems[0]?.message
+	}
+	const suggested = (written: string, full: string) =>
+		`the edge \`${written}\` does not resolve: a range needs the full id on both ends: write \`${full}\``
+	expect(why('#{UC1..3}')).toBe(suggested('#{UC1..3}', '#{UC1..UC3}'))
+	expect(why('#{R1.1..3}')).toBe(suggested('#{R1.1..3}', '#{R1.1..R1.3}'))
+	expect(why('spec.md#{R1, R3..5}')).toBe(suggested('spec.md#{R1, R3..5}', 'spec.md#{R1, R3..R5}'))
+})
+
+it('E15: gives no full form when the corrected range would be invalid too', () => {
+	for (const depends of ['#{UC3..1}', '#{R1..10000}', '#{UC3..1, R1..2}', '#{R1..2, nope nope}', '#{a..3}'])
+		expect(parse(depends).problems[0]?.message).toBe(
+			`the edge \`${depends}\` does not resolve: it is not a file, \`#address\`, or \`path#address\``,
+		)
+})
