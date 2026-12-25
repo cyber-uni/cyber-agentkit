@@ -528,37 +528,37 @@ Record before 2026-12-23: (induced, UC19, E76)
 
 Record before 2026-12-23: (induced, UC19, E65)
 
-## Section: UC1 — Resolve names (A1.1)
+## UC1
 
 Record before 2026-12-23: (induced, UC1) on the line "**Success:** each name asked for comes back with…"
 
-## Section: UC2 — Explain a resolution (A2.1)
+The record of the closed question Q22 of this spec, whose ID is not reused:
+
+Removed for cyber-agentkit#744: the migration moved each statement's sources into its annotation and its history into this record, which is what the question waited for. The ID is not reused.
+
+## UC2
 
 Record before 2026-12-23: (induced, UC2) on the line "**Success:** the person sees what an agent reads…"
 
-## Section: UC3 — List and search (A3.1)
+## UC3
 
 Record before 2026-12-23: (induced, UC3) on the line "**Success:** the person finds the names that exist,…"
 
-## Section: UC7 — Build on other contributions (A5.1, A6.2)
+## UC7
 
 Record before 2026-12-23: (induced, UC7) on the line "**Success:** a contribution builds on the ones it…"
 
-## Section: UC10 — Confirm a managed contribution is in effect (A4.1)
+## UC10
 
 Record before 2026-12-23: (induced, UC10) on the line "**Success:** the person sees that the managed contribution…"
 
-## Section: UC19 — Rename a name (A6.5)
+## UC19
 
 Record before 2026-12-23: (induced, UC19) on the line "**Success:** a load of an older name resolves…"
 
-## Section: UC21 — Scope a package's plugin to its folder (A8.2)
+## UC21
 
 Record before 2026-12-23: (induced, UC21) on the line "**Success:** the package's plugin answers for the name…"
-
-## Q22
-
-Removed for cyber-agentkit#744: the migration moved each statement's sources into its annotation and its history into this record, which is what the question waited for. The ID is not reused.
 
 ## R229
 

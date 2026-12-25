@@ -46,6 +46,18 @@ Record before 2026-12-23: (directed, the one `ail` comment from the Council's cy
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732.
 
+The record of R189, which was retired into this statement and whose ID is not reused:
+
+Record before 2026-12-17: induced, known limit, from the code, evidence: commit c37a04afc; R180; instruction-format R5
+
+Retired for #732 (finding F8): folded into R190, the composed form, whose goal is that composed output passes `instruction format --check`.
+
+The record of R198, which was retired (this statement, R195, R197, and R200 state the form) and whose ID is not reused:
+
+Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, pod Q15, spec Q18: "q46: ok.", choosing O33: "place a directed statement naming V7 that the Council chose this exact form"; departs from check V7 by the Council's choice; re-pointed for R190's split by the Council's pod Q16 O118) The exact written form that R190, R195 to R197, and R200 give a composed section, one `ail` comment, its key order, and the blank lines around the run, is the Council's choice and part of what the consumer gets. Check V7 does not count that form as a pinned encoding. (UC1)
+
+Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
+
 ## R191
 
 Record before 2026-12-23: (directed, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107", approving the directions and not the exact words; split from R171 for cyber-agentkit#732, from the Council's cyber-agentkit#732 Q2 O4)
@@ -127,6 +139,12 @@ The operator 166554, 2026-12-22, pod Q33 O74: a link to instruction-model R33, w
 For #732 (2026-12-22, the pod's finding Q35 on cyber-agentkit#735): a file's own comment over several lines, and list items' comments in the layers' text, still left the composed text out of canonical form. Composition now passes the composed text of a file that opts in, by comment or by its composed front matter, through the same function `instruction format` uses, so the rule holds for every input format accepts.
 
 For cyber-agentkit#766 (2026-12-22): the example of a refused text was "such as one where two layers declare the same id". It also described two layers giving one section the same id, which R218 writes once, so it now reads "such as one where two sections carry the same id (R218)". The Council approved the wording: "q2: ok". The link to R221 is added for cyber-agentkit#768. The meaning is unchanged.
+
+The record of the closed question Q23, whose ID is not reused:
+
+The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
+
+Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
 
 ## R218
 
@@ -292,6 +310,12 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R61; added sdd.from instruction-format#R5; removed sdd.from .agents/spec/instruction-model/README.md R61; removed sdd.from .agents/spec/instruction-format/README.md R5; imports entry instruction-format.
 
+The record of R188, which was retired into this statement and whose ID is not reused:
+
+Record before 2026-12-17: induced, from the code, evidence: `hasBody` in `src/references/reference-document.ts`, commit c37a04afc; R187
+
+Retired for #732 (finding F8): folded into R187, whose text now says that such a marker counts as the section's body and prints.
+
 ## R178
 
 Record before 2026-12-23: (induced, from the code, revised 2026-12-17 for "Ready judge's finding F1" on cyber-agentkit#732, and for the final judge's finding F1)
@@ -299,30 +323,6 @@ Record before 2026-12-23: (induced, from the code, revised 2026-12-17 for "Ready
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts`, commit 208350b20
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
-
-## R188
-
-Record before 2026-12-17: induced, from the code, evidence: `hasBody` in `src/references/reference-document.ts`, commit c37a04afc; R187
-
-Retired for #732 (finding F8): folded into R187, whose text now says that such a marker counts as the section's body and prints.
-
-## R189
-
-Record before 2026-12-17: induced, known limit, from the code, evidence: commit c37a04afc; R180; instruction-format R5
-
-Retired for #732 (finding F8): folded into R190, the composed form, whose goal is that composed output passes `instruction format --check`.
-
-## R198
-
-Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, pod Q15, spec Q18: "q46: ok.", choosing O33: "place a directed statement naming V7 that the Council chose this exact form"; departs from check V7 by the Council's choice; re-pointed for R190's split by the Council's pod Q16 O118) The exact written form that R190, R195 to R197, and R200 give a composed section, one `ail` comment, its key order, and the blank lines around the run, is the Council's choice and part of what the consumer gets. Check V7 does not count that form as a pinned encoding. (UC1)
-
-Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
-
-## Q23
-
-The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
-
-Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
 
 ## R170.1
 
