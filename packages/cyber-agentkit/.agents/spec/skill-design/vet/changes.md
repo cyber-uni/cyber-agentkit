@@ -49,3 +49,11 @@ Record before 2026-12-23: (induced, UC27)
 ## R149
 
 Record before 2026-12-23: (induced, UC26.4)
+
+## UC26
+
+No change record was written for this use case when it was added. Git holds its title since a25917155 (2026-11-13). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC27
+
+No change record was written for this use case when it was added. Git holds its title since ce66e2003 (2026-11-13). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.

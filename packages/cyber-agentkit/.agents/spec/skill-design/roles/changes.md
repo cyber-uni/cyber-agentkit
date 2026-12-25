@@ -181,3 +181,15 @@ For cyber-agentkit#744: given a state, `assumed`, as it names no source.
 ## K16
 
 For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## UC30
+
+No change record was written for this use case when it was added. Git holds its title since f805f2242 (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC31
+
+No change record was written for this use case when it was added. Git holds its title since f805f2242 (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC32
+
+No change record was written for this use case when it was added. Git holds its title since 60ff7601f (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.

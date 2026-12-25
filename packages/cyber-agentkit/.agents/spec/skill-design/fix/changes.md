@@ -81,3 +81,7 @@ For cyber-agentkit#744: `instruction-model#UC5` was the migration's wrong readin
 ## R43
 
 Record before 2026-12-23: (induced, UC4.5)
+
+## UC4
+
+No change record was written for this use case when it was added. Git holds its title since d784d646f (2026-11-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
