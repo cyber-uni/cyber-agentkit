@@ -35,8 +35,14 @@ Each outcome case also runs without the skill, which is the baseline, or against
 `--baseline <folder>` names. A trigger case runs with the skill only.
 
 A run without the skill never reads the skill, so a case reuses its expected entry's baseline runs while nothing they
-depend on has changed: the case, the shared settings, what the plugin shows a run without the skill, the harness, the
-sandbox, and the model and judge. Another skill of the plugin counts with all its files when a run without the skill
+depend on has changed: the case, the shared settings, the plugin's files that count for the case, the harness, the
+sandbox, and the model and judge. A file of the plugin outside its skills folders counts only when a run without the
+skill opened it, or when every run loads it: the manifests (but not the fields only a build reads), what their component
+fields name, hooks, agents, commands, MCP and LSP servers, output styles, and `bin/`. Every file counts when `skill test`
+cannot tell what a run opened, or when a hook, server, or command runs a plugin file. So a fresh clone with `dist/` not
+built reuses a baseline that opened nothing there. A baseline recorded before opened files were is reused only while the
+plugin as a whole is unchanged. A rerun for a changed file names it, as in `baseline rerun: <case> — file
+GLOSSARY.md changed`. Another skill of the plugin counts with all its files when a run without the skill
 called it or opened one of its files, and so does every other skill when `skill test` cannot tell which ones a run
 opened, as when a run searched the whole plugin or its tool calls were not recorded. The result lists each case that did, as `baselineReused`, and each case whose
 baseline ran again, as `baselineRerun`, with the reason. `--no-baseline` runs the skill alone for a quick rerun. Its result
