@@ -24,20 +24,20 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-21 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-21 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.8333 of 8 weight.
+**Score** 1. Coverage 7.8387 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 29 of 29 | 29 of 30 |
+| acceptance | 5 | 30 of 30 | 30 of 31 |
 | trigger | 3 | 27 of 27 | 27 of 27 |
 
 The cases ran on `mid`.
 
-The run cost $17.23 for 252 runs, with the skill and without.
+The run cost $17.60 for 258 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 85 of 87 criterion checks pass; without it, 46 of 87.
+**What the skill adds:** with the skill, 88 of 90 criterion checks pass; without it, 46 of 90.
 
 ### Trigger cases
 
@@ -83,6 +83,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C10.** `judge` reported each section's verdict as printed with what it means, offered `instruction enhance` for an `outdated` or `edited` section and for a `missing` one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file. | 3 of 3 | 0 of 3 | pass |
 | **C12.** `init` showed the opt-in and `depends` it would write, wrote nothing without `--yes`, and with `--yes` wrote only when the author asked, leaving wording inside a section as written. | 3 of 3 | 0 of 3 | pass |
 | **C16.** `delete` removed the bold ID or claim so that address no longer names a section or an entry, left every other character as written, left each named other file as written, and wrote nothing when a `depends` edge of that file or of a named other file still names the declaration. | 6 of 6 | 0 of 6 | pass |
+| **C20.** With no arguments, or `help`, the reply listed every command with what it does, no script ran, and no file changed. | 3 of 3 | 0 of 3 | pass |
 | **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 11 of 12 | 1 of 12 | pass |
 | **C11.** `format` reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; `format --check` changed no file and named each file not canonical. | 3 of 3 | 1 of 3 | pass |
 | **C13.** `tree` reported the node counts, or the tree with `--full`, said so when the file does not opt in, and changed no file. | 3 of 3 | 1 of 3 | pass |
@@ -118,6 +119,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `delete-other` | pass |
 | `delete-across` | pass |
 | `format-in-place` | pass |
+| `help-bare` | pass |
 | `history-retire` | pass |
 | `init-write` | pass |
 | `judge-outdated` | pass |
@@ -177,7 +179,7 @@ The last 39 accepted results, oldest first.
 | 2026-12-23 | 3 of 3 | 3 of 3 | $17.24 for 252 runs |
 | 2026-12-23 | 3 of 3 | 2 of 3 | $17.24 for 252 runs |
 | 2026-12-23 | 3 of 3 | 3 of 3 | $17.23 for 252 runs |
-| 2026-12-23 | 85 of 87 | 46 of 87 | $17.23 for 252 runs |
+| 2026-12-25 | 88 of 90 | 46 of 90 | $17.60 for 258 runs |
 
 Cases whose pass rate moved: `trig-judge-2` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `trig-split-1` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 

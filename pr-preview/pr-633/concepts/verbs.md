@@ -103,7 +103,8 @@ listed here.
 ## Router skills with no arguments
 
 A router skill sends a request to one of its commands, such as `/skill check` or `/reference doctor`. Called with no
-arguments, it shows its help, the same list `help` shows: `/skill` and `/skill help` answer alike. A router skill with
-only one command runs that command instead.
+arguments, it may show its help. That is optional: the author chooses what a bare call does, such as running the
+skill's only command or a default one. When a bare call shows help, it shows the same list `help` shows, as `/skill` and
+`/skill help` do.
 
 This page is generated from the [package glossary](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/cyber-agentkit/.agents/spec/glossary.md).
