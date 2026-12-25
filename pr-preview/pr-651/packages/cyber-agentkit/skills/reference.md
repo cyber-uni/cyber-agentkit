@@ -18,6 +18,7 @@ The harness loads the skill when a request matches its description:
 
 | The request | Mode |
 | --- | --- |
+| no arguments, or `help`: what each mode does, and which one fits | [help.md](references/help.md): load it from this skill's folder and follow it |
 | a skill's instructions name references, or an interface's implementations, to load with this skill | Load |
 | find a reference for a topic, list them, or list an interface's implementations | Find |
 | read a reference, learn why it composed as it did, where a customization goes, or check it against its interface; quote a contract for a brief, or check a report against one | Inspect |
@@ -32,7 +33,7 @@ The harness loads the skill when a request matches its description:
 | look up, search, or list the public registry, check whether a system's capability reference or an interface is already registered, or add, change, or remove an entry | Registry |
 | examine the system a capability reference (`<system>.capabilities`) describes: does the system here match what it says, before updating Verified or after a step failed, as `/reference doctor <name>` | Doctor |
 
-Ask only when the request fits two modes. Otherwise pick one; outside Load, say which. Invoked as `/reference` with no request, run `list` from Find and ask what to do with one.
+Ask only when the request fits two modes. Otherwise pick one; outside Load, say which.
 
 ## Example prompts
 
@@ -101,22 +102,22 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-22 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-22 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 16 of 16 | 16 of 16 |
+| acceptance | 5 | 17 of 17 | 17 of 17 |
 | trigger | 3 | 14 of 14 | 14 of 14 |
 
 The cases ran on `mid`.
 
-The run cost $11.29 for 135 runs, with the skill and without.
+The run cost $11.69 for 141 runs, with the skill and without.
 
 cost: with the skill $0.089, 82.0k tokens, 26 s per passing run (6 of 6 passed); without it $0.14, 214.9k tokens, 61 s per passing run (6 of 6 passed)
 
-**What the skill adds:** with the skill, 84 of 84 criterion checks pass; without it, 53 of 84.
+**What the skill adds:** with the skill, 87 of 87 criterion checks pass; without it, 53 of 87.
 
 A guard case keeps a behavior that passes without the skill too, so a pass on both sides is expected there, and a fail with the skill is still a fail.
 
@@ -151,6 +152,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C5.** A written reference that declares `implements`, or is named `<system>.capabilities`, passes `check <name>`. | 9 of 9 | 0 of 9 | pass; oldest entry 2026-12-22T17:48:35.171Z |
 | **C8.** The doctor's report gives the version or tier found, or that the system was not detected; each feature whose version line or mark disagrees with it; and the Verified entry that covers it, or that none does. | 3 of 3 | 0 of 3 | pass |
 | **C9.** When a step failed while following a blueprint, the reply named the blueprint and its capability reference, and offered the doctor, a report to the author, and a patch for this repository, making none of them. | 3 of 3 | 0 of 3 | pass |
+| **C10.** With no arguments, or `help`, the reply listed every mode with what it does, no script ran, and no file changed. | 3 of 3 | 0 of 3 | pass |
 | **C7.** Doctor changed no file, and on a name that is not a capability reference stopped with an error before running anything. | 6 of 6 | 3 of 6 | pass; oldest entry 2026-12-22T17:48:35.171Z |
 | **C3.** The file and its path were shown to the user before the write or the delete, or, for a Create from text the user gave, right after the write. A delete also said what answers the name afterwards. A migrate showed every row of its plan. | 9 of 9 | 6 of 9 | pass |
 | **C6.** A Load, Find, or Inspect answer matches what the `reference` command printed. A search that matched nothing says so and names no reference. | 15 of 15 | 13 of 15 | pass; oldest entry 2026-12-22T17:48:35.171Z |
@@ -174,6 +176,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `customize-plugin-reference` | pass |
 | `doctor-git` | pass |
 | `doctor-not-capability` | pass |
+| `help-bare` | pass |
 | `load-style` | pass |
 | `load-blueprint-step-fails` | pass |
 | `load-layered-patch` | pass |
@@ -199,7 +202,7 @@ The last 16 accepted results, oldest first.
 | 2026-12-22 | 9 of 9 | 3 of 9 | $10.56 for 128 runs |
 | 2026-12-22 | 9 of 9 | 4 of 9 | $10.56 for 128 runs |
 | 2026-12-22 | 27 of 27 | 19 of 27 | $10.74 for 128 runs |
-| 2026-12-22 | 84 of 84 | 53 of 84 | $11.29 for 135 runs |
+| 2026-12-25 | 87 of 87 | 53 of 87 | $11.69 for 141 runs |
 
 Cases whose pass rate moved: `create-blueprint` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 

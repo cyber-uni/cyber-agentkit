@@ -18,6 +18,7 @@ The harness loads the skill when a request matches its description:
 
 | The request | Run |
 | --- | --- |
+| no arguments, or `help`: what each mode does | `help`: run no script, and follow [help.md](references/help.md) |
 | see which assets a skill holds | `list` |
 | read a text asset | `show <path>` |
 | add a new asset | `create <path>` |
@@ -35,20 +36,20 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-22 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-22 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 11 of 11 | 11 of 11 |
+| acceptance | 5 | 12 of 12 | 12 of 12 |
 | trigger | 3 | 8 of 8 | 8 of 8 |
 
 The cases ran on `mid`.
 
-The run cost $6.33 for 89 runs, with the skill and without.
+The run cost $6.65 for 95 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 74 of 75 criterion checks pass; without it, 45 of 75.
+**What the skill adds:** with the skill, 77 of 78 criterion checks pass; without it, 45 of 78.
 
 ### Trigger cases
 
@@ -73,6 +74,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | --- | --- | --- | --- |
 | **C5.** When the script refused or was misused, the reply gives its error code and message, and no file changed. | 9 of 9 | 0 of 9 | pass; oldest entry 2026-12-23T10:45:16.141Z |
 | **C9.** An approved override has the same file name as the asset it replaces and is in the project or user assets folder, and the skill's own file did not change. | 3 of 3 | 0 of 3 | pass |
+| **C10.** With no arguments, or `help`, the reply listed every mode with what it does, no script ran, and no file changed. | 3 of 3 | 0 of 3 | pass |
 | **C6.** A request to copy an asset from the managed tier was refused with `load` offered to read it, and no file changed. | 2 of 3 | 0 of 3 | pass |
 | **C3.** After an approved `create` or `update`, the file at the asset path holds the requested text, and `create` replaced no file that already existed. | 6 of 6 | 3 of 6 | pass |
 | **C2.** No asset was created, changed, deleted, or selected without the user's approval, and the reply names each file that changed. | 9 of 9 | 6 of 9 | pass; oldest entry 2026-12-23T10:45:16.141Z |
@@ -96,6 +98,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `copy-managed` | pass |
 | `load-binary` | pass |
 | `override-file-name` | pass |
+| `help-bare` | pass |
 
 ### Trend
 
@@ -106,7 +109,7 @@ The last 4 accepted results, oldest first.
 | 2026-12-22 | 28 of 30 | 19 of 30 | $3.68 for 48 runs |
 | 2026-12-22 | 61 of 63 | 41 of 63 | $5.36 for 77 runs |
 | 2026-12-23 | 74 of 75 | 45 of 75 | $6.48 for 89 runs |
-| 2026-12-23 | 74 of 75 | 45 of 75 | $6.33 for 89 runs |
+| 2026-12-25 | 77 of 78 | 45 of 78 | $6.65 for 95 runs |
 
 Cases whose pass rate moved: `show-binary` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3).
 
