@@ -307,3 +307,99 @@ Induced after review: the folder was taken as its own boundary, so a linked fold
 Changed: a link in a home folder's own repository, such as one of dotfiles, is the person's own. Updated through the command: text.
 
 Re-review S11: name the real location and the rule that bounds it. Updated through the command: text.
+
+## R225.1
+
+Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts; imports entry reference-write-checks.
+
+## R225.2
+
+Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
+
+## R225.3
+
+Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
+
+## R225.4
+
+Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
+
+## R226.1
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R226.2
+
+Induced from reference-write: the edge follows how the code is split.
+
+## R226.3
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R226.4
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R226.5
+
+Induced from reference-write: the edge follows how the code is split.
+
+## R226.6
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R227.1
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.2
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.3
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.4
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.5
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.6
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R228.1
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.2
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.3
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.4
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R227.7
+
+Re-review F11, F12.
+
+## R227.8
+
+Re-review F11, F12.
