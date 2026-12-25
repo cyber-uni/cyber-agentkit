@@ -135,6 +135,11 @@ lists every such use. Uses inside the removed text don't count. Take them out or
 command never removes one. Text outside the removed part stays as written, except that where two blank lines would meet,
 one is left.
 
+A comment right above the next heading that is not an `ail` annotation, such as the opening marker of a managed block,
+stays when the section before it goes. The command also refuses when the text that stays would not read as it did: a
+numbered item that would become part of a paragraph, a `(approved)` line or an annotation that would move to a heading,
+or a link that would lose its definition. Edit the file by hand then.
+
 When a `move`, a `split`, or a `merge` leaves a `depends` list naming one target twice, the target is kept once, in the
 place of the first. Mentions in the text are not taken out.
 
