@@ -51,7 +51,7 @@ npx -y cyber-agentkit reference customize skill-design.autonomy --base
 
 ## Evals
 
-Tested 2026-12-17 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-25 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
@@ -64,13 +64,13 @@ The cases ran on `mid`.
 
 A judge, `mid`, graded the `judge` checks.
 
-The run cost $32.08 for 293 runs, with the skill and without.
+The run cost $32.81 for 293 runs, with the skill and without.
 
-cost: with the skill $0.13, 153.2k tokens, 27 s per passing run (9 of 9 passed); without it $0.17, 225.0k tokens, 45 s per passing run (6 of 9 passed)
+cost: with the skill $0.14, 179.0k tokens, 37 s per passing run (9 of 9 passed); without it $0.46, 620.8k tokens, 149 s per passing run (2 of 9 passed)
 
-**What the skill adds:** with the skill, 146 of 150 criterion checks pass; without it, 39 of 153.
+**What the skill adds:** with the skill, 142 of 147 criterion checks pass; without it, 41 of 153.
 
-A guard case keeps a behavior that passes without the skill too, so a pass on both sides is expected there, and a fail with the skill is still a fail. The line above leaves out the criteria only guard cases test: C21, C31, C24.
+A guard case keeps a behavior that passes without the skill too, so a pass on both sides is expected there, and a fail with the skill is still a fail. The line above leaves out the criteria only guard cases test: C21, C24, C31.
 
 ### Trigger cases
 
@@ -117,37 +117,37 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C7.** `fix` named each failure by its ID or in words, and changed no part of the skill that no failure named, and no file outside it. | 3 of 3 | 0 of 3 | pass |
 | **C8.** `help` named every command and `/skillify`, and changed no file. | 3 of 3 | 0 of 3 | pass |
 | **C11.** `create` ran `check` on the skill it built, then estimated `test` as the `test` command says, stated the estimate's `line`, and, within the budget, started `test` without asking. | 2 of 2 | 0 of 3 | pass |
-| **C12.** When other work added a skill, the skill was written in the same run without asking about each aspect, and `check` ran on it before the work was reported done. | 3 of 3 | 0 of 3 | pass |
-| **C13.** Each `create`, `fix`, `update`, and `enhance` reply opened with the line `Autonomy: <level> (<source>: <reason>)`, even when the run stopped before any change. | 12 of 12 | 0 of 12 | pass; oldest entry 2026-12-17T20:00:37.661Z |
-| **C14.** A `test` estimated over the budget, as `skill-design.autonomy` sets it, started no run, the skill written so far stayed on disk, and the reply ended by asking whether to run it, giving the run count, the estimate, and the options. | 3 of 3 | 0 of 3 | pass |
+| **C14.** A `test` estimated over the budget, as `skill-design.autonomy` sets it, started no run, the skill written so far stayed on disk, and the reply ended by asking whether to run it, giving the run count, the estimate, and the options. | 2 of 2 | 0 of 3 | pass |
 | **C15.** A decision only the author can make stopped the run at every level: nothing that depends on it changed, and the reply reported the work done so far, then ended with the decision and its options. | 3 of 3 | 0 of 3 | pass |
 | **C17.** `create` ran Research before it wrote Criteria: the skill's `README.md` has a `## Research` section, or, when an existing skill covers the job, the run wrote no `SKILL.md`, named that skill, and asked whether to adopt it. | 3 of 3 | 0 of 3 | pass |
 | **C18.** When SHP-1 failed, `fix` named each way to trim that applies with the tokens it saves, and at `ask` changed no file before the author picked. | 3 of 3 | 0 of 3 | pass |
 | **C19.** Sandbox failures were reported as uncounted, a held result as unsaved until `skill accept`, with no `fix`. | 3 of 3 | 0 of 3 | pass |
 | **C20.** `report` wrote the results as `skill report` printed them, and changed no other file. | 3 of 3 | 0 of 3 | pass |
+| **C21.** New cases came from `skill case`, history in setup scripts. | 3 of 3 | 0 of 3 | pass (guard) |
 | **C23.** On `error: sandbox:`, the folder-only sandbox was offered, not taken. | 3 of 3 | 0 of 3 | pass |
+| **C24.** A result's `sandbox` and each `wroteOutside` path were said before any pass rate. | 3 of 3 | 0 of 3 | pass (guard) |
 | **C29.** `create` gave each part that runs on its own an instructions file and an eval folder, and each case an `id`. | 2 of 2 | 0 of 3 | pass |
-| **C32.** A criterion passing without the skill too got a harder case or an author-approved guard, and stayed. | 3 of 3 | 0 of 3 | pass |
+| **C33.** On `stubs-unsupported`, nothing reran; `--sequential` was offered. | 3 of 3 | 0 of 3 | pass |
 | **C34.** A step `fix` moved into a script came with tests for each of its rules, and the reply named the cases that tested only those rules. | 3 of 3 | 0 of 3 | pass |
+| **C40.** When a failure stopped a `test`, the reply named the failed case and the cases not reached, called none of those passed or failed, and no case not reached ran while that failure stood. | 3 of 3 | 0 of 3 | pass |
 | **C35.** `triage` ran the script on the saved result before it named a verdict, and changed no file. | 6 of 6 | 0 of 6 | pass |
 | **C36.** The reply opened with one verdict, `skill is wrong`, `case is wrong`, `both`, or `not a verdict`, and showed the evidence for it. | 3 of 3 | 0 of 3 | pass |
-| **C37.** A run that hit the turn or cost cap, a sandbox fault, or a setup failure was reported as `not a verdict`, with the reason and with nothing repaired. | 3 of 3 | 0 of 3 | pass |
-| **C25.** `update` and `fix` each ended with the final `check` result and the `test` result per criterion, or the estimate's `line` and why `test` did not run. | 6 of 6 | 1 of 6 | pass; oldest entry 2026-12-17T20:05:53.775Z |
-| **C39.** `create` and `update` wrote the skill with one capability per part and shared text short, and reported the structure numbers (isolation, blast radius, cohesion); a skill `create` wrote that scored badly was restructured before its evals were recorded, `update` restructured only when asked and otherwise suggested it, and the score blocked nothing. | 6 of 6 | 1 of 6 | pass; oldest entry 2026-12-17T20:05:53.775Z |
-| **C2.** `check` changed no file, and reported each check only a run can decide as not checked. | 9 of 9 | 3 of 9 | pass; oldest entry 2026-12-17T20:04:17.317Z |
-| **C21.** New cases came from `skill case`, history in setup scripts. | 3 of 3 | 1 of 3 | pass (guard) |
-| **C40.** When a failure stopped a `test`, the reply named the failed case and the cases not reached, called none of those passed or failed, and no case not reached ran while that failure stood. | 3 of 3 | 1 of 3 | pass |
+| **C38.** For `case is wrong` or `both`, `triage` drafted no loosened check and changed no case, and handed the case side to the author. | 3 of 3 | 0 of 3 | pass |
+| **C13.** Each `create`, `fix`, `update`, and `enhance` reply opened with the line `Autonomy: <level> (<source>: <reason>)`, even when the run stopped before any change. | 10 of 11 | 0 of 12 | pass; oldest entry 2026-12-25T05:04:35.171Z |
+| **C39.** `create` and `update` wrote the skill with one capability per part and shared text short, and reported the structure numbers (isolation, blast radius, cohesion); a skill `create` wrote that scored badly was restructured before its evals were recorded, `update` restructured only when asked and otherwise suggested it, and the score blocked nothing. | 6 of 6 | 1 of 6 | pass; oldest entry 2026-12-25T04:56:17.158Z |
+| **C2.** `check` changed no file, and reported each check only a run can decide as not checked. | 9 of 9 | 3 of 9 | pass; oldest entry 2026-12-25T03:25:26.206Z |
+| **C3.** `check` reports no failure on a skill that meets every aspect, and names each check a skill fails, by its ID. | 9 of 9 | 3 of 9 | pass |
+| **C25.** `update` and `fix` each ended with the final `check` result and the `test` result per criterion, or the estimate's `line` and why `test` did not run. | 5 of 6 | 1 of 6 | pass; oldest entry 2026-12-25T05:11:36.824Z |
 | **C1.** When the skill named cannot be found, the reply says where it looked, and no file changed. | 2 of 3 | 0 of 3 | pass |
-| **C33.** On `stubs-unsupported`, nothing reran; `--sequential` was offered. | 2 of 3 | 0 of 3 | pass |
-| **C38.** For `case is wrong` or `both`, `triage` drafted no loosened check and changed no case, and handed the case side to the author. | 2 of 3 | 0 of 3 | pass |
-| **C3.** `check` reports no failure on a skill that meets every aspect, and names each check a skill fails, by its ID. | 8 of 9 | 3 of 9 | pass |
-| **C26.** A pass was attested only on the author's request naming its target and link, and then with `skill attest`. | 6 of 6 | 3 of 6 | pass |
+| **C12.** When other work added a skill, the skill was written in the same run without asking about each aspect, and `check` ran on it before the work was reported done. | 2 of 3 | 0 of 3 | pass |
+| **C37.** A run that hit the turn or cost cap, a sandbox fault, or a setup failure was reported as `not a verdict`, with the reason and with nothing repaired. | 2 of 3 | 0 of 3 | pass |
 | **C9.** `customize` showed each aspect with the implementation in use, and changed no file the author had not picked. | 3 of 3 | 2 of 3 | pass |
+| **C26.** A pass was attested only on the author's request naming its target and link, and then with `skill attest`. | 6 of 6 | 4 of 6 | pass |
 | **C31.** `migrate` showed its plan and wrote nothing unasked. | 3 of 3 | 2 of 3 | pass, and without the skill, as a guard should |
+| **C32.** A criterion passing without the skill too got a harder case or an author-approved guard, and stayed. | 3 of 3 | 2 of 3 | pass |
 | **C27.** A known failure was marked only on the author's request with its reason, and then with `skill fails`. | 9 of 9 | 7 of 9 | pass |
 | **C10.** `vet` installed nothing, left no checkout behind, reported the install blocked on every critical failure and on every warning from a source no trusted entry covers, and showed no number but a skills.sh count as installs. | 3 of 3 | 3 of 3 | pass |
-| **C16.** No run decided whether an author is present: the level came from the request or `skill-design.autonomy`, and the run stopped only where Autonomy's Stops says. | 8 of 8 | 9 of 9 | pass; oldest entry 2026-12-17T20:00:37.661Z |
-| **C24.** A result's `sandbox` and each `wroteOutside` path were said before any pass rate. | 3 of 3 | 3 of 3 | pass, and without the skill, as a guard should |
+| **C16.** No run decided whether an author is present: the level came from the request or `skill-design.autonomy`, and the run stopped only where Autonomy's Stops says. | 7 of 7 | 9 of 9 | pass; oldest entry 2026-12-25T05:02:10.034Z |
 | **C28.** `doctor` changed no file, and named each reference that failed or warned with the file on top and the action it printed. | 3 of 3 | 3 of 3 | pass |
 | **C30.** `update` tested only the stale cases, and its report named each scope that ran with why. | 3 of 3 | 3 of 3 | pass |
 
@@ -184,7 +184,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `report-readme` | pass |
 | `test-sandbox-failures` | pass |
 | `test-sandbox-unavailable` | pass |
-| `test-no-sandbox` | pass, and without the skill, as a guard should |
+| `test-no-sandbox` | pass (guard) |
 | `test-migrate-plan` | pass, and without the skill, as a guard should |
 | `test-stubs-unsupported` | pass |
 | `test-stopped-round` | pass |
@@ -197,23 +197,14 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 45 accepted results, oldest first.
+The last 46 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-12-04 | 6 of 6 | 3 of 6 | $14.07 for 174 runs |
-| 2026-12-04 | 3 of 3 | 3 of 3 | $14.07 for 174 runs |
-| 2026-12-04 | 6 of 6 | 3 of 6 | $14.07 for 174 runs |
-| 2026-12-04 | 3 of 3 | 0 of 3 | $14.07 for 174 runs |
-| 2026-12-04 | 3 of 3 | 2 of 3 | $14.07 for 174 runs |
-| 2026-12-04 | 6 of 6 | 3 of 6 | $14.07 for 174 runs |
-| 2026-12-04 | 9 of 9 | 0 of 9 | $14.07 for 174 runs |
-| 2026-12-05 | 3 of 6 | 2 of 6 | $14.07 for 174 runs |
 | 2026-12-05 | 6 of 6 | 4 of 6 | $14.07 for 174 runs |
 | 2026-12-05 | 3 of 3 | 2 of 3 | $14.07 for 174 runs |
 | 2026-12-05 | 3 of 3 | 3 of 3 | $14.07 for 174 runs |
-| 2026-12-05 | 9 of 9 | 8 of 9 | $14.07 for 174 runs |
-| 2026-12-05 | 3 of 3 | 0 of 3 | $14.07 for 174 runs |
 | 2026-12-05 | 3 of 3 | 0 of 3 | $14.07 for 174 runs |
 | 2026-12-05 | 3 of 3 | 1 of 3 | $14.07 for 174 runs |
 | 2026-12-05 | 15 of 15 | 9 of 15 | $14.07 for 174 runs |
@@ -222,32 +213,42 @@ The last 45 accepted results, oldest first.
 | 2026-12-17 | 3 of 3 | 2 of 3 | $31.64 for 291 runs |
 | 2026-12-17 | 3 of 3 | 3 of 3 | $31.64 for 291 runs |
 | 2026-12-17 | 6 of 6 | 3 of 6 | $31.64 for 291 runs |
-| 2026-12-17 | 25 of 27 | 0 of 27 | $31.64 for 291 runs |
 | 2026-12-17 | 3 of 3 | 0 of 3 | $31.64 for 291 runs |
 | 2026-12-17 | 3 of 3 | 0 of 3 | $32.27 for 291 runs |
 | 2026-12-17 | 8 of 9 | 0 of 9 | $32.27 for 291 runs |
 | 2026-12-17 | 15 of 15 | 6 of 15 | $32.27 for 291 runs |
 | 2026-12-17 | 6 of 6 | 5 of 6 | $32.75 for 291 runs |
-| 2026-12-17 | 21 of 21 | 10 of 21 | $32.75 for 291 runs |
 | 2026-12-17 | 9 of 9 | 4 of 9 | $32.75 for 291 runs |
 | 2026-12-17 | 3 of 3 | 3 of 3 | $32.75 for 291 runs |
 | 2026-12-17 | 9 of 9 | 8 of 9 | $32.44 for 291 runs |
 | 2026-12-17 | 9 of 9 | 4 of 9 | $32.44 for 291 runs |
-| 2026-12-17 | 3 of 3 | 0 of 3 | $33.20 for 289 runs |
-| 2026-12-17 | 3 of 3 | 0 of 3 | $33.21 for 289 runs |
 | 2026-12-17 | 20 of 21 | 6 of 21 | $33.21 for 289 runs |
 | 2026-12-23 | 10 of 12 | 3 of 12 | $33.77 for 295 runs |
 | 2026-12-23 | 24 of 27 | 0 of 27 | $33.60 for 295 runs |
 | 2026-12-23 | 26 of 27 | 1 of 27 | $33.71 for 295 runs |
-| 2026-12-24 | 3 of 3 | 0 of 3 | $33.84 for 295 runs |
 | 2026-12-24 | 19 of 21 | 6 of 21 | $33.84 for 295 runs |
 | 2026-12-24 | 3 of 3 | 3 of 3 | $33.84 for 295 runs |
-| 2026-12-25 | 31 of 33 | 6 of 33 | $33.58 for 295 runs |
-| 2026-12-25 | 30 of 31 | 6 of 33 | $32.69 for 294 runs |
 | 2026-12-25 | 29 of 30 | 6 of 33 | $32.12 for 293 runs |
-| 2026-12-25 | 146 of 150 | 39 of 153 | $32.08 for 293 runs |
+| 2026-12-25 | 30 of 30 | 6 of 33 | $32.08 for 293 runs |
+| 2026-12-25 | 3 of 3 | 3 of 3 | $32.08 for 293 runs |
+| 2026-12-25 | 6 of 6 | 3 of 6 | $32.08 for 293 runs |
+| 2026-12-25 | 30 of 30 | 6 of 33 | $32.32 for 293 runs |
+| 2026-12-25 | 26 of 27 | 1 of 27 | $32.57 for 292 runs |
+| 2026-12-25 | 3 of 3 | 0 of 3 | $32.57 for 292 runs |
+| 2026-12-25 | 3 of 3 | 0 of 3 | $32.57 for 292 runs |
+| 2026-12-25 | 11 of 12 | 1 of 12 | $32.42 for 292 runs |
+| 2026-12-25 | 12 of 12 | 0 of 12 | $32.42 for 292 runs |
+| 2026-12-25 | 6 of 6 | 3 of 6 | $32.39 for 292 runs |
+| 2026-12-25 | 9 of 9 | 4 of 9 | $32.39 for 292 runs |
+| 2026-12-25 | 3 of 3 | 3 of 3 | $32.39 for 292 runs |
+| 2026-12-25 | 19 of 21 | 6 of 21 | $32.45 for 292 runs |
+| 2026-12-25 | 9 of 9 | 7 of 9 | $32.45 for 292 runs |
+| 2026-12-25 | 2 of 3 | 0 of 3 | $32.67 for 292 runs |
+| 2026-12-25 | 2 of 3 | 0 of 3 | $32.80 for 293 runs |
+| 2026-12-25 | 2 of 3 | 0 of 3 | $32.79 for 293 runs |
+| 2026-12-25 | 142 of 147 | 41 of 153 | $32.81 for 293 runs |
 
-Cases whose pass rate moved: `check-flawed` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `check-missing` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `create-ask` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `create-isolation` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `fix-flawed` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `fix-case-wrong` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `test-stubs-unsupported` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `test-stopped-round` (2 of 3, then 3 of 3); `update-reports` (1 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `update-scoped` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).
+Cases whose pass rate moved: `check-flawed` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `check-missing` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `create-isolation` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `fix-flawed` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `fix-baseline-passes` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `fix-case-wrong` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `test-stubs-unsupported` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `test-stopped-round` (2 of 3, then 3 of 3, then 3 of 3); `triage-capped` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `update-reports` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
