@@ -1,9 +1,10 @@
 import { posix } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { type OpenedCall, openedSkills } from './opened-skills.js'
+import { type OpenedCall, openedPaths } from './opened-skills.js'
 
 const root = '/tmp/skill-test-plugin-Ab12Cd'
 const copy = { root, skills: ['skills/code', 'skills/code-review', 'skills/other'], dir: '/tmp/skill-test-run-Zz' }
+const openedSkills = (calls: OpenedCall[], at: typeof copy, path: typeof posix) => openedPaths(calls, at, path)?.skills
 const opened = (...calls: OpenedCall[]) => openedSkills(calls, copy, posix)
 const bash = (command: string, cwd?: string) => opened({ name: 'Bash', input: { command }, cwd })
 
@@ -94,5 +95,32 @@ describe('openedSkills (#830)', () => {
 		const before = structuredClone(call)
 		opened(call)
 		expect(call).toEqual(before)
+	})
+})
+
+describe('the other paths openedPaths names (#869)', () => {
+	const files = (...calls: OpenedCall[]) => openedPaths(calls, { ...copy, bins: ['kit'] }, posix)?.files
+	const shell = (command: string, cwd?: string) => files({ name: 'Bash', input: { command }, cwd })
+	const read = (file: string) => files({ name: 'Read', input: { file_path: `${root}/${file}` } })
+
+	it('names each path a file tool or a shell command opened outside the skills, in lower case', () => {
+		expect(read('dist/CLI.js')).toEqual(['dist/cli.js'])
+		expect(files({ name: 'Grep', input: { pattern: 'x', path: `${root}/.agents/spec` } })).toEqual(['.agents/spec'])
+		expect(files({ name: 'Glob', input: { pattern: `${root}/references/*.md` } })).toEqual(['references'])
+		expect(shell(`cat ${root}/GLOSSARY.md ${root}/skills/code/SKILL.md`)).toEqual(['glossary.md'])
+		expect(shell('git log --oneline | head -5')).toEqual([])
+	})
+
+	it('cannot tell them after a script of a skill, or a command run in the copy', () => {
+		expect(shell(`node ${root}/skills/code/scripts/run.mjs`)).toBeUndefined()
+		expect(shell(`cd ${root}/skills/code && ./run`)).toBeUndefined()
+		expect(shell('cat SKILL.md', `${root}/skills/code`)).toBeUndefined()
+	})
+
+	it('cannot tell anything after an executable of the plugin, or a search of the whole plugin', () => {
+		expect(openedPaths([{ name: 'Bash', input: { command: 'kit check' } }], { ...copy, bins: ['kit'] }, posix)).toBe(
+			undefined,
+		)
+		expect(shell(`grep -r x ${root}`)).toBeUndefined()
 	})
 })

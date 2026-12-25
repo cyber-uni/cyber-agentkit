@@ -77,6 +77,13 @@ export type ExpectedEntry = {
 		 * Whether the opened ones were recorded shows in the key's `skills` part.
 		 */
 		baselineSkills?: Record<string, string>
+		/**
+		 * The paths of the plugin its baseline runs opened (#869), from the plugin root, or `*` for every file. Left out
+		 * when its key covers the plugin as a whole.
+		 */
+		baselineOpened?: string[]
+		/** The hash of each file of the plugin its baseline key covers (#869), by path, so a rerun names the changed one. */
+		baselineFiles?: Record<string, string>
 		/** The hash of each criterion's checks its baseline counts were graded with (#565), so a later run grades them again when only those changed. */
 		baselineGrading?: Record<string, string>
 	}
@@ -227,6 +234,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 			: undefined
 	const baselineParts = baselineKey ? result.inputs?.baselineParts?.[id] : undefined
 	const baselineSkills = baselineKey ? result.inputs?.baselineSkills?.[id] : undefined
+	const covered = baselineKey ? result.inputs?.baselineFiles?.[id] : undefined
 	const baselineGrading = baselineKey ? result.inputs?.baselineGrading?.[id] : undefined
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
@@ -262,6 +270,9 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),
+						...(baselineKey && hasBaseline && covered
+							? { baselineOpened: covered.opened, baselineFiles: covered.files }
+							: {}),
 						...(baselineKey && hasBaseline && baselineGrading ? { baselineGrading } : {}),
 					},
 				}
@@ -501,6 +512,8 @@ export function carryEntries(
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
 		const baselineSkills = entry.hashes?.baselineSkills
+		const baselineOpened = entry.hashes?.baselineOpened
+		const baselineFiles = entry.hashes?.baselineFiles
 		const baselineGrading = entry.hashes?.baselineGrading
 		entries[id] = {
 			...entry,
@@ -514,6 +527,8 @@ export function carryEntries(
 				...(baseline ? { baseline } : {}),
 				...(baseline && baselineParts ? { baselineParts } : {}),
 				...(baseline && baselineSkills ? { baselineSkills } : {}),
+				...(baseline && baselineOpened ? { baselineOpened } : {}),
+				...(baseline && baselineFiles ? { baselineFiles } : {}),
 				...(baseline && baselineGrading ? { baselineGrading } : {}),
 			},
 			carried,

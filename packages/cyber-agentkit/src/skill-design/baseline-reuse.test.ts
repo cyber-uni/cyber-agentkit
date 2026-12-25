@@ -1,17 +1,19 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
 	baselineCalls,
 	baselineKeys,
+	baselineOpenedPaths,
 	baselineRegradeLines,
 	baselineRerunLines,
 	calledSkillHashes,
 	gradingHashes,
 	pluginWithoutSkillHash,
 	recordedCalls,
+	recordedOpenedPaths,
 	reusableBaseline,
 	withReusedBaselines,
 } from './baseline-reuse.js'
@@ -526,6 +528,215 @@ describe('a baseline keyed on the other skills whose files its runs opened (#830
 		const empty = createHash('sha256').update('{}').digest('hex').slice(0, 16)
 		for (const skillFolder of [join(root, 'skills', 'release-notes'), context.skillFolder])
 			expect(baselineKeys(plan, inputs, { ...context, skillFolder }).parts['two-prs']?.skills).toBe(empty)
+	})
+})
+
+describe('a baseline keyed on the plugin files its runs opened (#869)', () => {
+	const build = (scripts: Record<string, string>) =>
+		JSON.stringify({
+			name: 'notes',
+			version: '1.0.0',
+			extensions: { 'org.cyberuni.universal-plugin': { skills: './skills/', scripts } },
+		})
+	/** The plugin of the issue's table: built code, shared references, a design spec, a glossary, and build entries. */
+	const make = (extra: Record<string, string> = {}) => {
+		const root = plugin({
+			'plugin.json': build({ 'a.mjs': 'a.ts' }),
+			'dist/cli.js': 'built v1',
+			'references/shared.md': 'shared v1',
+			'.agents/spec/README.md': 'spec v1',
+			'GLOSSARY.md': 'glossary v1',
+			...extra,
+		})
+		const here = { ...context, skillFolder: join(root, 'skills', 'release-notes') }
+		const write = (path: string, text: string) => {
+			mkdirSync(dirname(join(root, path)), { recursive: true })
+			writeFileSync(join(root, path), text)
+		}
+		type Ran = Parameters<typeof baselineCalls>[1] & Parameters<typeof baselineOpenedPaths>[1]
+		/** The entry a test writes after its baseline runs said what they called and opened. */
+		const record = (ran: Ran) => {
+			const keys = baselineKeys(
+				plan,
+				inputs,
+				here,
+				baselineCalls(plan, ran, undefined),
+				baselineOpenedPaths(plan, ran, undefined),
+			)
+			const key = keys.keys['two-prs'] as string
+			const covered = keys.files?.['two-prs']
+			return fileWith(
+				entry(key, {
+					hashes: {
+						case: 'sha256:case',
+						scope: 'sha256:root',
+						baseline: key,
+						baselineParts: keys.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
+						...(keys.skills['two-prs'] ? { baselineSkills: keys.skills['two-prs'] } : {}),
+						...(covered ? { baselineOpened: covered.opened, baselineFiles: covered.files } : {}),
+						baselineGrading: keys.grading?.['two-prs'] as Record<string, string>,
+					},
+				}),
+			)
+		}
+		const next = (file: ExpectedFile) =>
+			withReusedBaselines(plan, baselineKeys(plan, inputs, here, recordedCalls(file), recordedOpenedPaths(file)), file)
+				.cases[1]
+		const opened = (...paths: string[]) =>
+			record({ baselineOpened: { 'two-prs': [] }, baselineOpenedFiles: { 'two-prs': paths } })
+		return { root, here, write, record, next, opened }
+	}
+	const rows: [string, string, string][] = [
+		['a built file in dist/', 'dist/cli.js', 'built v2'],
+		['a shared file in references/', 'references/shared.md', 'shared v2'],
+		['a design spec in .agents/spec/', '.agents/spec/README.md', 'spec v2'],
+		['the glossary', 'GLOSSARY.md', 'glossary v2'],
+	]
+
+	it.each(rows)('reuses a baseline that opened nothing after a change to %s', (_row, path, text) => {
+		const { opened, next, write } = make()
+		const file = opened()
+		write(path, text)
+		expect(next(file)?.baselineFrom).toBeDefined()
+	})
+
+	it.each(rows)('runs a baseline that opened it again after a change to %s, and names the file', (_row, path, text) => {
+		const { opened, next, write } = make()
+		const file = opened(path.toLowerCase())
+		expect(next(file)?.baselineFrom).toBeDefined()
+		write(path, text)
+		expect(next(file)?.baselineFrom).toBeUndefined()
+		expect(next(file)?.baselineRerun).toBe(`file ${path} changed`)
+	})
+
+	it('reuses a baseline that opened nothing in a fresh clone, whose dist/ is not built', () => {
+		const { root, opened, next } = make()
+		const file = opened()
+		rmSync(join(root, 'dist'), { recursive: true })
+		expect(next(file)?.baselineFrom).toBeDefined()
+	})
+
+	it('counts what is under an opened folder, and a path opened before it held a file', () => {
+		const { opened, next, write } = make()
+		const folder = opened('references')
+		const missing = opened('docs/none.md')
+		write('references/new.md', 'new')
+		write('docs/none.md', 'now there')
+		expect(next(folder)?.baselineRerun).toBe('file references/new.md changed')
+		expect(next(missing)?.baselineRerun).toBe('file docs/none.md changed')
+	})
+
+	it('leaves out the build-only fields of plugin.json, and counts its others', () => {
+		const { opened, next, write } = make()
+		const file = opened()
+		write('plugin.json', build({ 'a.mjs': 'a.ts', 'b.mjs': 'b.ts' }))
+		expect(next(file)?.baselineFrom).toBeDefined()
+		write('plugin.json', JSON.stringify({ name: 'notes', description: 'new' }))
+		expect(next(file)?.baselineRerun).toBe('file plugin.json changed')
+	})
+
+	it.each([
+		['a command', 'commands/go.md'],
+		['an agent', 'agents/helper.md'],
+		['a hook', 'hooks/hooks.json'],
+		['an MCP server', '.mcp.json'],
+		['an output style', 'output-styles/terse.md'],
+		['an executable', 'bin/tool'],
+		['a file in a skills folder outside any skill', 'skills/shared.md'],
+	])('always counts %s', (_what, path) => {
+		const { opened, next, write } = make({ [path]: '{}' })
+		const file = opened()
+		write(path, '{"changed":true}')
+		expect(next(file)?.baselineRerun).toBe(`file ${path} changed`)
+	})
+
+	it("always counts what a manifest's component field names", () => {
+		const manifest = JSON.stringify({ name: 'notes', skills: './skills/', agents: ['./extra/helper.md'] })
+		const { opened, next, write } = make({ '.claude-plugin/plugin.json': manifest, 'extra/helper.md': 'v1' })
+		const file = opened()
+		write('extra/helper.md', 'v2')
+		expect(next(file)?.baselineRerun).toBe('file extra/helper.md changed')
+	})
+
+	it.each([
+		[
+			'a hook',
+			{ 'hooks/hooks.json': '{"hooks":{"Stop":[{"hooks":[{"command":"${CLAUDE_PLUGIN_ROOT}/dist/cli.js"}]}]}}' },
+		],
+		['an MCP server', { '.mcp.json': '{"mcpServers":{"a":{"command":"node","args":["dist/cli.js"]}}}' }],
+		['a command that runs shell as it loads', { 'commands/go.md': 'Version: !`cat x`\n' }],
+	])('counts every file when %s runs the plugin', (_what, files) => {
+		const { opened, next, write } = make(files)
+		const file = opened()
+		write('references/shared.md', 'shared v2')
+		expect(next(file)?.baselineRerun).toBe('file references/shared.md changed')
+	})
+
+	it('counts every file when a skill the runs called runs shell as it loads', () => {
+		const { record, next, write } = make({
+			'skills/other/SKILL.md':
+				'---\nname: other\ndescription: y\n---\n!`cat ${CLAUDE_PLUGIN_ROOT}/references/shared.md`\n',
+		})
+		const file = record({
+			baselineCalls: { 'two-prs': ['notes:other'] },
+			baselineOpened: { 'two-prs': [] },
+			baselineOpenedFiles: { 'two-prs': [] },
+		})
+		write('references/shared.md', 'shared v2')
+		expect(next(file)?.baselineRerun).toBe('file references/shared.md changed')
+	})
+
+	it('counts every file when a run does not say what it opened', () => {
+		const { record, next, write } = make()
+		const file = record({ baselineOpened: { 'two-prs': [] } })
+		expect(file.entries['two-prs']?.hashes?.baselineOpened).toEqual(['*'])
+		expect(next(file)?.baselineFrom).toBeDefined()
+		write('GLOSSARY.md', 'glossary v2')
+		expect(next(file)?.baselineRerun).toBe('file GLOSSARY.md changed')
+	})
+
+	it('names the first few of many changed files', () => {
+		const { opened, next, write } = make()
+		const file = opened('references')
+		for (const name of ['a', 'b', 'c', 'd', 'e']) write(`references/${name}.md`, name)
+		expect(next(file)?.baselineRerun).toBe(
+			'file references/a.md, file references/b.md, file references/c.md, 2 more files changed',
+		)
+	})
+
+	it('reuses an entry recorded before opened files were only while the plugin as a whole is unchanged', () => {
+		const { here, next, write } = make()
+		const keys = baselineKeys(plan, inputs, here, { 'two-prs': [] })
+		const file = fileWith(
+			entry(keys.keys['two-prs'] as string, {
+				hashes: {
+					case: 'sha256:case',
+					scope: 'sha256:root',
+					baseline: keys.keys['two-prs'] as string,
+					baselineParts: keys.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
+					baselineGrading: keys.grading?.['two-prs'] as Record<string, string>,
+				},
+			}),
+		)
+		expect(recordedOpenedPaths(file)).toEqual({})
+		expect(next(file)?.baselineFrom).toBeDefined()
+		// the runs that reuse it record no opened files for it, though new runs top it up
+		const reusing = { ...plan, runs: 5, cases: [{ ...outcome, baselineFrom: { at: 'x', runs: 3, criteria: {} } }] }
+		expect(baselineOpenedPaths(reusing, { baselineOpenedFiles: { 'two-prs': [] } }, file)).toEqual({})
+		write('GLOSSARY.md', 'glossary v2')
+		expect(next(file)?.baselineFrom).toBeUndefined()
+		expect(next(file)?.baselineRerun).toBe('plugin changed')
+	})
+
+	it("keeps a reused entry's opened paths, and adds those of the runs that top it up", () => {
+		const { opened } = make()
+		const file = opened('glossary.md')
+		const reused = { ...outcome, baselineFrom: { at: 'x', runs: 3, criteria: {} } }
+		const ran = { baselineOpenedFiles: { 'two-prs': ['references/shared.md'] } }
+		expect(baselineOpenedPaths({ ...plan, cases: [reused] }, ran, file)).toEqual({ 'two-prs': ['glossary.md'] })
+		expect(baselineOpenedPaths({ ...plan, runs: 5, cases: [reused] }, ran, file)).toEqual({
+			'two-prs': ['glossary.md', 'references/shared.md'],
+		})
 	})
 })
 

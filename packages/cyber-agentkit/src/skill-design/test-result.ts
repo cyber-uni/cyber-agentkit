@@ -1,4 +1,5 @@
 import type { AttestationView } from './attestation.js'
+import type { BaselineFileRecord } from './baseline-files.js'
 import type { BaselineParts } from './baseline-reuse.js'
 import { bareName } from './beside-skills.js'
 import type { AgreementSet } from './judge-agreement.js'
@@ -294,6 +295,12 @@ export type InputHashes = {
 	/** The hash of each other skill each outcome case's baseline called (#566) or opened (#830), by case ID, then by skill name. */
 	baselineSkills?: Record<string, Record<string, string>>
 	/**
+	 * What each outcome case's baseline key covers of the plugin's own files (#869), by case ID: the paths its runs
+	 * opened (`*` for every file), and the hash of each file that counts, by path. Left out for a key that covers the
+	 * plugin as a whole, as one recorded before opened files were does.
+	 */
+	baselineFiles?: Record<string, BaselineFileRecord>
+	/**
 	 * The hash of each criterion's checks in each outcome case, by case ID then criterion (#565): how its baseline runs
 	 * are graded, which the baseline key leaves out, so a later run grades the saved runs again when only it changed.
 	 */
@@ -379,6 +386,12 @@ export type TestResult = {
 	 * a run recorded no tool calls or searched the whole plugin, and its baseline key then covers every skill.
 	 */
 	baselineOpened?: Record<string, string[]>
+	/**
+	 * The other paths of the plugin each outcome case's baseline runs opened (#869), by case ID, each from the plugin
+	 * root, in lower case and sorted. A case is left out when it cannot be told, and its baseline key then covers every
+	 * file of the plugin.
+	 */
+	baselineOpenedFiles?: Record<string, string[]>
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
 	cases: CaseStatus[]
@@ -514,6 +527,8 @@ export type Row = {
 			skillCalls?: unknown[]
 			/** The skill folders a baseline run opened by path (#830), from the plugin root; left out when it cannot be told. */
 			openedSkills?: string[]
+			/** The other paths of the plugin copy a baseline run opened (#869). */
+			openedFiles?: string[]
 			/** The model ID the run ran on, as the harness reports it (#567); left out when it reports none. */
 			actualModel?: string
 			sandboxFault?: { fault: string; text: string }
@@ -977,6 +992,7 @@ export function readPromptfooOutput(
 		: []
 	const baselineCalls: Record<string, string[]> = {}
 	const baselineOpened: Record<string, string[]> = {}
+	const baselineOpenedFiles: Record<string, string[]> = {}
 	if (baselineRan)
 		for (const item of plan.cases) {
 			if (item.kind !== 'outcome') continue
@@ -986,6 +1002,9 @@ export function readPromptfooOutput(
 			const opened = made.map((row) => row.response?.metadata?.openedSkills)
 			if (opened.length && opened.every((folders) => Array.isArray(folders)))
 				baselineOpened[item.id] = [...new Set(opened.flat())].sort()
+			const files = made.map((row) => row.response?.metadata?.openedFiles)
+			if (files.length && files.every((paths) => Array.isArray(paths)))
+				baselineOpenedFiles[item.id] = [...new Set(files.flat() as string[])].sort()
 		}
 	const ranOn = actualModels(rows, plan)
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
@@ -1024,6 +1043,7 @@ export function readPromptfooOutput(
 		...(regradedBaselines.length ? { baselineRegraded: regradedBaselines } : {}),
 		...(Object.keys(baselineCalls).length ? { baselineCalls } : {}),
 		...(Object.keys(baselineOpened).length ? { baselineOpened } : {}),
+		...(Object.keys(baselineOpenedFiles).length ? { baselineOpenedFiles } : {}),
 		trigger,
 		criteria,
 		cases: cases.map((item) => {
