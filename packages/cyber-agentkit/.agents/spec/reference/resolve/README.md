@@ -29,7 +29,7 @@ IDs are shared across the parent and its children.
   document and over each project section (K27). Every project section in a folder git does not ignore is inlined (N17).
   No contribution's frontmatter is part of it. A section's annotation comments are part of it, and merge markers are not (R202). The main document's
   composed front matter (K49) is read apart from it.
-- (induced) **Success:** each name asked for comes back with its status and, when `found`, the document its contributions compose; a fault in one name leaves the others answered.
+- Success (induced) each name asked for comes back with its status and, when `found`, the document its contributions compose; a fault in one name leaves the others answered.
   <!-- ail sdd.from: UC1 -->
 - **Extensions:** each name resolves on its own; a fault in one never stops the others.
   - **UC1.1** (assumed) No contribution answers: status `missing`, with the reason: no tier holds the name; the plugin a qualified
@@ -86,7 +86,7 @@ IDs are shared across the parent and its children.
   applied; every layer checked, highest first, with its outcome (K7) and the reason when it was not used; each project
   section with its folder; and, for a generated document, each recorded source and its versions. The resolved reference
   itself is unchanged. What `where` gives is as R203 to R213 say.
-- (induced) **Success:** the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
+- Success (induced) the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
   <!-- ail sdd.from: UC2 -->
 - **Extensions:**
   - **UC2.5** (assumed) `where` on an ambiguous name: as R210 says.
@@ -113,7 +113,7 @@ IDs are shared across the parent and its children.
   generated document's as generated, and a project section's row names its folder. `search` resolves each name as
   `load` would, and reads each project section, then gives matches best first, each with its name, description, and
   match kind; a match in a project section also carries its folder.
-- (induced) **Success:** the person finds the names that exist, each with its description and status, and the ones matching a query.
+- Success (induced) the person finds the names that exist, each with its description and status, and the ones matching a query.
   <!-- ail sdd.from: UC3 -->
 - **Extensions:**
   - **UC3.1** (assumed) Nothing matches: axi's empty answer, saying zero explicitly. It is not an error.
@@ -147,7 +147,7 @@ IDs are shared across the parent and its children.
   `user` one's, else the own `extends` of the plugins and the default. The `user`, `repo`, and `local` contributions apply over the stack in the order
   K23 gives, and the managed one over the result (K27). Anything left out of that `extends`, a plugin or `default`, is
   `not used`. So a house-style plugin changes what a generic skill reads without forking it.
-- (induced) **Success:** a contribution builds on the ones it names, so the name resolves to the document its steps compose.
+- Success (induced) a contribution builds on the ones it names, so the name resolves to the document its steps compose.
   <!-- ail sdd.from: UC7 -->
 - **Extensions:**
   - **UC7.1** (assumed) A step cannot be used, a lower `extends` differs, or a plugin lists itself: the step is skipped or the entry
@@ -176,7 +176,7 @@ IDs are shared across the parent and its children.
   project section with its merge operation (K27), and what it changed in each section (UC2). Placing the file is outside
   this capability: it is written like any other contribution, in the managed folder that harness detection finds for
   each harness.
-- (induced) **Success:** the person sees that the managed contribution is in effect, and what it applied over.
+- Success (induced) the person sees that the managed contribution is in effect, and what it applied over.
   <!-- ail sdd.from: UC10 -->
 - **Extensions:**
   - **UC10.1** (assumed) The harness keeps its managed content where it cannot be read locally (an MDM domain, or a server): the
@@ -205,7 +205,7 @@ IDs are shared across the parent and its children.
   the skill's load line gets updated. A contribution filed under an older name in the managed, `local`, `repo`,
   `user`, or `project` tier applies as one of the new name, with a warning naming the file to rename. `list` and `search` show
   only the new name; the trace names the alias used.
-- (induced) **Success:** a load of an older name resolves the new name, with a warning naming it.
+- Success (induced) a load of an older name resolves the new name, with a warning naming it.
   <!-- ail sdd.from: UC19 -->
 - **Extensions:**
   - **UC19.1** (assumed) A contribution still holds the older name as its own (an old copy of a plugin, say): as R98 says.
@@ -243,7 +243,7 @@ IDs are shared across the parent and its children.
   that package's folder (R44), ahead of the folder's own project section, with the managed contribution applied over it
   as over any project section (K27). The main document is the same from every working folder, so work in the package
   follows the plugin's version, and work elsewhere does not see it as theirs (R90).
-- (induced) **Success:** the package's plugin answers for the name within its folder, as a package plugin.
+- Success (induced) the package's plugin answers for the name within its folder, as a package plugin.
   <!-- ail sdd.from: UC21 -->
 - **Extensions:**
   - **UC21.1** (assumed) The plugin tier already holds the plugin (the harness enables it, or the root declares it), so it is in the main
