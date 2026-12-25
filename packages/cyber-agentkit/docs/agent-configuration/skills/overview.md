@@ -74,7 +74,7 @@ Every row is a skill. Commands, router skills, gateway skills, personas, and dis
 
 **[Gateway skills](/cyber-agentkit/agent-configuration/skills/gateway-skill/)** are the way in to an agent definition. Each briefs that agent, invokes it, and hands back what it returns.
 
-**Persona skills** alter how the agent behaves rather than performing a task, and take no action of their own. They come in two realizations: as a *subagent* (an agent definition in `agents/`, spawned with its own tools and limits) or as a *skill* (a stance loaded into the current session via `metadata.persona`). Spawning gets isolation; loading gets continuity.
+**Persona skills** alter how the agent behaves rather than performing a task, and take no action of their own. They come in two realizations: as a *subagent* (an agent definition in `agents/`, spawned with its own tools and limits) or as a *skill* (a stance loaded into the current session). Spawning gets isolation; loading gets continuity.
 
 **Disciplines** are stances that are always on, selected by an event — a session starting, a tool finishing — rather than by a request.
 
