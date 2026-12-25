@@ -8,6 +8,7 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
+	normalizedText,
 	withoutOthers,
 } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
@@ -61,10 +62,11 @@ export function mergeInstructionSectionAcross(
 	from: string,
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionMergeAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planMerge(model, keep, from)

@@ -22,7 +22,7 @@ Today a tool that needs every use of an id across files searches each file as te
 
 ## Key terms
 
-- **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge of each named other file whose path and address name that same declaration.
+- **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge, mention, and cited use of each named other file whose path and address name that same declaration, and the uses there that go through its id.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
@@ -55,8 +55,8 @@ Today a tool that needs every use of an id across files searches each file as te
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.
 - **Entry points:** library call, primary; command `instruction trace`.
-- **Inputs:** the file text, its path, an address, and the text and path of each other file to search.
-- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration.
+- **Inputs:** the file text, its path, an address, and the text and path of each other file to search; and each cited key the caller names.
+- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
     <!-- ail -->
@@ -74,7 +74,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **Entry points:** library call, primary; command `instruction trace`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** the trace lists no dependent for that look-alike text.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 
@@ -110,6 +110,18 @@ Today a tool that needs every use of an id across files searches each file as te
 - **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R12** (approved) The trace lists each cited use of the declaration ([trace](../trace/README.md) K3) in the traced file and in each named other opted-in file, with the file's path and the key it was found in. Files are named by the caller and never searched for. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R13** (approved) An edge, a mention, or a cited use of a named other file that goes through the traced id is listed too, marked as going through it, as [trace](../trace/README.md) says. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R14** (approved) The command `instruction trace` takes each cited key the caller names, and reads those keys in the traced file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Open questions
 

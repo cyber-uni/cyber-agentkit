@@ -128,6 +128,23 @@ on the files that refer to this one afterward.
 A symlink and the file it points to count as one file. A reference that reaches the file through a symlink is updated,
 with its path as written, and the symlink stays.
 
+## Ids cited in `from` and other keys
+
+A comment can name an id outside `depends` and mentions, such as `<!-- ail from: #R4 -->`, or a tool's own key such as `sdd.from`. `trace`, `rename`, `delete`, `move`, `split`, and `merge` follow ids in `from` always, and in each key you name with `--cites`. Repeat it for more keys:
+
+```sh
+cyber-agentkit instruction rename spec.md R4 R6 --cites sdd.from --also verdicts.md
+```
+
+No other key is guessed. An item of a cited key is read like a `depends` target: `#R4`, `spec.md#R4`, a [short key](/cyber-agentkit/instruction-language/references/#short-keys) as `spec#R4`, or a group `#{R1, R2}`. A bare id, such as `R4` or `UC1.2`, names that id in the file that holds it. An item that names no id in the file you change is left as written.
+
+- The keys are read from the comments on the file, a section, or an entry. A key you name is also read from front matter, as `metadata.<key>`.
+- A cited id is never a dependency. It adds nothing to what an eval case depends on.
+- `trace` lists each cited use with its key. `delete` is refused while one is left, and `split` needs an `--edge` for one that names the section you split.
+- When a change moves an id without changing it, a bare id stays bare. When the id changes, `rename` writes the new id bare, and `move`, `split`, and `merge` write `#` and the new address.
+
+`trace` also lists the uses whose address goes through the id, such as `#a/b` for `a`, marked `through`. `delete` counts those too.
+
 ## In CI
 
 ```sh

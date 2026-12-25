@@ -58,6 +58,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -117,3 +119,23 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
+
+## R14
+
+Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750, not decided by the Council.
+
+2026-12-24, spec judge round 1 (claude-opus-5-6), finding F7, F14. Updated through the command: text.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q5: R13 folded into this statement, with no change of behavior. State changed from assumed to approved. Updated through the command: state assumed to approved; text; added sdd.from cyber-agentkit#865; added sdd.decided-by Council 2026-12-24; added sdd.decided-by cyber-agentkit#865.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q5: R13 folded into R14. R13 (.agents/spec/instruction-model/delete-across-files/README.md#R13) was removed through the command and replaced by this statement.
+
+The origin of the folded statement, cyber-agentkit#750 and the Council's words there, carried over from the statement folded into this one. Updated through the command: added sdd.from cyber-agentkit#750; added sdd.decided-by cyber-agentkit#750.
+
+Carried over from the entry of R13, folded into this statement. Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option. [...] Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
+
+## R15
+
+Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: the commands follow the keys the caller names, and it applies to trace, rename, delete, move, split, and merge. Spec judge round 1, finding F2.

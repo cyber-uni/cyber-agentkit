@@ -6,6 +6,7 @@ metadata:
   ail.imports.instruction-model: ../README.md
   ail.imports.syntax-tree: ../syntax-tree/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.cited-uses: ../../../../src/instruction-language/cited-uses.ts
 ---
 
 # instruction-trace — a tool lists where a declared id is declared and which `depends` edges name it
@@ -21,10 +22,13 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 ## Key terms
 
-- **K1** (induced) **trace**: the declaration an address names in one opted-in file, and every `depends` edge of that file whose address names the same declaration.
+- **K1** (induced) **trace**: the declaration an address names in one opted-in file, every `depends` edge of that file whose address names the same declaration, the mentions of it, its cited uses (K3), and the uses that go through its id.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, syntax-tree -->
+- **K3** (approved) **cited key**: a key whose items the commands follow to the ids they name: AIL's own `from`, and each other key the caller names.
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750, cyber-agentkit#865; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750, cyber-agentkit#865 -->
 
 ## Non-goals
 
@@ -52,8 +56,8 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, and an address (an id, an id path, or its trailing part).
-- **Success:** the trace names the declaration, its source range, and every same-file `depends` edge whose address names that declaration.
+- **Inputs:** the file text, its path, and an address (an id, an id path, or its trailing part); and each cited key the caller names.
+- **Success:** the trace names the declaration, its source range, and every same-file `depends` edge whose address names that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
     <!-- ail -->
@@ -69,7 +73,7 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and address as UC1.
 - **Success:** the trace lists no dependent for that look-alike text.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 
@@ -90,6 +94,35 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 - **R6** (induced) Characters that match the id in prose or inside a fenced code block are not dependents. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
+- **R7** (approved) Only `from` and the keys the caller names are cited keys (K3). No other key is guessed. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R8** (approved) Only an item of a cited key that resolves to a declared id in the traced or changed file is a cited use. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R9** (approved) A cited use is never a dependency: it adds no edge, and nothing to an eval case's staleness or input hash. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R10** (approved) A trace lists each cited use of the declaration, told apart from an edge and a mention, with the key it was found in. Every result that reports a cited use names that key. (UC1)
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750, cyber-agentkit#865; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750, cyber-agentkit#865 -->
+- **R11** (approved) A trace also lists each edge, mention, and cited use that goes through the traced declaration's id, marked as going through it. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R13** (assumed) A use goes through the traced id when its address reaches another declaration by way of that id without naming the traced declaration itself, such as `#a/b` when tracing `a`. (UC1)
+  <!-- ail -->
+- **R14** (assumed) An item of a cited key is read as a `depends` target is: `#R4`, `path#R4`, `shortkey#R4`, a group `#{R1, R2}`, or a range of ids. Every item read in none of these ways, and not as a bare id, is left alone. (UC1)
+  <!-- ail -->
+- **R15** (assumed) `from` and the named keys are read from each annotation comment the model places, on the file, a section, or an entry. A comment the model does not place is not read. (UC1)
+  <!-- ail -->
+- **R16** (assumed) An item the language already reads as an edge or a declared id is not counted again as a cited use, so naming `depends` adds nothing. (UC1)
+  <!-- ail -->
+- **R17** (assumed) An item with no `#` that is a bare Identifier, such as `R4` or `UC1.2`, and is not a declared short key, names that id in the file that holds it. For a cited item this is an exception to [imports](../imports/spec.md) R3, under which a name with a `.` is a path. (UC1)
+  <!-- ail -->
+- **R18** (induced) In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list. When the caller names `from`, `metadata.from` is read this way too. (UC1)
+  <!-- ail sdd.from: cited-uses -->
 
 ## Open questions
 

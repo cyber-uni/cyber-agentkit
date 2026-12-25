@@ -644,7 +644,7 @@ function traceCommand(): cli.Command {
 	return command({
 		name: 'trace',
 		description:
-			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. A file that does not opt in has no trace. Changes no file.',
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. It also lists each item of the key `from`, and of each key named with `--cites`, that names the declaration, and every use whose address goes through it, marked `through`. A file that does not opt in has no trace. Changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -660,6 +660,7 @@ function traceCommand(): cli.Command {
 					'Another file to search for depends edges and mentions that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -671,10 +672,10 @@ function traceCommand(): cli.Command {
 				description: 'Trace R4 in the spec and in the verdict file',
 			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[]; cites?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const traced = traceInstructionIdAcross(text, path, args.id, others, realPath)
+			const traced = traceInstructionIdAcross(text, path, args.id, others, realPath, args.cites)
 			refuseRepeated(traced)
 			if (traced.status === 'not-opted-in')
 				return fail(
@@ -693,7 +694,8 @@ function traceCommand(): cli.Command {
 				`kind: ${traced.kind}`,
 				`dependents: ${traced.dependents.length}`,
 				...traced.dependents.map(
-					(one) => `${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}`,
+					(one) =>
+						`${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}${inKey(one)}${one.through ? ' (through)' : ''}`,
 				),
 			]
 			return result(
@@ -773,7 +775,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename what a section or an entry is named by in an opted-in agent instruction file, and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. For a section named by its heading anchor, give the new heading text, which the heading takes, or a bold ID such as `S1`, which is put in front of the text. For a bold ID, give the new bold ID. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Rename what a section or an entry is named by in an opted-in agent instruction file, and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. For a section named by its heading anchor, give the new heading text, which the heading takes, or a bold ID such as `S1`, which is put in front of the text. For a bold ID, give the new bold ID. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -790,6 +792,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Another file whose depends edges and mentions that name the declaration should follow the rename. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -801,10 +804,13 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'Rename R4 to R5 in the spec and in the verdict file',
 			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; nextId: string; also?: string[] }) {
+		async run(
+			this: { format: Format },
+			args: { file: string; id: string; nextId: string; also?: string[]; cites?: string[] },
+		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others, realPath)
+			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others, realPath, args.cites)
 			refuseRepeated(renamed)
 			if (renamed.status === 'not-opted-in')
 				return fail(
@@ -940,7 +946,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'delete',
 		description:
-			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file.',
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file. An item of the key `from`, or of a key named with `--cites`, that names the declaration or goes through its id counts as a use too.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -956,6 +962,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Another file whose depends edges and mentions that name the declaration are checked before the delete. Repeat it for more files. A file that does not opt in adds no dependent.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -967,10 +974,10 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'Delete R4 after checking verdicts.md for a depends edge or a mention that still names it',
 			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[]; cites?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const deleted = deleteInstructionIdAcross(text, path, args.id, others, realPath)
+			const deleted = deleteInstructionIdAcross(text, path, args.id, others, realPath, args.cites)
 			refuseRepeated(deleted)
 			if (deleted.status === 'not-opted-in')
 				return fail(
@@ -996,7 +1003,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
-					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
+					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}`).join(', ')}`,
 				)
 			writeChange(writeFile, { path, text }, [], { text: deleted.text, others: [] })
 			return result(
@@ -1011,7 +1018,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'move',
 		description:
-			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1031,6 +1038,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Another file whose depends edges and mentions that name a moved declaration should follow the move. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -1042,10 +1050,13 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'Move the section api under setup and rewrite the verdict file',
 			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; to?: string; also?: string[] }) {
+		async run(
+			this: { format: Format },
+			args: { file: string; id: string; to?: string; also?: string[]; cites?: string[] },
+		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others, realPath)
+			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others, realPath, args.cites)
 			refuseRepeated(moved)
 			if (moved.status === 'not-opted-in')
 				return fail(
@@ -1096,7 +1107,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'split',
 		description:
-			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed.",
+			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, follows as a mention does, and one that names the original section needs `--edge` too.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1126,6 +1137,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Another file whose depends edges and mentions that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -1141,7 +1153,15 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		],
 		async run(
 			this: { format: Format },
-			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[]; also?: string[] },
+			args: {
+				file: string
+				id: string
+				at: string
+				'next-id': string
+				edge?: string[]
+				also?: string[]
+				cites?: string[]
+			},
 		) {
 			const { text, path } = readInstructionFile(args.file)
 			const alsoFiles = (args.also ?? []).map((file) => readInstructionFile(file))
@@ -1184,6 +1204,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				{ at: args.at, nextId: args['next-id'], edges },
 				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: edgesIn(file.path) })),
 				realPath,
+				args.cites,
 			)
 			refuseRepeated(split)
 			if (split.status === 'not-opted-in')
@@ -1209,7 +1230,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (split.status === 'missing-edge')
 				return fail(
 					'missing-edge',
-					`choose a part with --edge for each use of ${args.id}: ${split.uses.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
+					`choose a part with --edge for each use of ${args.id}: ${split.uses.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}`).join(', ')}`,
 				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
@@ -1238,7 +1259,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'merge',
 		description:
-			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1259,6 +1280,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Another file whose depends edges and mentions that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
+			cites: citesOption,
 		},
 		examples: [
 			{
@@ -1270,10 +1292,13 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'Merge configure into setup and rewrite the verdict file',
 			},
 		],
-		async run(this: { format: Format }, args: { file: string; keep: string; from: string; also?: string[] }) {
+		async run(
+			this: { format: Format },
+			args: { file: string; keep: string; from: string; also?: string[]; cites?: string[] },
+		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others, realPath)
+			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others, realPath, args.cites)
 			refuseRepeated(merged)
 			if (merged.status === 'not-opted-in')
 				return fail(
@@ -1616,11 +1641,23 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	})
 }
 
+/** Where a cited use was found, to say after its target. */
+function inKey({ key }: { key?: string | undefined }): string {
+	return key === undefined ? '' : ` (in ${key})`
+}
+
+const citesOption = {
+	description:
+		'A key beside `from` whose items name ids, such as `sdd.from`: they are read in the file and in each file named with `--also`, and follow the command as mentions do. They are never dependencies. Repeat it for more keys.',
+	type: t.array(t.string()).optional(),
+}
+
 /** Why a change stopped at an edge or a mention, and what the author does about it. */
-function stoppedAt({ status, path, target }: InstructionUnlocatedEdge | InstructionBrokenEdge): string {
+function stoppedAt({ status, path, target, key }: InstructionUnlocatedEdge | InstructionBrokenEdge): string {
+	const named = `${target}${inKey({ key })}`
 	return status === 'unlocated-edge'
-		? `${path} names ${target} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
-		: `${path} names ${target}, which would name nothing, or another section or entry, after the change, so no file was changed; write that target as a full id path and run the command again`
+		? `${path} names ${named} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
+		: `${path} names ${named}, which would name nothing, or another section or entry, after the change, so no file was changed; write that target as a full id path and run the command again`
 }
 
 /** Writes the files a change rewrote, or fails and puts back the ones it wrote. */

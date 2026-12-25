@@ -19,7 +19,7 @@ export type InstructionDelete =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
-	| { status: 'has-dependents'; dependents: Pick<InstructionTraceDependent, 'target' | 'line' | 'mention'>[] }
+	| { status: 'has-dependents'; dependents: Pick<InstructionTraceDependent, 'target' | 'line' | 'mention' | 'key'>[] }
 
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
@@ -50,10 +50,11 @@ export function deleteInstructionIdAcross(
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionDeleteAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)

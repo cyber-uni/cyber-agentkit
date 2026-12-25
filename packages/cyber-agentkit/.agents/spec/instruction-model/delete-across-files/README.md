@@ -58,7 +58,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 - **Trigger:** a tool asks to delete an address, and names other files whose `depends` edges should be checked.
 - **Entry points:** library call, primary; command `instruction delete`.
-- **Inputs:** the file text, its path, the address of the declaration, and the text and path of each other file to check.
+- **Inputs:** the file text, its path, the address of the declaration, and the text and path of each other file to check; and each cited key the caller names.
 - **Success:** that declaration no longer holds the id, every other character of the deleted file is unchanged, and each named other file is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
@@ -81,7 +81,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Entry points:** library call, primary; command `instruction delete`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
-- **Extensions:** none, this slice counts only declarations and `depends` edges.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
 
 ## Criteria
 
@@ -119,6 +119,15 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R12** (approved) The command `instruction delete` with no other file named writes as the same-file delete does. With other files named, it writes the deleted file only when no named file still holds a `depends` edge that names the declaration, and writes none of them when the delete is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R14** (approved) A cited use of the declaration ([trace](../trace/README.md) K3) that names it or goes through its id, left in the deleted file or in a named other opted-in file, refuses the delete with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#750 -->
+- **R15** (approved) The command `instruction delete` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Open questions
 

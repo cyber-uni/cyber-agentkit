@@ -6,6 +6,7 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
+	normalizedText,
 	under,
 	withoutOthers,
 } from './rewrite-uses.js'
@@ -65,10 +66,11 @@ export function moveInstructionSectionAcross(
 	destination?: string,
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionMoveAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planMove(model, address, destination)

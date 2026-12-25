@@ -3,7 +3,14 @@ import { type InstructionHome, type InstructionRealPath, instructionHome } from 
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import { type InstructionUse, otherFiles, usesOf } from './rewrite-uses.js'
+import {
+	type InstructionFileText,
+	type InstructionUse,
+	normalizedText,
+	otherFiles,
+	usesOf,
+	writtenAt,
+} from './rewrite-uses.js'
 
 /** One file the caller names for an across-files trace (instruction-trace-across-files K1). */
 export type InstructionTraceFile = {
@@ -17,6 +24,10 @@ export type InstructionTraceDependent = {
 	line: number
 	/** Set on a mention, which is not a dependency. */
 	mention?: true
+	/** The cited key it was found in, for an item of one, which is not a dependency. */
+	key?: string
+	/** Set when its address goes through the traced id and names another declaration. */
+	through?: true
 	/** The other file that holds it, when it is not the traced file. */
 	file?: string
 	section?: number
@@ -38,27 +49,31 @@ export type InstructionTrace =
 	| { status: 'ambiguous'; paths: string[] }
 
 /** The uses of the declarations of `home` that `counts` takes, in that file and then in each other file that opts in. */
-export function dependentsAcross<File extends InstructionTraceFile>(
+export function dependentsAcross<File extends InstructionFileText>(
 	home: InstructionHome,
 	others: readonly File[],
 	counts: (use: InstructionUse, file?: File) => boolean,
+	/** The id path of the traced declaration, to mark the uses that go through it without naming it. */
+	traced?: string,
 ): InstructionTraceDependent[] {
-	const dependentsIn = (model: InstructionModel, file?: File): InstructionTraceDependent[] =>
-		usesOf(model, home)
+	const dependentsIn = (text: string, model: InstructionModel, file?: File): InstructionTraceDependent[] =>
+		usesOf(text, model, home)
 			.filter((use) => counts(use, file))
-			.map(({ edge }) => ({
+			.map(({ edge, cite, idPath }) => ({
 				target: edge.target,
 				line: edge.line,
 				...('range' in edge ? { mention: true as const } : {}),
+				...(cite === undefined ? {} : { key: cite.key }),
+				...(traced === undefined || idPath === traced ? {} : { through: true as const }),
 				...(file === undefined ? {} : { file: file.path }),
 				...(edge.section === undefined ? {} : { section: edge.section }),
 				...(edge.entry === undefined ? {} : { entry: edge.entry }),
 			}))
 			.sort((a, b) => a.line - b.line)
 	return [
-		...dependentsIn(home.model),
+		...dependentsIn(home.text, home.model),
 		...otherFiles(home, others).flatMap((other) =>
-			dependentsIn(parseInstructionFile(other.text, other.path) as InstructionModel, other),
+			dependentsIn(normalizedText(other.text), parseInstructionFile(other.text, other.path) as InstructionModel, other),
 		),
 	]
 }
@@ -83,15 +98,21 @@ export function traceInstructionIdAcross(
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionTrace {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const { kind, id, idPath, range } = found
-	const dependents = dependentsAcross(home, others, (use) => use.kind === kind && use.idPath === idPath)
+	const dependents = dependentsAcross(
+		home,
+		others,
+		(use) => (use.kind === kind && use.idPath === idPath) || writtenAt(use, idPath) !== undefined,
+		idPath,
+	)
 	return { status: 'found', kind, id, idPath, range, dependents }
 }

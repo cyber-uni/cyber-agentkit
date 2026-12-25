@@ -11,6 +11,10 @@ export type InstructionRealPath = (path: string) => string
 export type InstructionHome = {
 	path: string
 	model: InstructionModel
+	/** Its text, with `\n` line breaks and no byte order mark. */
+	text: string
+	/** The keys the caller names beside `from` whose items follow a change (instruction-trace K3). */
+	cites: readonly string[]
 	/** What two names of one file have in common. */
 	fileOf: (path: string) => string
 	/** The other names the file at `path` was given by. */
@@ -23,6 +27,8 @@ export function instructionHome(
 	model: InstructionModel,
 	others: readonly { path: string }[],
 	realPath: InstructionRealPath = (path) => path,
+	text = '',
+	cites: readonly string[] = [],
 ): InstructionHome {
 	const files = new Map<string, string>()
 	const fileOf = (path: string) => {
@@ -35,6 +41,8 @@ export function instructionHome(
 	return {
 		path,
 		model,
+		text,
+		cites,
 		fileOf,
 		otherNames: (path) => names.filter((name) => name !== normalizePath(path) && fileOf(name) === fileOf(path)),
 	}

@@ -57,8 +57,8 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction move`.
-- **Inputs:** the file text, its path, the address of the section to move, the destination address or the file root, and the text and path of each other file to update.
-- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every `depends` edge of a named other file whose path and address named such a declaration names it at its new id path, and every other character of those files is unchanged.
+- **Inputs:** the file text, its path, the address of the section to move, the destination address or the file root, and the text and path of each other file to update; and each cited key the caller names.
+- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every `depends` edge of a named other file whose path and address named such a declaration names it at its new id path, every mention and cited item of a moved declaration still names it, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -80,7 +80,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **Entry points:** library call, primary; command `instruction move`.
 - **Inputs:** the same files and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges that name a moved declaration.
+- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges, mentions, and cited items that name a moved declaration.
 
 ## Criteria
 
@@ -92,8 +92,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.from: move#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (directed) Every character outside the moved section text and those edges is unchanged, in the moved file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **R4** (approved) Every character outside the moved section text, those edges, and the mentions and cited items the move rewrites is unchanged, in the moved file and in each named other file. Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
@@ -122,6 +123,17 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R14** (approved) The command `instruction move` with no other file named writes as the same-file move does. With other files named, it writes each rewritten named file, and writes none of them when the move is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
+
+### Cited uses
+
+- **R15** (approved) A move follows the ids in the moved text into each cited key ([trace](../trace/README.md) K3) of each named other opted-in file: after it, each cited use there names the declaration it named before. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R16** (approved) The command `instruction move` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than it names now, refuses the move with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail -->
 
 ## Open questions
 

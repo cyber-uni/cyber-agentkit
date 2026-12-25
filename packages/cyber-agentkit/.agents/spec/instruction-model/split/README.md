@@ -6,6 +6,8 @@ metadata:
   ail.imports.instruction-model: ../README.md
   ail.imports.trace: ../trace/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.rewrite-uses: ../../../../src/instruction-language/rewrite-uses.ts
+  ail.imports.split-instruction-section: ../../../../src/instruction-language/split-instruction-section.ts
 ---
 
 # instruction-split — splitting a section into two keeps every same-file `depends` edge pointing at the part the author chose
@@ -55,10 +57,10 @@ Today splitting a section is a hand edit. Edges that named the original id still
 ### **UC1** (directed) — A tool splits a section into two (A1, A2)
 <!-- ail -->
 
-- **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section and a chosen part for each same-file `depends` edge that named the original.
+- **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section and a chosen part for each same-file `depends` edge and cited use that named the original.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, the address of the section to split, the split point (K2), the new id, and the part each such edge now names.
-- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, and every section's wording is unchanged.
+- **Inputs:** the file text, its path, the address of the section to split, the split point (K2), the new id, and the part each such edge and cited use now names; and each cited key the caller names.
+- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, every mention and cited item the split rewrites names the chosen part or the declaration it named before, and every section's wording is otherwise unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -68,7 +70,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
     <!-- ail -->
   - **UC1.4** (assumed) A new id that is not valid, or that would duplicate an id under the same parent, is not rewritten.
     <!-- ail -->
-  - **UC1.5** (assumed) A same-file `depends` edge that named the original section and has no chosen part is not rewritten, and the file is left as it was.
+  - **UC1.5** (assumed) A same-file `depends` edge or cited use that named the original section and has no chosen part is not rewritten, and the file is left as it was.
     <!-- ail -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
@@ -78,7 +80,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and split as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges that named the original section, and the `depends` edges that named a declaration in the second part.
+- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges, mentions, and cited items that named the original section, and the `depends` edges, mentions, and cited items that named a declaration in the second part.
 
 ## Criteria
 
@@ -88,8 +90,9 @@ Today splitting a section is a hand edit. Edges that named the original id still
   <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R2** (directed) Every same-file `depends` edge that named the original section names the part the author chose after the rewrite. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **R3** (directed) The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **R3** (approved) Apart from the mentions and cited items the split rewrites, the wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point. (UC1.2)
@@ -114,8 +117,17 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 - **R9** (induced) Characters that match the original id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R13** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R13** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than the one the split gives it: the chosen part, or the declaration it named before. (UC1)
+  <!-- ail sdd.from: rewrite-uses; sdd.decided-by: cyber-agentkit#750 -->
+**Cited uses** (UC1)
+
+- **R14** (approved) A split follows the ids of the split section and of the declarations in it into each cited key ([trace](../trace/README.md) K3): after it, each of those cited uses names the part the author chose, or the declaration it named before. (UC1)
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R15** (assumed) A cited use that names the split section needs a chosen part, as an edge does; without one the split is refused, the refusal names the key, and nothing is written. A cited use of a declaration in the second part names it at its new id path, with no chosen part. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. A range that cannot be rewritten, or a use that would break, that is, name nothing, more than one declaration, or another declaration than the one the split gives it: the chosen part, or the declaration it named before, refuses the split with the same code as for an edge, the refusal names the key, and nothing is written. (UC1)
+  <!-- ail -->
+- **R16** (induced) The caller chooses the part for a cited use as for a `depends` edge: by the id of the section or entry that holds it, or, when neither holds it, by the line its comment starts on, or in front matter the line of the first item of the key. (UC1)
+  <!-- ail sdd.from: split-instruction-section -->
 
 ## Open questions
 
