@@ -100,6 +100,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q7: R3 excepts the mentions and cited items the split rewrites, as the across-files spec does. State changed from directed to approved. Updated through the command: state directed to approved; text; added sdd.from cyber-agentkit#865; added sdd.decided-by Council 2026-12-24; added sdd.decided-by cyber-agentkit#865.
+
 ## R4
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -126,6 +128,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 2026-12-24, spec judge (claude-opus-5-6): the earlier wording refused the rewrite R2 requires. Induced: the implementation accepts the chosen or kept section. Updated through the command: text; added sdd.from src/instruction-language/rewrite-uses.ts.
 
+The source path now resolves from the spec file, as the check reads it; the file cited is the same. Updated through the command: added sdd.from rewrite-uses; removed sdd.from src/instruction-language/rewrite-uses.ts; imports entry rewrite-uses.
+
 ## UC1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -135,6 +139,8 @@ Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked 
 2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P1. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
 
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F5. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q8: the Trigger reads "each `depends` edge and cited use". Wording only, no change of behavior. The line was edited by hand, as `update` refuses it.
 
 ## R14
 
@@ -157,3 +163,5 @@ Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750
 2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P3: induced from the split implementation.
 
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F4. Updated through the command: text.
+
+The source path now resolves from the spec file, as the check reads it; the file cited is the same. Updated through the command: added sdd.from split-instruction-section; removed sdd.from src/instruction-language/split-instruction-section.ts; imports entry split-instruction-section.

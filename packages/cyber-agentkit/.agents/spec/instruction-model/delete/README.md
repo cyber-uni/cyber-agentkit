@@ -99,15 +99,13 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 **Cited uses** (UC1)
 
-- **R9** (approved) A delete counts each cited use of the declaration ([trace](../trace/README.md) K3), one that goes through its id included, as a use that still names it. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R10** (assumed) A delete is refused while a cited use that names the declaration or goes through its id is left, with the same code as for an edge. The refusal names the key, and nothing is written. (UC1)
-  <!-- ail -->
+- **R10** (approved) A delete is refused while a cited use of the declaration ([trace](../trace/README.md) K3) that names it or goes through its id is left, with the same code as for an edge. The refusal names the key, and nothing is written. (UC1)
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#750 -->
 
 ## Open questions
 
-- Q5: R9 says only that a cited use counts, and R10 says the outcome. May R9 be folded into R10? Recommended: yes, with no change of behavior.
+None.
 
 ## References
 

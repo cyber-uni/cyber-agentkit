@@ -13207,8 +13207,13 @@
 						}
 					]
 				},
-				"R13": {
+				"R14": {
 					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#750",
@@ -13221,13 +13226,15 @@
 						},
 						{
 							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
 							"resolved": []
 						}
 					]
-				},
-				"R14": {
-					"references": []
 				},
 				"R15": {
 					"references": [
@@ -13277,7 +13284,8 @@
 				"Q1",
 				"Q2",
 				"Q3",
-				"Q4"
+				"Q4",
+				"R13"
 			]
 		},
 		".agents/spec/instruction-model/delete-across-files/verdicts.md": {
@@ -13492,8 +13500,13 @@
 						}
 					]
 				},
-				"R9": {
+				"R10": {
 					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#750",
@@ -13506,13 +13519,15 @@
 						},
 						{
 							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
 							"resolved": []
 						}
 					]
-				},
-				"R10": {
-					"references": []
 				},
 				"UC1": {
 					"references": []
@@ -13534,7 +13549,8 @@
 				"Q1",
 				"Q2",
 				"Q3",
-				"Q4"
+				"Q4",
+				"R9"
 			]
 		},
 		".agents/spec/instruction-model/delete/verdicts.md": {
@@ -16714,8 +16730,23 @@
 				"R3": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -16787,7 +16818,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/instruction-language/rewrite-uses.ts",
+							"item": "rewrite-uses",
 							"resolved": []
 						},
 						{
@@ -17422,8 +17453,23 @@
 				"R3": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -22234,7 +22280,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/instruction-language/split-instruction-section.ts",
+							"item": "split-instruction-section",
 							"resolved": []
 						}
 					]
@@ -22466,8 +22512,23 @@
 				"R3": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -22583,7 +22644,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/instruction-language/rewrite-uses.ts",
+							"item": "rewrite-uses",
 							"resolved": []
 						},
 						{
@@ -22619,7 +22680,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/instruction-language/split-instruction-section.ts",
+							"item": "split-instruction-section",
 							"resolved": []
 						}
 					]
@@ -23240,6 +23301,11 @@
 							"resolved": []
 						},
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
@@ -23247,6 +23313,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -23425,6 +23496,11 @@
 							"resolved": []
 						},
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-24",
 							"resolved": []
@@ -23432,6 +23508,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#865",
 							"resolved": []
 						}
 					]
@@ -23474,7 +23555,7 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "src/instruction-language/cited-uses.ts",
+							"item": "cited-uses",
 							"resolved": []
 						}
 					]

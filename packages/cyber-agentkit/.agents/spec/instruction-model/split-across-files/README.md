@@ -8,6 +8,7 @@ metadata:
   ail.imports.trace-across-files: ../trace-across-files/README.md
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.split-instruction-section: ../../../../src/instruction-language/split-instruction-section.ts
 ---
 
 # instruction-split-across-files — splitting a section remaps every `depends` edge, in named files, that named the original section
@@ -55,7 +56,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 ### **UC1** (directed) — A tool splits a section across named files (A1.1, A2)
 <!-- ail -->
 
-- **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section, a chosen part for each `depends` edge that named the original section, and other files whose `depends` edges should follow.
+- **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section, a chosen part for each `depends` edge and cited use that named the original section, and other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction split`.
 - **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, the part each such edge and cited use now names, and the text and path of each other file to update; and each cited key the caller names.
 - **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, every mention and cited item the split rewrites names the chosen part or the declaration it named before, and every other character of those files is unchanged.
@@ -149,11 +150,11 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **R22** (assumed) A cited use of the split section names the chosen part, and one of a declaration in the second part names that declaration at its new id path. (UC1)
   <!-- ail -->
 - **R23** (induced) The caller names the chosen part of a cited use in a named other file by that file and, within it, as [split](../split/README.md) R16 says. (UC1)
-  <!-- ail sdd.from: src/instruction-language/split-instruction-section.ts -->
+  <!-- ail sdd.from: split-instruction-section -->
 
 ## Open questions
 
-- Q6: The UC1 Trigger asks for a chosen part for each `depends` edge only, but a cited use of the split section needs one too. May the Trigger read "each `depends` edge and cited use"? Recommended: yes.
+None.
 
 ## References
 

@@ -6,6 +6,7 @@ metadata:
   ail.imports.instruction-model: ../README.md
   ail.imports.syntax-tree: ../syntax-tree/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.cited-uses: ../../../../src/instruction-language/cited-uses.ts
 ---
 
 # instruction-trace — a tool lists where a declared id is declared and which `depends` edges name it
@@ -25,9 +26,9 @@ Today a tool that needs every use of an id searches the file as text. The same c
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, syntax-tree -->
-- **K3** (approved) **cited key**: a key whose items the commands follow to the ids they name: AIL's own `from`, and each other key the caller names, with the repeatable option `--cites <key>`, such as `--cites sdd.from`.
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **K3** (approved) **cited key**: a key whose items the commands follow to the ids they name: AIL's own `from`, and each other key the caller names.
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750, cyber-agentkit#865; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750, cyber-agentkit#865 -->
 
 ## Non-goals
 
@@ -104,9 +105,9 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **R9** (approved) A cited use is never a dependency: it adds no edge, and nothing to an eval case's staleness or input hash. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R10** (approved) A trace lists each cited use of the declaration, told apart from an edge and a mention, with the key it was found in. Every result or refusal that reports a cited use names that key. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R10** (approved) A trace lists each cited use of the declaration, told apart from an edge and a mention, with the key it was found in. Every result that reports a cited use names that key. (UC1)
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#750, cyber-agentkit#865; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750, cyber-agentkit#865 -->
 - **R11** (approved) A trace also lists each edge, mention, and cited use that goes through the traced declaration's id, marked as going through it. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
@@ -121,11 +122,11 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **R17** (assumed) An item with no `#` that is a bare Identifier, such as `R4` or `UC1.2`, and is not a declared short key, names that id in the file that holds it. For a cited item this is an exception to [imports](../imports/spec.md) R3, under which a name with a `.` is a path. (UC1)
   <!-- ail -->
 - **R18** (induced) In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list. When the caller names `from`, `metadata.from` is read this way too. (UC1)
-  <!-- ail sdd.from: src/instruction-language/cited-uses.ts -->
+  <!-- ail sdd.from: cited-uses -->
 
 ## Open questions
 
-- Q3: K3 names the option `--cites <key>`, though N4 leaves the command out of this spec, and R10 rules on refusals, though this spec only reads. May K3 end at "each other key the caller names", and R10 drop "or refusal"? Recommended: yes; the across-files specs keep the command, and the change specs keep the refusals.
+None.
 
 ## References
 

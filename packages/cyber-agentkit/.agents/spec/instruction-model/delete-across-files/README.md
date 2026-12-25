@@ -122,18 +122,16 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ### Cited uses
 
-- **R13** (approved) A delete follows the declaration's id into each cited key ([trace](../trace/README.md) K3) in the deleted file and in each named other opted-in file, as [delete](../delete/README.md) says for one file. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R14** (assumed) A cited use that names the declaration or goes through its id, left in the deleted file or in a named other opted-in file, refuses the delete with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
-  <!-- ail -->
+- **R14** (approved) A cited use of the declaration ([trace](../trace/README.md) K3) that names it or goes through its id, left in the deleted file or in a named other opted-in file, refuses the delete with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#750 -->
 - **R15** (approved) The command `instruction delete` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Open questions
 
-- Q5: R13 says only that a delete follows the id into cited keys, and R14 says the outcome. May R13 be folded into R14? Recommended: yes, with no change of behavior.
+None.
 
 ## References
 

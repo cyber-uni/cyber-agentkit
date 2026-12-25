@@ -80,6 +80,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q6: R3 excepts the mentions and cited items the merge rewrites, as the across-files spec does. State changed from directed to approved. Updated through the command: state directed to approved; text; added sdd.from cyber-agentkit#865; added sdd.decided-by Council 2026-12-24; added sdd.decided-by cyber-agentkit#865.
+
 ## R4
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -105,6 +107,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
 2026-12-24, spec judge (claude-opus-5-6): the earlier wording refused the rewrite R2 requires. Induced: the implementation accepts the chosen or kept section. Updated through the command: text; added sdd.from src/instruction-language/rewrite-uses.ts.
+
+The source path now resolves from the spec file, as the check reads it; the file cited is the same. Updated through the command: added sdd.from rewrite-uses; removed sdd.from src/instruction-language/rewrite-uses.ts; imports entry rewrite-uses.
 
 ## UC1
 

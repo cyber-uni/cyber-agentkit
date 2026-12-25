@@ -82,8 +82,9 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
 - **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. Each rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R3** (directed) The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **R3** (approved) Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
@@ -114,7 +115,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 ## Open questions
 
-- Q5: R3 says the wording of every heading and of every section body is unchanged, but a move rewrites mentions in that text. May R3 except the mentions and cited items the move rewrites, as its across-files spec now does? Recommended: yes.
+None.
 
 ## References
 

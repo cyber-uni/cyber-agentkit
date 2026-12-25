@@ -3,8 +3,8 @@
 | Criterion | Verdict | Judged | Date | Commit | Reason | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## Review rounds
+## Readiness
 
-| Spec | Findings | Left | Judge | Assumption | Showed | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 3, 0 |  | claude-opus-5-6 |  |  |  | 8de96456c853 | 2026-12-24 | f4bb1adf5 |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| README.md | all | claude-opus-5-6 | 2026-12-24 | 6fb62ff56 | README.md@035d44ffa915 |

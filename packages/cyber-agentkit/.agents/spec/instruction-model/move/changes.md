@@ -78,6 +78,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q5: R3 excepts the mentions and cited items the move rewrites, as the across-files spec does. State changed from directed to approved. Updated through the command: state directed to approved; text; added sdd.from cyber-agentkit#865; added sdd.decided-by Council 2026-12-24; added sdd.decided-by cyber-agentkit#865.
+
 ## R4
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.

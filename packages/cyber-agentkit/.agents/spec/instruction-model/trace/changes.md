@@ -86,6 +86,8 @@ Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked 
 
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`."
 
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q3: K3 ends at "each other key the caller names", leaving out the command's option. Wording only, no change of behavior. Updated through the command: text; added sdd.from cyber-agentkit#865; added sdd.decided-by cyber-agentkit#865.
+
 ## R7
 
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
@@ -105,6 +107,8 @@ Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
 
 Settled by the Council, as relayed on 2026-12-24 by the session coordinating cyber-agentkit#750; these words are not in the text of comment 8043860797: each result names the key a use was found in.
+
+Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q3: R10 drops "or refusal", as this spec only reads. Wording only, no change of behavior. Updated through the command: text; added sdd.from cyber-agentkit#865; added sdd.decided-by cyber-agentkit#865.
 
 ## R11
 
@@ -141,3 +145,5 @@ Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750
 ## R18
 
 2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P4, P10: induced from the implementation, which reads each named key in front matter, `from` included.
+
+The source path now resolves from the spec file, as the check reads it; the file cited is the same. Updated through the command: added sdd.from cited-uses; removed sdd.from src/instruction-language/cited-uses.ts; imports entry cited-uses.

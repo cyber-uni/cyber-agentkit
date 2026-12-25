@@ -6,6 +6,7 @@ metadata:
   ail.imports.instruction-model: ../README.md
   ail.imports.trace: ../trace/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.rewrite-uses: ../../../../src/instruction-language/rewrite-uses.ts
 ---
 
 # instruction-merge — merging two sections keeps every same-file `depends` edge pointing at the merged section
@@ -84,8 +85,9 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
   <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **R3** (directed) The wording of every remaining heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **R3** (approved) Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
+  <!-- ail sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -103,7 +105,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **R8** (induced) Characters that match either old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R10** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path. (UC1)
-  <!-- ail sdd.from: src/instruction-language/rewrite-uses.ts; sdd.decided-by: cyber-agentkit#750 -->
+  <!-- ail sdd.from: rewrite-uses; sdd.decided-by: cyber-agentkit#750 -->
 **Cited uses** (UC1)
 
 - **R11** (approved) A merge follows the ids of both sections and of the declarations under them into each cited key ([trace](../trace/README.md) K3): after it, no cited use is left naming the dropped id. (UC1)
@@ -114,7 +116,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 ## Open questions
 
-- Q6: R3 says the wording of every heading and of every section body is unchanged, but a merge rewrites mentions in that text. May R3 except the mentions and cited items the merge rewrites, as its across-files spec now does? Recommended: yes.
+None.
 
 ## References
 
