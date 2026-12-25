@@ -3,11 +3,11 @@ title: Agent Configuration
 description: What agent configuration is — the collective term for all instructions an agent runtime loads to shape behavior.
 ---
 
-**Agent configuration** is the collective term for agent instructions and settings for agent harness. This page covers the instructions. The harness's settings, such as permissions and hooks, are described on the [cyberplace Agent Configuration page](https://cyberuni.github.io/cyberplace/agent-configuration/overview/).
+**Agent configuration** is the collective term for agent instructions and settings for an agent harness. This page covers the instructions. The harness's settings, such as permissions and hooks, are described on the [cyberplace Agent Configuration page](https://cyberuni.github.io/cyberplace/agent-configuration/overview/).
 
 ## Agent instructions
 
-**Agent instructions** are prose that agent reads and follows.
+**Agent instructions** are prose that an agent reads and follows.
 
 Well written agent instructions make a huge difference. So it is important to understand how to write good agent instructions. A few qualities matter most:
 

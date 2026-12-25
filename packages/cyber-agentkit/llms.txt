@@ -51,13 +51,14 @@ Every page below is plain Markdown in this package's `docs/` folder, so it match
 - [Target](./docs/agent-configuration/instruction-target.md): Which of the agent's outputs an instruction governs — a produced artifact, this session's conversation, or another agent's context — and why separating them lets contradictory instructions coexist.
 - [Agent Configuration](./docs/agent-configuration/overview.md): What agent configuration is — the collective term for all instructions an agent runtime loads to shape behavior.
 - [Commands](./docs/agent-configuration/skills/commands.md): User-invocable slash-command workflows — how they differ from auto-invoked skills, cross-harness compatibility, and plugin support.
-- [Direct Invocation Skill](./docs/agent-configuration/skills/direct-skill.md): A skill selected by another skill naming it outright, never by matching a user's situation — the minimal-description rule that enforces it, and why it is not "internal."
 - [Disciplines](./docs/agent-configuration/skills/disciplines.md): What disciplines are — always-on behavioral habits for any agent or subagent, distinct from on-demand governance standards.
-- [Gateway Skill](./docs/agent-configuration/skills/gateway-skill.md): What gateway skills are — user-invoked workflow entrypoints that activate and route opt-in agent workflows.
+- [Gateway Skill](./docs/agent-configuration/skills/gateway-skill.md): What gateway skills are — a skill that is the way in to an agent definition, and invokes that agent.
 - [Governances](./docs/agent-configuration/skills/governances.md): What governances are — versioned, agent-readable rule sets that tell agents what to do.
+- [Name-only Skill](./docs/agent-configuration/skills/name-only-skill.md): A skill that another skill loads by name, and that no user request should match — the minimal-description rule that enforces it, and why it is not "internal."
 - [Skills](./docs/agent-configuration/skills/overview.md): What skills are — the instructions an agent loads to do a piece of work, the axes that distinguish one kind of skill from another, and the rule for skills triggered by name only.
 - [Persona](./docs/agent-configuration/skills/persona.md): What personas are — agent identity definitions that bundle role, expertise, permissions, and constraints into a named, invocable subagent.
 - [Responsibility](./docs/agent-configuration/skills/responsibility.md): The Required / Optional / Delegated axis — what job an agent-configuration artifact must do itself, may optionally take on, or hands to a named role via dependency inversion.
+- [Router Skill](./docs/agent-configuration/skills/router-skill.md): What router skills are — one skill named after its object that sends each request to one of its commands, such as /skill and /reference.
 
 ## Concepts
 

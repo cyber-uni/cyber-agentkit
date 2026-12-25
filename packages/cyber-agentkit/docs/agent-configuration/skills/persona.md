@@ -32,9 +32,9 @@ A skill named this way must stay model-invocable. `disable-model-invocation: tru
 
 ## As a delegated responsibility
 
-A persona is usually the **delegate**, not the delegator: another artifact — commonly a [Gateway skill](/cyber-agentkit/agent-configuration/skills/gateway-skill/) — owns a required job (an operation menu, a routing decision) and hands off only the voice or judgment layer to a persona it resolves by name, falling back to a bundled default if none is supplied. See [Responsibility](/cyber-agentkit/agent-configuration/skills/responsibility/) for the Required / Optional / Delegated axis this realizes, and its worked example.
+A persona is usually the **delegate**, not the delegator: another artifact — such as a [Gateway skill](/cyber-agentkit/agent-configuration/skills/gateway-skill/) — owns the way in, briefs the persona, and hands it the work. See [Responsibility](/cyber-agentkit/agent-configuration/skills/responsibility/) for the Required / Optional / Delegated axis this realizes, and its worked example.
 
-A persona filling this role is `agent-only` and selected `by-name`, not the `explicit`/`user` combination in the table below — it exists to be loaded by its caller, not invoked directly.
+A persona filling this role is selected by name: it exists for its caller to invoke, not for the user to type.
 
 ## Personas vs Skills vs Subagent definitions
 
@@ -53,10 +53,10 @@ These three are often confused:
 Personas travel in the `agents/` directory of a plugin. Installing a plugin that includes agents makes those personas available as named subagents the harness can invoke.
 
 A plugin can both **provide** and **consume** personas:
-- **Provide** — `sdd` plugin ships `sdd-judge`, an agent that evaluates spec quality
-- **Consume** — `aced` plugin spawns `sdd-judge` as a subagent when evaluating SDD artifacts
+- **Provide** — the `cyberlegion` plugin ships `headless-legate`, an agent that dispatches work when no user is there
+- **Consume** — a skill or agent invokes it by its plugin-scoped name, `cyberlegion:headless-legate`
 
-This is the primary cross-plugin integration pattern: one plugin's persona becomes a tool in another plugin's workflow.
+The scoped name lets one plugin's persona serve another plugin's workflow. Declare the providing plugin as a [dependency](/cyber-agentkit/packages/cyber-agentkit/skills/dependency/) of the consuming one.
 
 **In the plugin schema:**
 
@@ -88,5 +88,5 @@ You are a [role framing here]...
 - [Constraints](https://cyberuni.github.io/cyberplace/concepts/constraints/) — behavioral limits bundled in a persona
 - [Skills](/cyber-agentkit/agent-configuration/skills/overview/) — on-demand workflows a persona can invoke
 - [Responsibility](/cyber-agentkit/agent-configuration/skills/responsibility/) — Required / Optional / Delegated; a persona as the usual delegate
-- [Gateway Skill](/cyber-agentkit/agent-configuration/skills/gateway-skill/) — the typical delegator
+- [Gateway Skill](/cyber-agentkit/agent-configuration/skills/gateway-skill/) — a skill that invokes an agent definition
 - [Agent Configuration](/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
