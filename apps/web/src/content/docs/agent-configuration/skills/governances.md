@@ -37,6 +37,10 @@ Pinning the version ensures agents always get rules that match the installed too
 | [cli-resolution](https://cyberuni.github.io/cyberplace/governances/cli-resolution/) | Strategy for invoking a Node CLI that may be global, repo-local, or absent |
 | [universal-plugin](https://cyberuni.github.io/cyberplace/governances/universal-plugin/) | Format spec for plugins that work across multiple agent harnesses |
 
+## Governances as references
+
+A `cyber-agentkit` [reference](/cyber-agentkit/reference-system/) is another way to ship rules an agent loads by name. A plugin ships the text, and a user or repository can layer changes over it, without editing the plugin.
+
 ## Governance vs Discipline
 
 Both governance and discipline are verified the same way: give the agent a scenario, observe what it does, check the outcome. The distinction is not how you test compliance — it is:
@@ -45,13 +49,13 @@ Both governance and discipline are verified the same way: give the agent a scena
 |---|---|---|
 | **When active** | On demand, per workflow | Always-on, any agent or sub |
 | **Content shape** | Normative rules for a specific domain | Cross-cutting behavioral habits |
-| **Static analysis** | Yes — tools like `audit-skill` check artifacts against governance rules | No — only verifiable by observing behavior |
+| **Static analysis** | Yes — a check such as `/skill check` reads an artifact against written rules | No — only verifiable by observing behavior |
 
 **Tagline:** Governance defines what is correct. Discipline defines what is habitual.
 
 ## Related
 
 - [ADRs](https://cyberuni.github.io/cyberplace/concepts/adrs/) — why the rules are what they are
-- [Discipline](https://cyberuni.github.io/cyberplace/glossary/#discipline) — always-on behavioral habits
+- [Disciplines](/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
 - [Governances overview](https://cyberuni.github.io/cyberplace/governances/overview/) — CLI usage and authoring rules
 - [Agent Configuration](/cyber-agentkit/agent-configuration/overview/) — where always-on rules live
