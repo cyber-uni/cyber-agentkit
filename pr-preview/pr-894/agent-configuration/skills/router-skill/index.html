@@ -119,6 +119,11 @@
 </thead>
 <tbody>
 <tr>
+<td><code dir="auto">help</code></td>
+<td>the author wants to know what each command does, or which one fits</td>
+<td><code dir="auto">references/help.md</code></td>
+</tr>
+<tr>
 <td><code dir="auto">create [description]</code></td>
 <td>the author wants a new skill for a job they describe</td>
 <td><code dir="auto">references/create.md</code></td>
@@ -139,10 +144,11 @@
 <div class="expressive-code"><link rel="stylesheet" href="/cyber-agentkit/pr-preview/pr-894/_astro/ec.w36nc.css"><script type="module" src="/cyber-agentkit/pr-preview/pr-894/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">/skill check release-notes</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="/skill check release-notes"><div></div></button></div></figure></div>
 <p>With no command named, it reads the intent from the request:</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">/skill my skill doesn't trigger</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="/skill my skill doesn&#x27;t trigger"><div></div></button></div></figure></div>
-<p>If the request fits two commands, it asks which one. The <a href="/cyber-agentkit/pr-preview/pr-894/packages/cyber-agentkit/skills/skill/"><code dir="auto">/skill</code> page</a> lists every command.</p>
+<p>If the request fits two commands, it asks which one.</p>
+<p>Called with no arguments, a router skill shows its help, the list that <code dir="auto">help</code> shows, so <code dir="auto">/skill</code> and <code dir="auto">/skill help</code> answer alike. A router skill with only one command runs that command instead. See <a href="/cyber-agentkit/pr-preview/pr-894/concepts/verbs/#router-skills-with-no-arguments">Router skills with no arguments</a>. The <a href="/cyber-agentkit/pr-preview/pr-894/packages/cyber-agentkit/skills/skill/"><code dir="auto">/skill</code> page</a> lists every command.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="related">Related</h2><a class="sl-anchor-link" href="#related"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Related”</span></a></div>
 <ul>
-<li><a href="/cyber-agentkit/pr-preview/pr-894/concepts/verbs/">Verbs and skill names</a> — how a router skill and its commands are named</li>
+<li><a href="/cyber-agentkit/pr-preview/pr-894/concepts/verbs/">Verbs and skill names</a> — how a router skill and its commands are named, and what <code dir="auto">help</code> and <code dir="auto">status</code> mean</li>
 <li><a href="/cyber-agentkit/pr-preview/pr-894/agent-configuration/skills/gateway-skill/">Gateway Skill</a> — the way in to an agent definition</li>
 <li><a href="/cyber-agentkit/pr-preview/pr-894/agent-configuration/skills/overview/">Skills</a> — Selection, Visibility, and Effect axes</li>
 <li><a href="/cyber-agentkit/pr-preview/pr-894/agent-configuration/skills/responsibility/">Responsibility</a> — Required / Optional / Delegated</li>
