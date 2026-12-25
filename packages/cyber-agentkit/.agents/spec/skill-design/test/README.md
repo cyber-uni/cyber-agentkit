@@ -169,6 +169,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail sdd.from: test-batches -->
   - **UC6.37** (induced) A request belongs to another plugin's skill. A trigger case lists that skill beside it, so each run offers the agent both, and the author sees which one takes the request, or that neither does.
     <!-- ail sdd.from: cyber-agentkit#803 -->
+  - **UC6.38** (induced) An earlier test recorded a case's baseline runs, and the author changed something since. The recorded runs stand in for new ones when none of the changes could have reached them; otherwise they run again, and the report says why.
+    <!-- ail sdd.from: cyber-agentkit#869 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -540,6 +542,21 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
 - **R263** (induced) Each engine declares whether it can offer a case's `beside` skills and say which one took the request; one that does not, or declares nothing, reports each case that lists any as not run with the reason. (UC6.37)
   <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
+
+**Baseline reuse (UC6.38)**
+
+- **R264** (induced) A test reuses a case's recorded baseline runs, those without the skill, only while nothing they could have used has changed; when it cannot tell whether something did, it runs them again. (UC6.38)
+  <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
+- **R265** (induced) A file of the skill's plugin outside its skills folder counts for a case's baseline only when the case's recorded runs opened it, or when the harness loads it into every run: the manifests, what their component fields name, and the plugin's hooks, agents, commands, MCP and other servers, output styles, and executables on a run's search path. (UC6.38)
+  <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
+- **R266** (induced) Every file of the plugin counts for a case's baseline when what its recorded runs opened cannot be told, as when their tool calls were not recorded or one ran a command that could read a file indirectly, such as a script or a search of the whole plugin, or when a hook, server, or command runs plugin files that could read any of them. (UC6.38)
+  <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
+- **R267** (induced) A change only to fields of the plugin manifest that only a build reads does not make a case's baseline run again. (UC6.38)
+  <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
+- **R268** (induced) When a case's baseline runs again because a plugin file changed, the report names that file. (UC6.38)
+  <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
+- **R269** (assumed) A baseline recorded without the files its runs opened is reused only while the plugin as a whole is unchanged; otherwise it runs again. (UC6.38)
+  <!-- ail sdd.from: UC6.38 -->
 
 ## Open questions
 

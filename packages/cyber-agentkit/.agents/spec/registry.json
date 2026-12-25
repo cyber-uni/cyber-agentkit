@@ -35877,6 +35877,97 @@
 						}
 					]
 				},
+				"R264": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
+							"resolved": []
+						}
+					]
+				},
+				"R265": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
+							"resolved": []
+						}
+					]
+				},
+				"R266": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
+							"resolved": []
+						}
+					]
+				},
+				"R267": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
+							"resolved": []
+						}
+					]
+				},
+				"R268": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
+							"resolved": []
+						}
+					]
+				},
+				"R269": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.38",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.38"
+							]
+						}
+					]
+				},
 				"UC6": {
 					"references": [
 						{
@@ -36011,6 +36102,15 @@
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#803",
+							"resolved": []
+						}
+					]
+				},
+				"UC6.38": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#869",
 							"resolved": []
 						}
 					]
