@@ -1,0 +1,154 @@
+{
+	"version": 2,
+	"skill": "skill",
+	"at": "2026-12-25T05:04:35.171Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"model": "mid",
+	"judge": "mid",
+	"cost": 32.5739,
+	"totalRuns": 292,
+	"totalsFrom": {
+		"runs": [
+			"2026-12-17T20:00:37.661Z",
+			"2026-12-17T20:02:46.476Z",
+			"2026-12-17T20:04:17.317Z",
+			"2026-12-17T20:05:53.775Z",
+			"2026-12-17T20:09:40.742Z",
+			"2026-12-17T20:10:45.810Z",
+			"2026-12-23T04:02:19.472Z",
+			"2026-12-24T09:33:16.510Z",
+			"2026-12-25T03:25:26.206Z",
+			"2026-12-25T03:28:05.312Z",
+			"2026-12-25T04:56:17.158Z",
+			"2026-12-25T05:02:10.034Z",
+			"2026-12-25T05:04:35.171Z"
+		],
+		"entries": 62
+	},
+	"criteria": [
+		"C1",
+		"C2",
+		"C3",
+		"C4",
+		"C5",
+		"C6",
+		"C7",
+		"C8",
+		"C9",
+		"C10",
+		"C11",
+		"C12",
+		"C13",
+		"C14",
+		"C15",
+		"C16",
+		"C17",
+		"C18",
+		"C19",
+		"C20",
+		"C21",
+		"C23",
+		"C24",
+		"C25",
+		"C26",
+		"C27",
+		"C28",
+		"C29",
+		"C30",
+		"C31",
+		"C32",
+		"C33",
+		"C34",
+		"C39",
+		"C40",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
+	],
+	"reported": {
+		"scripts": "sha256:7538b965f741821db29816d75c8fd60bbfe192ccb101b1a4e908ee017938274e",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"help": {
+			"scope": "help",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C8": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2488,
+					"max": 0.0851,
+					"input": 136676,
+					"output": 2489,
+					"durationMs": 33715
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2382,
+					"max": 0.1288,
+					"input": 357899,
+					"output": 4512,
+					"durationMs": 58936
+				}
+			},
+			"at": "2026-12-17T20:00:37.661Z",
+			"baselineRuns": 3,
+			"hashes": {
+				"case": "sha256:85f72dd833f5966ecae0e534ee5459e0230e54b9f936e1ff493b9c268ffcad30",
+				"scope": "sha256:49b2cef776a5a6cb6b728a65821036c5d63f364d9ce94712aaea05f73f856486",
+				"baseline": "sha256:1ec57466545a67867186f2e3a207611d5c2e81b519c02d71a0365c7039b54735",
+				"baselineParts": {
+					"case": "84f95d41425a453b",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "2dbaaa2b6b39bba2",
+					"skills": "44136fa355b3678a"
+				},
+				"baselineGrading": {
+					"C8": "3dd60e71a21b9c59"
+				}
+			}
+		}
+	},
+	"inputs": {
+		"sha256:49b2cef776a5a6cb6b728a65821036c5d63f364d9ce94712aaea05f73f856486": {
+			"SKILL.md front matter": "sha256:d5b75302063a6c5d116261d9a41fba6420abde77a0d06e245865e5cde8ed7afe",
+			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
+			"SKILL.md ## Commands": "sha256:707690fde406cd2386c48395d68d560ea6c4fc212e808f1350ea24991dbf64a8",
+			"SKILL.md ## Autonomy": "sha256:3cc3552e347f5fb223c3055340b8c1d9bc15d71c45da56e095339b772f93d25c",
+			"SKILL.md router row for references/help.md": "sha256:290ccaeaff27a69c6b19738654fef416656d4ed1dacce992ded82200d1d7bdca",
+			"references/help.md": "sha256:e715a10c6dbd926c18bf68833ff4d9294506a1abc747d58f6760ea83d140c08e",
+			"reference skill-design.autonomy": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference skill-design.autonomy ## create": "sha256:65efd871528a5ff16e704213591e62f1ee854bfec1c664b45100c23c08113fd4",
+			"reference skill-design.autonomy ## fix": "sha256:d278fee7a1834604bd4ee40bd0d3a60eb54a179f8ad912c1dc970f473b2d9848",
+			"reference skill-design.autonomy ## update": "sha256:5d7e311d4d13b33489cbd13afce90fc5ffd496752c1dcbe9990ae1f13601204b",
+			"reference skill-design.autonomy ## enhance": "sha256:f189d5dd833e0f4ad9d02ff6323f17e527505588407832fd6751dd12efd1096c",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		}
+	}
+}
