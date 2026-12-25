@@ -187,3 +187,17 @@ Record before 2026-12-23: (induced, UC1, UC2, N1)
 ## R23
 
 Record before 2026-12-23: (induced, UC3)
+
+Renumbered from UC3 to UC5: the ID UC3 labelled another use case until commit 99fc9f4 removed it, and an ID is not reused. Wording and state unchanged. UC3 was renumbered through the command and replaced by UC5 (.agents/spec/dependencies/README.md#UC5): sdd.from UC3 became UC5.
+
+## UC5
+
+Renumbered from UC3 to UC5: the ID UC3 labelled another use case until commit 99fc9f4 removed it, and an ID is not reused. Wording and state unchanged. Renumbered through the command from UC3 to UC5.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit df8d467b6 (2026-10-20). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: plugin-dependencies`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit df8d467b6 (2026-10-20). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: plugin-dependencies`.

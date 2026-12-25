@@ -65,16 +65,16 @@ dependency*):
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 user, on any harness | Learn what a plugin is missing and exactly what to run, without the tool changing anything |
-| A2.1 | A2 tool (`universal-plugin`, and siblings such as `repobuddy` that gate a feature on a plugin) | Read a plugin's declared list with the same meaning as every other tool |
-| A2.2 | A2 | Judge the declared list against what the harness has installed |
-| A3.1 | A3 agent, sent by a plugin's text to the how-to reference | Learn where a plugin declares its dependencies and what to do per harness |
-| A4.1 | A4 plugin author | Have the list they wrote read the same way everywhere, and a bare name match only the plugin they meant |
+| A1 | A1 user, on any harness | Learn what a plugin is missing and exactly what to run, without the tool changing anything |
+| A2 | A2 tool (`universal-plugin`, and siblings such as `repobuddy` that gate a feature on a plugin) | Read a plugin's declared list with the same meaning as every other tool |
+| A2 | A2 | Judge the declared list against what the harness has installed |
+| A3 | A3 agent, sent by a plugin's text to the how-to reference | Learn where a plugin declares its dependencies and what to do per harness |
+| A4 | A4 plugin author | Have the list they wrote read the same way everywhere, and a bare name match only the plugin they meant |
 
 A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the agent level what `depcheck` and
 `knip` do for packages.
 
-### **UC1** (induced) — Examine a plugin's dependencies (A1.1, A4.1)
+### **UC1** (induced) — Examine a plugin's dependencies (A1, A4)
 
 <!-- ail sdd.from: plugin-dependencies -->
 
@@ -82,7 +82,7 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
 - **Entry points:**
   - CLI (primary): `cyber-agentkit dependency doctor [--plugin <root>] [--harness <id>]`.
   - Skill: the `dependency` router skill's `doctor` command (`/dependency doctor`), which runs the CLI. It has its own
-    spec, [dependencies/skill](./skill/README.md).
+    spec, [dependencies/doctor](./doctor/README.md).
   - Library: `checkPluginDependencies(harness, { pluginRoot })`.
 - **Inputs:** the plugin root (default the current folder); the running harness, detected or given.
 - **Success:** each declared dependency with its state, then the steps that make the plugin ready, each problem with its
@@ -105,7 +105,7 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC1.6** (assumed) The command is called wrongly (an unknown option, a plugin root that does not exist): a usage error.
     <!-- ail -->
 
-### **UC2** (induced) — Read and judge a declared list (A2.1, A2.2, A4.1)
+### **UC2** (induced) — Read and judge a declared list (A2, A4)
 
 <!-- ail sdd.from: plugin-dependencies -->
 
@@ -125,7 +125,7 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC2.4** (assumed) No source lists any, or a manifest cannot be parsed: as UC1.1 and UC1.2.
     <!-- ail -->
 
-### **UC3** (induced) — Learn how to handle dependencies from the shipped reference (A3.1)
+### **UC5** (induced) — Learn how to handle dependencies from the shipped reference (A3)
 
 <!-- ail sdd.from: dependency-reference -->
 
@@ -218,12 +218,12 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
 - **R22** (induced) No entry point writes a plugin or settings file.
   <!-- ail sdd.from: UC1, UC2, N1 -->
 
-**The shipped how-to reference (UC3)**
+**The shipped how-to reference (UC5)**
 
 - **R23** (induced) The `plugin-dependencies` reference ships in the plugin and is written from the same facts as the
   examination, by `renderDependencyReference()`. A repository test fails while the committed file differs from the
   generator's output.
-  <!-- ail sdd.from: UC3 -->
+  <!-- ail sdd.from: UC5 -->
 
 ## Open questions
 
