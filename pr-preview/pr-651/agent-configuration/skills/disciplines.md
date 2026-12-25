@@ -26,7 +26,7 @@ Disciplines are ambient — they reach the agent through any always-on channel:
 | **SessionStart hook** | Shell command registered to fire at session start; injects rules from `AGENTS.md` or a pinned CLI |
 | **Agent definition** | Written into a subagent's instruction block; active whenever that subagent is spawned |
 
-A single discipline rule can be delivered through more than one channel — for example, commit discipline is both written in `AGENTS.md` and reinforced by a SessionStart hook that re-injects it even if `AGENTS.md` is absent.
+A single discipline rule can be delivered through more than one channel — for example, written in `AGENTS.md` and reinforced by a SessionStart hook.
 
 ## Disciplines vs Governances
 
@@ -37,7 +37,7 @@ Both are verified the same way: give the agent a scenario, observe what it does,
 | **When active** | Always-on, any agent or sub | On demand, per workflow |
 | **Content shape** | Cross-cutting behavioral habits | Normative rules for a specific domain |
 | **Delivery channel** | Hooks, `AGENTS.md`, agent definitions | `governance show` via CLI |
-| **Static analysis** | Not applicable — habits require behavioral observation | Yes — tools like `audit-skill` check artifacts against governance rules |
+| **Static analysis** | Not applicable — habits require behavioral observation | Yes — a check such as `/skill check` reads an artifact against written rules |
 
 ## Verifying discipline compliance
 
@@ -45,7 +45,7 @@ Discipline compliance is verified by behavioral testing: give the agent a scenar
 
 This is the same mechanism used to verify governance compliance. The difference is content, not test method.
 
-[ACED](https://cyberuni.github.io/cyberplace/aced/overview/) provides the evaluation framework for both.
+[ACED](https://cyberuni.github.io/cyber-sdd/aced/overview/) provides an evaluation framework for both.
 
 ## Example: Commit Discipline
 
@@ -56,7 +56,7 @@ This is the same mechanism used to verify governance compliance. The difference 
 - Stage explicitly by file, verify with `git diff --cached`
 - Use Conventional Commits
 
-It is registered as a SessionStart hook and written into `AGENTS.md`. Neither requires the agent to load anything — the rules are always present.
+It lives as a `## Commit Discipline` section in `AGENTS.md`, which the harness loads at session start. In a repository that uses the `repobuddy` plugin, `/repobuddy:repo enhance` offers that section.
 
 ## Creating a discipline
 
@@ -65,16 +65,16 @@ A discipline is a section in `AGENTS.md` (or a subagent definition), optionally 
 To register a SessionStart hook that injects a section:
 
 ```bash
-node packages/cyberplace/bin/cyberplace.mjs hook register \
+npx cyberplace hook register \
   --name my-discipline --event SessionStart \
   --extract AGENTS.md --heading "My Discipline"
 ```
 
-The hook re-injects the named section from `AGENTS.md` at the start of every session, so the rules stay active even when `AGENTS.md` is not otherwise loaded.
+Add `--dry-run` to preview the change. The hook re-injects the named section from `AGENTS.md` at the start of every session, so the rules stay active even when `AGENTS.md` is not otherwise loaded.
 
 ## Related
 
 - [Commit Discipline](https://cyberuni.github.io/cyberplace/disciplines/commit-discipline/) — the canonical example
 - [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — on-demand domain standards; the complementary concept
 - [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
-- [ADR-0001](https://cyberuni.github.io/cyberplace/concepts/adrs/) — the decision that split governance and discipline into separate terms
+- [ADR-0001](https://github.com/cyberuni/cyberplace/blob/main/artifacts/adr/0001-governance-vs-discipline-taxonomy.md) — the decision that split governance and discipline into separate terms
