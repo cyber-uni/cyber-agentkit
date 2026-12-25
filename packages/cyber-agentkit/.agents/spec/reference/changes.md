@@ -20,6 +20,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
 
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
+
 ## N13
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
@@ -56,24 +58,6 @@ Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
 
-## N26
-
-Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
-
-Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
-
-## N27
-
-Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
-
-Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
-
-## N28
-
-Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
-
-Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
-
 ## N9
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
@@ -86,11 +70,15 @@ Record before 2026-12-23: (assumed)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
+
 ## K2
 
 Record before 2026-12-23: (assumed)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
 
 ## K4
 
@@ -186,27 +174,19 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Record before 2026-12-23: (assumed)
 
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
+
 ## K28
 
 Record before 2026-12-23: (assumed)
+
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
 
 ## K49
 
 Record before 2026-12-23: (assumed, names what the Council's Q11 O24 and the `--metadata` option of `reference load` call composed front matter; revised by the agent for cyber-agentkit#661 from the code's `recordKeys` list in the reference composer, to keep `reference load --metadata` output unchanged; revision 1, evidence: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#661; added sdd.decided-by cyber-agentkit#661.
-
-## K46
-
-Record before 2026-12-23: (assumed)
-
-## K47
-
-Record before 2026-12-23: (assumed)
-
-## K48
-
-Record before 2026-12-23: (assumed)
 
 ## K36
 
@@ -275,6 +255,8 @@ For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong readin
 ## R44
 
 Record before 2026-12-23: (induced, UC1)
+
+For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
 
 ## R1
 
