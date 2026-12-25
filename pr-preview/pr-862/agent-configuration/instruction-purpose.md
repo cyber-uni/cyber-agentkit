@@ -38,7 +38,7 @@ A judge conforms to a governance (policy) while grading a submission against a r
 - **Menu** picks a path forward, before any work happens: a closed set of options, plus what disambiguates one from another. Nothing gets scored; a choice just gets made.
 - **Criteria** validates a finished output, after the work is done: a list of acceptance conditions the result either satisfies or doesn't.
 
-A gateway's operation menu ("create, backfill, validate, implement, or manage?") is Menu. A rubric a judge grades a submission against is Criteria. Same shape — conditions matched against a situation — but one routes and the other verifies.
+A router skill's list of commands ("`create`, `check`, or `test`?") is Menu. A rubric a judge grades a submission against is Criteria. Same shape — conditions matched against a situation — but one routes and the other verifies.
 
 ## Tone and Structure are the swappable pair
 
@@ -75,5 +75,5 @@ Strip the loading behavior from commit discipline and its body reads like any go
 - [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — the per-artifact Selection / Visibility / Effect axes
 - [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — artifacts that are almost entirely Policy
 - [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — where Tone and Structure separate from expertise
-- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — the clearest Menu example
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — the clearest Menu example
 - [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — which file kinds carry these
