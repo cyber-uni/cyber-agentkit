@@ -4,7 +4,7 @@
 
 **Skills** are instructions an agent loads on demand to do a piece of work. A skill is a `SKILL.md` file: frontmatter that governs when it loads, and a body the agent follows once it has.
 
-This page is the overview. **Commands, gateway skills, personas, governances, and disciplines are all skills** — they differ only in how they get selected, who is allowed to select them, and what running them changes. Those axes, and the kinds they produce, are below.
+This page is the overview. **Commands, router skills, gateway skills, personas, governances, and disciplines are all skills** — they differ only in how they get selected, who is allowed to select them, and what running them changes. Those axes, and the kinds they produce, are below.
 
 ## What a skill encodes
 
@@ -31,7 +31,7 @@ A completion menu shows only the start of a description, so the sentence has to 
 ```yaml
 ---
 name: skill
-description: Create, check, fix, and test agent skills. Also use it for "write a skill for X", or "my skill doesn't trigger".
+description: Create, check, test, fix, update, and enhance agent skills. Also use it for "write a skill for X", or "my skill doesn't trigger".
 ---
 ```
 
@@ -55,12 +55,13 @@ The familiar names are **recognizable combinations** of these values, not slots 
 |---|---|---|---|
 | Public skill | situational | user | action |
 | [Command](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) | explicit | user | action |
-| [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) | situational or explicit | user | routing |
+| [Router skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) | situational or explicit | user | routing to a command |
+| [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) | situational or explicit | user | routing to an agent |
 | [Persona skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) | explicit | user | stance |
 | [Discipline](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) | event | — | stance |
-| Name-only skill | by-name | agent-only | action or reference |
+| [Name-only skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/name-only-skill/) | by-name | agent-only | action or reference |
 
-Every row is a skill. Commands, gateways, personas, and disciplines are not separate artifacts that sit *beside* skills — they are skills whose values on these three axes differ from the default. Three of them also have a non-skill realization: a persona can instead be a subagent definition in `agents/`, a governance can be a file loaded via `governance show`, and a discipline can arrive through `AGENTS.md` or a hook rather than a skill.
+Every row is a skill. Commands, router skills, gateway skills, personas, and disciplines are not separate artifacts that sit *beside* skills — they are skills whose values on these three axes differ from the default. Three of them also have a non-skill realization: a persona can instead be a subagent definition in `agents/`, a governance can be a file loaded via `governance show`, and a discipline can arrive through `AGENTS.md` or a hook rather than a skill.
 
 **Public skill** is the default — its description states the situations it serves, the agent matches that against the request, and the user can invoke it directly. Everything else is a deviation from it.
 
@@ -68,9 +69,11 @@ Every row is a skill. Commands, gateways, personas, and disciplines are not sepa
 
 **Commands** are skills the user invokes explicitly via `/name`, with automatic invocation suppressed. Use them where accidental auto-invocation would be disruptive — deployments, releases.
 
-**Gateway skills** own the front door of an opt-in workflow: they activate it, gather intent the request did not supply, load the workflow's rules, and route to a narrower skill. What marks a gateway is its behavior when it *cannot* infer intent — it asks, rather than guessing or failing.
+**[Router skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/)** are hubs named after one object. Each sends a request to one of its commands, such as `/skill check`, and asks when it cannot tell which one the request means.
 
-**Persona skills** alter how the agent behaves rather than performing a task, and take no action of their own. They come in two realizations: as a *subagent* (an agent definition in `agents/`, spawned with its own tools and limits) or as a *skill* (a stance loaded into the current session via `metadata.persona`). Spawning gets isolation; loading gets continuity.
+**[Gateway skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/)** are the way in to an agent definition. Each briefs that agent, invokes it, and hands back what it returns.
+
+**Persona skills** alter how the agent behaves rather than performing a task, and take no action of their own. They come in two realizations: as a *subagent* (an agent definition in `agents/`, spawned with its own tools and limits) or as a *skill* (a stance loaded into the current session). Spawning gets isolation; loading gets continuity.
 
 **Disciplines** are stances that are always on, selected by an event — a session starting, a tool finishing — rather than by a request.
 
@@ -99,7 +102,7 @@ Declare it by making the description exactly the marker, and nothing else:
 
 ```yaml
 ---
-name: resolve-governances
+name: release-rubric
 description: "By name only"
 ---
 ```
@@ -121,19 +124,21 @@ The three axes above describe *selection*. A second, independent question is wha
 
 This is where a stale assumption is common: that a skill is "just instructions" and anything about *how* the agent runs has to be an agent definition. That was true once. It is not the current contract.
 
+The fields below are Claude Code's. Other harnesses support some or none of them.
+
 | Field | Effect |
 | --- | --- |
-| `model` | Model to use while the skill is active |
-| `effort` | Effort level while the skill is active |
+| `model` | Model for the turn when you run the skill with `/name` |
+| `effort` | Effort level for the rest of the turn |
 | `allowed-tools` | **Pre-approves** tools for the invoking turn — does not restrict the pool |
-| `disallowed-tools` | Removes tools from the pool while the skill is active |
+| `disallowed-tools` | Denies calls to these tools while the skill is active |
 | `context: fork` + `agent` | Run the skill in a subagent, with the body as the task |
 | `paths` | Limit automatic activation to matching files |
 
 Two details worth holding on to, because they are the ones that bite:
 
 - **`allowed-tools` grants, it does not fence.** Listing `Read` does not stop the skill from writing files. Use `disallowed-tools` to take a tool away.
-- **`model` and `effort` on a skill are turn-scoped.** They apply for the rest of the invoking turn and then the session reverts. An agent definition's apply for that subagent's whole life.
+- **`model` and `effort` on a skill are turn-scoped.** They end with the turn, and `model` may not apply when the agent, not the user, invokes the skill. With `context: fork`, both set the subagent's. An agent definition's apply for that subagent's whole life.
 
 ### What still requires an agent definition
 
@@ -209,11 +214,12 @@ description: <What the skill does, in at most 100 characters.> <The job in the w
 
 - [Purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose/) — what a *section* is for: procedure, criteria, policy, reference, menu, tone, structure
 - [Responsibility](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) — the Required / Optional / Delegated axis, orthogonal to kind
-- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — workflow entrypoints that route an opt-in workflow
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — one skill that sends each request to one of its commands
+- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — the way in to an agent definition
 - [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — bundled agent identity a skill can invoke as a subagent
 - [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — normative rules a skill loads to stay aligned
 - [Disciplines](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
 - [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
-- [Marketplace](https://cyberuni.github.io/cyberplace/marketplace/) — the plugins and skills shipped with this repo
+- [The `/skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) — create, check, and test skills
 - [Claude Code — skills](https://code.claude.com/docs/en/skills) — frontmatter reference, invocation control, `context: fork`
 - [Claude Code — subagents](https://code.claude.com/docs/en/sub-agents) — agent-definition frontmatter and `skills:` preloading
