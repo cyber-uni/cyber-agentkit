@@ -167,6 +167,23 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 	return { cases: Object.values(casesOf).reduce((a, b) => a + b, 0), scopes, parts }
 }
 
+/**
+ * The numbers a report on the structure gives, one line each, so a reader need not find them among every scope and
+ * part: each scope's isolation, then the blast radius and cohesion of the widest shared part. A part every routed
+ * skill must have is named only when no other part is shared, since no layout can change it.
+ */
+export function structureSummary(measure: StructureMeasure): string[] {
+	const isolation = measure.scopes.map(({ scope, isolation }) => `${scope} ${isolation}`).join(', ')
+	const shared = measure.parts.filter((part) => part.scopes.length > 1)
+	const widest = shared.find((part) => !part.required) ?? shared[0]
+	return [
+		`isolation: ${isolation || 'no scope'}`,
+		widest
+			? `widest shared part: ${widest.part}, blast radius ${widest.cases} cases in ${widest.scopes.length} scopes (${widest.scopes.join(', ')}), cohesion ${widest.cohesion}${widest.required ? '; every routed skill has this part, so it is no reason to restructure' : ''}`
+			: 'widest shared part: none, so no blast radius or cohesion to report',
+	]
+}
+
 /** What an edit to the parts makes stale, by the measure: the scopes depending on any of them, and their cases. */
 export function predictStale(
 	measure: StructureMeasure,

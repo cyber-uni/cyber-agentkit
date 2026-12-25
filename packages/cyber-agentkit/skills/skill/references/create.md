@@ -50,7 +50,7 @@ router table is one shape of a split, not the only one: a single job split into 
    scope.
 2. When the skill ships code, build it: load `skill.build` with the `reference` skill of `cyber-agentkit` and follow
    it.
-3. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
+3. Run `skill structure` as [isolation](isolation.md) says and report its `summary`. When the skill scores badly,
    restructure it as [isolation](isolation.md)'s Write says and measure again, before `test` records its evals; the
    score never blocks the run.
 4. Run [check](check.md) on the skill, deciding every `read` check yourself, without stopping to ask. When it finds
@@ -65,4 +65,4 @@ router table is one shape of a split, not the only one: a single job split into 
 ## Report
 
 The autonomy line, the skill's path, each aspect as written, Research's size (full, quick, or skip) and recommendation, each decision made on the author's behalf, the `check`
-result, the structure numbers, the `Test budget:` line, and the `test` result per criterion, or that `test` was not run and why.
+result, the two `summary` lines of `skill structure`, the `Test budget:` line, and the `test` result per criterion, or that `test` was not run and why.

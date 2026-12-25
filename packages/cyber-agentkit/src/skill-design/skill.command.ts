@@ -122,7 +122,13 @@ import {
 	sharedInputHint,
 	withExplain,
 } from './stale-cases.js'
-import { measureStructure, type StructureMeasure, type StructureSources, structureSource } from './structure-measure.js'
+import {
+	measureStructure,
+	type StructureMeasure,
+	type StructureSources,
+	structureSource,
+	structureSummary,
+} from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { mergeRounds } from './test-batch-result.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
@@ -2291,6 +2297,7 @@ export function structureText(skill: string, measure: StructureMeasure, taken?: 
 			for (const [scope, source] of Object.entries(taken.sources).sort(([a], [b]) => a.localeCompare(b)))
 				lines.push(`scope ${scope} source: ${source}`)
 	}
+	lines.push(...structureSummary(measure))
 	for (const scope of measure.scopes) {
 		const shared = Object.entries(scope.sharedWith)
 			.map(([other, parts]) => `${other} (${parts})`)
@@ -2314,7 +2321,7 @@ function structureCommand({
 	return command({
 		name: 'structure',
 		description:
-			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its files no other scope reads, leaving out the front matter, shared text, `## Done when` and eval settings every routed skill has), and per shared part, the cases an edit to it makes stale and its cohesion. For a skill that opts in, those inputs are the declared edges; otherwise they are guessed from headings and links. The report names that source. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
+			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its files no other scope reads, leaving out the front matter, shared text, `## Done when` and eval settings every routed skill has), and per shared part, the cases an edit to it makes stale and its cohesion. For a skill that opts in, those inputs are the declared edges; otherwise they are guessed from headings and links. The report names that source, and opens with a summary to quote: each scope's isolation, and the blast radius and cohesion of the widest shared part. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -2349,7 +2356,7 @@ function structureCommand({
 			const measure = measureStructure(inputs)
 			const taken = structureSource(inputs)
 			return result(
-				{ skill: name, ...taken, ...measure },
+				{ skill: name, summary: structureSummary(measure), ...taken, ...measure },
 				{ render: { text: () => structureText(name, measure, taken) } },
 			)
 		},
