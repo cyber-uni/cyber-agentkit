@@ -3705,11 +3705,15 @@ describe('skill test batches (#620)', () => {
 		const { run, seen } = recording()
 		stdout.mockClear()
 		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '9', '--batches', 'all')).toBe(0)
-		expect(seen).toEqual([['two-prs'], ['trigger-1', 'trigger-2', 'trigger-3']])
-		expect(expectedOf(skill)).toEqual(['two-prs'])
+		expect(seen).toEqual([
+			['two-prs'],
+			['trigger-1', 'trigger-2', 'trigger-3'],
+			['trigger-4', 'trigger-5', 'trigger-6'],
+		])
+		expect(expectedOf(skill).sort()).toEqual([...triggers, 'two-prs'])
 		const answer = JSON.parse(printed())
-		expect(answer.batches).toHaveLength(2)
-		expect(answer.batch).toMatchObject({ number: 2, of: 2 })
+		expect(answer.batches).toHaveLength(3)
+		expect(answer.batch).toMatchObject({ number: 3, of: 3 })
 	})
 
 	it('does not save a failing first batch, so a rerun covers the failure', async () => {
@@ -3741,7 +3745,11 @@ describe('skill test batches (#620)', () => {
 		expect(calls).toHaveLength(2)
 		const answer = JSON.parse(printed())
 		expect(answer.batches).toHaveLength(2)
-		expect(answer.batch).toMatchObject({ number: 2, of: 2 })
+		expect(answer.batch).toMatchObject({
+			number: 2,
+			of: 3,
+			notRunYet: { cases: ['trigger-4', 'trigger-5', 'trigger-6'], reason: 'the usage limit stopped the test' },
+		})
 	})
 
 	it('splits by the cost ceiling too, from --batch-cost', async () => {
@@ -3792,7 +3800,15 @@ describe('skill test batches (#620)', () => {
 		expect(await test(skill.folder, run, root, '--batch-runs', '9', '--batches', 'all')).toBe(0)
 		const latest = latestOf(root)
 		expect(latest.cases.map((item) => item.case)).toEqual(seen.flat())
-		expect(seen.flat()).toEqual(['two-prs', 'trigger-1', 'trigger-2', 'trigger-3'])
+		expect(seen.flat()).toEqual([
+			'two-prs',
+			'trigger-1',
+			'trigger-2',
+			'trigger-3',
+			'trigger-4',
+			'trigger-5',
+			'trigger-6',
+		])
 		expect(latest.criteria.filter((item) => item.id === 'C1')).toEqual([
 			expect.objectContaining({ status: 'pass', ran: 3 }),
 		])
@@ -3802,8 +3818,8 @@ describe('skill test batches (#620)', () => {
 		) as { case: string }[]
 		expect(replies.some((item) => item.case === 'trigger-1')).toBe(true)
 		expect(replies.some((item) => item.case === 'two-prs')).toBe(true)
-		expect(stderr.mock.calls.join('')).toContain('skill test: batch 1 of 2')
-		expect(expectedOf(skill)).toEqual(['two-prs'])
+		expect(stderr.mock.calls.join('')).toContain('skill test: batch 1 of 3')
+		expect(expectedOf(skill).sort()).toEqual([...triggers, 'two-prs'])
 	})
 
 	it('writes on accept of the combined result the entries each batch saved, so no case goes stale (#878)', async () => {
@@ -4091,7 +4107,10 @@ describe('skill test phases (#639)', () => {
 			const rounds = latestOf(root).rounds
 			expect(rounds).toMatchObject({ ran: 1, failed: ['two-prs'] })
 			expect(rounds?.of).toBeGreaterThan(1)
-			expect([...(rounds?.notReached ?? [])].sort()).toEqual(['trigger-1', 'trigger-2', 'trigger-3'])
+			const reached = all.length ? 6 : 3
+			expect([...(rounds?.notReached ?? [])].sort()).toEqual(
+				Array.from({ length: reached }, (_, index) => `trigger-${index + 1}`),
+			)
 		}
 	})
 
@@ -4215,23 +4234,66 @@ describe('skill test spot-check (#640)', () => {
 
 	it('runs the weight-5 phase whole and a budget prefix of a lighter phase', async () => {
 		const skill = goodSkill()
+		const root = gitRepo()
 		const { run, seen } = recording()
-		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '9', '--batches', 'all')).toBe(0)
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
+		stdout.mockClear()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
 		expect(seen).toEqual([['two-prs'], ['trigger-1', 'trigger-2', 'trigger-3']])
-		expect(seen.flat()).not.toContain('trigger-4')
+		expect(JSON.parse(printed()).overLimit.map((item: { case: string }) => item.case)).toEqual([
+			'trigger-4',
+			'trigger-5',
+			'trigger-6',
+		])
 	})
 
-	it('marks a sampled lighter phase partial and does not write those cases as the expected result', async () => {
+	it('marks a sampled lighter phase partial, does not write those cases, and names them (#877)', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
 		const { run } = recording()
-		expect(await test(skill.folder, run, root, '--batch-runs', '9', '--batches', 'all')).toBe(0)
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
+		stdout.mockClear()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
 		expect(expectedOf(skill)).toEqual(['two-prs'])
-		const latest = latestOf(root)
-		expect(latest.partial?.cases).toEqual(expect.arrayContaining(['trigger-1', 'trigger-2', 'trigger-3']))
-		const answer = JSON.parse(printed()) as { batches: { expectedWritten?: { cases: string[] }[] }[] }
-		expect(answer.batches[0]?.expectedWritten?.flatMap((group) => group.cases)).toEqual(['two-prs'])
-		expect(answer.batches[1]?.expectedWritten).toBeUndefined()
+		expect(latestOf(root).partial?.cases).toEqual(expect.arrayContaining(['trigger-1', 'trigger-2', 'trigger-3']))
+		expect(latestOf(root)).not.toHaveProperty('overLimit')
+		const answer = JSON.parse(printed()) as TestResult
+		expect(answer.notSavedAsExpected).toEqual(
+			['trigger-1', 'trigger-2', 'trigger-3'].map((id) => ({
+				case: id,
+				reason: 'it is a spot check of a lighter phase',
+			})),
+		)
+		expect(answer.overLimit?.[0]?.reason).toContain('--batches all')
+	})
+
+	it('names a spot check that passed and leaves a stale expected entry as it was (#877)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		expect(await test(skill.folder, fakeRun({}), root, '--batch-runs', '18', '--batches', 'all')).toBe(0)
+		const file = join(skill.folder, 'evals', 'evals.yaml')
+		writeFileSync(file, readFileSync(file, 'utf8').replace(/(prompt: [^,]+), expect/g, '$1 now, expect'))
+		stdout.mockClear()
+		expect(await test(skill.folder, fakeRun({}), root, '--batch-runs', '9')).toBe(0)
+		const answer = JSON.parse(printed()) as TestResult
+		expect(answer.notSavedAsExpected).toEqual(
+			['trigger-1', 'trigger-2', 'trigger-3'].map((id) => ({
+				case: id,
+				reason: 'it is a spot check of a lighter phase',
+				hasEntry: true,
+			})),
+		)
+	})
+
+	it('names in --estimate the cases over the limit, and none with --batches all (#877)', async () => {
+		const skill = goodSkill()
+		const estimate = async (...more: string[]) => {
+			stdout.mockClear()
+			await test(skill.folder, fakeRun({}), gitRepo(), '--estimate', '--batch-runs', '9', ...more)
+			return JSON.parse(printed()) as { skipped?: { case: string }[] }
+		}
+		expect((await estimate()).skipped?.map((item) => item.case)).toEqual(['trigger-4', 'trigger-5', 'trigger-6'])
+		expect((await estimate('--batches', 'all')).skipped).toBeUndefined()
 	})
 
 	it('runs every load-bearing case in a lighter phase, then a budget prefix of the rest', async () => {
@@ -4244,12 +4306,11 @@ describe('skill test spot-check (#640)', () => {
   - { id: unit-repeat-2, prompt: write the notes, files: files/two-prs, category: unit, criteria: [C1] }`,
 			),
 		})
-		const { run, seen } = recording()
-		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '9', '--batches', 'all')).toBe(0)
-		expect(seen.flat()).toContain('unit-only')
-		expect(seen.at(-1)).toEqual(['unit-only'])
-		expect(seen.flat()).not.toContain('unit-repeat')
-		expect(seen.flat()).not.toContain('unit-repeat-2')
+		stdout.mockClear()
+		expect(await test(skill.folder, fakeRun({}), gitRepo(), '--estimate', '--batch-runs', '9')).toBe(0)
+		const skipped = (JSON.parse(printed()) as { skipped: { case: string }[] }).skipped.map((item) => item.case)
+		expect(skipped).not.toContain('unit-only')
+		expect(skipped).toEqual(expect.arrayContaining(['unit-repeat', 'unit-repeat-2']))
 	})
 
 	it('runs a lighter phase whole when the budget covers it, and writes its expected entries', async () => {
@@ -4265,4 +4326,89 @@ describe('skill test spot-check (#640)', () => {
 			['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6', 'two-prs'].sort(),
 		)
 	})
+})
+
+describe('skill test --batches all covers every selected case (#877)', () => {
+	const gitRepo = () => {
+		const root = mkdtempSync(join(tmpdir(), 'skill-all-repo-'))
+		mkdirSync(join(root, '.git'))
+		return root
+	}
+	const triggers = Array.from({ length: 26 }, (_, index) => `trigger-${index + 1}`)
+	/** `goodSkill` with 26 trigger cases: at 3 runs each they are over the default limit of 60 runs. */
+	const manyTriggers = () =>
+		goodSkill({
+			'evals/evals.yaml': goodEvals.replace(
+				'outcome:',
+				`${Array.from({ length: 20 }, (_, index) => `  - { prompt: draft the changelog ${index}, expect: fire }\n`).join('')}outcome:`,
+			),
+		})
+	const text = async (folder: string, root: string, run: PromptfooRun, ...extra: string[]) => {
+		stdout.mockClear()
+		await cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' })
+			.command(createSkillCommand({ ...offline, runPromptfoo: run }))
+			.parse(['node', 'cyber-agentkit', 'skill', 'test', folder, '--root', root, ...extra])
+			.catch(() => {})
+		return printed()
+	}
+
+	it('runs all 26 out-of-date trigger cases over the default run limit, in more batches, and saves them', async () => {
+		const skill = manyTriggers()
+		const seen: string[] = []
+		const run: PromptfooRun = async (folder, config, out) => {
+			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+			seen.push(...(parsed['tests'] as { description: string }[]).map((item) => item.description))
+			return fakeRun({})(folder, config, out)
+		}
+		stdout.mockClear()
+		expect(await test(skill.folder, run, gitRepo(), '--batches', 'all')).toBe(0)
+		expect([...seen].sort()).toEqual([...triggers, 'two-prs'].sort())
+		const answer = JSON.parse(printed()) as { batches: TestResult[]; batch: Record<string, unknown> }
+		expect(answer.batches.length).toBeGreaterThan(1)
+		expect(answer.batch).not.toHaveProperty('overLimit')
+		expect(answer.batch).not.toHaveProperty('notRunYet')
+		expect(answer.batches.flatMap((item) => item.notSavedAsExpected ?? [])).toEqual([])
+		const entries = JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries
+		expect(Object.keys(entries).sort()).toEqual([...triggers, 'two-prs'].sort())
+	})
+
+	it('names the cases one batch leaves out and leaves for later, and why', async () => {
+		const skill = manyTriggers()
+		const said = await text(skill.folder, gitRepo(), fakeRun({}))
+		expect(said).toMatch(
+			/skipped: trigger-26 — its category \(trigger\) is over the limit of 60 runs or \$\S+; add --batches all/,
+		)
+		expect(said).toMatch(/not run yet: trigger-.* — without --batches all only one batch runs/)
+	})
+
+	it('names a passing spot check it leaves unsaved, and why', async () => {
+		const skill = manyTriggers()
+		const root = gitRepo()
+		await text(skill.folder, root, fakeRun({}))
+		const said = await text(skill.folder, root, fakeRun({}))
+		expect(said).toContain('no expected entry for trigger-1: it is a spot check of a lighter phase')
+		expect(said).toContain('skipped: trigger-26 —')
+	})
+
+	it('says what made it exit 1 when no case failed', async () => {
+		const run: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if ('output' in ran) {
+				const rows = (ran.output as { results: { results: Record<string, any>[] } }).results.results
+				const row = rows.find((item) => item['testCase'].description === 'trigger-1')
+				if (row) row['response'].error = 'API Error: 529 overloaded'
+			}
+			return ran
+		}
+		const skill = goodSkill()
+		const root = gitRepo()
+		expect(await test(skill.folder, run, root, '--all')).toBe(1)
+		expect(latestOf(root).cases.filter((item) => item.status === 'fail')).toEqual([])
+		expect(await text(skill.folder, root, run, '--all')).toContain(
+			'exit 1: runs errored: trigger-1 (with-skill, run 1)',
+		)
+	})
+
+	const latestOf = (root: string): TestResult =>
+		JSON.parse(readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json'), 'utf8'))
 })

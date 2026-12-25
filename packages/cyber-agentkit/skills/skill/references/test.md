@@ -205,9 +205,12 @@ case from each of up to four scopes that a changed shared input made stale, then
 first round with an unmarked failure ends the test, whatever its category, and exits 1; the cases that passed are saved.
 `rounds` says how many ran (`ran`, `of`), what `failed`, and the cases `notReached`: these have no result, so never
 report one as passed or failed. A `problem` there says why a later round could not run. A known failure stops nothing
-and exits 0; a `fixed?` mark still exits 1. Lighter cases that do not fit the budget run every load-bearing case, then
-as many of the rest as it can pay for; that sample is partial and is not written as the expected result. Pass
-`--keep-going`, which runs every round despite failures, only when the author asks for the whole result at once.
+and exits 0; a `fixed?` mark still exits 1. Without `--batches all`, lighter cases that do not fit the budget run every
+load-bearing case, then as many of the rest as it can pay for; that sample is partial and is not written as the expected
+result. Report each case the run names as `skipped:`, as `not run yet:`, or as a pass with no entry written
+(`overLimit`, `batch.notRunYet`, `notSavedAsExpected`), with its reason, and on exit 1 the reasons the run gives
+(`exitReasons`). Pass `--keep-going`, which runs every round despite failures, only when the author asks for the whole
+result at once.
 
 When another command ran the test and a case failed, repair that failure as [fix](fix.md) says before running any case
 in `notReached`, then run `test` again: it starts with the case that failed. When the failure cannot be repaired at the
@@ -216,7 +219,7 @@ run's level, stop there, and report it with the cases not reached.
 A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
 `--batch-runs` set. A batch holds whole rounds, in their order. `skill test <folder>` then runs the first batch
 only, saves the cases that passed, and prints `batch 1 of 4 done` with the line that runs the next; `--batches all`
-runs every batch, stopping at the usage limit or at an unmarked failure. Run the same command again for
+runs every selected case, batch after batch, sampling none, stopping at the usage limit or at an unmarked failure. Run the same command again for
 each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`), says how many `rounds` the runs take, and prices the prefix this
 command would run. Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is
 the answer to the budget, as before.

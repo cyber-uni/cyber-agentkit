@@ -407,6 +407,10 @@ export type TestResult = {
 	 * writes their expected entries only.
 	 */
 	partial?: { cases: string[] }
+	/** Report only: cases the lighter-category sample left out, over the run or cost limit (#640, #877). */
+	overLimit?: { case: string; reason: string }[]
+	/** Report only: why the command exits 1 (#877). */
+	exitReasons?: string[]
 	/**
 	 * What the run's inputs hashed to (R178, R180): each scope's, and each case's own definition, by case ID. An expected
 	 * entry records its case's and its scope's. Results saved before it was recorded lack it.
@@ -453,7 +457,7 @@ export type TestResult = {
 	 * In a `test` report only (#322, R80): the cases that ran with no expected entry and got none, each with why: it
 	 * failed, was not run or not tested, or is known to fail.
 	 */
-	notSavedAsExpected?: { case: string; reason: string }[]
+	notSavedAsExpected?: { case: string; reason: string; hasEntry?: true }[]
 	/** In a `test` report only (R154): the cases whose entries were held back because their runs had sandbox failures. */
 	expectedHeld?: string[]
 	cost?: number
