@@ -61,6 +61,7 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   allowlist takes.
 - **Success:** each of them adds sources at its own tier, and every `vet` run trusts the sources the tiers compose,
   with any named for one run added. The report says where each trusted entry came from.
+- **Extensions:** none, UC26.4 covers a source the list does not name.
 - **Example:** a team adds `vercel-labs/skills` and `acme/*`, its own organization, to the repository's trust list
   once. Everyone's `vet` of a skill from either reports the source as trusted, naming the entry and the repository's
   trust list.
