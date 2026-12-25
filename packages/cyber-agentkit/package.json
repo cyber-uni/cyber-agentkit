@@ -68,7 +68,7 @@
 		"dev": "tsx src/index.ts",
 		"lint": "biome check .",
 		"prepack": "pnpm build && pnpm docs:sync",
-		"test": "pnpm build && node scripts/run-tests.mjs",
+		"test": "node scripts/run-tests.mjs",
 		"test:watch": "vitest",
 		"typecheck": "tsc --noEmit",
 		"verify": "pnpm typecheck && pnpm lint && pnpm test"

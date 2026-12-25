@@ -15,7 +15,7 @@
 import { existsSync, rmSync } from 'node:fs'
 import { mkdtemp, readdir, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 const VARS = ['TMPDIR', 'TMP', 'TEMP']
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
@@ -49,11 +49,16 @@ export async function removeStaleRunFolders(dir = tmpdir(), now = Date.now()) {
 	}
 }
 
+/** Makes a folder in the temp dir that a later run can tell is this process's. */
+export function makeRunFolder() {
+	return mkdtemp(join(tmpdir(), `${PREFIX}${process.pid}-`))
+}
+
 /**
  * Removes a folder that the signalled workers may still be writing to for a moment. `rmSync` can stop
  * early then without saying so, so wait and remove again until the folder stays away.
  */
-function removeWhileWritten(folder) {
+export function removeWhileWritten(folder) {
 	const pause = new Int32Array(new SharedArrayBuffer(4))
 	for (let attempt = 0; attempt < 20; attempt++) {
 		rmSync(folder, { recursive: true, force: true })
@@ -64,7 +69,8 @@ function removeWhileWritten(folder) {
 
 export default async function setup() {
 	await removeStaleRunFolders()
-	const folder = await mkdtemp(join(tmpdir(), `${PREFIX}${process.pid}-`))
+	// Inside the full command's run folder a short name is enough: a later run removes the outer folder.
+	const folder = RUN_FOLDER.test(basename(tmpdir())) ? await mkdtemp(join(tmpdir(), 'r-')) : await makeRunFolder()
 	const previous = VARS.map((name) => [name, process.env[name]])
 	for (const name of VARS) process.env[name] = folder
 
