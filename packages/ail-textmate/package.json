@@ -45,9 +45,9 @@
 		"verify": "pnpm typecheck && pnpm lint && pnpm test"
 	},
 	"devDependencies": {
-		"@shikijs/langs": "4.7.0",
+		"@shikijs/langs": "4.8.0",
 		"@types/node": "^24.10.1",
-		"shiki": "4.7.0",
+		"shiki": "4.8.0",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2",
 		"vscode-oniguruma": "2.0.1",
