@@ -151,9 +151,9 @@ A10, A11, and A18, in the [parent](../README.md).
   - **UC32.3** (assumed) The harness cannot express the effort or resolve the tier. The run falls back as in K16 and the row
     says so.
     <!-- ail -->
-  - **UC32.4** (assumed) The author names a model for the test, or for the case (UC6.21). That model wins over any tier the case
-    or the file declares, and the report names it.
-    <!-- ail -->
+  - **UC32.4** (approved) The author names a model for the test, or for the case. A case's own model or tier wins over a model named for the test (R161). A model named for the test wins over a tier the file declares, a case's model wins over any declared tier, and the report names the model used.
+    <!-- ail from: Council 2026-12-24 Q21 -->
+    <!-- ail sdd.decided-by: Council 2026-12-24 Q21 -->
   - **UC32.5** (assumed) A case failed. The declaration stays as written: the tooling never changes a case's tier or effort in
     response to an outcome. The author can raise it by editing the case, and the next result is a new result.
     <!-- ail -->
@@ -204,9 +204,9 @@ A10, A11, and A18, in the [parent](../README.md).
 - **R216** (induced) Each part resolves on its own, highest first: the case, the eval file, the `runs` entry of
   `skill-design.roles`, then the default (`mid`, no effort).
   <!-- ail sdd.from: UC32 -->
-- **R217** (induced) A model named for the test or the case wins over a declared tier, as UC6.21 and R161 say. A case keeps
-  its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
-  <!-- ail sdd.from: UC32.4 -->
+- **R217** (approved) A case's own model or tier wins over a model named for the test, as R161 says. A model named for the test wins over a tier the eval file declares, and a case's model wins over any declared tier. A case keeps its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
+  <!-- ail from: Council 2026-12-24 Q21 -->
+  <!-- ail sdd.from: UC32.4; sdd.decided-by: Council 2026-12-24 Q21 -->
 - **R218** (induced) The report shows, for each case row, the tier and effort it asked for and the model it actually
   ran on, or that it fell back (R214).
   <!-- ail sdd.from: UC32, UC30 -->

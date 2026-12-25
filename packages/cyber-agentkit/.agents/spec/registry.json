@@ -35048,6 +35048,11 @@
 							"resolved": [
 								".agents/spec/skill-design/roles/README.md#UC32.4"
 							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q21",
+							"resolved": []
 						}
 					]
 				},
@@ -35198,7 +35203,13 @@
 					"references": []
 				},
 				"UC32.4": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q21",
+							"resolved": []
+						}
+					]
 				},
 				"UC32.5": {
 					"references": []
