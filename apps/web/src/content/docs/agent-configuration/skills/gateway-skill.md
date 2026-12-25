@@ -67,6 +67,7 @@ The agent should ask what SDD work the user wants to do: create a new feature, b
 - [Skills](/cyber-agentkit/agent-configuration/skills/overview/) — on-demand workflows; Selection, Visibility, and Effect axes
 - [Responsibility](/cyber-agentkit/agent-configuration/skills/responsibility/) — Required / Optional / Delegated, and the gateway-persona seam
 - [Commands](/cyber-agentkit/agent-configuration/skills/commands/) — the explicit-only, action-effect counterpart
+- [Verbs and skill names](/cyber-agentkit/concepts/verbs/#router-skills-with-no-arguments) — what a router skill does with no arguments, and what `help` and `status` mean
 - [Governances](/cyber-agentkit/agent-configuration/skills/governances/) — domain rules loaded on demand
 - [Disciplines](/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
 - [Spec-Driven Development](https://cyberuni.github.io/cyberplace/sdd/spec-driven-development/) — the workflow `$sdd` activates
