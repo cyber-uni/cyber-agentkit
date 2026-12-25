@@ -146,7 +146,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R20** (induced) A section named by its heading anchor alone can be removed with its text. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R21** (assumed) Nothing is removed, and the answer tells this refusal apart from every other, when any of these would happen to the text that stays: a Markdown block or link changes kind or goes, or a section or entry changes its id, state, source (the `from` record), seal, edges, or keys. Two exceptions: two lists left side by side may become one, and the items of an ordered list may be renumbered; and when two declarations repeat an id and one is removed, the other may take the id. (UC3.3)
+- **R21** (assumed) Nothing is removed, and the answer tells this refusal apart from every other, when any of these would happen to the text that stays: a Markdown block or link changes kind or goes, or a section or entry changes its id, state, source (the `from` record), seal, edges, or keys, state and seal as decision D14 of the design defines them. Two exceptions: two lists left side by side may become one, and the items of an ordered list may be renumbered; and when two declarations repeat an id and one is removed, the other may take the id. (UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
 - **R22** (assumed) Comments that are no annotation and sit right above the next heading stay when the section before them is removed. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->

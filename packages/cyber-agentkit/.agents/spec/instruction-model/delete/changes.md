@@ -204,6 +204,8 @@ A cold review on 2026-12-24 found inputs where the removal damaged the text that
 
 Spec judge grading of the cold-review statements, 2026-12-24. F21, F22, F26, F27. Updated through the command: text.
 
+Spec judge, F27: the remainder, state and seal tied to the design. Updated through the command: text.
+
 ## R22
 
 A cold review on 2026-12-24 found inputs where the removal damaged the text that stays. An agent design choice, not a Council statement.
