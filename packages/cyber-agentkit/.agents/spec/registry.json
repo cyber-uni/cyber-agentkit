@@ -14534,6 +14534,22 @@
 						}
 					]
 				},
+				"R23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC3",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#UC3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#750",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -14711,6 +14727,15 @@
 					]
 				},
 				"R22.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R23.1": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -41996,6 +42021,17 @@
 							"item": "delete#R22",
 							"resolved": [
 								".agents/spec/instruction-model/delete/README.md#R22"
+							]
+						}
+					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R23",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R23"
 							]
 						}
 					]

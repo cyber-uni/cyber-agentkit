@@ -28,6 +28,7 @@ flowchart TD
   call -->|E9| o9[removed by place]
   call -->|E10| o10[refused to keep the text]
   call -->|E11| o11[lead-in comment kept]
+  call -->|E12| o12[refused to keep a region whole]
 ```
 
 ## Intent
@@ -57,3 +58,5 @@ none: the command does both.
   <!-- ail sdd.from: delete#R21 -->
 - **E11** (induced) a comment that is no annotation and sits right above the next heading stays when the section before it goes.
   <!-- ail sdd.from: delete#R22 -->
+- **E12** (induced) nothing is removed when the removal would take one comment of a region's begin and end pair and leave the other.
+  <!-- ail sdd.from: delete#R23 -->

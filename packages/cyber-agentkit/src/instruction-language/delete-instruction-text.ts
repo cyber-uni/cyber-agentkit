@@ -49,10 +49,11 @@ export function deleteInstructionTextAcross(
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
+	const regions = regionsOf(source, path)
 	const span =
 		found.kind === 'entry'
 			? found.range
-			: withoutLeadIn(source, subtree(model.sections, found.index, sectionsEnd(source, model)))
+			: withoutLeadIn(source, subtree(model.sections, found.index, sectionsEnd(source, model)), regions)
 	// What is in the text goes by where it is written: an id path does not nest one entry in another.
 	const gone = declaredWithin(model, span)
 	const firstLine = lineOf(source, span.start)
@@ -71,7 +72,8 @@ export function deleteInstructionTextAcross(
 	// Where two blank lines would meet, the ones that followed the removed text go.
 	if (/(^|\n)[ \t]*\n$/.test(before)) after = after.replace(/^([ \t]*\n)+/, '')
 	const next = `${before}${after}`
-	if (!readsAsBefore(source, next, path, span)) return { status: 'changes-kept-text' }
+	const splits = regions.some(({ begin, end }) => within(span, begin) !== within(span, end))
+	if (splits || !readsAsBefore(source, next, path, span)) return { status: 'changes-kept-text' }
 	return {
 		status: 'rewritten',
 		text: asWritten(text, next),
@@ -79,17 +81,54 @@ export function deleteInstructionTextAcross(
 	}
 }
 
-/** A comment on lines of its own that is no annotation of the language, at the very end of a text. */
-const trailingComment = /(?<=\n)[ \t]{0,3}<!--(?!\s*ail\s)(?:(?!-->)[\s\S])*-->[ \t]*\n$/
+/** A comment on lines of its own, not indented as one of a list item is, that is no annotation of the language, at the very end of a text. */
+const trailingComment = /(?<=\n)<!--(?!\s*ail\s)(?:(?!-->)[\s\S])*-->[ \t]*\n$/
 
-/** A section's text without the comments that sit right above the next heading, which lead into what follows. */
-function withoutLeadIn(source: string, span: { start: number; end: number }): { start: number; end: number } {
+/** Where the two comments of each managed region start: `<name>:begin` and the `<name>:end` that closes it. */
+type Region = { begin: number; end: number }
+
+const regionMarker = /^<!--\s*(\S+?):(begin|end)\s*-->$/
+
+/** The managed regions of a file, as instruction-model R40 reads one. A comment with no partner makes none. */
+function regionsOf(source: string, path: string): Region[] {
+	const open = new Map<string, number[]>()
+	const regions: Region[] = []
+	const read = ({ kind, range, children }: InstructionTreeNode) => {
+		const marker = kind === 'html' ? regionMarker.exec(source.slice(range.start, range.end).trim()) : null
+		if (marker !== null) {
+			const [, name, side] = marker as unknown as [string, string, string]
+			const begins = open.get(name) ?? []
+			open.set(name, begins)
+			const begin = side === 'end' ? begins.pop() : undefined
+			if (side === 'begin') begins.push(range.start)
+			else if (begin !== undefined) regions.push({ begin, end: range.start })
+		}
+		children.forEach(read)
+	}
+	const tree = parseInstructionTree(source, path)
+	if (tree !== undefined) read(tree.root)
+	return regions
+}
+
+const within = (span: { start: number; end: number }, at: number) => at >= span.start && at < span.end
+
+/**
+ * A section's text without the comments that sit right above the next heading, which lead into what follows. The end of
+ * a region that began in the section goes with it.
+ */
+function withoutLeadIn(
+	source: string,
+	span: { start: number; end: number },
+	regions: readonly Region[],
+): { start: number; end: number } {
 	if (span.end >= source.length) return span
 	let end = span.end
 	for (;;) {
 		const comment = trailingComment.exec(source.slice(span.start, end))
 		if (comment === null) return { start: span.start, end }
-		end = span.start + comment.index
+		const at = span.start + comment.index
+		if (regions.some((region) => region.end === at && within(span, region.begin))) return { start: span.start, end }
+		end = at
 	}
 }
 
@@ -102,12 +141,16 @@ function readsAsBefore(source: string, next: string, path: string, span: { start
 	const after = parseInstructionTree(next, path)
 	if (before === undefined || after === undefined) return false
 	const kept = ({ start, end }: { start: number; end: number }) => start < span.start || end > span.end
-	// A list is told by its items, so that two lists left side by side may become one.
-	const kinds = (node: InstructionTreeNode, counts: (node: InstructionTreeNode) => boolean): string[] => [
-		...(node.kind !== 'list' && counts(node) ? [node.kind] : []),
-		...node.children.flatMap((child) => kinds(child, counts)),
-	]
-	if (kinds(before.root, ({ range }) => kept(range)).join() !== kinds(after.root, () => true).join()) return false
+	// A block is told with the blocks it is in, so that one that moves into a list item is seen. A list is told by its
+	// items, so that two lists left side by side may become one.
+	const blocks = (node: InstructionTreeNode, counts: (node: InstructionTreeNode) => boolean, within = ''): string[] => {
+		const at = node.kind === 'list' ? within : `${within}/${node.kind}`
+		return [
+			...(node.kind !== 'list' && counts(node) ? [at] : []),
+			...node.children.flatMap((child) => blocks(child, counts, at)),
+		]
+	}
+	if (blocks(before.root, ({ range }) => kept(range)).join() !== blocks(after.root, () => true).join()) return false
 	const was = records(before.model, ({ start }) => start < span.start || start >= span.end)
 	const now = records(after.model, () => true)
 	return was.length === now.length && was.every((one, index) => same(one, now[index] as Read))
@@ -134,9 +177,10 @@ function records(model: InstructionModel, kept: (range: { start: number; end: nu
 	return [...of('section', model.sections), ...of('entry', model.entries)]
 }
 
-/** A declaration that had no id may gain one, as a repeated id does once the first is gone. */
+/** A declaration that had no id may gain one, as a repeated id does once the first is gone, and is then read whole. */
 function same(before: Read, after: Read): boolean {
-	return before.facts === after.facts && (before.idPath === undefined || before.idPath === after.idPath)
+	if (before.idPath === undefined && after.idPath !== undefined) return true
+	return before.facts === after.facts && before.idPath === after.idPath
 }
 
 /** Every section and entry that starts in the text, each as its kind and index in the model. */

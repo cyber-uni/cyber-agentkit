@@ -176,3 +176,43 @@ it('E11: a comment right above the next heading stays, and one set apart from it
 		removed: '## **S1** A\n\n<!-- inside -->\n\nx\n\n',
 	})
 })
+
+it.each([
+	['a paragraph would join a list item', '- **A1** a\n\n**R1** x\n\n  See the other note.\n'],
+	['a list would nest under another', '- **A1** a\n\n**R1** x\n\n  - **B1** b\n'],
+	['a quote would join a list item', '- keep\n\n**R1** x\n\n  > quote\n'],
+])('E10: removes nothing when %s', (_, body) => {
+	const source = `<!-- ail 1.0 -->\n# Spec\n\n${body}`
+	expect(deleteInstructionText(source, spec, 'R1')).toEqual({ status: 'changes-kept-text' })
+})
+
+it('E11: an indented comment at the end of a section goes with the list item that holds it', () => {
+	const source = '<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n- x\n  <!-- note -->\n## B\n\ny\n'
+	expect(removed(source, 'S1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n## B\n\ny\n')
+})
+
+it('E12: removes nothing when one marker of a region would be left', () => {
+	const source = '<!-- ail 1.0 -->\n# Spec\n\n<!-- p:begin -->\n## **S1** A\n\nx\n\n<!-- p:end -->\n\n## B\n\ny\n'
+	expect(deleteInstructionText(source, spec, 'S1')).toEqual({ status: 'changes-kept-text' })
+	const whole = '<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n<!-- p:begin -->\nx\n<!-- p:end -->\n\n## B\n'
+	expect(removed(whole, 'S1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n## B\n')
+})
+
+it('E10: a repeated id may pass to the declaration that is left, state and all', () => {
+	const source =
+		'<!-- ail 1.0 -->\n# Spec\n\n## **S9** A\n\n- **R1** one.\n- **R1** (assumed) two.\n  <!-- ail from: x -->\n'
+	expect(removed(source, 'R1').removed).toBe('- **R1** one.\n')
+})
+
+it('E12: a region that ends right above the next heading goes whole, and a comment with no partner refuses nothing', () => {
+	const above = '<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n<!-- p:begin -->\nx\n<!-- p:end -->\n## B\n'
+	expect(removed(above, 'S1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n## B\n')
+	const lone = '<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n<!-- p:begin -->\n\nx\n\n## B\n'
+	expect(removed(lone, 'S1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n## B\n')
+})
+
+it('E12: two regions of one name are two pairs, so the end of one and the begin of the next refuse', () => {
+	const source =
+		'<!-- ail 1.0 -->\n# Spec\n\n<!-- p:begin -->\n\n## **S1** A\n\n<!-- p:end -->\n\n<!-- p:begin -->\n\nx\n\n## B\n\n<!-- p:end -->\n'
+	expect(deleteInstructionText(source, spec, 'S1')).toEqual({ status: 'changes-kept-text' })
+})

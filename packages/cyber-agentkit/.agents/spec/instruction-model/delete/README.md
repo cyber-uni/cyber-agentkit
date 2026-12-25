@@ -30,7 +30,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: instruction-model#{K4, K5, K16}, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
 - **K3** (induced) **removal with text**: taking out the whole section or entry an address names, its words included, where a delete takes out its id alone.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **K4** (induced) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above, except the comments R22 keeps; and for both, the comments that describe something in it.
+- **K4** (induced) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above, or to where instruction-model R40 ends the last section before a managed region, except the comments R22 keeps; and for both, the comments that describe something in it.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Non-goals
@@ -148,7 +148,9 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R21** (assumed) Nothing is removed, and the answer tells this refusal apart from every other, when any of these would happen to the text that stays: a Markdown block or link changes kind or goes, or a section or entry changes its id, state, source (the `from` record), seal, edges, or keys, state and seal as decision D14 of the design defines them. Two exceptions: two lists left side by side may become one, and the items of an ordered list may be renumbered; and when two declarations repeat an id and one is removed, the other may take the id. (UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
-- **R22** (assumed) Comments that are no annotation and sit right above the next heading stay when the section before them is removed. (UC3)
+- **R22** (assumed) Comments that are no annotation and sit right above the next heading stay when the section before them is removed, except those of a managed region that begins in that section and ends before that heading, its two markers included. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
+- **R23** (assumed) When a removal would take one of a managed region's two marker comments (instruction-model R40) and leave the other, nothing is removed, with the same answer as in R21. A marker comment with no partner makes no region and refuses nothing. (UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
 
 ## Open questions

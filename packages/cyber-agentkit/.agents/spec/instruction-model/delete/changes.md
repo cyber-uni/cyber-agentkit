@@ -114,6 +114,8 @@ A cold review on 2026-12-24 found inputs where the removal damaged the text that
 
 Spec judge grading of the cold-review statements, 2026-12-24. F23, F24. Updated through the command: text.
 
+Spec judge grading of R23, 2026-12-24. F30. Updated through the command: text.
+
 ## G2
 
 cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "`instruction delete` may remove an entry's words, not only its ID."
@@ -212,6 +214,12 @@ A cold review on 2026-12-24 found inputs where the removal damaged the text that
 
 Spec judge grading of the cold-review statements, 2026-12-24. F23. Updated through the command: text.
 
+Spec judge grading of R23, 2026-12-24. F28. Updated through the command: text.
+
+Spec judge, F32. Updated through the command: text.
+
+Spec judge, F33. Updated through the command: text.
+
 ## R13.1
 
 Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
@@ -247,3 +255,13 @@ Induced from the split of this change, cyber-agentkit#750: the removal is one pi
 ## R22.1
 
 Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R23
+
+A second cold review on 2026-12-24: an end marker set apart from the next heading went and left its begin marker. An agent design choice.
+
+Spec judge grading of R23, 2026-12-24. F29, F31. Updated through the command: text.
+
+## R23.1
+
+Induced from the region-marker refusal, cyber-agentkit#750.
