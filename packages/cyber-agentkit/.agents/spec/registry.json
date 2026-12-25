@@ -1149,6 +1149,105 @@
 			"statements": {},
 			"retired": []
 		},
+		".agents/spec/dependencies/doctor/README.md": {
+			"statements": {
+				"R24": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC4.3",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4.3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "dependencies#N1",
+							"resolved": [
+								".agents/spec/dependencies/README.md#N1"
+							]
+						}
+					]
+				},
+				"R26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "dependencies#R22",
+							"resolved": [
+								".agents/spec/dependencies/README.md#R22"
+							]
+						}
+					]
+				},
+				"R27": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4"
+							]
+						}
+					]
+				},
+				"R28": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC4.2",
+							"resolved": [
+								".agents/spec/dependencies/doctor/README.md#UC4.2"
+							]
+						}
+					]
+				},
+				"UC4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-skill",
+							"resolved": []
+						}
+					]
+				},
+				"UC4.1": {
+					"references": []
+				},
+				"UC4.2": {
+					"references": []
+				},
+				"UC4.3": {
+					"references": []
+				}
+			},
+			"retired": []
+		},
 		".agents/spec/dependencies/README.md": {
 			"statements": {
 				"K1": {
@@ -1506,9 +1605,9 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "UC3",
+							"item": "UC5",
 							"resolved": [
-								".agents/spec/dependencies/README.md#UC3"
+								".agents/spec/dependencies/README.md#UC5"
 							]
 						}
 					]
@@ -1561,7 +1660,7 @@
 				"UC2.4": {
 					"references": []
 				},
-				"UC3": {
+				"UC5": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -1600,107 +1699,9 @@
 				"E24",
 				"E26",
 				"E27",
-				"E28"
+				"E28",
+				"UC3"
 			]
-		},
-		".agents/spec/dependencies/skill/README.md": {
-			"statements": {
-				"R24": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R25": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4"
-							]
-						},
-						{
-							"list": "sdd.from",
-							"item": "UC4.3",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4.3"
-							]
-						},
-						{
-							"list": "sdd.from",
-							"item": "dependencies#N1",
-							"resolved": [
-								".agents/spec/dependencies/README.md#N1"
-							]
-						}
-					]
-				},
-				"R26": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4"
-							]
-						},
-						{
-							"list": "sdd.from",
-							"item": "dependencies#R22",
-							"resolved": [
-								".agents/spec/dependencies/README.md#R22"
-							]
-						}
-					]
-				},
-				"R27": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4"
-							]
-						}
-					]
-				},
-				"R28": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "UC4.2",
-							"resolved": [
-								".agents/spec/dependencies/skill/README.md#UC4.2"
-							]
-						}
-					]
-				},
-				"UC4": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "dependency-skill",
-							"resolved": []
-						}
-					]
-				},
-				"UC4.1": {
-					"references": []
-				},
-				"UC4.2": {
-					"references": []
-				},
-				"UC4.3": {
-					"references": []
-				}
-			},
-			"retired": []
 		},
 		".agents/spec/design/decisions/0001-dependency-listing-and-doctor.md": {
 			"statements": {},
@@ -5695,18 +5696,11 @@
 							"resolved": []
 						}
 					]
-				},
-				"UC4.21": {
-					"references": [
-						{
-							"list": "sdd.decided-by",
-							"item": "Council 2026-12-14",
-							"resolved": []
-						}
-					]
 				}
 			},
-			"retired": []
+			"retired": [
+				"UC4.21"
+			]
 		},
 		".agents/spec/instruction-enhance/amend/realization.md": {
 			"statements": {
@@ -8047,18 +8041,11 @@
 							"resolved": []
 						}
 					]
-				},
-				"UC3.20": {
-					"references": [
-						{
-							"list": "sdd.decided-by",
-							"item": "Council 2026-12-14",
-							"resolved": []
-						}
-					]
 				}
 			},
-			"retired": []
+			"retired": [
+				"UC3.20"
+			]
 		},
 		".agents/spec/instruction-enhance/judge/realization.md": {
 			"statements": {
