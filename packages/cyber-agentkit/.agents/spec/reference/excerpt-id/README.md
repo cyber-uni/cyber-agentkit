@@ -96,18 +96,15 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **R4** (directed) A contract that does not opt in is excerpted by the listed party heading, as today. (UC2, N4)
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 - **R5** (induced) An opted-in contract whose heading still matches the listed party is excerpted when the caller names that party. (UC3)
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#664, Council 2026-12-24 Q18 -->
 - **R6** (induced) An opted-in contract whose heading no longer matches the listed party is refused when the caller names the party rather than the id. (UC3.1)
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+- **R7** (directed) When one argument matches one section's declared id and another section's heading, the declared id wins. (UC1)
+  <!-- ail sdd.decided-by: Council 2026-12-24 Q19 -->
 
 ## Open questions
 
-- **Q1** (directed) When the contract opts in, may the caller still name the listed party, or only the declared id. Recommendation: accept the declared id, and also the listed party name while the heading still matches, so a brief written before the contract opted in keeps working until the heading is reworded.
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
-- **Q2** (assumed) When the argument matches both a declared id and a different party's heading. Recommendation: the declared id wins, because an opted-in file addresses a section by id.
-  <!-- ail -->
-
-This spec is not ready until Q1 and Q2 are answered.
+None.
 
 ## References
 

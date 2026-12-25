@@ -26777,10 +26777,6 @@
 			"statements": {},
 			"retired": []
 		},
-		".agents/spec/reference/artifact/graph.md": {
-			"statements": {},
-			"retired": []
-		},
 		".agents/spec/reference/artifact/README.md": {
 			"statements": {},
 			"retired": [
@@ -27683,18 +27679,6 @@
 						}
 					]
 				},
-				"Q1": {
-					"references": [
-						{
-							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#664",
-							"resolved": []
-						}
-					]
-				},
-				"Q2": {
-					"references": []
-				},
 				"R1": {
 					"references": [
 						{
@@ -27751,6 +27735,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#664",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q18",
+							"resolved": []
 						}
 					]
 				},
@@ -27759,6 +27748,15 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#664",
+							"resolved": []
+						}
+					]
+				},
+				"R7": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q19",
 							"resolved": []
 						}
 					]
@@ -27782,7 +27780,10 @@
 					"references": []
 				}
 			},
-			"retired": []
+			"retired": [
+				"Q1",
+				"Q2"
+			]
 		},
 		".agents/spec/reference/formats/README.md": {
 			"statements": {
