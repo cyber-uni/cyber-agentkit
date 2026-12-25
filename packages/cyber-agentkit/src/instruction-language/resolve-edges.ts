@@ -6,7 +6,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
-import { noFullName } from './parse-target.js'
+import { fullRangeForm, noFullName } from './parse-target.js'
 import { matchAddress, namespaceHint } from './section-address.js'
 
 /**
@@ -112,6 +112,14 @@ function badUrlAddress({ key, target }: InstructionEdge): string {
 	return `${form}; write a part of a page with any other name in the declared URL, and give that URL a key of its own${issue}`
 }
 
+/** Why a target is none: a range written with a bare number as its end is given in full. */
+function badTarget({ target }: InstructionEdge): string {
+	const full = fullRangeForm(target)
+	return full === undefined
+		? 'it is not a file, `#address`, or `path#address`'
+		: `a range needs the full id on both ends: write \`${full}\``
+}
+
 function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
 		'missing-section':
@@ -122,7 +130,7 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 		'not-opted-in': 'it names a section of a file that did not opt in',
 		'repeated-declaration':
 			'it names a section of a file that cannot be read, as its front matter writes a declaration of a short key twice',
-		'invalid-target': 'it is not a file, `#address`, or `path#address`',
+		'invalid-target': badTarget(edge),
 		'unusable-short-key': `the declaration of the short key \`${edge.key}\` cannot be used`,
 		'invalid-url-address': badUrlAddress(edge),
 	}[edge.reason ?? 'missing-file']

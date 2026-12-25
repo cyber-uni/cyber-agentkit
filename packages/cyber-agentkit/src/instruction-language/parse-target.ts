@@ -1,5 +1,5 @@
 import { parseFullAssetName } from '../assets/asset-name.js'
-import { formatIdentifier, parseIdentifier } from './identifier.js'
+import { formatIdentifier, type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import { isUrl } from './resolve-edges.js'
 import { type InstructionAddress, parseAddress } from './section-address.js'
 
@@ -71,20 +71,43 @@ export function targetMembers(
 	return members
 }
 
+/** `identifier` with its last number replaced, which is where the two ends of a range differ. */
+function withLastNumber(identifier: InstructionIdentifier, value: string): InstructionIdentifier {
+	return identifier.segments.length === 0
+		? { ...identifier, number: value }
+		: { ...identifier, segments: [...identifier.segments.slice(0, -1), value] }
+}
+
+/**
+ * A group with each range that ends in a bare number, such as `#{UC1..3}`, written in full, `#{UC1..UC3}`; `undefined`
+ * when there is none, or when the group written that way would still name nothing.
+ */
+export function fullRangeForm(item: string): string | undefined {
+	const group = groupPattern.exec(item)
+	if (group === null) return undefined
+	const [, head, inside] = group as unknown as [string, string, string]
+	const full = inside.split(',').map((part) => {
+		const [first = '', last = '', ...more] = part.split('..')
+		const from = parseIdentifier(first.trim())
+		const to = last.trim()
+		if (from === undefined || !/^\d+$/.test(to) || more.length > 0) return part
+		return `${first}..${last.replace(to, formatIdentifier(withLastNumber(from, to)))}`
+	})
+	const written = `${head}{${full.join(',')}}`
+	return written === item || targetMembers(written)[0]?.written === 'target' ? undefined : written
+}
+
 /** The Identifiers `R2..R5` takes in: its two ends differ only in their last number, which goes up. */
 function rangeIds(range: string): string[] | undefined {
 	const [first, last, more] = range.split('..').map((end) => parseIdentifier(end.trim()))
 	if (first === undefined || last === undefined || more !== undefined || range.split('..').length > 2) return undefined
 	const from = first.segments.at(-1) ?? first.number
 	const to = last.segments.at(-1) ?? last.number
-	const withLast = (value: string) =>
-		first.segments.length === 0
-			? { ...first, number: value }
-			: { ...first, segments: [...first.segments.slice(0, -1), value] }
 	const count = Number(to) - Number(from) + 1
-	if (formatIdentifier(withLast(to)) !== formatIdentifier(last) || count < 1 || count > longestRange) return undefined
+	if (formatIdentifier(withLastNumber(first, to)) !== formatIdentifier(last) || count < 1 || count > longestRange)
+		return undefined
 	return Array.from({ length: count }, (_, index) =>
-		formatIdentifier(withLast(String(Number(from) + index).padStart(from.length, '0'))),
+		formatIdentifier(withLastNumber(first, String(Number(from) + index).padStart(from.length, '0'))),
 	)
 }
 

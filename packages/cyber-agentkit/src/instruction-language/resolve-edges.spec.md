@@ -63,3 +63,7 @@ It answers a new model and leaves the given one as it was.
   target by the same address (`#a/UC7.1`, a trailing part of it, or `path#address`): none is `missing-section`, more than
   one is `ambiguous`, and an entry's edge keeps its `entry`. A resolved edge to an entry is `resolved`.
   <!-- ail sdd.from: instruction-model#R48, instruction-model#UC9.3 -->
+- **E15** (induced) a group with a range that ends in a bare number, such as `#{UC1..3}`, is `invalid-target` still,
+  and the message says a range needs the full id on both ends and gives the group written in full, `#{UC1..UC3}`. No
+  full form is given when the group written that way would still name nothing, such as for `#{UC3..1}`.
+  <!-- ail sdd.from: instruction-model#R4 -->
