@@ -13,6 +13,7 @@ import {
 	goodEvals,
 	goodSkill,
 	makeSkill,
+	optedInSkill,
 	scopedSkill,
 	scopedSkillFiles,
 	shippedSandbox,
@@ -3803,6 +3804,29 @@ describe('skill test batches (#620)', () => {
 		expect(replies.some((item) => item.case === 'two-prs')).toBe(true)
 		expect(stderr.mock.calls.join('')).toContain('skill test: batch 1 of 2')
 		expect(expectedOf(skill)).toEqual(['two-prs'])
+	})
+
+	it('writes on accept of the combined result the entries each batch saved, so no case goes stale (#878)', async () => {
+		const skill = optedInSkill()
+		const root = gitRepo()
+		const entries = () =>
+			JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries as Record<
+				string,
+				{ hashes: { basis?: string; outside?: string } }
+			>
+		const hashes = () => Object.fromEntries(Object.entries(entries()).map(([id, entry]) => [id, entry.hashes]))
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9', '--batches', 'all')).toBe(0)
+		expect(seen.length).toBeGreaterThan(1)
+		const saved = hashes()
+		expect(Object.values(saved)).toContainEqual(
+			expect.objectContaining({ basis: 'edges', outside: expect.any(String) }),
+		)
+		expect(await sub('accept', skill.folder, root)).toBe(0)
+		expect(hashes()).toMatchObject(saved)
+		const again = recording()
+		expect(await test(skill.folder, again.run, root, ...whole)).toBe(0)
+		expect(again.seen.flat().filter((id) => id in saved)).toEqual([])
 	})
 
 	it('leaves the last test holding the prefix a usage limit finished (#638)', async () => {
