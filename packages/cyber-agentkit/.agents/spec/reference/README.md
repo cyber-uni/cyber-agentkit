@@ -310,6 +310,7 @@ what can be found, and every fault is reported as a warning.
   and a consumer reads status, metadata, and codes instead of prose. Removing or renaming a field is a breaking change.
   Each failure and warning carries a stable code; the human wording is not a contract. Warnings are in one place, so a
   consumer reads every fault from there. Project sections are records of their own.
+- **Success:** the consumer reads status, metadata, and codes instead of prose.
 - **Extensions:**
   - **UC8.1** (assumed) A name not `found`: its entry carries the status and a code, and the other names still resolve.
     <!-- ail -->

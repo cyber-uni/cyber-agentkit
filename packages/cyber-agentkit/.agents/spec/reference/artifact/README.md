@@ -25,6 +25,7 @@ IDs are shared across the parent and its children.
 - **Outcome:** each name resolves as UC1 says. The artifact contribution of the name (K47) follows its project sections,
   marked with the artifact's path (R44), and the managed contribution applies over it as over a project section (K27).
   Its waivers (K48) apply as UC39 says. The artifact itself is never changed.
+- **Success:** each name resolves with the artifact contribution after its project sections, and the artifact is not changed.
 - **Extensions:**
   - **UC38.1** (assumed) The artifact holds no contribution of the name: the name resolves as UC1 says, with no warning.
     <!-- ail -->
@@ -64,6 +65,7 @@ IDs are shared across the parent and its children.
   subsections included, gives way to a note that it is waived for this artifact, with the reason and the expiry. The
   managed contribution still applies over the result, so a managed section at that path brings managed text back. The
   trace shows each waiver with its artifact, reason, expiry, and outcome, and structured output lists each one applied.
+- **Success:** the waived section keeps its heading over a note that it is waived for this artifact, with the reason and the expiry.
 - **Extensions:**
   - **UC39.1** (assumed) The waiver lacks a reason or an expiry, or its expiry is not a date: not applied, with a warning.
     <!-- ail -->

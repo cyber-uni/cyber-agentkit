@@ -55,6 +55,7 @@ name.
 - **Inputs:** a name, as for any reference.
 - **Outcome:** the highest tier holding the name answers with its file as written, status `found`, format reported.
   Markdown behavior is unchanged.
+- **Success:** the highest tier holding the name answers with the file as written, status `found`, and the format reported.
 - **Extensions:**
   - **UC13.1** (assumed) One folder holds several formats of a name: one answers; each other is ignored with a warning.
     <!-- ail -->

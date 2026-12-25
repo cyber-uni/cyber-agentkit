@@ -32,6 +32,7 @@ IDs are shared across the parent and its children.
   reference. The skill shows the user where each section came from and offers the full document. A plugin or default
   file whose `extends` names another plugin records, in `sources`, the version of that plugin it was written against,
   so `check` can warn its author when the base moves on (UC6).
+- **Success:** the reference is written in the chosen tier's folder, and its path is reported.
 - **Extensions:**
   - **UC5.1** (assumed) The file exists with a body: error, and nothing is written. `create` never overwrites; Update edits it.
     <!-- ail -->
@@ -67,6 +68,7 @@ IDs are shared across the parent and its children.
   folder. It leaves managed text out too, whatever the target, and writes none of it: managed text reaches the agent only at load
   (K27). The frontmatter records the picks, each source with its plugin's version (K34), and the request. A body goes
   stale as K26 says. A later `load` uses it as K23 says.
+- **Success:** the customization is written, and a later load uses it.
 - **Extensions:**
   - **UC18.1** (assumed) The customizer declines the draft: nothing is written.
     <!-- ail -->
@@ -122,6 +124,7 @@ IDs are shared across the parent and its children.
   UC18 does, with the recorded picks, and applies the recorded request to it. That input never includes the stale
   document itself (R84), so the request is not applied over its own earlier result. The draft replaces the stale
   document (UC18.2) and records the installed plugin versions, so load stops reporting it stale.
+- **Success:** the revised document replaces the stale one, and load stops reporting it stale.
 - **Extensions:**
   - **UC20.1** (assumed) The customizer declines the draft: nothing is written, and the document stays stale.
     <!-- ail -->
@@ -155,6 +158,7 @@ IDs are shared across the parent and its children.
   plugin that holds the name and the stack leaves out (K35). With no body, it is a selection (K16). The name then resolves through that stack (K14), as K23 says. A step with `sections` contributes only those
   sections, each with its operation; its other sections are not used. A selection is a contribution, so `list` marks
   it and the trace explains it.
+- **Success:** the name resolves through the picked stack.
 - **Extensions:**
   - **UC9.1** (assumed) A picked plugin is no longer installed: it is skipped with a warning (R55). When every step is gone, the
     selection counts as not written and the stack falls through; a name left ambiguous is asked again (UC4.2).
@@ -179,6 +183,7 @@ IDs are shared across the parent and its children.
 - **Outcome:** `delete` removes only that file, and reports what answers the name afterwards: its status, and the stack
   with what built it. The status can be `ambiguous`, with the options, when the file held the selection that ordered
   the plugins. A name left `missing` or `ambiguous` is an answer, not a failure (R43).
+- **Success:** only that file is removed, and the user is told what answers the name afterwards.
 - **Extensions:**
   - **UC11.1** (assumed) No contribution there: a no-op whose answer says nothing was there and what answers the name now.
     An installed plugin's, a managed, or an installed skill's contribution is never deleted.
@@ -215,6 +220,7 @@ IDs are shared across the parent and its children.
   the new name, a non-Markdown file with its metadata file. Afterwards, load raises no `reference-legacy-format` or
   `reference-renamed` ([reference](../README.md) R219) for a changed file. So a plugin moving to 2.0, or renaming a name, does not have to find and
   rewrite its customizers' files itself.
+- **Success:** the plan lists each change and, with `--write`, each change is applied.
 - **Extensions:**
   - **UC22.1** (assumed) Nothing to migrate: the empty answer, an explicit zero. It is not an error.
     <!-- ail -->
@@ -255,6 +261,7 @@ IDs are shared across the parent and its children.
 - **Inputs:** the request; the plan `migrate` returns.
 - **Outcome:** the user sees every change, with the `user` tier's rows called out, and the skill applies them only once
   the user approves, then checks the names again.
+- **Success:** the changes the user approves are applied, and the names are checked again.
 - **Extensions:**
   - **UC23.1** (assumed) The user declines: nothing is written.
     <!-- ail -->

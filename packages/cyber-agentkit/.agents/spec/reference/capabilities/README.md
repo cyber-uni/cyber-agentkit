@@ -59,6 +59,7 @@ reference by name.
 - **Outcome:** the plugin ships `references/<system>.capabilities.md`. `create` stubs System, Detect, and Verified;
   the Create mode suggests linking the system's docs for general behavior and holding the decisions a skill makes, the
   setup's differences, and what running it found (N23). `check` passes it when its shape is right.
+- **Success:** `check` passes the capability reference when its shape is right.
 - **Extensions:**
   - **UC29.1** (assumed) System, Detect, or Verified is missing, or they are not the first three sections in that order: `check`
     fails it.
@@ -86,6 +87,7 @@ reference by name.
   and every needed feature exists there. `implementations <id>` lists it with its system, its capability reference's
   Verified entries, and its partial and unsupported sections, so a user picks among a system's blueprints by what each
   does and how well it is verified. The pick is the existing selection or the consumer's routing.
+- **Success:** `check` passes the blueprint, and `implementations <id>` lists it.
 - **Extensions:**
   - **UC30.1** (assumed) Its capability reference is not `found`: `check` fails it, and `implementations` leaves it out with that
     reason.
@@ -108,6 +110,7 @@ reference by name.
 - **Inputs:** the capability reference; what differs, in the team's words; the tier.
 - **Outcome:** one customization of the capability reference, written as UC5 writes any. Every blueprint that needs a
   feature the team marked unsupported is flagged when loaded here, with no edit to any blueprint.
+- **Success:** every blueprint that needs a feature the team marked unsupported is flagged when loaded here, with no edit to any blueprint.
 - **Extensions:**
   - **UC31.1** (assumed) A blueprint needs a feature the resolved capability reference marks unsupported: `load` returns the
     blueprint with a warning naming the section and the feature.
@@ -127,6 +130,7 @@ reference by name.
   version line or level disagrees with that, and the Verified entry for what it found, with what to do next: update
   Verified (author), patch the reference for this repository (UC31), or report to the author. The report is written to
   be sent as is. It changes no file.
+- **Success:** the agent reports what it found and what to do next, and changes no file.
 - **Extensions:**
   - **UC32.1** (assumed) The name is not a capability reference: an error; nothing is run.
     <!-- ail -->
@@ -146,6 +150,7 @@ reference by name.
 - **Outcome:** the agent tells the user which blueprint and capability reference the step followed, and offers to
   examine the system (UC32), to report to the author at the plugin's repository when its manifest names one, with the
   doctor's report as the body, and, as a stopgap, to patch the capability reference here (UC31).
+- **Success:** the agent tells the user which blueprint and capability reference the step followed, and offers what to do next.
 - **Extensions:** none, the use case is itself the failure path; a plugin whose manifest names no repository is
   reported without a link.
 
