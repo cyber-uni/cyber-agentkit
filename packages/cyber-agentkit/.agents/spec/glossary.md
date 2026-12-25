@@ -51,6 +51,10 @@ site's Verbs and skill names page is generated from it.
 - **audit** — reserved for security. A sweep that is not about security takes another verb.
 - **compare** — put results side by side.
 - **report** — publish results.
+- **help** — list a router skill's commands. It runs no script and changes no file, such as `/skill help`.
+- **status** — show the current state, such as `/dogfood status`. It changes nothing and gives no pass or fail. `check`
+  passes or fails what files say, `doctor` says what is wrong in an installed setup and what to do about it, and
+  `report` publishes results for other readers. `status` only tells whoever asked how things stand now.
 
 ### Verbs that change something to repair or improve it
 
@@ -115,3 +119,9 @@ that form. A command behind a router skill takes the bare verb: `/reference chec
 
 Verbs that only one plugin uses, such as `ship`, `publish`, `build`, or `jump`, are that plugin's own and are not
 listed here.
+
+### Router skills with no arguments
+
+A router skill sends a request to one of its commands, such as `/skill check` or `/reference doctor`. Called with no
+arguments, it shows its help, the same list `help` shows: `/skill` and `/skill help` answer alike. A router skill with
+only one command runs that command instead.

@@ -20,6 +20,8 @@ const verbs = [
 	'audit',
 	'compare',
 	'report',
+	'help',
+	'status',
 	'fix',
 	'repair',
 	'enhance',
