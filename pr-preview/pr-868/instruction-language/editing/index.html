@@ -335,7 +335,7 @@ one is left.</p>
 <p>A comment right above the next heading that is not an <code dir="auto">ail</code> annotation, such as the opening marker of a managed block,
 stays when the section before it goes. The command also refuses when the text that stays would not read as it did: a
 numbered item that would become part of a paragraph, a <code dir="auto">(approved)</code> line or an annotation that would move to a heading,
-or a link that would lose its definition. Edit the file by hand then.</p>
+a link that would lose its definition, or one marker of a <code dir="auto">&lt;!-- name:begin --&gt;</code> and <code dir="auto">&lt;!-- name:end --&gt;</code> pair left without the other. Edit the file by hand then.</p>
 <p>When a <code dir="auto">move</code>, a <code dir="auto">split</code>, or a <code dir="auto">merge</code> leaves a <code dir="auto">depends</code> list naming one target twice, the target is kept once, in the
 place of the first. Mentions in the text are not taken out.</p>
 <p>A command that would leave a reference broken, or pointing at another section, writes nothing and says why.</p>
