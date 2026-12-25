@@ -252,7 +252,7 @@ A move follows [#R4], and [spec.md#{UC1, UC3..UC5}] say when.
 - It needs an address: a whole file is a dependency or a link, not a mention.
 - It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`. One through a key for a URL names a part of that page, and nothing is checked for it (D13).
 - It is not an edge, so what it names is not part of an eval case's input hash.
-- `instruction trace` lists it, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite it.
+- `instruction trace` lists it, `instruction delete` refuses while one is left outside what it removes, and `rename`, `move`, `split`, and `merge` rewrite it.
 
 Markdown reads a bracket followed at once by `(` as a link, and one at the start of a line followed by `:` as a link definition. Text such as `[#R4](note)` or `[#R4]: holds` therefore disappears from the page, and the check warns about it.
 
@@ -515,6 +515,8 @@ The order is explain, then format, then init, then rename. `instruction explain`
 **Amendment, 2026-12-23 ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801)).** `instruction init` assigns no ids, since each heading has one ([D15](#d15-every-id-is-visible)). It proposes the opt-in and `depends`.
 
 **Amendment.** The plan of no separate check command changed for the structural check: a separate `instruction check <file>` command reports an opted-in file's structural problems and fails on a duplicate id, an invalid id, or an edge to nothing. It shipped in [cyber-agentkit#678](https://github.com/cyber-uni/cyber-agentkit/pull/678). `format --check` is still planned for canonical form.
+
+**Amendment ([cyber-agentkit#750](https://github.com/cyber-uni/cyber-agentkit/issues/750)).** `instruction delete` takes an id out and leaves the text. With `--with-text` it removes the whole entry, or the section with everything under it, and the comments that describe something there; a section named only by its heading anchor can be removed this way. Without `--yes` it prints that text and writes nothing. It is refused, listing every use, while a `depends` edge, a mention, or a cited item outside the removed text names an id in it, in the file or in a file named with `--also`; uses inside the removed text do not count. No use is removed for the caller. Text outside the removed part stays as written, except that where two blank lines would meet, one is left.
 
 (User said, [cyber-agentkit#658](https://github.com/cyber-uni/cyber-agentkit/issues/658).)
 
