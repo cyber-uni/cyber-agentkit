@@ -49,6 +49,7 @@ A command in the sense of this table is a skill of its own with automatic invoca
 
 | Command | Use it when | Instructions |
 | --- | --- | --- |
+| `help` | the author wants to know what each command does, or which one fits | `references/help.md` |
 | `create [description]` | the author wants a new skill for a job they describe | `references/create.md` |
 | `check [skill]` | the author wants to know whether a skill as written meets each aspect | `references/check.md` |
 | `test [skill]` | the author wants a skill's evals run | `references/test.md` |
@@ -65,11 +66,13 @@ With no command named, it reads the intent from the request:
 /skill my skill doesn't trigger
 ```
 
-If the request fits two commands, it asks which one. The [`/skill` page](/cyber-agentkit/packages/cyber-agentkit/skills/skill/) lists every command.
+If the request fits two commands, it asks which one.
+
+Called with no arguments, a router skill shows its help, the list that `help` shows, so `/skill` and `/skill help` answer alike. A router skill with only one command runs that command instead. See [Router skills with no arguments](/cyber-agentkit/concepts/verbs/#router-skills-with-no-arguments). The [`/skill` page](/cyber-agentkit/packages/cyber-agentkit/skills/skill/) lists every command.
 
 ## Related
 
-- [Verbs and skill names](/cyber-agentkit/concepts/verbs/) — how a router skill and its commands are named
+- [Verbs and skill names](/cyber-agentkit/concepts/verbs/) — how a router skill and its commands are named, and what `help` and `status` mean
 - [Gateway Skill](/cyber-agentkit/agent-configuration/skills/gateway-skill/) — the way in to an agent definition
 - [Skills](/cyber-agentkit/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
 - [Responsibility](/cyber-agentkit/agent-configuration/skills/responsibility/) — Required / Optional / Delegated
