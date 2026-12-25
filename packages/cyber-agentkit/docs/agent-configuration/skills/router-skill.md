@@ -68,7 +68,7 @@ With no command named, it reads the intent from the request:
 
 If the request fits two commands, it asks which one.
 
-Called with no arguments, a router skill shows its help, the list that `help` shows, so `/skill` and `/skill help` answer alike. A router skill with only one command runs that command instead. See [Router skills with no arguments](/cyber-agentkit/concepts/verbs/#router-skills-with-no-arguments). The [`/skill` page](/cyber-agentkit/packages/cyber-agentkit/skills/skill/) lists every command.
+What a router skill does with no arguments is its author's choice. Showing its help is optional. When it does, it shows the list that `help` shows, as `/skill` and `/skill help` do. See [Router skills with no arguments](/cyber-agentkit/concepts/verbs/#router-skills-with-no-arguments). The [`/skill` page](/cyber-agentkit/packages/cyber-agentkit/skills/skill/) lists every command.
 
 ## Related
 
