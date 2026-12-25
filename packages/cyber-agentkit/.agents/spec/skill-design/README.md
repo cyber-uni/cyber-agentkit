@@ -40,21 +40,6 @@ installing it. A second skill, `/skillify`, turns work already done into
 the description `create` needs and runs it. A team or plugin replaces one
 aspect with its own and keeps the rest.
 
-## Non-goals
-
-- **N1.** Defining what a valid skill is. The Agent Skills specification is the floor, and every aspect works within it.
-- **N2.** Generating plugin manifests, or distributing skills or plugins, such as through `npx skills`.
-  `universal-plugin` does the plugin part.
-- **N3.** Deciding when the process runs: a schedule, or a trigger from session events. The steps are in scope, and the
-  loop that calls them is not.
-- **N4.** Designing artifacts other than skills (agents, commands, plugins, references), and deciding which one a
-  request needs.
-- **N5.** A general way to compose any group of references. Only a family of aspects needs the wildcard in customize and
-  in the implementations listing.
-- **N6.** Building an eval engine. The default Verification runs on an existing one.
-- **N7.** Installing a skill, or keeping an installed one current. `vet` gives a verdict before an install and does
-  not perform it.
-
 ## Key terms
 
 - **K1** (assumed) **Aspect.** One step of designing a skill. Its contract is what it receives and the criteria its output meets.
@@ -112,35 +97,50 @@ aspect with its own and keeps the rest.
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.
 
-## Actors and goals
+## Non-goals
+
+- **N1.** Defining what a valid skill is. The Agent Skills specification is the floor, and every aspect works within it.
+- **N2.** Generating plugin manifests, or distributing skills or plugins, such as through `npx skills`.
+  `universal-plugin` does the plugin part.
+- **N3.** Deciding when the process runs: a schedule, or a trigger from session events. The steps are in scope, and the
+  loop that calls them is not.
+- **N4.** Designing artifacts other than skills (agents, commands, plugins, references), and deciding which one a
+  request needs.
+- **N5.** A general way to compose any group of references. Only a family of aspects needs the wildcard in customize and
+  in the implementations listing.
+- **N6.** Building an eval engine. The default Verification runs on an existing one.
+- **N7.** Installing a skill, or keeping an installed one current. `vet` gives a verdict before an install and does
+  not perform it.
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | Skill author | Gets a working skill for a job they describe, without knowing the aspects beforehand. |
-| A1.2 | Skill author | Turns work already done (a session, existing instructions, another skill) into a skill whose behavior they chose, not one copied from the source. |
-| A1.3 | Skill author | Knows, for each aspect, whether a skill as written meets that aspect's criteria, without running it and with the skill left unchanged. |
-| A1.4 | Skill author | Has the failures that check or test found repaired. |
-| A1.5 | Skill author | Gets suggestions to improve a skill that already passes, on any aspect, from reading the skill, from how it was used, or from their own request, and applies only the ones they accept. |
-| A1.6 | Skill author | Knows whether the skill fires on the requests it should and not on near misses, and whether running it gives a result that meets its Criteria. |
-| A1.7 | Skill author | Learns what each `/skill` command does and which one fits what they want, before running one. |
-| A1.8 | Skill user | Knows whether a skill's references work as this machine and this repository resolve them, and what to do about each that does not. |
-| A1.9 | Skill author | Has an existing skill changed for a reason other work names, such as a request, an issue, or a bug, and the change proven by `check` and by running only the evals it touched. |
-| A1.10 | Skill author | Knows, for each hand-off to a subagent, the role, the tier and effort it asked for, and the model it got. |
-| A1.11 | Skill author | Says, for an eval case, which tier and effort run it, and sees on which model it passed or failed. |
-| A2.1 | Agent improving a skill it uses | Makes the skill better from what happened while using it, keeping only changes the evals show help, within the autonomy the user allowed. |
-| A3.1 | Team lead | Swaps or extends one aspect and keeps the rest. |
-| A3.2 | Team lead | Chooses an implementation for every aspect in one pass, such as taking one plugin's whole set or mixing several, instead of changing aspects one at a time. |
-| A3.3 | Team lead | Sets how much freedom each command has. |
-| A3.4 | Team lead | Sees which implementation each aspect uses. |
-| A3.5 | Team lead | Applies a choice to the whole repo, or only to themselves. |
-| A3.6 | Team lead | Sets each subagent role's tier and effort. |
-| A4.1 | Plugin author | Ships an extension or a new open aspect without any change to `/skill`. |
-| A4.2 | Plugin author | Knows their implementation meets the aspect's criteria. |
-| A5.1 | Skill maintainer | Knows whether a skill from a source they do not own is safe to install, and where it comes from, before installing it. |
+| A1 | Skill author | Gets a working skill for a job they describe, without knowing the aspects beforehand. |
+| A2 | Skill author | Turns work already done (a session, existing instructions, another skill) into a skill whose behavior they chose, not one copied from the source. |
+| A3 | Skill author | Knows, for each aspect, whether a skill as written meets that aspect's criteria, without running it and with the skill left unchanged. |
+| A4 | Skill author | Has the failures that check or test found repaired. |
+| A5 | Skill author | Gets suggestions to improve a skill that already passes, on any aspect, from reading the skill, from how it was used, or from their own request, and applies only the ones they accept. |
+| A6 | Skill author | Knows whether the skill fires on the requests it should and not on near misses, and whether running it gives a result that meets its Criteria. |
+| A7 | Skill author | Learns what each `/skill` command does and which one fits what they want, before running one. |
+| A8 | Skill user | Knows whether a skill's references work as this machine and this repository resolve them, and what to do about each that does not. |
+| A9 | Skill author | Has an existing skill changed for a reason other work names, such as a request, an issue, or a bug, and the change proven by `check` and by running only the evals it touched. |
+| A10 | Skill author | Knows, for each hand-off to a subagent, the role, the tier and effort it asked for, and the model it got. |
+| A11 | Skill author | Says, for an eval case, which tier and effort run it, and sees on which model it passed or failed. |
+| A12 | Agent improving a skill it uses | Makes the skill better from what happened while using it, keeping only changes the evals show help, within the autonomy the user allowed. |
+| A13 | Team lead | Swaps or extends one aspect and keeps the rest. |
+| A14 | Team lead | Chooses an implementation for every aspect in one pass, such as taking one plugin's whole set or mixing several, instead of changing aspects one at a time. |
+| A15 | Team lead | Sets how much freedom each command has. |
+| A16 | Team lead | Sees which implementation each aspect uses. |
+| A17 | Team lead | Applies a choice to the whole repo, or only to themselves. |
+| A18 | Team lead | Sets each subagent role's tier and effort. |
+| A19 | Plugin author | Ships an extension or a new open aspect without any change to `/skill`. |
+| A20 | Plugin author | Knows their implementation meets the aspect's criteria. |
+| A21 | Skill maintainer | Knows whether a skill from a source they do not own is safe to install, and where it comes from, before installing it. |
 
 ## Use cases
 
-### **UC11** (induced) — Ship a new open aspect or an implementation (A4.1, A4.2)
+### **UC11** (induced) — Ship a new open aspect or an implementation (A19, A20)
 
 <!-- ail sdd.from: reference-create -->
 
@@ -164,7 +164,7 @@ in the design-spec skill.
     five (K2).
     <!-- ail -->
 
-### **UC25** (induced) — Learn the commands (A1.7)
+### **UC25** (induced) — Learn the commands (A7)
 
 <!-- ail sdd.from: skill-help -->
 

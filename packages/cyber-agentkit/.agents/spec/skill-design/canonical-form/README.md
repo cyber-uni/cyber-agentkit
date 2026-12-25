@@ -18,6 +18,13 @@ Child of [skill-design](../README.md). Canonical form is [instruction-format](..
 
 Today `skill check` reports structural problems of an opted-in skill and says nothing when an id comment, a `depends` comment, or the spacing around them has drifted from canonical form. An agent that edits a skill can leave that drift, and the next reader sees two layouts for one file. Format already knows the form; `skill check` does not ask it.
 
+## Key terms
+
+- **K1** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1 **canonical form**.
+  <!-- ail sdd.from: instruction-format#K1 -->
+- **K2** (assumed) **opted-in skill file**: `SKILL.md`, or a Markdown file under `references/`, that opts in to the instruction language.
+  <!-- ail -->
+
 ## Non-goals
 
 - **N1** (directed) Failing `skill check` because a file is not canonical. The warning never fails the check.
@@ -29,14 +36,7 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 - **N4** (induced) A file format refuses. Structural checks already report those problems; this check does not add a second report of them.
   <!-- ail sdd.from: instruction-format#K2 -->
 
-## Key terms
-
-- **K1** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1 **canonical form**.
-  <!-- ail sdd.from: instruction-format#K1 -->
-- **K2** (assumed) **opted-in skill file**: `SKILL.md`, or a Markdown file under `references/`, that opts in to the instruction language.
-  <!-- ail -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 - **R4** (directed) A skill that does not opt in gets no warning about form. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
 - **R5** (induced) A file format refuses is left to the structural checks; this warning is not raised for it. (N4)
-  <!-- ail sdd.from: instruction-format#K2 -->
+  <!-- ail sdd.from: instruction-format#K2; sdd.serves: UC1 -->
 
 ## Open questions
 

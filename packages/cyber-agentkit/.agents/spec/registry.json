@@ -32758,6 +32758,13 @@
 							"resolved": [
 								".agents/spec/instruction-format/README.md#K2"
 							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/canonical-form/README.md#UC1"
+							]
 						}
 					]
 				},
@@ -33614,6 +33621,20 @@
 				},
 				"R7": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/declared-structure/README.md#UC1"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC2",
+							"resolved": [
+								".agents/spec/skill-design/declared-structure/README.md#UC2"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#538",
@@ -35027,6 +35048,11 @@
 							"resolved": [
 								".agents/spec/skill-design/roles/README.md#UC32.4"
 							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q21",
+							"resolved": []
 						}
 					]
 				},
@@ -35177,7 +35203,13 @@
 					"references": []
 				},
 				"UC32.4": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-24 Q21",
+							"resolved": []
+						}
+					]
 				},
 				"UC32.5": {
 					"references": []
@@ -37811,7 +37843,15 @@
 					]
 				},
 				"R6": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/skill-design/undeclared-links/README.md#UC1"
+							]
+						}
+					]
 				},
 				"UC1": {
 					"references": []

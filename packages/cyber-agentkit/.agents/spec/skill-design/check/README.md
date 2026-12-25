@@ -13,7 +13,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC3** (induced) — Check a skill as written (A1.3)
+### **UC3** (induced) — Check a skill as written (A3)
 
 <!-- ail sdd.from: skill-check -->
 
@@ -117,3 +117,7 @@ contract apply here; IDs are shared across the parent and its children.
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.
   <!-- ail sdd.from: UC3.8 -->
+
+## Open questions
+
+None.

@@ -73,3 +73,7 @@ Record before 2026-12-23: (induced, UC2.6)
 ## R89
 
 Record before 2026-12-23: (induced, UC2.7)
+
+## UC2
+
+No change record was written for this use case when it was added. Git holds its title since 2b1bd4830 (2026-11-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.

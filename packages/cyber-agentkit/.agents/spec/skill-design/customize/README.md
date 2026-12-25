@@ -17,7 +17,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 ## Use cases
 
-### **UC8** (induced) — Choose an implementation for one aspect (A3.1, A3.5)
+### **UC8** (induced) — Choose an implementation for one aspect (A13, A17)
 
 <!-- ail sdd.from: skill-customize -->
 
@@ -29,10 +29,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   repository, `local` for the customizer alone in this repository, or `user` for the customizer alone in every one.
 - **Success:** the next `/skill` command uses the pick for that aspect and leaves every other aspect as it was. Picking,
   extending, tiers, and what happens when a picked plugin is missing are as in reference UC9 and UC18.
-- **Extensions:** none beyond reference UC9 and UC18; at run time a pick that cannot be found falls back to the
+- **Extensions:** none, beyond reference UC9 and UC18; at run time a pick that cannot be found falls back to the
   default, as in UC1.3.
 
-### **UC9** (induced) — Choose for every aspect at once (A3.2, A3.4)
+### **UC9** (induced) — Choose for every aspect at once (A14, A16)
 
 <!-- ail sdd.from: skill-customize -->
 
@@ -51,7 +51,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     current pick, and the result names them.
     <!-- ail -->
 
-### **UC10** (induced) — Set how much each command applies on its own (A3.3)
+### **UC10** (induced) — Set how much each command applies on its own (A15)
 
 <!-- ail sdd.from: skill-customize -->
 
@@ -121,3 +121,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R70** (induced) When one plugin is picked for every aspect and lacks some, those aspects keep their current pick, and
   the result names them.
   <!-- ail sdd.from: UC9.1 -->
+
+## Open questions
+
+None.

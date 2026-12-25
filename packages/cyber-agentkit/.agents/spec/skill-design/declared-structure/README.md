@@ -19,6 +19,17 @@ Child of [skill-design](../README.md). Scope inputs of an opted-in skill are [sk
 
 Today `skill structure` measures isolation and blast radius from the inputs each eval scope records. For a skill that does not opt in, those inputs are guessed from headings and links. For a skill that opts in, `skill test` already takes a scope's inputs from the declared edges. An author who declares the reads cannot tell from the structure report whether the numbers used those edges or the old guess, and cannot trust a before-and-after comparison of blast radius.
 
+## Key terms
+
+- **K1** (induced) **declared-edge inputs**: the inputs [skill-design/test](../test/README.md) R224 to R227 give each scope of a skill that opts in.
+  <!-- ail sdd.from: test#R224; sdd.decided-by: cyber-agentkit#662 -->
+- **K2** (induced) **guessed inputs**: the inputs [skill-design/test](../test/README.md) R178 gives each scope of a skill that does not opt in.
+  <!-- ail sdd.from: test#R178 -->
+- **K3** (induced) **source**: the way the measured inputs were taken: declared edges, or guessed headings and links.
+  <!-- ail sdd.decided-by: cyber-agentkit#663 -->
+- **K4** (induced) Shared: [skill-design](../README.md) K11, K19, and [skill-design/test](../test/README.md) R178, R181, R224 to R227.
+  <!-- ail sdd.from: skill-design#{K11, K19}, test#R178, test#R181, test#R224 -->
+
 ## Non-goals
 
 - **N1** (directed) Changing how `skill test` hashes a scope. That is [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662).
@@ -32,18 +43,7 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 - **N5** (induced) A skill that does not opt in. It keeps today's measure from guessed headings and links.
   <!-- ail sdd.decided-by: cyber-agentkit#663 -->
 
-## Key terms
-
-- **K1** (induced) **declared-edge inputs**: the inputs [skill-design/test](../test/README.md) R224 to R227 give each scope of a skill that opts in.
-  <!-- ail sdd.from: test#R224; sdd.decided-by: cyber-agentkit#662 -->
-- **K2** (induced) **guessed inputs**: the inputs [skill-design/test](../test/README.md) R178 gives each scope of a skill that does not opt in.
-  <!-- ail sdd.from: test#R178 -->
-- **K3** (induced) **source**: the way the measured inputs were taken: declared edges, or guessed headings and links.
-  <!-- ail sdd.decided-by: cyber-agentkit#663 -->
-- **K4** (induced) Shared: [skill-design](../README.md) K11, K19, and [skill-design/test](../test/README.md) R178, R181, R224 to R227.
-  <!-- ail sdd.from: skill-design#{K11, K19}, test#R178, test#R181, test#R224 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 - **R6** (directed) The report of a skill that does not opt in names guessed headings and links as the source. (UC1.1, K3)
   <!-- ail sdd.decided-by: cyber-agentkit#663 -->
 - **R7** (induced) `skill structure` still reports and never fails on a low isolation or a wide blast radius. (N3)
-  <!-- ail sdd.decided-by: cyber-agentkit#538 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#538; sdd.serves: UC1, UC2 -->
 - **R8** (induced) When the folder holds no `SKILL.md`, or the evals cannot be read, `skill structure` fails as it does today. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#538 -->
 

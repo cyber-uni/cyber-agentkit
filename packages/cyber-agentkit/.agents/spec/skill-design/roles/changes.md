@@ -58,6 +58,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+The Council, 2026-12-24, "q21 yes", to Q21 (cyber-agentkit#867): when a model is named for a whole skill test and a case sets its own tier, the case's own model or tier wins over the model named for the test, as test R161 says; on one case, a model wins over a tier. Before, this said the model named for the test wins over a declared tier. Updated through the command: state assumed to approved; text; added sdd.decided-by Council 2026-12-24 Q21.
+
 ## UC32.5
 
 Record before 2026-12-23: (assumed)
@@ -113,6 +115,8 @@ Record before 2026-12-23: (induced, UC32)
 ## R217
 
 Record before 2026-12-23: (induced, UC32.4)
+
+The Council, 2026-12-24, "q21 yes", to Q21 (cyber-agentkit#867): when a model is named for a whole skill test and a case sets its own tier, the case's own model or tier wins over the model named for the test, as test R161 says; on one case, a model wins over a tier. Before, this said the model named for the test wins over a declared tier. Updated through the command: state induced to approved; text; added sdd.decided-by Council 2026-12-24 Q21.
 
 ## R218
 
@@ -181,3 +185,15 @@ For cyber-agentkit#744: given a state, `assumed`, as it names no source.
 ## K16
 
 For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## UC30
+
+No change record was written for this use case when it was added. Git holds its title since f805f2242 (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC31
+
+No change record was written for this use case when it was added. Git holds its title since f805f2242 (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC32
+
+No change record was written for this use case when it was added. Git holds its title since 60ff7601f (2026-12-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.

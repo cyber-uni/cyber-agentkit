@@ -3,7 +3,7 @@
 **Status:** accepted (2026-11-22). Settles the design of
 [cyber-agentkit#364](https://github.com/cyber-uni/cyber-agentkit/issues/364), which subsumes
 [cyber-agentkit#363](https://github.com/cyber-uni/cyber-agentkit/issues/363). The design lives in the
-[skill-design spec](../../skill-design/README.md) (K10 to K12, A1.9) and its children:
+[skill-design spec](../../skill-design/README.md) (K10 to K12, A9) and its children:
 [test](../../skill-design/test/README.md) (UC6.11, UC6.14, UC6.25 to UC6.28, R175 to R185),
 [check](../../skill-design/check/README.md) (UC3.9, R186), [create](../../skill-design/create/README.md) (R187),
 [update](../../skill-design/update/README.md) (UC29, R188 to R191), [enhance](../../skill-design/enhance/README.md)

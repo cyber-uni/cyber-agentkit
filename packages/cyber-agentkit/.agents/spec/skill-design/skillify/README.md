@@ -14,7 +14,7 @@ contract apply here; IDs are shared across the parent and its children. The crit
 
 ## Use cases
 
-### **UC2** (induced) — Turn work already done into a skill (A1.2)
+### **UC2** (induced) — Turn work already done into a skill (A2)
 
 <!-- ail sdd.from: skillify-skill -->
 
@@ -88,3 +88,7 @@ contract apply here; IDs are shared across the parent and its children. The crit
 - **R89** (induced) When several sources do not share one job, `skillify` proposes one skill per job found in more than one
   source, names the jobs found in only one, and builds none until the author picks.
   <!-- ail sdd.from: UC2.7 -->
+
+## Open questions
+
+None.

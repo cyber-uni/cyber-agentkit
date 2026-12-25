@@ -23,13 +23,22 @@ This spec gives every hand-off one **role**, lists the roles in one place with a
 repository or a user change them, and makes the report say what each role ran on. Roles name tiers and efforts, never
 one harness's model names; the harness in use resolves them.
 
-## Non-goals
+### The roles
 
-- **N8.** Choosing a model by name. A role holds a tier (`low`, `mid`, `top`); the harness's tier table resolves it.
-- **N9.** Moving a run or the judge to a stronger model, or a higher effort, to make a case pass. The tooling never
-  does it; an author editing a case may (UC30.6, UC32.5).
-- **N11.** Choosing the judge per case. A case picks the model that runs the skill, never the model that scores it.
-- **N10.** Roles for work `/skill` does in the invoking session with no hand-off, such as `vet` or `doctor`.
+The defaults the plugin ships. A blank effort leaves the harness's own.
+
+| Role | Work | Commands that name it | Tier | Effort |
+| --- | --- | --- | --- | --- |
+| `writer` | drafts or rewrites a skill, an instructions file, or a reference | `create`, `skillify`, `update`, `enhance`, and the repair step of `fix` | `mid` | `medium` |
+| `read-checker` | decides the `read` checks of `check`, from a fresh context | `check`, and any command that runs it | `mid` | `low` |
+| `triager` | reads a failing result and finds its cause, before anything is changed | `fix` (cause-finding), `test` when asked why a case fails, `enhance` when it works from a failure | `top` | `high` |
+| `judge` | grades a run against its rubric | `test`, only when the author names a judge | `mid` | `medium` |
+| `runs` | runs each eval case as a user would | `test` | `mid` | none |
+
+`runs` carries no default effort: a run measures the skill as users meet it, and a changed effort changes what is
+measured. A case can state its own tier and effort for `runs`, and an eval file can state them for all its cases (UC32); the
+`judge` is never stated by a case. The triager starts on its tier when the invoking session is below it; when the session is already at or above
+it, the triager is that session and no subagent starts.
 
 ## Key terms
 
@@ -52,30 +61,21 @@ one harness's model names; the harness in use resolves them.
   tier, or cannot start a subagent. The role runs as close as it can, and the report says what changed.
   <!-- ail -->
 
-## Actors and goals
+## Non-goals
 
-A1.10, A1.11, and A3.6, in the [parent](../README.md).
+- **N8.** Choosing a model by name. A role holds a tier (`low`, `mid`, `top`); the harness's tier table resolves it.
+- **N9.** Moving a run or the judge to a stronger model, or a higher effort, to make a case pass. The tooling never
+  does it; an author editing a case may (UC30.6, UC32.5).
+- **N11.** Choosing the judge per case. A case picks the model that runs the skill, never the model that scores it.
+- **N10.** Roles for work `/skill` does in the invoking session with no hand-off, such as `vet` or `doctor`.
 
-## The roles
+## Actors
 
-The defaults the plugin ships. A blank effort leaves the harness's own.
-
-| Role | Work | Commands that name it | Tier | Effort |
-| --- | --- | --- | --- | --- |
-| `writer` | drafts or rewrites a skill, an instructions file, or a reference | `create`, `skillify`, `update`, `enhance`, and the repair step of `fix` | `mid` | `medium` |
-| `read-checker` | decides the `read` checks of `check`, from a fresh context | `check`, and any command that runs it | `mid` | `low` |
-| `triager` | reads a failing result and finds its cause, before anything is changed | `fix` (cause-finding), `test` when asked why a case fails, `enhance` when it works from a failure | `top` | `high` |
-| `judge` | grades a run against its rubric | `test`, only when the author names a judge | `mid` | `medium` |
-| `runs` | runs each eval case as a user would | `test` | `mid` | none |
-
-`runs` carries no default effort: a run measures the skill as users meet it, and a changed effort changes what is
-measured. A case can state its own tier and effort for `runs`, and an eval file can state them for all its cases (UC32); the
-`judge` is never stated by a case. The triager starts on its tier when the invoking session is below it; when the session is already at or above
-it, the triager is that session and no subagent starts.
+A10, A11, and A18, in the [parent](../README.md).
 
 ## Use cases
 
-### **UC30** (induced) — Hand work to a role (A1.10)
+### **UC30** (induced) — Hand work to a role (A10)
 
 <!-- ail sdd.from: skill-skill -->
 
@@ -106,7 +106,7 @@ it, the triager is that session and no subagent starts.
   - **UC30.7** (assumed) A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
     <!-- ail -->
 
-### **UC31** (induced) — Customize the roles (A3.6)
+### **UC31** (induced) — Customize the roles (A18)
 
 <!-- ail sdd.from: skill-skill -->
 
@@ -126,7 +126,7 @@ it, the triager is that session and no subagent starts.
     for that command's hand-offs; the report names it.
     <!-- ail -->
 
-### **UC32** (induced) — Declare the tier and effort of an eval case (A1.11)
+### **UC32** (induced) — Declare the tier and effort of an eval case (A11)
 
 <!-- ail sdd.from: skill-skill -->
 
@@ -151,9 +151,9 @@ it, the triager is that session and no subagent starts.
   - **UC32.3** (assumed) The harness cannot express the effort or resolve the tier. The run falls back as in K16 and the row
     says so.
     <!-- ail -->
-  - **UC32.4** (assumed) The author names a model for the test, or for the case (UC6.21). That model wins over any tier the case
-    or the file declares, and the report names it.
-    <!-- ail -->
+  - **UC32.4** (approved) The author names a model for the test, or for the case. A case's own model or tier wins over a model named for the test (R161). A model named for the test wins over a tier the file declares, a case's model wins over any declared tier, and the report names the model used.
+    <!-- ail from: Council 2026-12-24 Q21 -->
+    <!-- ail sdd.decided-by: Council 2026-12-24 Q21 -->
   - **UC32.5** (assumed) A case failed. The declaration stays as written: the tooling never changes a case's tier or effort in
     response to an outcome. The author can raise it by editing the case, and the next result is a new result.
     <!-- ail -->
@@ -204,9 +204,9 @@ it, the triager is that session and no subagent starts.
 - **R216** (induced) Each part resolves on its own, highest first: the case, the eval file, the `runs` entry of
   `skill-design.roles`, then the default (`mid`, no effort).
   <!-- ail sdd.from: UC32 -->
-- **R217** (induced) A model named for the test or the case wins over a declared tier, as UC6.21 and R161 say. A case keeps
-  its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
-  <!-- ail sdd.from: UC32.4 -->
+- **R217** (approved) A case's own model or tier wins over a model named for the test, as R161 says. A model named for the test wins over a tier the eval file declares, and a case's model wins over any declared tier. A case keeps its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
+  <!-- ail from: Council 2026-12-24 Q21 -->
+  <!-- ail sdd.from: UC32.4; sdd.decided-by: Council 2026-12-24 Q21 -->
 - **R218** (induced) The report shows, for each case row, the tier and effort it asked for and the model it actually
   ran on, or that it fell back (R214).
   <!-- ail sdd.from: UC32, UC30 -->
