@@ -71,3 +71,19 @@ Record before 2026-12-23: (induced, UC36, UC36.1, UC36.2, E90)
 ## R163
 
 Record before 2026-12-23: (induced, UC37, E91)
+
+## UC34
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC35
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC36
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC37
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.

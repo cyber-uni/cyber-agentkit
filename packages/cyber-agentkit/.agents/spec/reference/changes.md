@@ -319,3 +319,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/references/reference-codes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-codes; removed sdd.from src/references/reference-codes.ts.
+
+## UC8
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.

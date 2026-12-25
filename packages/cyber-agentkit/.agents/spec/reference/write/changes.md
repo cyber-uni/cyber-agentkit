@@ -403,3 +403,31 @@ Re-review F11, F12.
 ## R227.8
 
 Re-review F11, F12.
+
+## UC5
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC18
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC20
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC9
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC11
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC22
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## UC23
+
+No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
