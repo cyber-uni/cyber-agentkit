@@ -34,6 +34,7 @@ import { promptfooConfig, promptfooPackages } from './promptfoo-config.js'
 import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provider-source.js'
 import type { CaseCost } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
+import { installSandboxRuntime } from './script-sandbox-install.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, evalFolders, findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentsWarning } from './skill-test-harness.js'
@@ -64,9 +65,11 @@ export type PromptfooRun = (
 	output: string,
 ) => Promise<{ output: unknown } | { problem: string }>
 
-/** promptfoo through pinned npx, with its telemetry and update check off. */
-export const runPromptfoo: PromptfooRun = (folder, config, output) =>
-	new Promise((done) => {
+/** promptfoo through pinned npx, with its telemetry and update check off, and the script sandbox installed for it. */
+export const runPromptfoo: PromptfooRun = async (folder, config, output) => {
+	const sandbox = await installSandboxRuntime(join(folder, 'script-sandbox'))
+	if ('problem' in sandbox) return sandbox
+	return new Promise((done) => {
 		const args = ['-y', ...promptfooPackages.flatMap((name) => ['-p', name]), 'promptfoo', 'eval', '-c', config]
 		args.push('--output', output, '--no-cache', '--no-progress-bar')
 		execFile(
@@ -76,7 +79,12 @@ export const runPromptfoo: PromptfooRun = (folder, config, output) =>
 				cwd: folder,
 				timeout: 60 * 60_000,
 				maxBuffer: 64 * 1024 * 1024,
-				env: { ...process.env, PROMPTFOO_DISABLE_TELEMETRY: '1', PROMPTFOO_DISABLE_UPDATE: '1' },
+				env: {
+					...process.env,
+					PROMPTFOO_DISABLE_TELEMETRY: '1',
+					PROMPTFOO_DISABLE_UPDATE: '1',
+					SKILL_TEST_SANDBOX_CLI: sandbox.cli,
+				},
 			},
 			(error, _stdout, stderr) => {
 				// promptfoo exits non-zero when an assertion fails; the output file is the answer either way.
@@ -88,6 +96,7 @@ export const runPromptfoo: PromptfooRun = (folder, config, output) =>
 			},
 		)
 	})
+}
 
 export type TestOptions = {
 	plan: TestPlan

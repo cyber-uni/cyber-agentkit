@@ -1,4 +1,4 @@
-import { execFile, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import {
 	chmodSync,
 	copyFileSync,
@@ -14,7 +14,7 @@ import { extname, join } from 'node:path'
 import { stringify } from 'yaml'
 import { readPluginDependencies } from '../dependencies/plugin-dependencies.js'
 import { checkPluginsLoad, type PluginList } from './plugin-load.js'
-import { scriptSandboxPackage } from './promptfoo-config.js'
+import { exec, installSandboxRuntime } from './script-sandbox-install.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
 import { failedCases, roundsRun, withoutCases } from './skill-test.js'
@@ -100,25 +100,11 @@ export type ScriptSandbox = { node: string; cli: string }
  */
 export type ScriptSandboxInstall = (folder: string) => Promise<ScriptSandbox | { problem: string }>
 
-const exec = (command: string, args: string[], cwd: string) =>
-	new Promise<{ ok: true } | { ok: false; said: string }>((done) => {
-		execFile(command, args, { cwd, timeout: 300_000, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) =>
-			done(error ? { ok: false, said: `${stderr}\n${stdout}`.trim() || error.message } : { ok: true }),
-		)
-	})
-
-/** `npm install` of the pinned script sandbox, then a probe that runs `true` in it. */
+/** An install of the script sandbox, then a probe that runs `true` in it. */
 export const installScriptSandbox: ScriptSandboxInstall = async (folder) => {
-	mkdirSync(folder, { recursive: true })
-	const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-	const installed = await exec(
-		npm,
-		['install', '--prefix', folder, '--no-save', '--no-audit', '--no-fund', scriptSandboxPackage],
-		folder,
-	)
-	if (!installed.ok)
-		return { problem: `the script sandbox could not be installed: ${installed.said.split('\n').slice(-1)[0]}` }
-	const cli = join(folder, 'node_modules', '@anthropic-ai', 'sandbox-runtime', 'dist', 'cli.js')
+	const installed = await installSandboxRuntime(folder)
+	if ('problem' in installed) return installed
+	const { cli } = installed
 	const settings = join(folder, 'probe.json')
 	writeFileSync(settings, JSON.stringify(scriptSandboxSettings(folder)))
 	const probe = await exec(process.execPath, [cli, '--settings', settings, '-c', 'true'], folder)

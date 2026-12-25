@@ -5,15 +5,8 @@ import { baselineRunsLeft, caseArms, type TestPlan } from './test-plan.js'
 import type { SandboxSettings } from './test-sandbox.js'
 import { usageLimits } from './usage-limits.js'
 
-/** The sandbox runtime version that contains a case's setup script and `script` checks (research E22). */
-export const scriptSandboxPackage = '@anthropic-ai/sandbox-runtime@0.0.81'
-
-/** The promptfoo, Agent SDK, and script sandbox versions `skill test` runs through npx (research E20, E22). */
-export const promptfooPackages = [
-	'promptfoo@0.125.1',
-	'@anthropic-ai/claude-agent-sdk@0.3.322',
-	scriptSandboxPackage,
-] as const
+/** The promptfoo and Agent SDK versions `skill test` runs through npx (research E20). */
+export const promptfooPackages = ['promptfoo@0.125.1', '@anthropic-ai/claude-agent-sdk@0.3.322'] as const
 
 export type ConfigOptions = {
 	/** What each case's runs last cost, per arm, by case ID: a run's cost cap grows from it (#394). */
