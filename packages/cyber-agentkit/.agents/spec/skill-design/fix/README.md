@@ -15,7 +15,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC4** (induced) — Fix what check or test found (A1.4)
+### **UC4** (induced) — Fix what check or test found (A4)
 
 <!-- ail sdd.from: skill-fix -->
 
@@ -90,3 +90,7 @@ contract apply here; IDs are shared across the parent and its children.
   update will overwrite the change, and after it offers to file an issue with the plugin's source. With no author
   present, no issue is filed.
   <!-- ail sdd.from: UC4.5 -->
+
+## Open questions
+
+None.

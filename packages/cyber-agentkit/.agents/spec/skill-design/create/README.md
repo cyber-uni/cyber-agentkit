@@ -14,7 +14,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC1** (induced) — Create a skill for a described job (A1.1)
+### **UC1** (induced) — Create a skill for a described job (A1)
 
 <!-- ail sdd.from: skill-create -->
 
@@ -77,3 +77,7 @@ contract apply here; IDs are shared across the parent and its children.
   cases in its folder. A job with one part keeps its instructions in `SKILL.md` and its cases in the root scope. Every
   case `create` writes carries an ID.
   <!-- ail sdd.from: UC1 -->
+
+## Open questions
+
+None.

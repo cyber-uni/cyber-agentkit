@@ -13,7 +13,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC29** (induced) — Update a skill for a reason the work names (A1.9)
+### **UC29** (induced) — Update a skill for a reason the work names (A9)
 
 <!-- ail sdd.from: skill-update -->
 

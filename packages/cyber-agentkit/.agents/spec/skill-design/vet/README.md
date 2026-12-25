@@ -17,7 +17,7 @@ from. It reuses the Security aspect, so a new Security check applies to both.
 
 ## Use cases
 
-### **UC26** (induced) — Vet a third-party skill before installing it (A5.1)
+### **UC26** (induced) — Vet a third-party skill before installing it (A21)
 
 <!-- ail sdd.from: skill-vet -->
 
@@ -48,7 +48,7 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   setup step. `/skill vet` reports both findings with their locations, says the install is blocked, and shows the
   repository has no license and no commit in two years.
 
-### **UC27** (induced) — Share the sources a team trusts (A5.1)
+### **UC27** (induced) — Share the sources a team trusts (A21)
 
 <!-- ail sdd.from: skill-vet -->
 
@@ -106,6 +106,10 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   any path in the owner's repositories unless it pins one. A block that comes from the source being untrusted says so
   in the report.
   <!-- ail sdd.from: UC26.4 -->
+
+## Open questions
+
+None.
 
 ## References
 

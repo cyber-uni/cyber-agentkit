@@ -18,7 +18,7 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 ## Use cases
 
-### **UC28** (induced) — Examine whether a skill's references work here (A1.8)
+### **UC28** (induced) — Examine whether a skill's references work here (A8)
 
 <!-- ail sdd.from: skill-doctor -->
 
@@ -81,3 +81,7 @@ composes each name as `load` does here, and covering a reference's variants belo
 - **R174** (induced) Without the request, only the running harness is checked, even when others are installed; with it,
   each harness detected here gets a report of its own, and the exit value is 1 when any of them has a failure.
   <!-- ail sdd.from: UC28.6 -->
+
+## Open questions
+
+None.

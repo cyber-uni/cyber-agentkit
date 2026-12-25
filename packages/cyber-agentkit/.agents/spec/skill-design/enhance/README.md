@@ -13,7 +13,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC5** (induced) — Suggest enhancements to a skill (A1.5, A2.1)
+### **UC5** (induced) — Suggest enhancements to a skill (A5, A12)
 
 <!-- ail sdd.from: skill-enhance -->
 
@@ -48,7 +48,7 @@ contract apply here; IDs are shared across the parent and its children.
   release-notes` suggests a criterion excluding them, citing that correction, and Security suggests asking before the
   skill posts to GitHub. The author accepts both.
 
-### **UC7** (induced) — Improve a skill from its own use (A2.1)
+### **UC7** (induced) — Improve a skill from its own use (A12)
 
 <!-- ail sdd.from: skill-enhance -->
 
@@ -138,3 +138,7 @@ contract apply here; IDs are shared across the parent and its children.
 - **R60** (induced) A skill that came from an installed plugin is not edited from evidence of use; the suggestion is left
   for the author to contribute upstream.
   <!-- ail sdd.from: UC7.4 -->
+
+## Open questions
+
+None.

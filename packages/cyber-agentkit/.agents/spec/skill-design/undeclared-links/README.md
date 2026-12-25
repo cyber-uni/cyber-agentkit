@@ -19,6 +19,15 @@ Child of [skill-design](../README.md). Coupling is the design's: [agent instruct
 
 Declared edges help only when they are complete. Today `skill check` reports an edge that names nothing, and says nothing when a section links to a file or a section that no edge of that section names. An author who adds a link can leave the edge out, and a later edit of the linked text can go unnoticed because nothing recorded the read.
 
+## Key terms
+
+- **K1** (induced) **coupling link**: a Markdown link, outside a fenced code block and outside inline code, whose target is a relative file path, a `#address` in the same file, or `path#address`. An `http`, `https`, or `mailto` URL, an absolute path, and a link inside a fence or inline code are not coupling links.
+  <!-- ail sdd.decided-by: cyber-agentkit#666 -->
+- **K2** (induced) **declared**: a coupling link is declared when a `depends` item of the same owner names the same file, and, when the link names a section, that item names that section or the file as a whole.
+  <!-- ail sdd.decided-by: cyber-agentkit#666 -->
+- **K3** (induced) Shared: [instruction-model](../../instruction-model/README.md) K2, K4, and [skill-design/canonical-form](../canonical-form/README.md) K2.
+  <!-- ail sdd.from: instruction-model#K2, instruction-model#K4, canonical-form#K2 -->
+
 ## Non-goals
 
 - **N1** (directed) Failing `skill check` because a link is undeclared. The warning never fails the check.
@@ -32,16 +41,7 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 - **N5** (induced) Measuring a skill's structure from declared edges. That is [#663](https://github.com/cyber-uni/cyber-agentkit/issues/663).
   <!-- ail sdd.decided-by: cyber-agentkit#663 -->
 
-## Key terms
-
-- **K1** (induced) **coupling link**: a Markdown link, outside a fenced code block and outside inline code, whose target is a relative file path, a `#address` in the same file, or `path#address`. An `http`, `https`, or `mailto` URL, an absolute path, and a link inside a fence or inline code are not coupling links.
-  <!-- ail sdd.decided-by: cyber-agentkit#666 -->
-- **K2** (induced) **declared**: a coupling link is declared when a `depends` item of the same owner names the same file, and, when the link names a section, that item names that section or the file as a whole.
-  <!-- ail sdd.decided-by: cyber-agentkit#666 -->
-- **K3** (induced) Shared: [instruction-model](../../instruction-model/README.md) K2, K4, and [skill-design/canonical-form](../canonical-form/README.md) K2.
-  <!-- ail sdd.from: instruction-model#K2, instruction-model#K4, canonical-form#K2 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

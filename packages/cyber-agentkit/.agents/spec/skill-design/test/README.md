@@ -19,7 +19,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 ## Use cases
 
-### **UC6** (induced) — Test a skill by running it (A1.6)
+### **UC6** (induced) — Test a skill by running it (A6)
 
 <!-- ail sdd.from: test-batches -->
 
