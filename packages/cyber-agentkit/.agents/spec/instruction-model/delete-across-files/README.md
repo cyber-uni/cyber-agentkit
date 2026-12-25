@@ -11,7 +11,7 @@ metadata:
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
-# instruction-delete-across-files — deleting a declared id refuses when a `depends` edge, in a named file, still names it
+# instruction-delete-across-files — deleting a declared id, alone or with its text, is refused while a named file still names it
 
 Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Same-file delete is [delete](../delete/README.md). The places to check come from [trace-across-files](../trace-across-files/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
@@ -19,6 +19,8 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 - **G1** (directed) A tool deletes a declared id in an opted-in file, and refuses when a `depends` edge of that file or of a named other file still names that declaration, leaving every other character of those files as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **G2** (directed) A tool removes a declared entry or section completely only when no named file, and nothing outside what goes, still names an id in it, leaving each named file as written.
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 Today a same-file delete refuses only when a same-file `depends` edge still names the declaration. An edge in another file that still names the old id is easy to miss, and `instruction check` can only report the damage after the fact.
 
@@ -26,7 +28,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 - **K1** (induced) **across-files delete**: the same-file delete of a declaration, refused when a `depends` edge of that file or of a named other file still names that declaration.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), delete in [delete](../delete/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), delete, removal with text, and removed text in [delete](../delete/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, delete, trace-across-files -->
 
 ## Non-goals
@@ -48,7 +50,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that edits opted-in instruction files | Delete a declared id only when no `depends` edge, in that file or in each named other file, still names it |
+| A1.1 | A1 tool that edits opted-in instruction files | Delete a declared id, alone or with its text, only when nothing that stays, in that file or in each named other file, still names it |
 | A2 | A2 instruction file author (never invokes) | Have the rest of each named file stay byte for byte as written |
 
 ## Use cases
@@ -82,6 +84,26 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Inputs:** the same files and address as UC1.
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
 - **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
+
+### **UC3** (directed) — A tool removes a declaration with its text after checking named files (A1.1, A2)
+
+<!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+
+- Trigger (directed) a tool asks to remove the declaration an address names, its text included, and names the other files to check.
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- Entry points (directed) library call; command `instruction delete`, primary.
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- Inputs (directed) the file text, its path, the address of the declaration, the text and path of each other file to check, and each cited key the caller names; for the command, also whether the removal is confirmed.
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- Success (directed) the removed text is gone from the deleted file, and each named other file is unchanged.
+  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- Extensions:
+  - **UC3.1** (directed) A use in a named file that names an id in the removed text removes nothing.
+    <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  - **UC3.2** (directed) The command is not told the removal is confirmed, and nothing refuses it: it shows the removed text and writes nothing.
+    <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  - **UC3.3** (induced) No other file is named: the removal is the one for one file.
+    <!-- ail sdd.from: cyber-agentkit#750 -->
 
 ## Criteria
 
@@ -119,6 +141,8 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R12** (approved) The command `instruction delete` with no other file named writes as the same-file delete does. With other files named, it writes the deleted file only when no named file still holds a `depends` edge that names the declaration, and writes none of them when the delete is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+- **R23** (directed) Not asked to remove the text, the command deletes the id alone, confirmed or not. (UC1)
+  <!-- ail sdd.from: UC1, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ### Cited uses
 
@@ -128,6 +152,21 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R15** (approved) The command `instruction delete` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+
+### UC3
+
+- **R16** (directed) A use in a named opted-in file that names a declaration in the removed text, or goes through its id, refuses the removal, and the one answer lists it with its file beside the uses of the deleted file. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R17** (directed) The command `instruction delete`, asked to remove the text and not told the removal is confirmed, shows the removed text and writes nothing when nothing refuses the removal. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R18** (directed) Told the removal is confirmed, the command writes the deleted file without the removed text when nothing refuses the removal, and writes nothing when something does. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R20** (assumed) A removal that would be refused is refused whether confirmed or not, and the command shows no text to confirm. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
+- **R21** (induced) A named file that does not opt in adds no use to a removal. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R22** (induced) With no other file named, the removal is the one the delete spec describes for one file, and what refuses it there refuses it with named files too. (UC3, UC3.3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Open questions
 

@@ -76,6 +76,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Spec judge round 1, F17. Updated through the command: text.
+
 ## UC1.1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -139,3 +141,67 @@ Carried over from the entry of R13, folded into this statement. Council 2026-12-
 ## R15
 
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: the commands follow the keys the caller names, and it applies to trace, rename, delete, move, split, and merge. Spec judge round 1, finding F2.
+
+## UC3
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24).
+
+## UC3.1
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "refused, and every mention is listed in one call". Replaced the line of UC3: "- Extensions (directed) none yet".
+
+## UC3.2
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "Without `--yes` it shows the text and writes nothing."
+
+Spec judge round 2, F6. Updated through the command: text.
+
+## R16
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "every mention is listed in one call".
+
+Updated through the command: text.
+
+## R17
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "Without `--yes` it shows the text and writes nothing."
+
+Updated through the command: text.
+
+Spec judge round 2, F6. Updated through the command: text.
+
+## R18
+
+cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24).
+
+Spec judge round 1, F7. Updated through the command: text.
+
+## R20
+
+Spec judge round 1, F6: the refusal wins, so no one confirms a removal that cannot happen.
+
+Updated through the command: text.
+
+## R21
+
+Spec judge round 1, F8: as R8 says for the delete.
+
+Updated through the command: text.
+
+## G2
+
+Spec judge round 1, F16.
+
+## R22
+
+Spec judge round 1, F8.
+
+Spec judge round 2, F20. Updated through the command: text.
+
+## R23
+
+Spec judge round 1, F18.
+
+## UC3.3
+
+Spec judge round 2, F20.
