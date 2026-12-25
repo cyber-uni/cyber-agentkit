@@ -585,6 +585,7 @@ function testText(result: TestResult, folder?: string): string {
 	}
 	for (const item of result.attested ?? []) lines.push(attestedLine(item, result))
 	for (const item of result.notRun) lines.push(notRunLine(item))
+	for (const item of result.overLimit ?? []) lines.push(`skipped: ${item.case} — ${item.reason}`)
 	if (result.sandbox)
 		lines.push(
 			`sandbox: ${result.sandbox} — ${{ none: 'no sandbox around shell commands or scripts', 'shell-only': 'setup scripts and script checks ran without the script sandbox', 'scripts-only': 'shell commands ran without the OS sandbox' }[result.sandbox]}`,
@@ -616,7 +617,7 @@ function testText(result: TestResult, folder?: string): string {
 		)
 	for (const item of result.notSavedAsExpected ?? [])
 		lines.push(
-			`no expected entry for ${item.case}: ${item.reason}; run \`skill accept${item.reason === failedReason ? ' --allow-failing' : ''}\` on the skill to accept it anyway`,
+			`${item.hasEntry ? 'expected entry not updated' : 'no expected entry'} for ${item.case}: ${item.reason}; run \`skill accept${item.reason === failedReason ? ' --allow-failing' : ''}\` on the skill to accept it anyway`,
 		)
 	if (result.expectedHeld?.length)
 		lines.push(
@@ -642,8 +643,12 @@ function testText(result: TestResult, folder?: string): string {
 		lines.push(
 			`moved across accepted results: ${item.case} ${item.rates.map((rate, index) => `${index === item.rates.length - 1 ? 'now ' : ''}${rate.passed} of ${rate.ran}`).join(' → ')}`,
 		)
+	// Last, so the reason for exit 1 is not lost among the lines above (#877).
+	if (result.exitReasons?.length) lines.push(`exit 1: ${result.exitReasons.join('; ')}`)
 	return `${lines.join('\n')}\n`
 }
+
+type OverLimit = { case: string; reason: string }
 
 type TestArgs = {
 	folder: string
@@ -695,7 +700,7 @@ function testCommand({
 				/** Set when a failure, or a round that could not run, stops the batches after this one (R244). */
 				stops?: boolean
 		  }
-		| { kind: 'split'; planned: PlannedBatches; sampled?: string[] }
+		| { kind: 'split'; planned: PlannedBatches; sampled?: string[]; overLimit: OverLimit[] }
 	/** One test of the planned cases: the whole test, or one batch of it (#620). */
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
@@ -1063,13 +1068,23 @@ function testCommand({
 			return { runs: one.runs, estimate: one.estimate }
 		}
 		let sampledLighter = batch?.sampled ?? []
-		if (!resume && !batch && !args.case?.length && planned.plan.cases.length >= 2 && !pricePlan(planned.plan).within) {
+		// The cases the sample leaves out, so the report can name them. `--batches all` samples none (#877).
+		let overLimit: OverLimit[] = []
+		const sampling = !resume && !batch && !args.case?.length && args.batches !== 'all'
+		if (sampling && planned.plan.cases.length >= 2 && !pricePlan(planned.plan).within) {
 			const sampled = sampleLighterPhases(planned.plan.cases, planned.plan.criteria, {
 				weights,
 				ceiling,
 				price: priceCase,
 			})
 			sampledLighter = sampled.sampled
+			const kept = new Set(sampled.cases.map((item) => item.id))
+			overLimit = planned.plan.cases
+				.filter((item) => !kept.has(item.id))
+				.map((item) => ({
+					case: item.id,
+					reason: `its category (${categoryOf(item)}) is over the limit of ${ceiling.runs} runs or $${ceiling.cost}; add --batches all to run every case`,
+				}))
 			planned.plan = {
 				...planned.plan,
 				cases: sampled.cases,
@@ -1125,7 +1140,8 @@ function testCommand({
 							}),
 						}
 					: planned.plan
-			const estimate = estimateTest(skillName, prefix, lastSaved, harness.id, budget, budgetFrom, entryCosts)
+			const priced = estimateTest(skillName, prefix, lastSaved, harness.id, budget, budgetFrom, entryCosts)
+			const estimate = overLimit.length ? { ...priced, skipped: [...(priced.skipped ?? []), ...overLimit] } : priced
 			const hint = selection
 				? sharedInputHint(selection, [
 						...new Set(
@@ -1183,7 +1199,12 @@ function testCommand({
 			}
 		}
 		if (batches && batches.batches.length > 1)
-			return { kind: 'split', planned: batches, ...(sampledLighter.length ? { sampled: sampledLighter } : {}) }
+			return {
+				kind: 'split',
+				planned: batches,
+				overLimit,
+				...(sampledLighter.length ? { sampled: sampledLighter } : {}),
+			}
 		// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
 		planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
 		const name =
@@ -1351,8 +1372,6 @@ function testCommand({
 			saved.notRun.some((item) => notRunKind(item) === 'failed') ||
 			!!saved.sandboxFailures?.length ||
 			(noneRan && saved.cases.some((item) => !skipped.has(item.case)))
-		// A mark the run passed fails the test until it is cleared, so a fix is noticed (#329).
-		const fixed = !!saved.knownFailures?.some((item) => item.status === 'fixed')
 		const written = writeExpectedEntries(
 			saved,
 			skill.folder,
@@ -1360,12 +1379,21 @@ function testCommand({
 			args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
 			sampledLighter,
 		)
-		const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
+		const exitReasons = failureReasons(saved, harnessFailed)
+		const reported: TestResult = withAttested(
+			{
+				...saved,
+				...written,
+				...(overLimit.length ? { overLimit } : {}),
+				...(exitReasons.length ? { exitReasons } : {}),
+			},
+			skill.folder,
+		)
 		return {
 			kind: 'done',
 			data: reported,
 			text: () => testText(reported, resultFolder),
-			fails: failed || broken || fixed || !!saved.incomplete || harnessFailed,
+			fails: exitReasons.length > 0,
 			incomplete: !!saved.incomplete,
 			stops: broken || (failed && !args['keep-going']),
 		}
@@ -1435,11 +1463,20 @@ function testCommand({
 				: done.length === batches.length
 					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
 					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
+		// Cases of the batches this command does not run, and why (#877).
+		const left = notReached.length ? [] : batches.slice(done.length).flatMap((item) => item.cases)
+		const leftWhy = stopped ? 'the usage limit stopped the test' : 'without --batches all only one batch runs'
+		const skippedText = [
+			...first.overLimit.map((item) => `skipped: ${item.case} — ${item.reason}\n`),
+			...(left.length ? [`not run yet: ${left.join(', ')} — ${leftWhy}\n`] : []),
+		].join('')
 		const batch = {
 			number: done.length,
 			of: batches.length,
 			...(runAll ? { all: true } : {}),
 			...(notReached.length ? { notReached } : {}),
+			...(left.length ? { notRunYet: { cases: left, reason: leftWhy } } : {}),
+			...(first.overLimit.length ? { overLimit: first.overLimit } : {}),
 			...(allRounds ? { rounds: { ran: allRounds.ran, of: allRounds.of } } : {}),
 		}
 		const data =
@@ -1448,7 +1485,7 @@ function testCommand({
 				: { ...(done[0]?.data as Record<string, unknown>), batch }
 		return finish(
 			data,
-			() => `${done.map((item) => item.text()).join('')}${closing}\n`,
+			() => `${done.map((item) => item.text()).join('')}${skippedText}${closing}\n`,
 			done.some((item) => item.fails),
 		)
 	}
@@ -1456,7 +1493,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole rounds within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run in rounds of at most four, all of one scope and one category: first those that failed last time, then, when a changed input made cases of several scopes stale, one case from each of up to four of them, then the rest, heaviest category first (corpus and acceptance, then trigger, unit, and edge). A round with an unmarked failure stops the test: no later round starts, the report names the failed cases and the cases not reached, and the command exits 1; `--keep-going` runs every round. A lighter category over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result. The heaviest category is never sampled. `--estimate` prices the prefix this command would run and says how many rounds it takes. Makes model calls. Exits 1 when an unmarked case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole rounds within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs every selected case in them all, and the last saved result holds every case that command ran. Cases run in rounds of at most four, all of one scope and one category: first those that failed last time, then, when a changed input made cases of several scopes stale, one case from each of up to four of them, then the rest, heaviest category first (corpus and acceptance, then trigger, unit, and edge). A round with an unmarked failure stops the test: no later round starts, the report names the failed cases and the cases not reached, and the command exits 1; `--keep-going` runs every round. Without `--batches all`, a lighter category over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result, and the report names the cases left out and the passes left unsaved. The heaviest category is never sampled. `--estimate` prices the prefix this command would run and says how many rounds it takes. Makes model calls. Exits 1 when an unmarked case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure. When it exits 1 after running, the report says why.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1555,7 +1592,7 @@ function testCommand({
 			},
 			batches: {
 				description:
-					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit or a failed case, and leave the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+					'With `all`, run every selected case, sampling none: every batch of a test split into batches, one after another, stopping at the usage limit or a failed case, and leave the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
 				type: t.string().optional(),
 			},
 			runs: {
@@ -1671,6 +1708,23 @@ function withSnapshotBaselines(plan: TestPlan, snapshot: Record<string, ReuseSna
  * ran with no entry and did not pass gets none, and the report says why (#322). A case with a run at the usage limit
  * gets none either way (R162).
  */
+/** Why the test exits 1, one reason each; none when it passes. */
+function failureReasons(result: TestResult, harnessFailed: boolean): string[] {
+	const failed = result.cases.filter((item) => item.status === 'fail').map((item) => item.case)
+	const fixed = (result.knownFailures ?? []).filter((item) => item.status === 'fixed').map(markTarget)
+	const errored = result.notRun.filter((item) => notRunKind(item) === 'failed').map((item) => item.case)
+	const broken = [...new Set((result.sandboxFailures ?? []).map((item) => item.case))]
+	const reasons = [
+		...(failed.length ? [`failed: ${failed.join(', ')}`] : []),
+		...(result.rounds?.problem ? [`a round could not run: ${result.rounds.problem}`] : []),
+		...(fixed.length ? [`marked as known to fail but passed, so clear the mark: ${fixed.join(', ')}`] : []),
+		...(result.incomplete ? ['the usage limit stopped the test'] : []),
+		...(errored.length ? [`runs errored: ${errored.join(', ')}`] : []),
+		...(broken.length ? [`sandbox failures: ${broken.join(', ')}`] : []),
+	]
+	return harnessFailed && !errored.length && !broken.length ? [...reasons, 'no run finished'] : reasons
+}
+
 /** Why a case with no entry that failed got none, the reason `skill accept --allow-failing` overrides (#479). */
 const failedReason = 'it failed'
 
@@ -1722,7 +1776,8 @@ function writeExpectedEntries(
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
 	// A stale entry is replaced without an accept when the rerun is no worse (#458); a sandbox failure holds it as before.
-	const stored = accept ? undefined : readExpectedFile(skillFolder, evalSet)?.entries
+	const entries = readExpectedFile(skillFolder, evalSet)?.entries
+	const stored = accept ? undefined : entries
 	const noWorse = stored
 		? [...finished].filter((id) => {
 				const entry = stored[id]
@@ -1758,7 +1813,22 @@ function writeExpectedEntries(
 			'not-tested': 'it tests no criterion with a rubric',
 		}
 		const unsaved = saved.cases.flatMap((item) => {
-			if (hasEntry.has(item.case) || broken.has(item.case)) return []
+			if (hasEntry.has(item.case)) {
+				// A pass that leaves a case out of date is named too: the next test would pay to run it again (#877).
+				const entry = entries?.[item.case]
+				if (item.status !== 'pass' || cases.includes(item.case) || noWorse.includes(item.case)) return []
+				const reason = skip.has(item.case)
+					? spotCheckReason
+					: !entry || !entryIsStale(saved, item.case, entry)
+						? undefined
+						: broken.has(item.case)
+							? 'it had sandbox failures'
+							: outdated.has(item.case)
+								? 'its known-failure mark is out of date; clear it first'
+								: 'it did worse than its recorded entry on some criterion'
+				return reason ? [{ case: item.case, reason, hasEntry: true as const }] : []
+			}
+			if (broken.has(item.case)) return []
 			if (item.status === 'pass')
 				return skip.has(item.case)
 					? [{ case: item.case, reason: spotCheckReason }]

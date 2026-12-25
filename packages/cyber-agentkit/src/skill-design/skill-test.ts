@@ -744,6 +744,8 @@ function withoutReportFields(result: TestResult): TestResult {
 	delete saved.expectedWritten
 	delete saved.notSavedAsExpected
 	delete saved.expectedHeld
+	delete saved.overLimit
+	delete saved.exitReasons
 	delete saved.attested
 	return saved
 }
