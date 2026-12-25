@@ -124,6 +124,8 @@ Record before 2026-12-23: (induced, UC4, E61)
 
 Record before 2026-12-23: (induced, UC12, E62)
 
+For cyber-agentkit#867: UC38 is the artifact spec's use case, mentioned here and not cited by this statement, so it is now written as code. The words are unchanged. Updated through the command: text.
+
 ## R90
 
 Record before 2026-12-23: (induced, UC17, E63)

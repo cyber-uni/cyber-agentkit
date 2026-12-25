@@ -132,6 +132,8 @@ Record before 2026-12-23: (induced, UC6, E37)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+For cyber-agentkit#867: UC12.2 is the skill spec's use case, mentioned here and not cited by this statement, so it is now written as code. The words are unchanged. Updated through the command: text.
+
 ## R36
 
 Record before 2026-12-23: (induced, UC6, E38)
@@ -147,6 +149,8 @@ Record before 2026-12-23: (induced, UC6, E60)
 ## R87
 
 Record before 2026-12-23: (induced, UC15, E37)
+
+For cyber-agentkit#867: UC9 is the write spec's use case, mentioned here and not cited by this statement, so it is now written as code. The words are unchanged. Updated through the command: text.
 
 ## R112
 

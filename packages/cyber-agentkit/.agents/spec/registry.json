@@ -24354,6 +24354,13 @@
 				"R170": {
 					"references": [
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-15 {Q10, O23}",
 							"resolved": []
@@ -24394,6 +24401,13 @@
 							"list": "sdd.from",
 							"item": "agent-instruction-language#D1",
 							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
 						},
 						{
 							"list": "sdd.decided-by",
@@ -24440,6 +24454,13 @@
 				"R172": {
 					"references": [
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q70, O143}",
 							"resolved": []
@@ -24459,6 +24480,13 @@
 				"R173": {
 					"references": [
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q74, O153}",
 							"resolved": []
@@ -24473,6 +24501,13 @@
 				"R178": {
 					"references": [
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#732",
 							"resolved": []
@@ -24481,6 +24516,13 @@
 				},
 				"R179": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q70, O143}",
@@ -24520,6 +24562,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q74, O153}",
 							"resolved": []
@@ -24546,6 +24595,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#732",
 							"resolved": []
@@ -24554,6 +24610,13 @@
 				},
 				"R182": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q70, O143}",
@@ -24610,6 +24673,13 @@
 							"resolved": [
 								".agents/spec/reference/annotations/README.md#R196"
 							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
 						}
 					]
 				},
@@ -24651,6 +24721,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 {Q74, O153}",
 							"resolved": []
@@ -24674,6 +24751,13 @@
 							"item": "instruction-model#R61",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R61"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						}
 					]
@@ -24706,6 +24790,13 @@
 							"item": "instruction-model#R61",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R61"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						},
 						{
@@ -24746,6 +24837,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#732",
 							"resolved": []
@@ -24764,6 +24862,13 @@
 							"item": "R171",
 							"resolved": [
 								".agents/spec/reference/annotations/README.md#R171"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						},
 						{
@@ -24798,6 +24903,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-17",
 							"resolved": []
@@ -24821,6 +24933,13 @@
 							"item": "R171",
 							"resolved": [
 								".agents/spec/reference/annotations/README.md#R171"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						},
 						{
@@ -24891,6 +25010,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-17",
 							"resolved": []
@@ -24915,6 +25041,13 @@
 							"list": "sdd.from",
 							"item": "resolve-reference",
 							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
 						}
 					]
 				},
@@ -24939,6 +25072,13 @@
 							"item": "R180",
 							"resolved": [
 								".agents/spec/reference/annotations/README.md#R180"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						},
 						{
@@ -24980,6 +25120,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#732",
 							"resolved": []
@@ -25005,6 +25152,13 @@
 							"item": "heading-block#R2",
 							"resolved": [
 								".agents/spec/instruction-model/heading-block/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
 							]
 						},
 						{
@@ -25036,6 +25190,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-17 Q27",
 							"resolved": []
@@ -25057,6 +25218,13 @@
 							]
 						},
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-17 Q27",
 							"resolved": []
@@ -25074,10 +25242,25 @@
 					]
 				},
 				"R201": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						}
+					]
 				},
 				"R218": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#735",
@@ -25088,6 +25271,13 @@
 				"R221": {
 					"references": [
 						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#768 {Q1, O2}",
 							"resolved": []
@@ -25096,6 +25286,13 @@
 				},
 				"R222": {
 					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "resolve#UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#768",

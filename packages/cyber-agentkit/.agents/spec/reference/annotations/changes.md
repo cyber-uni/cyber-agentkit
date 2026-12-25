@@ -24,6 +24,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (directed, the Council 2026-12-15, Q10 O23 "Fix it in this pull request": "Keep section ids through composition in the same pull request, so a layered reference is read by its sections.")
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R171
 
 Record before 2026-12-23: (directed, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107", approving the directions and not the exact words; from the Council's Q10 O23 and ../../docs/agent-instruction-language.md D1, revised within the Council's cyber-agentkit#660 Q70 O143, Q71 O146, and Q74 O153 and cyber-agentkit#732 Q1 O1 and Q2 O4, split for cyber-agentkit#732 into "R171", R190, R191, R192, and R193)
@@ -39,6 +41,8 @@ Third pass for #732 (the third judge's finding F1): says "belong to the heading"
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; removed sdd.from cyber-agentkit#732; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1; added sdd.decided-by cyber-agentkit#732.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D1; removed sdd.from ../../docs/agent-instruction-language.md D1; imports entry agent-instruction-language.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R190
 
@@ -58,11 +62,15 @@ Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, p
 
 Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R191
 
 Record before 2026-12-23: (directed, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107", approving the directions and not the exact words; split from R171 for cyber-agentkit#732, from the Council's cyber-agentkit#732 Q2 O4)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; removed sdd.from cyber-agentkit#732 Q2 O4; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732 Q2; added sdd.decided-by cyber-agentkit#732 O4.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R192
 
@@ -74,6 +82,8 @@ For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments o
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; removed sdd.from cyber-agentkit#743; removed sdd.from cyber-agentkit#735; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1; added sdd.decided-by cyber-agentkit#743; added sdd.decided-by cyber-agentkit#735.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R193
 
 Record before 2026-12-23: (induced, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107"; split from R171 for cyber-agentkit#732, from .agents/spec/instruction-model/README.md K3, .agents/spec/instruction-model/README.md K16, .agents/spec/instruction-model/README.md R41)
@@ -81,6 +91,8 @@ Record before 2026-12-23: (induced, relabelled by the Council 2026-12-17, "pod Q
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#K3; added sdd.from instruction-model#K16; added sdd.from instruction-model#R41; removed sdd.from .agents/spec/instruction-model/README.md K3; removed sdd.from .agents/spec/instruction-model/README.md K16; removed sdd.from .agents/spec/instruction-model/README.md R41; imports entry instruction-model.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R194
 
@@ -92,17 +104,23 @@ For cyber-agentkit#781 (2026-12-22): a file with Windows line endings is returne
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts; imports entry resolve-reference.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R195
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8", O94: "Q8, where 'adding blank line as default' applies: O94: only after the heading. When composition writes, it adds a blank line between the heading and the comments; after the comments, it keeps whatever the source had (a blank line if one was there, none if not)."; and the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words."; which layer is the run's layer as R190 stated it, and the `combine` case from the code, "code-controller's finding D4" for cyber-agentkit#732; R5, R180)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R196
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, "pod Q10 O23", "spec Q17": "Q10: O23.", and the same choice as Council Q41 O97, asked "Do you choose O97 for Q41?": "yes", choosing "whatever the layer whose text follows had after its own run, or one blank line if that layer has no run"; reason: it needs no look-forward or HTML exception, and a mermaid or Marp code block may need its annotation right before it; and the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words."; which layer's text follows from the code, "code-controller's finding D4" for cyber-agentkit#732, and the no-text case from "Ready judge's finding F8"; R6, R195)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R197
 
@@ -116,13 +134,19 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-block#R2; removed sdd.from `.agents/spec/instruction-model/heading-block/README.md` R2; imports entry heading-block.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R199
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8": "Since the html case requires look forward, and that's just one known case, let's simplify the rule by removing the blank line after part. We don't even require the blank line after heading. We just support with or without blank line, with adding blank line as default."; trimmed 2026-12-17 to what it adds to R192, the Council's "pod Q21 O45": "ok, to these: … Q21: O45."; split from R190 for the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words.")
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R200
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8", O94: "Q8, where 'adding blank line as default' applies: O94: only after the heading. When composition writes, it adds a blank line between the heading and the comments; after the comments, it keeps whatever the source had (a blank line if one was there, none if not)."; split from R190 for the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words.")
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R201
 
@@ -146,6 +170,8 @@ The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sent
 
 Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R218
 
 Record before 2026-12-23: (induced, from the code, 2026-12-22, for the cold spec judge's finding F8 on cyber-agentkit#735)
@@ -156,6 +182,8 @@ For cyber-agentkit#766 (2026-12-22): "or annotates another, with an id a lower s
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#735; added sdd.decided-by cyber-agentkit#735.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R221
 
 Record before 2026-12-23: (approved, the Council 2026-12-22, cyber-agentkit#768 Q1 O2: "q1: ok.", choosing "only when the project section opts in itself")
@@ -163,6 +191,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-22, cyber-agentkit#768 
 Added 2026-12-22 for cyber-agentkit#768, which asked whether a managed opt-in reaches a project section. The Council chose O2, today's behavior: a team's text is not reformatted because of a file its author may never see. Windows line endings, which that issue also names, are left to cyber-agentkit#781: composition does not read their headings yet.
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#768 Q1 O2; added sdd.decided-by cyber-agentkit#768 Q1; added sdd.decided-by cyber-agentkit#768 O2.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R222
 
@@ -172,6 +202,8 @@ Added 2026-12-22 for cyber-agentkit#768, which asked where the notice goes when 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#768; added sdd.decided-by cyber-agentkit#768.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R179
 
 Record before 2026-12-23: (induced, from the code, revised within the Council's cyber-agentkit#660 Q70 O143 and Q71 O146 and cyber-agentkit#732 Q1 O1 and Q2 O4)
@@ -179,6 +211,8 @@ Record before 2026-12-23: (induced, from the code, revised within the Council's 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts`, commit 208350b20; revision 1, from the Oracle's finding that composition moved a comment after a blank line under the heading and gave the section an id its file does not declare; revision 2, 2026-12-17, evidence: the Council's #660 Q70 O143 and Q71 O146, instruction-model R42: a blank line between the heading and the comment no longer makes the comment body text; revision 3, 2026-12-17, override: the words "a comment that spans more than one line" no longer hold; evidence: the Council's #732 Q1 O1 "ok" (composition reads a heading's comments as the parser does) and Q2 O4 "ok" (an annotation with text after its `-->` is kept as written)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R172
 
@@ -192,6 +226,8 @@ For #732 (the fourth judge's finding F8): the sentence "A marker after text appl
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R173
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, Q18 O40 "Own set replaces, id stays": "An upper layer that writes any annotation replaces the lower set, except `id`, which stays unless it writes its own. An upper layer that writes none keeps the lower set. Lower `depends` and notes can then be dropped by writing any annotation."; replaces the key-by-key rule of revision 3, reason: R170, directed by the Council in Q10, and the address keeps resolving through composition; amended 2026-12-17, cyber-agentkit#660 Q74 O153; citation re-pointed from R171 to R193 2026-12-17, the Council's "pod Q19 O41": "ok, to these: Q19: O41.")
@@ -199,6 +235,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-15, Q18 O40 "Own set re
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153.
 
 For cyber-agentkit#744: no longer cites `R171 to R193`, which names no place to look it up.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R180
 
@@ -214,6 +252,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 For cyber-agentkit#744: no longer cites `Q18 O40`, which names no place to look it up.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R181
 
 Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-model/README.md R41, revised 2026-12-17 for "Ready judge's finding F6" on cyber-agentkit#732, and cut to links for the final judge's finding F3 on cyber-agentkit#732)
@@ -223,6 +263,8 @@ Record before 2026-12-17: induced, code, evidence: commit 16625887e; revised 202
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R41; removed sdd.from .agents/spec/instruction-model/README.md R41.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R182
 
@@ -244,6 +286,8 @@ For #732 (2026-12-22, the cold spec judge's finding F5 on cyber-agentkit#735): s
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; removed sdd.from cyber-agentkit#743; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1; added sdd.decided-by cyber-agentkit#743.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R183
 
 Record before 2026-12-23: (induced, from the code, R179, and R181; its exception to R195 and R196 kept here and R196's text left as it is, the operator 166554, 2026-12-22, "pod Q30 O68")
@@ -262,6 +306,8 @@ For #732 (2026-12-22, the cold spec judge's finding F6 on cyber-agentkit#735): t
 
 The operator 166554, 2026-12-22, pod Q30 O68: R196's text stays as the Council directed it, and the exception for a comment that joins the run lives in this statement.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R184
 
 Record before 2026-12-23: (induced, from the code, R171, R172, R173, and R182, revised within the Council's cyber-agentkit#660 Q74 O153, and 2026-12-17 for the Council's Q27 O94 on R190, and 2026-12-17 from the code, "code-controller's finding D4" for cyber-agentkit#732: a run with no blank line before it is handled the same, and re-pointed to R195 and R200 for the Council's "pod Q16 O118", and cut to links for the confirming judge's finding F4 on cyber-agentkit#732)
@@ -272,6 +318,8 @@ For #732 (finding F2): the composed layout is left to R190.
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153; added sdd.decided-by cyber-agentkit#732.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R185
 
 Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-model/README.md R61)
@@ -279,6 +327,8 @@ Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-m
 Record before 2026-12-17: induced, from the code, evidence: the shared reader `src/instruction-language/heading-annotation-run.ts` that composition uses since commit e9bfe6eeb, and its `heading-annotation-run.spec.md`; R171, R179; instruction-model R61
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-model/README.md R61.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R186
 
@@ -295,6 +345,8 @@ For #732 (the third judge's finding F1): "that R183 makes text" now reads "that 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R42; added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-model/README.md R42; removed sdd.from .agents/spec/instruction-model/README.md R61.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R187
 
@@ -316,6 +368,8 @@ Record before 2026-12-17: induced, from the code, evidence: `hasBody` in `src/re
 
 Retired for #732 (finding F8): folded into R187, whose text now says that such a marker counts as the section's body and prints.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R178
 
 Record before 2026-12-23: (induced, from the code, revised 2026-12-17 for "Ready judge's finding F1" on cyber-agentkit#732, and for the final judge's finding F1)
@@ -323,6 +377,8 @@ Record before 2026-12-23: (induced, from the code, revised 2026-12-17 for "Ready
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts`, commit 208350b20
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R170.1
 
