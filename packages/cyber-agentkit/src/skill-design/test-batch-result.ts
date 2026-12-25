@@ -192,36 +192,34 @@ function mergeBaselinePasses(results: TestResult[]): BaselinePass[] | undefined 
 	return merged.length ? merged : undefined
 }
 
+/**
+ * The inputs of every batch as one, so accepting the combined result records what saving each batch did (#878). The
+ * mapped type makes a field added to `InputHashes` a type error here until the merge says how it combines.
+ */
 function mergeInputs(results: TestResult[]): InputHashes | undefined {
 	const presentInputs = results.flatMap((item) => (item.inputs ? [item.inputs] : []))
 	if (!presentInputs.length) return undefined
-	const record = <T>(pick: (item: InputHashes) => Record<string, T> | undefined): Record<string, T> | undefined => {
-		const merged: Record<string, T> = {}
-		for (const item of presentInputs) Object.assign(merged, pick(item))
-		return Object.keys(merged).length ? merged : undefined
-	}
-	const reported = [...presentInputs].reverse().find((item) => item.reported)?.reported
-	const caseRuns = record((item) => item.caseRuns)
-	const scopeOf = record((item) => item.scopeOf)
-	const inputs = record((item) => item.inputs)
-	const baselines = record((item) => item.baselines)
-	const baselineParts = record((item) => item.baselineParts)
-	const baselineSkills = record((item) => item.baselineSkills)
-	const baselineFiles = record((item) => item.baselineFiles)
-	const baselineGrading = record((item) => item.baselineGrading)
-	return {
+	const record = <T>(pick: (item: InputHashes) => Record<string, T> | undefined) =>
+		mergeRecords(presentInputs.map(pick))
+	const unresolvedEdges = [...new Set(presentInputs.flatMap((item) => item.unresolvedEdges ?? []))].sort()
+	const merged: { [K in keyof Required<InputHashes>]: InputHashes[K] | undefined } = {
 		scopes: record((item) => item.scopes) ?? {},
 		cases: record((item) => item.cases) ?? {},
-		...(caseRuns ? { caseRuns } : {}),
-		...(scopeOf ? { scopeOf } : {}),
-		...(inputs ? { inputs } : {}),
-		...(reported ? { reported } : {}),
-		...(baselines ? { baselines } : {}),
-		...(baselineParts ? { baselineParts } : {}),
-		...(baselineSkills ? { baselineSkills } : {}),
-		...(baselineFiles ? { baselineFiles } : {}),
-		...(baselineGrading ? { baselineGrading } : {}),
+		caseRuns: record((item) => item.caseRuns),
+		scopeOf: record((item) => item.scopeOf),
+		inputs: record((item) => item.inputs),
+		bases: record((item) => item.bases),
+		outside: record((item) => item.outside),
+		states: record((item) => item.states),
+		unresolvedEdges: unresolvedEdges.length ? unresolvedEdges : undefined,
+		reported: [...presentInputs].reverse().find((item) => item.reported)?.reported,
+		baselines: record((item) => item.baselines),
+		baselineParts: record((item) => item.baselineParts),
+		baselineSkills: record((item) => item.baselineSkills),
+		baselineFiles: record((item) => item.baselineFiles),
+		baselineGrading: record((item) => item.baselineGrading),
 	}
+	return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined)) as InputHashes
 }
 
 function mergeRecords<T>(records: (Record<string, T> | undefined)[]): Record<string, T> | undefined {

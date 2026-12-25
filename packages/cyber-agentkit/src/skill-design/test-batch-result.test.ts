@@ -80,4 +80,32 @@ describe('combineBatchResults (#638)', () => {
 			options: { cases: ['trigger-4'] },
 		})
 	})
+
+	it('merges what each batch records of its inputs, leaving none of it out (#878)', () => {
+		const batch = (at: string, scope: string, edge: string) =>
+			result({
+				at,
+				cases: [],
+				inputs: {
+					scopes: { [scope]: 'hash' },
+					cases: {},
+					bases: { [scope]: 'edges' },
+					outside: { [scope]: 'outside' },
+					states: { [scope]: { 'SKILL.md#a': 'draft' } },
+					unresolvedEdges: ['shared', edge],
+				},
+			})
+		const combined = combineBatchResults([
+			batch('2026-12-13T00:00:00.000Z', 'write', 'one'),
+			batch('2026-12-13T00:00:01.000Z', 'audit', 'two'),
+		])
+		expect(combined.inputs).toEqual({
+			scopes: { write: 'hash', audit: 'hash' },
+			cases: {},
+			bases: { write: 'edges', audit: 'edges' },
+			outside: { write: 'outside', audit: 'outside' },
+			states: { write: { 'SKILL.md#a': 'draft' }, audit: { 'SKILL.md#a': 'draft' } },
+			unresolvedEdges: ['one', 'shared', 'two'],
+		})
+	})
 })
