@@ -1,4 +1,4 @@
-import { openedSkills } from './opened-skills.js'
+import { openedPaths } from './opened-skills.js'
 import {
 	callFits,
 	pickStubEntry,
@@ -117,8 +117,8 @@ function skillCallsOf(dir) {
   return names.length ? names : undefined
 }
 
-// Which of the plugin's other skills a run opened by path (#830), from opened-skills.ts.
-${openedSkills.toString()}
+// Which of the plugin's other skills and files a run opened by path (#830, #869), from opened-skills.ts.
+${openedPaths.toString()}
 
 // A tool check's spec: a tool name, or { tool, with } where the call's input must also contain the text.
 function callMatcher(spec) {
@@ -1082,15 +1082,17 @@ export default class SkillRun {
       watch?.review(response.metadata?.toolCalls)
       const calls = response.metadata?.skillCalls ?? []
       const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
-      // The skills the baseline opened by path (#830), left out when it cannot be told: no call was recorded, or one
-      // could have read any skill. Each eval folder's parent is a skill of the plugin.
+      // The skills (#830) and other paths (#869) the baseline opened, each left out when it cannot be told: no call was recorded, or one
+      // could have read any. Each eval folder's parent is a skill of the plugin.
       const reported = response.metadata?.toolCalls
       if (recorder.length && pluginEvals.length && (made.length || Array.isArray(reported))) {
         const folders = pluginEvals.map(({ at }) => path.dirname(at).split(path.sep).join('/'))
         // A prompt typed as a slash command opens the skill it names with no call (#437).
         const typed = /^\/([\w.:-]+)(\s|$)/.exec(String(prompt).trim())?.[1].split(':').pop()
-        const opened = openedSkills([...made, ...(Array.isArray(reported) ? reported : [])], { root: plugin, skills: folders, dir }, path)
-        if (opened) response.metadata = { ...response.metadata, openedSkills: [...new Set([...opened, ...folders.filter((folder) => path.basename(folder) === typed)])].sort() }
+        let bins = []
+        try { bins = fs.readdirSync(path.join(plugin, 'bin')) } catch {}
+        const opened = openedPaths([...made, ...(Array.isArray(reported) ? reported : [])], { root: plugin, skills: folders, dir, bins }, path)
+        if (opened) response.metadata = { ...response.metadata, openedSkills: [...new Set([...opened.skills, ...folders.filter((folder) => path.basename(folder) === typed)])].sort(), ...(opened.files ? { openedFiles: opened.files } : {}) }
       }
       const transcript = sessionTranscript(env[isolation.configDir.env], response.sessionId)
       return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff, transcript })

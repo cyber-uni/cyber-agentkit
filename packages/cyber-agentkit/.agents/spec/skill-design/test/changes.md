@@ -779,3 +779,31 @@ Updated through the command: text.
 Induced for cyber-agentkit#803 from the behaviour of the code and its tests in src/skill-design/beside-skills.test.ts; the agent that built it chose this, and the Council has not decided it.
 
 Updated through the command: text.
+
+## UC6.38
+
+Induced from cyber-agentkit#869: "A baseline (the run without the skill) runs again after a change to a plugin file it never opened, although its result cannot have changed. Each rerun costs money."
+
+## R264
+
+Induced from cyber-agentkit#869, which builds on cyber-agentkit#566 and cyber-agentkit#830: a baseline is reused when its "result cannot have changed". "When in doubt, run again" is the wording of the brief of the agent that placed this; the Council has not decided it here.
+
+## R265
+
+Induced from cyber-agentkit#869, Wanted 1: "A plugin file outside `skills/` counts for a baseline only when its run opened it, or when the harness loads it into every run: the manifest's component fields, hooks, agents, commands, and MCP servers." The manifests themselves, other servers, output styles, and executables on the run's PATH come from the brief of the agent that placed this.
+
+## R266
+
+Induced from cyber-agentkit#869, Wanted 2: "When it cannot be told what a run opened, as when its tool calls were not recorded or a command could have read the file indirectly, the files count, as in #830." The part on a hook, server, or command that runs plugin files, and the script and whole-plugin search examples, come from the brief of the agent that placed this.
+
+## R267
+
+Induced from cyber-agentkit#869, Wanted 3: "Fields of `plugin.json` that only a build reads do not count."
+
+## R268
+
+Induced from cyber-agentkit#869, Wanted 4: "`baseline rerun:` names the file that changed, not only \"plugin\"."
+
+## R269
+
+Assumed, for cyber-agentkit#869: the rule is from the brief of the agent that placed this. The issue does not speak of baselines recorded before opened files were recorded, and the Council has not decided it here.

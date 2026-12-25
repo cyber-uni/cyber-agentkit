@@ -2912,6 +2912,8 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			actualModel?: string,
 			/** The skill folders each baseline run says it opened (#830); null for a run that cannot tell. */
 			openedSkills: string[] | null = [],
+			/** The other plugin paths each baseline run says it opened (#869); null for a run that cannot tell. */
+			openedFiles: string[] | null = null,
 		): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
@@ -2946,6 +2948,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 											checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
 											...(arm === 'baseline' && baselineCalls.length ? { skillCalls: baselineCalls } : {}),
 											...(arm === 'baseline' && openedSkills ? { openedSkills } : {}),
+											...(arm === 'baseline' && openedFiles ? { openedFiles } : {}),
 											...(actualModel ? { actualModel } : {}),
 										},
 									},
@@ -3361,7 +3364,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const described: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(described), root, '--all')
 		expect(described.baselineRuns).toBe(3)
-		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'plugin changed' }])
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'file skills/other/SKILL.md changed' }])
 	})
 
 	it('keys a baseline on the other skills whose files its runs opened, and on every one when they cannot tell (#830)', async () => {
@@ -3393,6 +3396,33 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		expect(latestOf(root)).not.toHaveProperty('baselineOpened')
 		expect(keyed()).toEqual(['code', 'other'])
 		expect(await run([])).toBe(0)
+	})
+
+	it('keys a baseline on the plugin files its runs opened, and names the one that changed (#869)', async () => {
+		const skill = goodSkill()
+		const pluginRoot = join(skill.folder, '..', '..')
+		const write = (path: string, text: string) => {
+			mkdirSync(dirname(join(pluginRoot, path)), { recursive: true })
+			writeFileSync(join(pluginRoot, path), text)
+		}
+		write('.claude-plugin/plugin.json', JSON.stringify({ name: 'kit' }))
+		write('references/shared.md', 'v1')
+		write('GLOSSARY.md', 'v1')
+		const root = gitRepo()
+		const run = async () => {
+			const seen: Seen = { baselineRuns: 0 }
+			const runner = armRun(seen, false, [], undefined, [], ['references/shared.md'])
+			await test(skill.folder, runner, root, '--all', '--accept', ...whole)
+			return seen.baselineRuns
+		}
+		expect(await run()).toBe(3)
+		expect(latestOf(root).baselineOpenedFiles).toEqual({ 'two-prs': ['references/shared.md'] })
+		expect(expectedOf(skill).entries['two-prs'].hashes.baselineOpened).toEqual(['references/shared.md'])
+		write('GLOSSARY.md', 'v2')
+		expect(await run()).toBe(0)
+		write('references/shared.md', 'v2')
+		expect(await run()).toBe(3)
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'file references/shared.md changed' }])
 	})
 
 	it('does not reuse a baseline against another version of the skill', async () => {

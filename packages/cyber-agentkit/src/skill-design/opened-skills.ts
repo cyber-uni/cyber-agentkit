@@ -1,7 +1,10 @@
 /** One tool call of a run: its tool's name, its input, and the folder it was made from when the harness says. */
 export type OpenedCall = { name: string; input: unknown; cwd?: string | undefined }
 
-/** Node's `path`, handed in because `openedSkills` is embedded as text and may import nothing. */
+/** The skills and other paths a run's calls opened; `files` is undefined when they cannot be told. */
+export type OpenedPaths = { skills: string[]; files: string[] | undefined }
+
+/** Node's `path`, handed in because `openedPaths` is embedded as text and may import nothing. */
 type PathModule = {
 	sep: string
 	basename(path: string): string
@@ -10,36 +13,48 @@ type PathModule = {
 }
 
 /**
- * The skills of a plugin copy whose files a run's tool calls opened by path (#830), each by its folder from the copy's
- * root, as `skills` lists them, sorted. Undefined when it cannot be told, so every skill has to count: a call reaches
- * the copy's root, a folder that holds its skills, or a folder above the copy; a shell command names anything else in
- * the copy that is no plain document, since a script there can read any skill; a path climbs with `..`; or a subagent
- * of the plugin starts, whose definition can load skills with no call (E-SA-CC-2). A script inside a skill's folder
+ * What a run's tool calls opened in a plugin copy by path: the skills whose files they opened (#830), each by its
+ * folder from the copy's root, as `copy.skills` lists them, and every other path they opened (#869), from the root and
+ * in lower case, both sorted. A folder stands for everything in it.
+ *
+ * Undefined when it cannot be told at all, so every skill and every file has to count: a call reaches the copy's root,
+ * a folder that holds its skills, or a folder above the copy; a shell command names anything else in the copy that is
+ * no plain document, since a script there can read any file, or runs one of `copy.bins`, the names the plugin puts on
+ * the path; a path climbs with `..`; or a subagent of the plugin starts, whose definition can load skills with no call
+ * (E-SA-CC-2). `files` alone is undefined when a shell command runs or names a file of a skill that is no plain
+ * document, or runs in the copy, where a path it names relatively is not followed. A script inside a skill's folder
  * counts as that skill alone, though it could read another.
  *
  * `calls` must hold each call whole: a cut one hides the path it opens. The promptfoo provider embeds this function
- * with `openedSkills.toString()`, so it must stay self-contained, with no import and no helper outside its body.
+ * with `openedPaths.toString()`, so it must stay self-contained, with no import and no helper outside its body.
  */
-export function openedSkills(
+export function openedPaths(
 	calls: readonly OpenedCall[],
-	copy: { root: string; skills: readonly string[]; dir: string },
+	copy: { root: string; skills: readonly string[]; dir: string; bins?: readonly string[] | undefined },
 	path: PathModule,
-): string[] | undefined {
+): OpenedPaths | undefined {
 	// Paths are compared with `/` and in lower case, since a file system that ignores case opens either spelling.
 	const plain = (text: string) => (path.sep === '\\' ? text.split('\\').join('/') : text).toLowerCase()
 	const root = plain(path.resolve(copy.root))
 	const mark = plain(path.basename(copy.root))
 	const skills = copy.skills.map((folder) => ({ folder, at: plain(folder) }))
 	const document = /\.(md|mdx|txt|json|jsonc|ya?ml|toml|csv|html|css|svg|png)$/
+	const bins = new Set((copy.bins ?? []).map(plain))
 	const opened = new Set<string>()
+	const files = new Set<string>()
 	let unknown = false
+	let filesUnknown = false
 	// `within` is a path from the copy's root. Only a file tool opens exactly the path it is given.
 	const open = (within: string, exact: boolean) => {
 		const at = path.posix.normalize(within.replace(/^\/+/, '') || '.').replace(/\/+$/, '')
 		const skill = skills.find((item) => at === item.at || at.startsWith(`${item.at}/`))
-		if (skill) opened.add(skill.folder)
-		else if (at === '.' || at.startsWith('..') || skills.some((item) => item.at.startsWith(`${at}/`))) unknown = true
+		if (skill) {
+			opened.add(skill.folder)
+			// A script of a skill can load any file of the plugin.
+			if (!exact && at !== skill.at && !document.test(at)) filesUnknown = true
+		} else if (at === '.' || at.startsWith('..') || skills.some((item) => item.at.startsWith(`${at}/`))) unknown = true
 		else if (!exact && !document.test(at)) unknown = true
+		else files.add(at)
 	}
 	// Up to a wildcard or a variable, a path is known only to the folder before it.
 	const known = (token: string) => {
@@ -96,7 +111,12 @@ export function openedSkills(
 					unknown = true
 			}
 			if (named && !exact && /\bdirname\b/.test(text)) unknown = true
+			// A relative path after a `cd` into the copy, or from a folder of it, is not followed.
+			if (!exact && (inside || (named && /(^|[\s;&|(])(cd|pushd)\s/.test(text)))) filesUnknown = true
+			// An executable on the path runs with no path named, and can read any file.
+			if (!exact && text.split(/[\s'"`;|&()<>=]+/).some((token) => bins.has(token))) unknown = true
 		}
 	}
-	return unknown ? undefined : [...opened].sort()
+	if (unknown) return undefined
+	return { skills: [...opened].sort(), files: filesUnknown ? undefined : [...files].sort() }
 }

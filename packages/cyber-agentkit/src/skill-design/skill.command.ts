@@ -26,8 +26,10 @@ import { regradePlanBaselines, withRegradedReplies } from './baseline-regrade.js
 import {
 	baselineCalls,
 	baselineKeys,
+	baselineOpenedPaths,
 	baselineRerunLines,
 	recordedCalls,
+	recordedOpenedPaths,
 	withReusedBaselines,
 } from './baseline-reuse.js'
 import { resolveWeights, scoreText } from './category-score.js'
@@ -996,7 +998,15 @@ function testCommand({
 		}
 		const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
 		const baselines =
-			inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
+			inputs && keyed
+				? baselineKeys(
+						planned.plan,
+						inputs,
+						baselineContext,
+						recordedCalls(expectedFile),
+						recordedOpenedPaths(expectedFile),
+					)
+				: undefined
 		// A resume plans each case's baseline as the stopped test did, not from the entries that test wrote since (#620).
 		if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
 		else if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
@@ -1270,6 +1280,7 @@ function testCommand({
 							inputs,
 							{ ...baselineContext, ranOn: ranModels(ran.result) },
 							baselineCalls(planned.plan, ran.result, expectedFile),
+							baselineOpenedPaths(planned.plan, ran.result, expectedFile),
 						)
 					: undefined
 		} catch (error) {
@@ -1292,6 +1303,7 @@ function testCommand({
 										baselines: ranKeys.keys,
 										baselineParts: ranKeys.parts,
 										...(Object.keys(ranKeys.skills).length ? { baselineSkills: ranKeys.skills } : {}),
+										...(ranKeys.files ? { baselineFiles: ranKeys.files } : {}),
 										...(ranKeys.grading ? { baselineGrading: ranKeys.grading } : {}),
 									}
 								: {}),
@@ -1478,7 +1490,7 @@ function testCommand({
 			},
 			'no-baseline': {
 				description:
-					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, at any run count: with more runs than the entry records it makes only the rest. The report names the result they come from, and how many runs it reused and added.',
+					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin files that count, harness, model, and judge reuses them instead of running its baseline again, at any run count: with more runs than the entry records it makes only the rest. The report names the result they come from, and how many runs it reused and added. A plugin file outside the skills counts only when a baseline run opened it or every run loads it (manifests, components, hooks, agents, commands, servers, `bin/`); every file counts when that cannot be told. A rerun names the file that changed.',
 				type: t.boolean().optional(),
 			},
 			plugin: {

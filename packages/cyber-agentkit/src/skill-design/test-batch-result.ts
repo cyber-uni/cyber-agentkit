@@ -24,6 +24,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		baselineRegraded: _baselineRegraded,
 		baselineCalls: _baselineCalls,
 		baselineOpened: _baselineOpened,
+		baselineOpenedFiles: _baselineOpenedFiles,
 		partial: _partial,
 		cost: _cost,
 		durationMs: _durationMs,
@@ -55,6 +56,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 	const agreement = mergeRecords(results.map((item) => item.agreement))
 	const baselineCalls = mergeRecords(results.map((item) => item.baselineCalls))
 	const baselineOpened = mergeRecords(results.map((item) => item.baselineOpened))
+	const baselineOpenedFiles = mergeRecords(results.map((item) => item.baselineOpenedFiles))
 	const knownFailures = joinBy(results, (item) => item.knownFailures)
 	const baselinePasses = mergeBaselinePasses(results)
 	const blocked = joinBy(results, (item) => item.blocked)
@@ -86,6 +88,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(baselineRegraded ? { baselineRegraded } : {}),
 		...(baselineCalls ? { baselineCalls } : {}),
 		...(baselineOpened ? { baselineOpened } : {}),
+		...(baselineOpenedFiles ? { baselineOpenedFiles } : {}),
 		...(partial ? { partial } : {}),
 		...(cost !== undefined ? { cost: Math.round(cost * 10000) / 10000 } : {}),
 		...(durationMs !== undefined ? { durationMs } : {}),
@@ -204,6 +207,7 @@ function mergeInputs(results: TestResult[]): InputHashes | undefined {
 	const baselines = record((item) => item.baselines)
 	const baselineParts = record((item) => item.baselineParts)
 	const baselineSkills = record((item) => item.baselineSkills)
+	const baselineFiles = record((item) => item.baselineFiles)
 	const baselineGrading = record((item) => item.baselineGrading)
 	return {
 		scopes: record((item) => item.scopes) ?? {},
@@ -215,6 +219,7 @@ function mergeInputs(results: TestResult[]): InputHashes | undefined {
 		...(baselines ? { baselines } : {}),
 		...(baselineParts ? { baselineParts } : {}),
 		...(baselineSkills ? { baselineSkills } : {}),
+		...(baselineFiles ? { baselineFiles } : {}),
 		...(baselineGrading ? { baselineGrading } : {}),
 	}
 }

@@ -237,20 +237,28 @@ each case judged on its own runs. Only a baseline run without the skill fills it
 
 A run without the skill never reads the skill, so an outcome case reuses the baseline runs of its expected entry
 while nothing those runs depend on changed: the case's prompt, files, setup, and stubs, the evals' shared
-settings, the time limit, what the plugin shows a run without the skill (its manifests, its components,
-and every other skill's name and description, not its source, tests, lockfiles, or version), the whole folder of each
-other skill its recorded runs called, the harness and sandbox, the provider's version, the model, and the judge. The
+settings, the time limit, the plugin's files that count for the case, the whole folder of each
+other skill its recorded runs called or opened, the harness and sandbox, the provider's version, the model, and the judge. The
 model is the model ID the runs ran on, which Claude Code names before a run for an alias such as `sonnet` or for
 `default`, so when a new model takes over the name, the baseline runs again with `model changed`; a harness that
 reports no model, such as Codex, is keyed by the name passed, as is an entry recorded before entries named the
-model ID, which is reused as it is. A
-run that reads another skill's files without calling it is not caught: a known limit. It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
+model ID, which is reused as it is.
+
+A plugin file outside its skills folders counts for a case only when the case's recorded runs opened it, or when every
+run loads it: the manifests (but not a `plugin.json`'s version, or the `scripts` and `harnesses` only a build reads),
+what their component fields name, hooks, agents, commands, MCP and LSP servers, output styles, and `bin/`. Every other
+skill's name and description count too. Every file counts when what a run opened cannot be told (its tool calls were
+not recorded, or a command could read a file indirectly, such as a script or a search of the whole plugin), or when a
+hook, server, or command runs a plugin file. An entry recorded before opened files were is reused only while the plugin
+as a whole is unchanged.
+
+It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
 `at` of the result its baseline runs come from, and `runs`, how many it reused; the text report says `baseline
 reused:` for each. The run count is not among them: a test with more runs than the entry records makes only the
 baseline runs it lacks, adds their counts and cost to the reused ones, and gives their number as `added` (`, 2 new`
 in the text report); one with fewer reuses every recorded run, and judges `baselinePasses` by their pass rate. Say
 which cases reused a baseline, from when, and how many runs were reused and new. A case whose entry holds baseline runs it cannot reuse runs them again, and
-`baselineRerun` lists it with `reason`, such as `plugin, model changed` or `skill code changed` for a skill its runs
+`baselineRerun` lists it with `reason`, such as `file GLOSSARY.md, model changed` or `skill code changed` for a skill its runs
 called; `--estimate` and the text report say
 `baseline rerun:` for each reason, so name what changed when you report the estimate. A case's checks and rubrics
 are not part of that: when only a `judge` check changed, or a criterion graded by a judge alone is new, its saved
