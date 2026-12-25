@@ -1,5 +1,35 @@
 # cyber-agentkit
 
+## 3.1.0
+
+### Minor Changes
+
+- 6e4aa6d: The library now exports `instructionAssets`, the asset lookup `instruction check` uses, so a tool that checks a file itself reports the same `asset:` errors. It takes the folder to read assets from, the working folder by default.
+- 998b913: `instruction trace`, `rename`, `delete`, `move`, `split`, and `merge` now follow ids cited in the `from` key, and in each key named with the new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Before, a rename left `from: #R4` stale. `delete` is now refused while a `from` item still names the id. `trace` also lists the uses whose address goes through the id, marked `through`.
+- d29a483: `instruction delete --with-text` removes a whole entry, or a section with everything under it, along with the comments that belong to it. Before, deleting an entry's id left the line without it. The command prints the text and writes nothing until `--yes` is given. It is refused while anything outside the removed text still names an id in it, and lists every such use. The library adds `deleteInstructionText` and `deleteInstructionTextAcross`. `delete` without the option behaves as before.
+  
+  It also refuses when the text that stays would not read as before, such as a numbered item that would become part of a paragraph, and it keeps a comment that sits right above the next heading.
+- d395c4a: The instruction model now says where a state sits: a section and an entry with a `state` carry `stateRange`, the range of the state word, so a tool can color or point at it without finding the word again. `instruction tree` prints the model, so its output shows the new field.
+- e0a5a84: `skill structure` now opens with a two-line summary to quote: each scope's isolation, and the blast radius and cohesion of the widest shared part. When the only shared parts are ones every routed skill has, it says they are no reason to restructure. Before, a reader had to work these out from about a hundred lines. JSON output gains `summary`, and `skill create` and `skill update` report those lines.
+
+### Patch Changes
+
+- 0ad168f: After `skill test --batches all`, `skill accept` now records the same hashes as saving each batch did, so a case that was current stays current.
+- 86e020b: `skill test --batches all` now runs every selected case, in more batches, instead of sampling a lighter category down to the run limit. The report names the cases a test leaves out and the passing cases it leaves unsaved, each with why, and says what made it exit 1.
+- d4b4ecd: The bundled Agent Configuration docs describe how the packages work today. Router skills have their own page, the gateway skill page describes a skill that invokes an agent, and the direct invocation skill page is now the name-only skill page.
+- 4541460: `instruction merge` no longer repeats a dependency. Merging `configure` into `setup` turned `depends: #setup, #configure` into `depends: #setup, #setup`; it now writes `depends: #setup`, also in the files named with `--also` and in front matter. `instruction move` and `instruction split` do the same when their change makes a list name one target twice. Mentions in the text stay.
+- 9d5be08: `skill test` no longer runs a baseline again for a change to a plugin file its recorded run never opened, such as a built file, a shared reference, a design spec, or a glossary, or to a build-only field of `plugin.json`. A fresh clone with the plugin not built reuses it too. Hooks, agents, commands, servers, `bin/`, and what the manifest's component fields name always count, and every file counts when what a run opened cannot be told. `baseline rerun:` now names the file that changed. A baseline recorded by an earlier version is reused only while the plugin as a whole is unchanged.
+- df54420: A range of ids written with a bare number as its end, such as `#{UC1..3}`, still fails the check, and the error now says a range needs the full id on both ends and gives the corrected text, `#{UC1..UC3}`.
+- f14000d: `instruction rename`, `delete`, `move`, `split`, `merge`, and `trace` now treat a symlink and the file it points to as one file. Naming both no longer writes the file twice, which could undo the change to the id and keep the changed references. A reference that reaches the file through a symlink is now found and updated, with its path as written. In the library, the functions behind these commands take an optional last argument, `realPath`, that tells which paths name one file.
+- 040da5b: `/dogfood`, `/reference`, `/instruction`, and `/asset` now show their help when called with no arguments, and each takes
+  a `help` command. A request in words still goes to the command that fits it. A bare `/dogfood` no longer runs `status`,
+  and a bare `/reference` no longer lists the references; ask it to list them.
+  The docs now say that showing help on a bare call is optional for a router skill: its author chooses what that call does.
+- d626c69: The docs of the agent instruction language now say that a table row cites an id, as `[#R1]`, and never declares one. Declare the id on a list item, a paragraph, or a heading; the table can come before or after it. How files are read is unchanged.
+- 79b7b32: `skill test` installs a script sandbox with a zod free of [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), and moves it to `@anthropic-ai/sandbox-runtime` 0.0.84. It now installs the sandbox with `npm install`, apart from the `npx` install of promptfoo.
+- a067a26: `skill check` and `skill fix` now treat a description that names a file the skill reads or writes, or a step it takes, as
+  saying how the skill works (TRG-3), unless a user would type that file name.
+
 ## 3.0.0
 
 ### Major Changes
