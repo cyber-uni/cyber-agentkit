@@ -21,12 +21,6 @@ Today a wording is a whole file or `<file>#<heading>`. A heading is how a sectio
 
 This capability lets the author name a section of an opted-in file by its id, so the comparison, its cases, and its results stay with the section when the heading is reworded.
 
-## Non-goals
-
-- **N1** (approved) The cases, the runs per case, the threshold, the winner, and reusing a measured result. They are not specified here yet.
-  <!-- ail from: Council 2026-12-14 Q24 -->
-  <!-- ail sdd.from: G1; sdd.decided-by: Council 2026-12-14 Q24 -->
-
 ## Key terms
 
 Shared terms: [glossary](../glossary.md); opted in, section id, id path, and address are [instruction-model](../instruction-model/README.md) K2, K4, K8, and K9.
@@ -38,18 +32,24 @@ Shared terms: [glossary](../glossary.md); opted in, section id, id path, and add
   <!-- ail from: Council 2026-12-14 Q24 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 
-## Actors and goals
+## Non-goals
+
+- **N1** (approved) The cases, the runs per case, the threshold, the winner, and reusing a measured result. They are not specified here yet.
+  <!-- ail from: Council 2026-12-14 Q24 -->
+  <!-- ail sdd.from: G1; sdd.decided-by: Council 2026-12-14 Q24 -->
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 instruction author | Name a wording by a section id, so the comparison survives a reworded heading |
-| A1.2 | A1 | Keep the same cases and results for a section whose heading is reworded |
+| A1 | A1 instruction author | Name a wording by a section id, so the comparison survives a reworded heading |
+| A1 | A1 | Keep the same cases and results for a section whose heading is reworded |
 
 Actors are assumed: the Council named the change, not the actors.
 
 ## Use cases
 
-### **UC1** (induced) — Name a wording (A1.1)
+### **UC1** (induced) — Name a wording (A1)
 
 <!-- ail sdd.from: instruction-compare -->
 
@@ -74,7 +74,7 @@ Actors are assumed: the Council named the change, not the actors.
   - **UC1.6** (assumed) Nothing matches the part after `#`, as an address or a heading: naming fails and says no section was found, told apart from an ambiguous address.
     <!-- ail -->
 
-### **UC2** (induced) — Keep cases and results with the section (A1.2)
+### **UC2** (induced) — Keep cases and results with the section (A1)
 
 <!-- ail sdd.from: instruction-compare -->
 

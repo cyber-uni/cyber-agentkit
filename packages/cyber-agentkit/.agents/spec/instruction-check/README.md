@@ -34,15 +34,6 @@ Today the problems the reader finds in an opted-in file (an id declared twice, a
 
 This capability reports those problems for a file of any profile. It fails on the ones that break an id, an edge, a mention, or a short key, and on a version the reader does not know, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its address.
 
-## Non-goals
-
-- **N1** (directed) Showing or rewriting the model. The check reports problems only.
-  <!-- ail sdd.decided-by: Council 2026-12-14 {Q2, O5} -->
-- **N2** (induced) Checks a profile adds, such as required sections. They come with their profile's slices.
-  <!-- ail sdd.from: agent-instruction-language, instruction-model#N1 -->
-- **N4** (directed) Checking a reference edge. A `ref:` edge goes unchecked: `depends: ref:missing` passes.
-  <!-- ail sdd.decided-by: cyber-agentkit#738 Q17 -->
-
 ## Key terms
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
@@ -54,19 +45,28 @@ Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted
 - **K3** (induced) **informational**: a warning that notes what the tool did and asks nothing of the author. There is one: a trailing managed region left out of the last section's range (instruction-model R40). It is reported among the warnings and fails nothing.
   <!-- ail sdd.from: instruction-model#R40; sdd.why: the check marks only the excluded-region problem informational; sdd.decided-by: cyber-agentkit#696 -->
 
-## Actors and goals
+## Non-goals
+
+- **N1** (directed) Showing or rewriting the model. The check reports problems only.
+  <!-- ail sdd.decided-by: Council 2026-12-14 {Q2, O5} -->
+- **N2** (induced) Checks a profile adds, such as required sections. They come with their profile's slices.
+  <!-- ail sdd.from: agent-instruction-language, instruction-model#N1 -->
+- **N4** (directed) Checking a reference edge. A `ref:` edge goes unchecked: `depends: ref:missing` passes.
+  <!-- ail sdd.decided-by: cyber-agentkit#738 Q17 -->
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 file author or CI job | Learn whether an instruction file has structural problems, and be stopped by the ones that break ids or edges |
-| A1.2 | A1 | Know that a file that does not opt in is fine as it is |
-| A2.1 | A2 plugin author or tool user (here the one who needs one section) | Get the text of the one section or entry of an opted-in file that an address names |
+| A1 | A1 file author or CI job | Learn whether an instruction file has structural problems, and be stopped by the ones that break ids or edges |
+| A1 | A1 | Know that a file that does not opt in is fine as it is |
+| A2 | A2 plugin author or tool user (here the one who needs one section) | Get the text of the one section or entry of an opted-in file that an address names |
 
-Actors are assumed: the Council named the commands, not the actors. A2.1's goal was reworded 2026-12-17 to G2's result, on the cold judge's finding that it restated the command.
+Actors are assumed: the Council named the commands, not the actors. A2's goal was reworded 2026-12-17 to G2's result, on the cold judge's finding that it restated the command.
 
 ## Use cases
 
-### **UC1** (induced) — Check a file (A1.1, A1.2)
+### **UC1** (induced) — Check a file (A1)
 
 <!-- ail sdd.from: check-instruction-file -->
 
@@ -90,7 +90,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   - **UC1.5** (induced) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
     <!-- ail sdd.from: instruction-model#UC7.2, instruction-model#R29 -->
 
-### **UC2** (induced) — Print a section or entry by its address (A2.1)
+### **UC2** (induced) — Print a section or entry by its address (A2)
 
 <!-- ail sdd.from: find-section -->
 

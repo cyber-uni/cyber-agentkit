@@ -46,12 +46,12 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that edits opted-in instruction files | Rename a declared id and keep every `depends` edge, in that file and in each named other file, pointing at it |
+| A1 | A1 tool that edits opted-in instruction files | Rename a declared id and keep every `depends` edge, in that file and in each named other file, pointing at it |
 | A2 | A2 instruction file author (never invokes) | Have the rest of each named file stay byte for byte as written |
 
 ## Use cases
 
-### **UC1** (directed) — A tool renames a declared id across named files (A1.1, A2)
+### **UC1** (directed) — A tool renames a declared id across named files (A1, A2)
 <!-- ail -->
 
 - **Trigger:** a tool asks to rename an address to a new id, and names other files whose `depends` edges should follow.

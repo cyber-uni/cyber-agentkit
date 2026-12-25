@@ -44,13 +44,13 @@ Today a tool that needs every use of an id across files searches each file as te
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that reads opted-in instruction files | Find the declaration an address names, with its source range |
-| A1.2 | A1 | List every `depends` edge, in the traced file and in each named other file, that names that declaration |
+| A1 | A1 tool that reads opted-in instruction files | Find the declaration an address names, with its source range |
+| A1 | A1 | List every `depends` edge, in the traced file and in each named other file, that names that declaration |
 | A2 | A2 instruction file author (never invokes) | Have a later rename or delete start from those places, not from a text search across files |
 
 ## Use cases
 
-### **UC1** (directed) — A tool traces a declared id across named files (A1.1, A1.2)
+### **UC1** (directed) — A tool traces a declared id across named files (A1)
 <!-- ail -->
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.

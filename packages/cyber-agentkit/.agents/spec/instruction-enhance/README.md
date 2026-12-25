@@ -34,23 +34,6 @@ This capability keys each plugin section's history by the section's id, judges a
 newer wording through `enhance`, and lets a check or `doctor` read the verdict. The plugin keeps shipping its own section
 text and history.
 
-## Non-goals
-
-- **N1** (approved) Moving `enhance` beyond what #505 decides.
-  <!-- ail from: cyber-agentkit#656 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#656 -->
-- **N2** (approved) Opting in an `AGENTS.md` the owner did not approve. `enhance` may offer the opt-in and writes it only with the owner's approval (R64).
-  <!-- ail from: cyber-agentkit#656, cyber-agentkit#696, cyber-agentkit#656 Q15 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#656, cyber-agentkit#696, cyber-agentkit#656 Q15 -->
-- **N3** (approved) Following a section across a renamed id.
-  <!-- ail from: Council 2026-12-14, cyber-agentkit#505 -->
-  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
-- **N4** (approved) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
-  <!-- ail from: Council 2026-12-14, cyber-agentkit#505 -->
-  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
-- **N5** (induced) Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
-  <!-- ail sdd.from: prose-update#N1; sdd.why: “This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered.”; sdd.decided-by: cyber-agentkit#691 Q17 -->
-
 ## Key terms
 
 Shared terms: [glossary](../glossary.md) (enhance, doctor, check). Wording, offered wording, retired wording, found text,
@@ -88,18 +71,35 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 - **K8** (induced) **recognised section**: a section of an `AGENTS.md` whose heading matches a plugin section and whose text the judge's own comparison ([judge](./judge/README.md) R36) calls `current` or `outdated`, taken on the section's own text or on its text with its subsections; so a section with subsections the owner added that the judge calls `current` is recognised by text, not by heading only. Revised 2026-12-16 by code-controller's commit 383d04f01. A section whose heading matches but whose text equals no wording is a heading-only match (R67).
   <!-- ail sdd.why: “It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history.”; sdd.decided-by: cyber-agentkit#696, cyber-agentkit#656, cyber-agentkit#656 Q15, cyber-agentkit#696 P6 -->
 
-## Actors and goals
+## Non-goals
+
+- **N1** (approved) Moving `enhance` beyond what #505 decides.
+  <!-- ail from: cyber-agentkit#656 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#656 -->
+- **N2** (approved) Opting in an `AGENTS.md` the owner did not approve. `enhance` may offer the opt-in and writes it only with the owner's approval (R64).
+  <!-- ail from: cyber-agentkit#656, cyber-agentkit#696, cyber-agentkit#656 Q15 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#656, cyber-agentkit#696, cyber-agentkit#656 Q15 -->
+- **N3** (approved) Following a section across a renamed id.
+  <!-- ail from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
+- **N4** (approved) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
+  <!-- ail from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
+- **N5** (induced) Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
+  <!-- ail sdd.from: prose-update#N1; sdd.why: “This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered.”; sdd.decided-by: cyber-agentkit#691 Q17 -->
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 plugin author | Retire a section's wording and keep it, so sections written from it are still recognised |
-| A1.2 | A1, or a CI job acting for them | Learn that a section's wording changed with no history entry added |
-| A2.1 | A2 owner who runs `enhance` | Be offered, one at a time, the newer wording of each plugin section they adopted, with their own sentences kept, and approve each |
-| A2.2 | A2 owner (never invokes) | Have the sentences and sections they wrote left alone |
-| A2.3 | A2 owner whose file has not opted in, or whose adopted sections carry no id | Opt the file in and have the plugin sections they adopted recognised and tagged, with their approval, so they are judged and not offered again as duplicates |
-| A3.1 | A3 check or `doctor` author (a program) | Get each plugin section's verdict without judgment |
+| A1 | A1 plugin author | Retire a section's wording and keep it, so sections written from it are still recognised |
+| A1 | A1, or a CI job acting for them | Learn that a section's wording changed with no history entry added |
+| A2 | A2 owner who runs `enhance` | Be offered, one at a time, the newer wording of each plugin section they adopted, with their own sentences kept, and approve each |
+| A2 | A2 owner (never invokes) | Have the sentences and sections they wrote left alone |
+| A2 | A2 owner whose file has not opted in, or whose adopted sections carry no id | Opt the file in and have the plugin sections they adopted recognised and tagged, with their approval, so they are judged and not offered again as duplicates |
+| A3 | A3 check or `doctor` author (a program) | Get each plugin section's verdict without judgment |
 
-Actors are assumed: the Council named the capabilities, not the actors. A2.3 is induced from #696 ("Use Cases": an existing buddy-agent-harness user, an owner who declines).
+Actors are assumed: the Council named the capabilities, not the actors. The third goal of A2 is induced from #696 ("Use Cases": an existing buddy-agent-harness user, an owner who declines).
 
 ## Use cases
 

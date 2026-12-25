@@ -46,31 +46,6 @@ edges, and publishes a JSON Schema that describes the model. A file that does no
 behaves as it does today. The reading is lenient: what it does not understand is kept or skipped, and a problem such as a
 duplicate id or an edge to a missing section is reported in the model, for a check to act on, not raised as a failure.
 
-## Non-goals
-
-- **N1** (approved) Criteria. The language does not define them: its model lists no criteria, and no check of the language reports one. A tool that needs criteria reads them itself.
-  <!-- ail from: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
-  <!-- ail sdd.from: K12; sdd.decided-by: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
-- **N3** (directed) Changing how a skill test hashes its inputs. That is
-  [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662), which this capability serves but does not change.
-  <!-- ail sdd.decided-by: cyber-agentkit#657 -->
-- **N4** (directed) Any command that shows or rewrites the model (explain, format:
-  [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658),
-  [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660),
-  [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)). `instruction format` is specified in [instruction-format](../instruction-format/README.md).
-  <!-- ail sdd.decided-by: cyber-agentkit#657 -->
-- **N5** (directed) What `instruction explain` and `skill test` do with an entry. The model holds an entry's edges and checks them; those two specs say when an entry is read.
-  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q54, O102}, cyber-agentkit#729 -->
-- **N6** (directed) SDD's own keys and moving SDD's specs to them, which is a separate issue, and `instruction format` ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)), which this change leaves out and which [instruction-format](../instruction-format/README.md) specifies.
-  <!-- ail sdd.decided-by: cyber-agentkit#726 -->
-- **N7** (directed) Finding a reference by name across tiers. The model resolves a reference edge only when the caller passes a lookup (R14).
-  <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
-- **N8** (directed) Relative addresses. An address is a full id path or a trailing part of one, and there is no relative form (K9).
-  <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
-- **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
-  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
-
 ## Key terms
 
 Shared terms: [glossary](../glossary.md). The terms below are the design's, induced from it.
@@ -127,29 +102,54 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
   <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 
-## Actors and goals
+## Non-goals
+
+- **N1** (approved) Criteria. The language does not define them: its model lists no criteria, and no check of the language reports one. A tool that needs criteria reads them itself.
+  <!-- ail from: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
+  <!-- ail sdd.from: K12; sdd.decided-by: Council 2026-12-17, cyber-agentkit#731, cyber-agentkit#660, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#753, cyber-agentkit#731 Q63, cyber-agentkit#660 {Q65, O129} -->
+- **N3** (directed) Changing how a skill test hashes its inputs. That is
+  [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662), which this capability serves but does not change.
+  <!-- ail sdd.decided-by: cyber-agentkit#657 -->
+- **N4** (directed) Any command that shows or rewrites the model (explain, format:
+  [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658),
+  [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660),
+  [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)). `instruction format` is specified in [instruction-format](../instruction-format/README.md).
+  <!-- ail sdd.decided-by: cyber-agentkit#657 -->
+- **N5** (directed) What `instruction explain` and `skill test` do with an entry. The model holds an entry's edges and checks them; those two specs say when an entry is read.
+  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q54, O102}, cyber-agentkit#729 -->
+- **N6** (directed) SDD's own keys and moving SDD's specs to them, which is a separate issue, and `instruction format` ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)), which this change leaves out and which [instruction-format](../instruction-format/README.md) specifies.
+  <!-- ail sdd.decided-by: cyber-agentkit#726 -->
+- **N7** (directed) Finding a reference by name across tiers. The model resolves a reference edge only when the caller passes a lookup (R14).
+  <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
+- **N8** (directed) Relative addresses. An address is a full id path or a trailing part of one, and there is no relative form (K9).
+  <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
+- **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool or check author (writes a tool that reads instruction files; such as dependency-scoped hashing, [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Ask for a skill's model and get its sections, ids, and edges |
-| A1.2 | A1 | Get a model of a reference file under a skill that opted in on its own |
-| A1.3 | A1 | Find edges that resolve to nothing, and ids declared twice, to report them |
-| A1.4 | A1 | Keep annotation keys the reader does not know, and read the rest of the file |
-| A1.5 | A1 (here also a plugin that keeps a section in a user's `AGENTS.md`) | Find a section of an opted-in `AGENTS.md` by its id, after the user reworded its heading |
-| A2.1 | A2 instruction file author (never invokes) | Write a file that opts in without breaking it for tools that do not read the language |
-| A2.2 | A2 (here the author of an `AGENTS.md`; never invokes) | Reword a section's heading without losing the section for the tools that find it by id |
-| A2.3 | A2 (here a plugin that adds a section to a user's `AGENTS.md`; never invokes) | Keep its section under a bare id that another plugin also uses, without a clash |
-| A1.6 | A1 | Learn which plugin claims a section of an `AGENTS.md` |
-| A1.7 | A1 | Give a paragraph or list item an id and edges, and find it by its address |
-| A2.4 | A2 (here the owner of another tool whose own comments and keys sit in the same file; never invokes) | Keep its comments and its prefixed keys in the file without changing the file's model |
-| A2.5 | A2 | Give a file, reference, or URL a short key, and use the key wherever a target is written |
-| A2.6 | A2 | Say which file or reference a file fulfils, for the tool that owns that contract to read |
+| A1 | A1 tool or check author (writes a tool that reads instruction files; such as dependency-scoped hashing, [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Ask for a skill's model and get its sections, ids, and edges |
+| A1 | A1 | Get a model of a reference file under a skill that opted in on its own |
+| A1 | A1 | Find edges that resolve to nothing, and ids declared twice, to report them |
+| A1 | A1 | Keep annotation keys the reader does not know, and read the rest of the file |
+| A1 | A1 (here also a plugin that keeps a section in a user's `AGENTS.md`) | Find a section of an opted-in `AGENTS.md` by its id, after the user reworded its heading |
+| A2 | A2 instruction file author (never invokes) | Write a file that opts in without breaking it for tools that do not read the language |
+| A2 | A2 (here the author of an `AGENTS.md`; never invokes) | Reword a section's heading without losing the section for the tools that find it by id |
+| A2 | A2 (here a plugin that adds a section to a user's `AGENTS.md`; never invokes) | Keep its section under a bare id that another plugin also uses, without a clash |
+| A1 | A1 | Learn which plugin claims a section of an `AGENTS.md` |
+| A1 | A1 | Give a paragraph or list item an id and edges, and find it by its address |
+| A2 | A2 (here the owner of another tool whose own comments and keys sit in the same file; never invokes) | Keep its comments and its prefixed keys in the file without changing the file's model |
+| A2 | A2 | Give a file, reference, or URL a short key, and use the key wherever a target is written |
+| A2 | A2 | Say which file or reference a file fulfils, for the tool that owns that contract to read |
 
 Actor A1 is assumed: the Council named the use cases, not the actor.
 
 ## Use cases
 
-### **UC1** (induced) — Get the model of a skill (A1.1)
+### **UC1** (induced) — Get the model of a skill (A1)
 
 <!-- ail sdd.from: parse-instruction-file -->
 
@@ -162,7 +162,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC1.1** (directed) The file does not opt in: no model is returned, and the tool carries on as it does today.
     <!-- ail sdd.decided-by: cyber-agentkit#657 -->
 
-### **UC2** (induced) — Get the model of a reference file (A1.2)
+### **UC2** (induced) — Get the model of a reference file (A1)
 
 <!-- ail sdd.from: parse-instruction-file -->
 
@@ -177,7 +177,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
     <!-- ail from: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
     <!-- ail sdd.from: R33; sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 
-### **UC3** (induced) — Find what does not resolve (A1.3)
+### **UC3** (induced) — Find what does not resolve (A1)
 
 <!-- ail sdd.from: agent-instruction-language, resolve-edges -->
 
@@ -197,7 +197,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
     <!-- ail from: Council 2026-12-14 P4 -->
     <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
 
-### **UC4** (induced) — Read a file with parts the reader does not know (A1.4, A2.4)
+### **UC4** (induced) — Read a file with parts the reader does not know (A1, A2)
 
 <!-- ail sdd.from: agent-instruction-language -->
 
@@ -218,7 +218,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC4.5** (directed) The untagged opt-in comment or the untagged opt-in front matter key that came before the tag, as the design's [Compatibility and migration](../../../../../docs/agent-instruction-language.md#compatibility-and-migration) lists them, for example `<!-- instruction-lang: 1.0 -->`: neither is read, so the file does not opt in by it, with no deprecation warning and no fallback.
     <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q30, O66} -->
 
-### **UC5** (induced) — Opt a file in without breaking it (A2.1)
+### **UC5** (induced) — Opt a file in without breaking it (A2)
 
 <!-- ail sdd.from: parse-instruction-file -->
 
@@ -228,7 +228,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Success:** the file is read into a model, and a tool that does not read the language sees the file as it did before.
 - **Extensions:** none, the declaration and annotations are the design's host-compatible syntax.
 
-### **UC6** (induced) — Find a section by id (A1.5, A2.2)
+### **UC6** (induced) — Find a section by id (A1, A2)
 
 <!-- ail sdd.from: agent-instruction-language -->
 
@@ -254,7 +254,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC6.7** (induced) The address equals one section's full id path while others match it with the namespace left out: that section is found, as R28 says.
     <!-- ail sdd.from: R28; sdd.decided-by: Council 2026-12-14 {Q1, O3} -->
 
-### **UC7** (induced) — Keep two plugins' sections of one name in one file (A2.3)
+### **UC7** (induced) — Keep two plugins' sections of one name in one file (A2)
 
 <!-- ail sdd.from: parse-instruction-file -->
 
@@ -268,7 +268,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC7.2** (induced) The file is of the core or the skill profile: an id with a namespace is not a valid id and is reported as one, so the sections are not kept.
     <!-- ail sdd.from: R29 -->
 
-### **UC8** (induced) — Read which plugin claims a section (A1.6)
+### **UC8** (induced) — Read which plugin claims a section (A1)
 
 <!-- ail sdd.from: parse-instruction-file -->
 
@@ -280,7 +280,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - **UC8.1** (induced) The section's id has no namespace: it comes back with no namespace, as the owner's own.
     <!-- ail sdd.from: K10 -->
 
-### **UC9** (induced) — Give an entry an id and find it (A1.7)
+### **UC9** (induced) — Give an entry an id and find it (A1)
 
 <!-- ail sdd.from: parse-instruction-file -->
 

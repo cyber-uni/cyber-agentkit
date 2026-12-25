@@ -20,6 +20,13 @@ Reads and rewrites through the model of [instruction-model](../instruction-model
 
 Today opting a file in is three hand edits: add the declaration, add an id to every section that something refers to, and add `depends` from the links each section already has. An author has to read the file to find which sections need an id, and an agent doing this by hand drifts from the canonical form.
 
+## Key terms
+
+- **K1** (induced) **proposal**: the declaration, the ids, and the `depends` edges init would write, shown before the file is changed.
+  <!-- ail sdd.decided-by: cyber-agentkit#703 -->
+- **K2** (induced) Shared: [instruction-model](../instruction-model/README.md) K1, K2, K4, K5, and [instruction-format](../instruction-format/README.md) K1.
+  <!-- ail sdd.from: instruction-model#K1, instruction-model#K2, instruction-model#K4, instruction-model#K5, instruction-format#K1 -->
+
 ## Non-goals
 
 - **N1** (directed) Changing the wording inside a section. Init adds the declaration, ids, and edges; it does not rewrite prose.
@@ -33,14 +40,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **N5** (induced) Offering the opt-in inside `enhance` for an `AGENTS.md`. That is [#696](https://github.com/cyber-uni/cyber-agentkit/issues/696).
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 
-## Key terms
-
-- **K1** (induced) **proposal**: the declaration, the ids, and the `depends` edges init would write, shown before the file is changed.
-  <!-- ail sdd.decided-by: cyber-agentkit#703 -->
-- **K2** (induced) Shared: [instruction-model](../instruction-model/README.md) K1, K2, K4, K5, and [instruction-format](../instruction-format/README.md) K1.
-  <!-- ail sdd.from: instruction-model#K1, instruction-model#K2, instruction-model#K4, instruction-model#K5, instruction-format#K1 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

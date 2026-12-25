@@ -31,6 +31,15 @@ The capability renders an opted-in file in one canonical form, through the model
   <!-- ail from: cyber-agentkit#660 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 -->
 
+## Key terms
+
+Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and file annotation: [instruction-model](../instruction-model/README.md) K2, K3, K12, K16, and K15.
+
+- **K1** (induced) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
+  <!-- ail sdd.decided-by: cyber-agentkit#660 Q35, cyber-agentkit#660 Q36, cyber-agentkit#660 Q38, cyber-agentkit#660 Q39 -->
+- **K2** (induced) **refused file**: an opted-in file for which the model reports any error `instruction check` would fail on, or in which format finds one of three more: a tagged comment the model skips, the same key (a version included) in two comments it would merge, or a rendering whose model would differ from the input's (R25). Format refuses for a skipped tagged comment where `instruction check` only warns.
+  <!-- ail sdd.from: instruction-model#K1, instruction-model#R43; sdd.why: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
+
 ## Non-goals
 
 - **N1** (approved) Blank lines around headings, trailing spaces, line wrapping, and every other Markdown style rule. The repository's Markdown formatter owns them.
@@ -49,27 +58,18 @@ The capability renders an opted-in file in one canonical form, through the model
 - **N6** (induced) Assigning ids, renaming an id, opting a file in, and moving, splitting, or merging sections.
   <!-- ail sdd.from: agent-instruction-language#D11 -->
 
-## Key terms
-
-Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and file annotation: [instruction-model](../instruction-model/README.md) K2, K3, K12, K16, and K15.
-
-- **K1** (induced) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
-  <!-- ail sdd.decided-by: cyber-agentkit#660 Q35, cyber-agentkit#660 Q36, cyber-agentkit#660 Q38, cyber-agentkit#660 Q39 -->
-- **K2** (induced) **refused file**: an opted-in file for which the model reports any error `instruction check` would fail on, or in which format finds one of three more: a tagged comment the model skips, the same key (a version included) in two comments it would merge, or a rendering whose model would differ from the input's (R25). Format refuses for a skipped tagged comment where `instruction check` only warns.
-  <!-- ail sdd.from: instruction-model#K1, instruction-model#R43; sdd.why: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 author, person or agent, who edits an instruction file | Put the files in canonical form, and get a diff of only the real change |
-| A2.1 | A2 CI job, or the person who reads its result | Learn whether the opted-in files of a change are in canonical form, and fail the change when one is not |
+| A1 | A1 author, person or agent, who edits an instruction file | Put the files in canonical form, and get a diff of only the real change |
+| A2 | A2 CI job, or the person who reads its result | Learn whether the opted-in files of a change are in canonical form, and fail the change when one is not |
 
-Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a separate invoker.
+Actors assumed: the reviewer who reads the diff gains from A1's goal and is not a separate invoker.
 
 ## Use cases
 
-### **UC1** (induced) — Format files (A1.1)
+### **UC1** (induced) — Format files (A1)
 
 <!-- ail sdd.from: format-instruction-file -->
 
@@ -98,7 +98,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
   - **UC1.7** (assumed) a file that can be read but not written: format leaves it as it was, says why, and fails.
     <!-- ail -->
 
-### **UC2** (induced) — Check files (A2.1)
+### **UC2** (induced) — Check files (A2)
 
 <!-- ail sdd.from: format-instruction-file -->
 

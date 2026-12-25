@@ -24,12 +24,12 @@ parent and its children.
 
 ## Use cases
 
-### **UC4** (induced) — Enhance the plugin sections of an AGENTS.md (A2.1, A2.2)
+### **UC4** (induced) — Enhance the plugin sections of an AGENTS.md (A2)
 
 <!-- ail sdd.from: enhance, plan-enhance -->
 
 - **Trigger:** the owner asks to enhance their `AGENTS.md`.
-- **UC4.21** (approved) **Entry points:** skill `enhance` of cyber-agentkit, primary; a standalone bare-verb skill under the naming rule in the [glossary](../../glossary.md).
+- Entry points (approved) skill `enhance` of cyber-agentkit, primary; a standalone bare-verb skill under the naming rule in the [glossary](../../glossary.md).
   <!-- ail from: Council 2026-12-14 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 -->
 - **Inputs:** the `AGENTS.md`, the global agent instructions file (loaded by the skill's agent itself and always passed on, R55), and the verdict of each plugin section ([judge](../judge/README.md)); each section's destination (K6) and coverage test (K7) from its section file.
