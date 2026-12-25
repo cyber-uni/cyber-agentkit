@@ -160,11 +160,11 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
 - **R6** (induced) Every declared dependency gets exactly one state (K1), on every harness.
   <!-- ail sdd.from: UC1, UC2 -->
 - **R7** (induced) A dependency that names a marketplace matches an install from that marketplace only.
-  <!-- ail sdd.from: UC1, A4.1 -->
+  <!-- ail sdd.from: UC1 -->
 - **R8** (induced) A bare name matches an install from the declaring marketplace only, so a same-named plugin from
   another marketplace never satisfies it. The declaring marketplace is the one passed in, else the one the plugin is
   installed from. When neither is known, the state is `unknown`.
-  <!-- ail sdd.from: UC1.3, A4.1 -->
+  <!-- ail sdd.from: UC1.3 -->
 - **R9** (induced) When the harness keeps no readable install record, every dependency is `unknown`.
   <!-- ail sdd.from: UC1.3 -->
 - **R10** (induced) A requested version is reported and never changes the state.

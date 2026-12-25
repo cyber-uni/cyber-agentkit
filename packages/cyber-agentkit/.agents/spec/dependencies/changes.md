@@ -120,9 +120,13 @@ Record before 2026-12-23: (induced, UC1, UC2)
 
 Record before 2026-12-23: (induced, UC1, A4.1)
 
+Updated through the command: removed sdd.from A4.1.
+
 ## R8
 
 Record before 2026-12-23: (induced, UC1.3, A4.1)
+
+Updated through the command: removed sdd.from A4.1.
 
 ## R9
 

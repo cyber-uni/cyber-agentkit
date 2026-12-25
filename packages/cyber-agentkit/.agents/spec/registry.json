@@ -1306,13 +1306,6 @@
 							"resolved": [
 								".agents/spec/dependencies/README.md#UC1"
 							]
-						},
-						{
-							"list": "sdd.from",
-							"item": "A4.1",
-							"resolved": [
-								".agents/spec/dependencies/README.md#A4.1"
-							]
 						}
 					]
 				},
@@ -1323,13 +1316,6 @@
 							"item": "UC1.3",
 							"resolved": [
 								".agents/spec/dependencies/README.md#UC1.3"
-							]
-						},
-						{
-							"list": "sdd.from",
-							"item": "A4.1",
-							"resolved": [
-								".agents/spec/dependencies/README.md#A4.1"
 							]
 						}
 					]
