@@ -277,9 +277,10 @@ function containment({ dir, home, plugin, dependencies = [], network, box }) {
 let scriptSandboxChecked
 function scriptSandbox() {
   scriptSandboxChecked ??= (() => {
-    let cli
-    try { cli = path.join(path.dirname(req.resolve('@anthropic-ai/sandbox-runtime')), 'cli.js') }
-    catch { return { problem: 'sandbox: the script sandbox (@anthropic-ai/sandbox-runtime) is not installed beside promptfoo, so no setup script or script check can be contained' } }
+    // skill test installs it apart from promptfoo and names its CLI here.
+    let cli = process.env.SKILL_TEST_SANDBOX_CLI
+    try { cli ||= path.join(path.dirname(req.resolve('@anthropic-ai/sandbox-runtime')), 'cli.js') }
+    catch { return { problem: 'sandbox: the script sandbox (@anthropic-ai/sandbox-runtime) is not installed, so no setup script or script check can be contained' } }
     const probe = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-probe-')))
     try {
       runContained(cli, 'true', { cwd: probe, own: [probe], env: process.env, timeout: 60000 })

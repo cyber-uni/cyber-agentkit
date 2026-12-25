@@ -230,7 +230,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '8e28b786a57081e06119ec55b9e3097ecb9eda062ab385d7bf4437953c317ea3',
+			hash: 'be59416793bd1de6ad13878e787b213eb64fb175c89eea23edc71a4c8f5fead2',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1967,6 +1967,14 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 			execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8', env: { ...process.env, NODE_PATH: '' } }),
 		)
 		expect(response.error).toMatch(/^sandbox: the script sandbox \(@anthropic-ai\/sandbox-runtime\) is not installed/)
+		// skill test names the CLI it installed, which the provider takes over any beside promptfoo (#835).
+		const named = JSON.parse(
+			execFileSync('node', [join(root, 'run.mjs')], {
+				encoding: 'utf8',
+				env: { ...process.env, NODE_PATH: '', SKILL_TEST_SANDBOX_CLI: join(root, 'no-cli.js') },
+			}),
+		)
+		expect(named.error).toMatch(/^sandbox: the script sandbox cannot start/)
 	})
 })
 

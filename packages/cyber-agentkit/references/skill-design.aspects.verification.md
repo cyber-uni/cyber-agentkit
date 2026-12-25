@@ -393,7 +393,7 @@ say so before the first run in a session.
   and a host the sandbox denies are always listed; a shell read is listed when the command names the path, so a path
   a command builds as it runs is still refused but may go unlisted.
 - A setup script and a `script` check are shell the case's author wrote, so each runs contained, on every harness, in
-  Anthropic's sandbox runtime (`@anthropic-ai/sandbox-runtime`, pinned and run through the same `npx` install): it
+  Anthropic's sandbox runtime (`@anthropic-ai/sandbox-runtime`, which `test` installs with `npm` at a pinned version): it
   writes only to the run's own folders and reaches no network. When that sandbox cannot start (on Linux and WSL it
   needs bubblewrap, socat, and ripgrep), `test` stops with `error: sandbox:` and runs no script outside it.
 - The sandbox settings are data: the YAML reference `skill-design.test.sandbox`, which names a template in `extends`

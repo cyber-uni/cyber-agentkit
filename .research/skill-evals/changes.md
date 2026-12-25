@@ -22,3 +22,8 @@
 
 - Added E24: the promptfoo provider's derived tool list has no subagent tool unless `append_allowed_tools` names it
   ([cyber-agentkit#439](https://github.com/cyber-uni/cyber-agentkit/issues/439)).
+
+## 2026-12-24
+
+- 2026-12-24: the script sandbox of E22 is now `@anthropic-ai/sandbox-runtime` 0.0.84, installed with `npm install` under a
+  zod `^4.6.6` override (GHSA-mrhx-c7xc-m3w5), no longer through the `npx` install, which takes no override (#835).
