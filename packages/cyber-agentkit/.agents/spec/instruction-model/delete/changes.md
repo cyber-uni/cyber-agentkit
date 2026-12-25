@@ -44,6 +44,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Spec judge grading of the cold-review statements, 2026-12-24. F27. Updated through the command: text; added sdd.from instruction-model#K5; added sdd.from instruction-model#K16.
+
 ## UC1.1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -107,6 +109,10 @@ Named apart from delete (K1), so what delete means is unchanged. cyber-agentkit#
 ## K4
 
 cyber-agentkit#750 comment 8043860797 (Council, 2026-12-24): "the whole entry, or a section with everything under it". The comments are the brief of the same date.
+
+A cold review on 2026-12-24 found inputs where the removal damaged the text that stays. An agent design choice, not a Council statement. Such a comment leads into what follows, such as the opening marker of a managed region. Updated through the command: text.
+
+Spec judge grading of the cold-review statements, 2026-12-24. F23, F24. Updated through the command: text.
 
 ## G2
 
@@ -185,3 +191,57 @@ Updated through the command: text.
 ## R11.1
 
 Induced from the split of this change, cyber-agentkit#750: removal with text is one piece, and the command an adapter over it, tested at the command.
+
+## UC3.3
+
+A cold review on 2026-12-24 found inputs where the removal damaged the text that stays. An agent design choice, not a Council statement.
+
+Spec judge grading of the cold-review statements, 2026-12-24. F22. Updated through the command: text.
+
+## R21
+
+A cold review on 2026-12-24 found inputs where the removal damaged the text that stays. An agent design choice, not a Council statement. Cases: the next item of an ordered list becomes paragraph text, a state line or an annotation reaches a heading, a link loses its definition.
+
+Spec judge grading of the cold-review statements, 2026-12-24. F21, F22, F26, F27. Updated through the command: text.
+
+## R22
+
+A cold review on 2026-12-24 found inputs where the removal damaged the text that stays. An agent design choice, not a Council statement.
+
+Spec judge grading of the cold-review statements, 2026-12-24. F23. Updated through the command: text.
+
+## R13.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R14.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R15.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R17.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R18.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R19.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R20.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R21.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R22.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.

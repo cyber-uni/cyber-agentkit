@@ -50,6 +50,16 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 - **R20.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E2`.
   <!-- ail sdd.from: delete-instruction-text -->
 
+## R21
+
+- **R21.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E10`.
+  <!-- ail sdd.from: delete-instruction-text -->
+
+## R22
+
+- **R22.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E11`.
+  <!-- ail sdd.from: delete-instruction-text -->
+
 ## Untraced
 
 - R1

@@ -14065,9 +14065,11 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "instruction-model#K4",
+							"item": "instruction-model#{K4, K5, K16}",
 							"resolved": [
-								".agents/spec/instruction-model/README.md#K4"
+								".agents/spec/instruction-model/README.md#K4",
+								".agents/spec/instruction-model/README.md#K5",
+								".agents/spec/instruction-model/README.md#K16"
 							]
 						},
 						{
@@ -14500,6 +14502,38 @@
 						}
 					]
 				},
+				"R21": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC3",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#UC3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#750",
+							"resolved": []
+						}
+					]
+				},
+				"R22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC3",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#UC3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#750",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -14567,6 +14601,15 @@
 						},
 						{
 							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#750",
+							"resolved": []
+						}
+					]
+				},
+				"UC3.3": {
+					"references": [
+						{
+							"list": "sdd.from",
 							"item": "cyber-agentkit#750",
 							"resolved": []
 						}
@@ -14650,6 +14693,24 @@
 					]
 				},
 				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R21.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-instruction-text",
+							"resolved": []
+						}
+					]
+				},
+				"R22.1": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -41913,6 +41974,28 @@
 							"item": "delete#R15",
 							"resolved": [
 								".agents/spec/instruction-model/delete/README.md#R15"
+							]
+						}
+					]
+				},
+				"E10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R21",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R21"
+							]
+						}
+					]
+				},
+				"E11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete#R22",
+							"resolved": [
+								".agents/spec/instruction-model/delete/README.md#R22"
 							]
 						}
 					]

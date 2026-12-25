@@ -26,6 +26,8 @@ flowchart TD
   call -->|E7| o7[one blank line]
   call -->|E8| o8[bytes kept]
   call -->|E9| o9[removed by place]
+  call -->|E10| o10[refused to keep the text]
+  call -->|E11| o11[lead-in comment kept]
 ```
 
 ## Intent
@@ -51,3 +53,7 @@ none: the command does both.
   <!-- ail sdd.from: delete#R17 -->
 - **E9** (induced) a declaration is in the removed text when it starts there, whatever its id path, and the last lines of a file with no final line break can be removed.
   <!-- ail sdd.from: delete#R15 -->
+- **E10** (induced) nothing is removed when a Markdown block or link that stays would change kind or go, or a section or entry that stays would change its id, state, source, seal, edges, or keys.
+  <!-- ail sdd.from: delete#R21 -->
+- **E11** (induced) a comment that is no annotation and sits right above the next heading stays when the section before it goes.
+  <!-- ail sdd.from: delete#R22 -->

@@ -1018,6 +1018,11 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (deleted.status === 'unlocated-edge' || deleted.status === 'broken-edge')
 				return fail(deleted.status, stoppedAt(deleted))
+			if (deleted.status === 'changes-kept-text')
+				return fail(
+					'broken-edge',
+					`removing ${args.id} with its text would change how the text that stays in ${args.file} reads, such as a list item that becomes part of a paragraph or a link that loses its definition, so no file was changed; edit the file by hand`,
+				)
 			if (deleted.status === 'invalid-id')
 				return fail(
 					'invalid-id',

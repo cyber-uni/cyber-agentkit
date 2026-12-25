@@ -26,11 +26,11 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 - **K1** (induced) **delete**: remove a declared id from its declaration so that address no longer names a section or an entry, leaving the rest of that section or entry as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K5, K9, K12, K13, K16, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#{K4, K5, K16}, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
 - **K3** (induced) **removal with text**: taking out the whole section or entry an address names, its words included, where a delete takes out its id alone.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **K4** (induced) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above; and for both, the comments that describe something in it.
+- **K4** (induced) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above, except the comments R22 keeps; and for both, the comments that describe something in it.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Non-goals
@@ -94,6 +94,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
     <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
   - **UC3.2** (directed) A use outside the removed text that names an id in it removes nothing.
     <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  - **UC3.3** (assumed) The text that stays would not read as it did: nothing is removed, and the answer says that is why.
+    <!-- ail sdd.from: cyber-agentkit#750 -->
 
 ## Criteria
 
@@ -144,6 +146,10 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R20** (induced) A section named by its heading anchor alone can be removed with its text. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+- **R21** (assumed) Nothing is removed, and the answer tells this refusal apart from every other, when any of these would happen to the text that stays: a Markdown block or link changes kind or goes, or a section or entry changes its id, state, source (the `from` record), seal, edges, or keys. Two exceptions: two lists left side by side may become one, and the items of an ordered list may be renumbered; and when two declarations repeat an id and one is removed, the other may take the id. (UC3.3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
+- **R22** (assumed) Comments that are no annotation and sit right above the next heading stay when the section before them is removed. (UC3)
+  <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
 
 ## Open questions
 

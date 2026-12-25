@@ -24,12 +24,12 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 
 - **R18.1** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `writes the file without the text with --yes`.
   <!-- ail sdd.from: delete-instruction-text -->
-- **R18.2** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `a use in a named file refuses it, with no text shown %j`.
+- **R18.2** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `a use in a named file refuses it, with no text shown, confirmed or not`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R20
 
-- **R20.1** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `a use in a named file refuses it, with no text shown %j`.
+- **R20.1** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `a use in a named file refuses it, with no text shown, confirmed or not`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R21

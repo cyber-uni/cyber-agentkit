@@ -2,13 +2,14 @@ import { findDeclaration } from './declaration.js'
 import { type InstructionRealPath, instructionHome } from './instruction-home.js'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import { asWritten, type InstructionUse, normalizedText } from './rewrite-uses.js'
 import { matchAddress } from './section-address.js'
 import { sectionsEnd, subtree } from './shift-headings.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
-/** What removing a declaration with its text answers (instruction-delete R11 to R20). */
+/** What removing a declaration with its text answers (instruction-delete R11 to R22). */
 export type InstructionDeleteText =
 	| InstructionNoModel
 	/** `text` is the file without the removed text, and `removed` is that text. */
@@ -16,6 +17,8 @@ export type InstructionDeleteText =
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
+	/** The text that stays would not read as it does now, such as a list item that becomes part of a paragraph. */
+	| { status: 'changes-kept-text' }
 
 /**
  * Removes the whole entry an address names in an opted-in file, or the whole section with everything under it, and the
@@ -46,7 +49,8 @@ export function deleteInstructionTextAcross(
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
-	const span = found.kind === 'entry' ? found.range : subtree(model.sections, found.index, sectionsEnd(source, model))
+	const span =
+		found.kind === 'entry' ? found.range : withoutLeadIn(source, subtree(model.sections, found.index, sectionsEnd(source, model)))
 	// What is in the text goes by where it is written: an id path does not nest one entry in another.
 	const gone = declaredWithin(model, span)
 	const firstLine = lineOf(source, span.start)
@@ -64,11 +68,73 @@ export function deleteInstructionTextAcross(
 	let after = source.slice(span.end)
 	// Where two blank lines would meet, the ones that followed the removed text go.
 	if (/(^|\n)[ \t]*\n$/.test(before)) after = after.replace(/^([ \t]*\n)+/, '')
+	const next = `${before}${after}`
+	if (!readsAsBefore(source, next, path, span)) return { status: 'changes-kept-text' }
 	return {
 		status: 'rewritten',
-		text: asWritten(text, `${before}${after}`),
+		text: asWritten(text, next),
 		removed: writtenLines(text, firstLine, lastLine),
 	}
+}
+
+/** A comment on lines of its own that is no annotation of the language, at the very end of a text. */
+const trailingComment = /(?<=\n)[ \t]{0,3}<!--(?!\s*ail\s)(?:(?!-->)[\s\S])*-->[ \t]*\n$/
+
+/** A section's text without the comments that sit right above the next heading, which lead into what follows. */
+function withoutLeadIn(source: string, span: { start: number; end: number }): { start: number; end: number } {
+	if (span.end >= source.length) return span
+	let end = span.end
+	for (;;) {
+		const comment = trailingComment.exec(source.slice(span.start, end))
+		if (comment === null) return { start: span.start, end }
+		end = span.start + comment.index
+	}
+}
+
+/**
+ * Whether the text that stays reads as it did: the same Markdown blocks and links, and each section, entry, and edge
+ * with the same id, state, and annotations.
+ */
+function readsAsBefore(source: string, next: string, path: string, span: { start: number; end: number }): boolean {
+	const before = parseInstructionTree(source, path)
+	const after = parseInstructionTree(next, path)
+	if (before === undefined || after === undefined) return false
+	const kept = ({ start, end }: { start: number; end: number }) => start < span.start || end > span.end
+	// A list is told by its items, so that two lists left side by side may become one.
+	const kinds = (node: InstructionTreeNode, counts: (node: InstructionTreeNode) => boolean): string[] => [
+		...(node.kind !== 'list' && counts(node) ? [node.kind] : []),
+		...node.children.flatMap((child) => kinds(child, counts)),
+	]
+	if (kinds(before.root, ({ range }) => kept(range)).join() !== kinds(after.root, () => true).join()) return false
+	const was = records(before.model, ({ start }) => start < span.start || start >= span.end)
+	const now = records(after.model, () => true)
+	return was.length === now.length && was.every((one, index) => same(one, now[index] as Read))
+}
+
+type Read = { idPath?: string | undefined; facts: string }
+
+/** Each section and entry, with what is said of it: its state, its source, its seal, its edges, and its keys. */
+function records(model: InstructionModel, kept: (range: { start: number; end: number }) => boolean): Read[] {
+	const of = (kind: 'section' | 'entry', declared: InstructionModel['sections'] | InstructionModel['entries'] = []) =>
+		declared.flatMap((one, index): Read[] => {
+			if (!kept(one.range)) return []
+			const holds = (held: { section?: number; entry?: number }) =>
+				kind === 'entry' ? held.entry === index : held.entry === undefined && held.section === index
+			const facts = [
+				one.state,
+				one.from,
+				'seal' in one ? one.seal : undefined,
+				model.edges.filter(holds).map(({ target }) => target),
+				model.keys.filter(holds).map(({ key, values }) => [key, values]),
+			]
+			return [{ idPath: one.idPath, facts: JSON.stringify([kind, facts]) }]
+		})
+	return [...of('section', model.sections), ...of('entry', model.entries)]
+}
+
+/** A declaration that had no id may gain one, as a repeated id does once the first is gone. */
+function same(before: Read, after: Read): boolean {
+	return before.facts === after.facts && (before.idPath === undefined || before.idPath === after.idPath)
 }
 
 /** Every section and entry that starts in the text, each as its kind and index in the model. */

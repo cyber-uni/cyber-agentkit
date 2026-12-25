@@ -205,3 +205,39 @@ Spec judge round 1, F18.
 ## UC3.3
 
 Spec judge round 2, F20.
+
+## R16.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R17.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R18.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R18.2
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R20.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R21.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R22.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R22.2
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R23.1
+
+Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.

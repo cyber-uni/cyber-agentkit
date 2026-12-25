@@ -142,3 +142,37 @@ it('E9: the last lines of a file with no final line break can be removed', () =>
 		removed: '- **R2** two.',
 	})
 })
+
+it('E9: a nested entry goes by where it is written, though its id path does not nest under the removed one', () => {
+	const source = '<!-- ail 1.0 -->\n# Spec\n\n- **R4** four.\n  - **R4.1** nested.\n\nSee [#R4.1].\n'
+	expect(dependents(source, 'R4')).toEqual(['spec.md:7 #R4.1'])
+})
+
+it.each([
+	['the next item of an ordered list would become part of a paragraph', 'Steps:\n1. **R1** a\n2. **R2** b\n'],
+	['a line would become a heading', 'Intro text\n- **R1** a\n---\n'],
+	['a code block would move into a list item', '- keep\n\n**R1** x\n\n    code block\n'],
+	['a state line would reach its heading', '## **S1** A\n\n**R1** x.\n\n(approved)\n\nmore\n'],
+	['an annotation would reach the heading', '## A\n\n**R1** p.\n\n<!-- ail from: somewhere -->\n'],
+	['a dependency would reach the heading', '## A\n\n**R1** p.\n\n<!-- ail depends: x.md -->\n'],
+	['a link would lose its definition', 'See [docs][d].\n\n- **R1** a\n\n  [d]: https://example.com\n'],
+])('E10: removes nothing when %s', (_, body) => {
+	const source = `<!-- ail 1.0 -->\n# Spec\n\n${body}`
+	expect(deleteInstructionText(source, spec, 'R1')).toEqual({ status: 'changes-kept-text' })
+})
+
+it('E10: two lists left side by side may become one, and an item of an ordered list may go', () => {
+	const lists = '<!-- ail 1.0 -->\n# Spec\n\n- a\n\n**R1** p.\n\n- b\n'
+	expect(removed(lists, 'R1').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n- a\n\n- b\n')
+	const steps = '<!-- ail 1.0 -->\n# Spec\n\n1. **R1** a\n2. **R2** b\n3. **R3** c\n'
+	expect(removed(steps, 'R2').text).toBe('<!-- ail 1.0 -->\n# Spec\n\n1. **R1** a\n3. **R3** c\n')
+})
+
+it('E11: a comment right above the next heading stays, and one set apart from it goes with the section', () => {
+	const source =
+		'<!-- ail 1.0 -->\n# Spec\n\n## **S1** A\n\n<!-- inside -->\n\nx\n\n<!-- p:begin -->\n<!-- lint -->\n## B\n\ny\n'
+	expect(removed(source, 'S1')).toMatchObject({
+		text: '<!-- ail 1.0 -->\n# Spec\n\n<!-- p:begin -->\n<!-- lint -->\n## B\n\ny\n',
+		removed: '## **S1** A\n\n<!-- inside -->\n\nx\n\n',
+	})
+})

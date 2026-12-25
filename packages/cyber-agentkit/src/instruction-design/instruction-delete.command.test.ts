@@ -123,7 +123,7 @@ describe('instruction delete --with-text', () => {
 		expect(read(file)).toBe('<!-- ail 1.0 -->\n# Spec\n\n- **R2** two.\n')
 	})
 
-	it.each([[[]], [['--yes']]])('a use in a named file refuses it, with no text shown %j', async (yes) => {
+	it.each([[[]], [['--yes']]])('a use in a named file refuses it, with no text shown, confirmed or not', async (yes) => {
 		const file = write('spec.md', listed)
 		const other = write('verdicts.md', '<!-- ail 1.0 -->\n# Verdicts\n\n[spec.md#R1] and [spec.md#R1]\n')
 		expect(await run(['delete', '--with-text', ...yes, file, 'R1', '--also', other])).not.toBe(0)
