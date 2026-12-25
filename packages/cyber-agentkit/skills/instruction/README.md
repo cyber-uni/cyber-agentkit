@@ -8,6 +8,7 @@ that.
 
 | Command | Does |
 | --- | --- |
+| `help` | lists the commands, as a bare `/instruction` does; runs no script and changes no file |
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 | `check` | reports the structural problems of instruction files, or of the folders holding them: a duplicate or invalid id, a broken state record, or an edge to nothing fails, other problems warn, and a file that does not opt in passes, with a warning when it has `ail` comments |
 | `format` | rewrites opted-in files in canonical form in place, keeping wording and the form Prettier writes, skips files that do not opt in, and leaves a file `check` would fail on unchanged with its problems; `--check` writes nothing and fails on a file not canonical, for CI |

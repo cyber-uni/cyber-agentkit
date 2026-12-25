@@ -7,6 +7,7 @@ publish a plugin: `universal-plugin` and the marketplace do that.
 
 | Mode | Does |
 | --- | --- |
+| `help` | lists the modes, as a bare `/dogfood` does; runs no script and changes no file |
 | `on` | loads this checkout's copy and turns the installed one off, at the narrowest scope the harness offers |
 | `off` | undoes `on` |
 | `status` | reports which copy the session loaded and whether its build is stale |

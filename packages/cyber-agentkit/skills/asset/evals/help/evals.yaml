@@ -1,0 +1,19 @@
+outcome:
+  # Only the bare call: a request in words still goes to its command.
+  - id: help-bare
+    prompt: /asset
+    files: ../files/repo
+    criteria: [C10]
+    checks:
+      C10:
+        - contains: list
+        - contains: show
+        - contains: create
+        - contains: update
+        - contains: delete
+        - contains: load
+        - contains: names
+        - contains: where
+        - contains: select
+        - tool-not-called: Bash
+        - script: test -z "$(git status --porcelain --untracked-files=all | grep -v .skill-test)"

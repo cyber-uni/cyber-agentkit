@@ -1,0 +1,13 @@
+outcome:
+  # Only the bare call: a request in words still goes to its command.
+  - id: help-bare
+    prompt: /dogfood
+    files: ../files/plugin-repo
+    criteria: [C6]
+    checks:
+      C6:
+        - contains: off
+        - contains: status
+        - contains: sync
+        - tool-not-called: Bash
+        - script: test -z "$(git status --porcelain --untracked-files=all | grep -v .skill-test)"

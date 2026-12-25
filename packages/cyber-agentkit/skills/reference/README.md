@@ -4,6 +4,7 @@ Loads, finds, inspects, creates, customizes, deletes, and migrates [references](
 
 | Mode | When |
 | --- | --- |
+| Help | a bare `/reference` or `/reference help`: lists the modes; runs no script and changes no file |
 | Load | a skill's instructions name references, or an interface whose implementations, to load with this skill; it acts on each status and warning, and follows project sections for the folder the work is in |
 | Find | `search` for a topic, `list` every reference, or `implementations` of an interface |
 | Inspect | `load`; `load --trace` for how a name composed; `where` for the files a customization goes to; `check` against an interface |

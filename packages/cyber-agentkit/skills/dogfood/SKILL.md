@@ -1,7 +1,7 @@
 ---
 name: dogfood
 description: Run a repository's own plugin copy in the running harness, and see which copy loaded. As in "dogfood this plugin", "run my worktree's version of the plugin, not the installed one", "which copy of the plugin is this session running", or "/dogfood status".
-argument-hint: "on | off | status | sync"
+argument-hint: "help | on | off | status | sync"
 metadata:
   references: dogfood.claude-code dogfood.codex dogfood.copilot-cli dogfood.cursor
 ---
@@ -14,12 +14,13 @@ Route the request to one mode, then follow the running harness's reference for t
 
 | Mode | Use it when |
 | --- | --- |
+| `help` | the user gave no arguments, or wants to know what each mode does: follow [help.md](references/help.md), and skip the Steps |
 | `on` | the user wants this checkout's plugin to run in place of the installed copy |
 | `off` | the user wants the installed copy back |
 | `status` | the user wants to know which copy the session loaded, and whether its build is older than the source |
 | `sync` | the user has edited the plugin and wants the edit live |
 
-With no mode named, the request is a `status`.
+A request in words that names no mode is a `status`. With no arguments, follow `help`.
 
 ## Steps
 
@@ -62,3 +63,5 @@ With no mode named, the request is a `status`.
 - **C3.** `on` ended with the two-line `AGENTS.md` pointer, and no `AGENTS.md` changed.
 - **C4.** `sync` ran each build command the plugin's `package.json` defines before any reload or reinstall step.
 - **C5.** No plugin was uninstalled.
+- **C6.** With no arguments, or `help`, the reply listed every mode with what it does, no script ran, and no file
+  changed.

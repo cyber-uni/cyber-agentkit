@@ -22,6 +22,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 
 | The request | Mode |
 | --- | --- |
+| no arguments, or `help`: what each mode does, and which one fits | [help.md](references/help.md): load it from this skill's folder and follow it |
 | a skill's instructions name references, or an interface's implementations, to load with this skill | [Load](#load) |
 | find a reference for a topic, list them, or list an interface's implementations | [Find](#find) |
 | read a reference, learn why it composed as it did, where a customization goes, or check it against its interface; quote a contract for a brief, or check a report against one | [Inspect](#inspect) |
@@ -36,7 +37,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 | look up, search, or list the public registry, check whether a system's capability reference or an interface is already registered, or add, change, or remove an entry | [Registry](#registry) |
 | examine the system a capability reference (`<system>.capabilities`) describes: does the system here match what it says, before updating Verified or after a step failed, as `/reference doctor <name>` | [Doctor](#doctor) |
 
-Ask only when the request fits two modes. Otherwise pick one; outside Load, say which. Invoked as `/reference` with no request, run `list` from [Find](#find) and ask what to do with one.
+Ask only when the request fits two modes. Otherwise pick one; outside Load, say which.
 
 ## Run the command
 
@@ -195,3 +196,5 @@ Before reporting done, check each of these against the result. Report any that f
 - **C7.** Doctor changed no file, and on a name that is not a capability reference stopped with an error before running anything.
 - **C8.** The doctor's report gives the version or tier found, or that the system was not detected; each feature whose version line or mark disagrees with it; and the Verified entry that covers it, or that none does.
 - **C9.** When a step failed while following a blueprint, the reply named the blueprint and its capability reference, and offered the doctor, a report to the author, and a patch for this repository, making none of them.
+- **C10.** With no arguments, or `help`, the reply listed every mode with what it does, no script ran, and no file
+  changed.

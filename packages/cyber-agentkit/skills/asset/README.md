@@ -4,6 +4,7 @@ Lists, shows, creates, updates, and deletes the static files in a skill's `asset
 
 | Mode | When |
 | --- | --- |
+| help | a bare `/asset` or `/asset help`: lists the modes; runs no script and changes no file |
 | list | see every file under the skill's `assets/` with its size |
 | show | read a text asset |
 | create | add a new asset; never overwrites. With `--copy`, start an override in the project or user tier as a copy of a plugin's, the default, or another tier's file (never managed) |
