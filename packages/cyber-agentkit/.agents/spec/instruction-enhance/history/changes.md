@@ -173,3 +173,219 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, .agents/spec/glossary.md, "check": it examines and changes nothing)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from glossary; removed sdd.from .agents/spec/glossary.md; imports entry glossary.
+
+## R3.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R3.2
+
+Record before 2026-12-23: (induced, from src/section-history/history-key.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from history-key; removed sdd.from src/section-history/history-key.ts; imports entry history-key.
+
+## R3.3
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R4.1
+
+Record before 2026-12-23: (induced, from src/section-history/history-key.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from history-key; removed sdd.from src/section-history/history-key.ts.
+
+## R4.2
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R4.3
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R5.1
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R6.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R6.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R7.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R7.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R8.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R8.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R9.1
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R24.1
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R25.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R25.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R26.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R26.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R26.3
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R26.4
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R27.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R28.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R28.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R29.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R30.1
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R38.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R38.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R35.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R35.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R37.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R40.1
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R41.1
+
+Record before 2026-12-23: (induced, from src/section-history/declared-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from declared-sections; removed sdd.from src/section-history/declared-sections.ts.
+
+## R41.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.
+
+## R62.1
+
+Record before 2026-12-23: (induced, from src/section-history/check-history.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-history; removed sdd.from src/section-history/check-history.ts.
+
+## R62.2
+
+Record before 2026-12-23: (induced, from src/section-history/section-history.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-history-command; removed sdd.from src/section-history/section-history.command.ts.

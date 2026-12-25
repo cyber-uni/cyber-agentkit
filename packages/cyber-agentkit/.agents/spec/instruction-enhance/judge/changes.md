@@ -74,14 +74,78 @@ Record before 2026-12-23: (induced, .agents/spec/glossary.md, "doctor": examines
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from glossary; removed sdd.from .agents/spec/glossary.md; imports entry glossary.
 
-## Section: UC3 — Judge each plugin section (A3.1, A2.1)
+## UC3
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 4: "One capability with two entry points: a library function and a CLI subcommand") on the line "**Entry points:** library function, and command subcommand; `enhance`…"
-
-## UC3
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; added sdd.decided-by Council 2026-12-14.
 
 ## R51
 
 Induced 2026-12-23 from the code of cyber-agentkit#795 (commit e233e62a0): judging answers such a file with a status of its own, the line, and what is wrong. R14 reports a file that does not opt in, which this is not.
+
+## R10.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R11.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R12.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R12.2
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R13.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R14.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R15.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R36.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R36.2
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R36.3
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R50.1
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
