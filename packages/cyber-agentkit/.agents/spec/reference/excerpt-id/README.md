@@ -19,6 +19,13 @@ Child of [reference/contracts](../contracts/README.md). Syntax is the design's: 
 
 Today `excerpt` finds a party's section by matching the heading text to the party name. Rewording the heading breaks every brief that quotes it, even when the section still declares an id. A file that does not opt in has no ids, so heading text is the only address it has.
 
+## Key terms
+
+- **K1** (induced) **declared id**: the id a section of an opted-in file declares, as [instruction-model](../../instruction-model/README.md) reads it.
+  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+- **K2** (induced) Shared: [reference/contracts](../contracts/README.md) UC35, R159, R160, and [instruction-model](../../instruction-model/README.md) K2, K9.
+  <!-- ail sdd.from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
+
 ## Non-goals
 
 - **N1** (directed) Changing how `check` matches a listed party to a section. That match stays on the heading text.
@@ -30,14 +37,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **N4** (induced) Changing the excerpt of a contract that does not opt in. Heading text keeps working there.
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 
-## Key terms
-
-- **K1** (induced) **declared id**: the id a section of an opted-in file declares, as [instruction-model](../../instruction-model/README.md) reads it.
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
-- **K2** (induced) Shared: [reference/contracts](../contracts/README.md) UC35, R159, R160, and [instruction-model](../../instruction-model/README.md) K2, K9.
-  <!-- ail sdd.from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -113,4 +113,5 @@ This spec is not ready until Q1 and Q2 are answered.
 
 - Issue [#664](https://github.com/cyber-uni/cyber-agentkit/issues/664). Parent [#655](https://github.com/cyber-uni/cyber-agentkit/issues/655).
 - [reference/contracts](../contracts/README.md), [instruction-model](../../instruction-model/README.md).
+- Research for the instruction language this builds on: [skill instruction language prior art](../../../../../../.research/skill-instruction-language-prior-art/conclusion.md).
 - [agent instruction language](../../../../../../docs/agent-instruction-language.md): Opt-in, Section identifiers.

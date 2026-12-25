@@ -101,3 +101,7 @@ name.
   <!-- ail sdd.from: UC13 -->
 - **R72** (induced) No reference command reads an `assets/` folder or accepts a path.
   <!-- ail sdd.from: UC13 -->
+
+## Open questions
+
+None.

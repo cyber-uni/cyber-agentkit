@@ -216,3 +216,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R136** (induced) `*` anywhere but the last segment makes the name `invalid`, and a family given to any command
   other than `customize` and `implementations` is `invalid`.
   <!-- ail sdd.from: UC24.5 -->
+
+## Open questions
+
+None.

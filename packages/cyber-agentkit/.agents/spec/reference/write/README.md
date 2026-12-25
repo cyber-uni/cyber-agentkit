@@ -346,3 +346,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC22 -->
 - **R228** (induced) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. (UC5)
   <!-- ail sdd.from: UC5 -->
+
+## Open questions
+
+None.

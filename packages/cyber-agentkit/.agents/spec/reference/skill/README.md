@@ -208,3 +208,7 @@ instruction, not by what an agent does.
 - **R91** (induced) Load tells the agent to follow a project section whenever its work is in that folder, from the moment
   the work moves there, without loading again.
   <!-- ail sdd.from: UC17 -->
+
+## Open questions
+
+None.
