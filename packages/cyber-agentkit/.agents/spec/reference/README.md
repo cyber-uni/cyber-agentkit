@@ -42,67 +42,16 @@ was built from changes, the agent is told to revise the document.
 
 Some instructions cannot be read in advance: those a harness delivers from a company or team server, and a single
 feature's own. The agent combines them with the document while it works, following a stated order of precedence.
-A skill that works on one artifact, such as one feature's spec, can name it when it loads: the artifact adds what
-applies to it alone, and sets a section aside only by a waiver that states a reason and an expiry, which the agent and
-the trace both see.
 Customizations come from people who never coordinate, so a fault in one never stops the rest: each name is answered with
 what can be found, and every fault is reported as a warning.
 
-**Non-goals:**
+## Key terms
 
-- **N1** (approved) Installing, enabling, or removing plugins. That is [dependencies](../dependencies/README.md).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N2** (approved) Finding references by meaning. Results are returned in a deterministic order.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N3** (approved) Reading any path, or a folder other than `references/`. A name is never a path. Non-Markdown references are
-  [formats](./formats/README.md); `assets/` belongs to [asset](../asset/README.md). The one file read by path is the
-  artifact a load names (K46), and only for its contribution.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N13** (approved) Reading company or team instructions a harness delivers from a server. The agent combines them at run time
-  (`.research/machine-wide-content`).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N14** (approved) Running a model when a name is loaded, in this version. A model runs only when a customizer generates or revises a
-  document.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N15** (approved) Detecting where the agent works, or reloading when its work moves. Every folder's additions are delivered up
-  front.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N7** (approved) Finding a document for a single use, such as one feature's spec. The consuming skill points the agent at it.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N8** (approved) Noticing changes to a source's content. Only a plugin's version is compared; a customizer who changes their
-  request generates the document again.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N17** (approved) A routing table that lists project sections in place of their text. Every project section is inlined: no one can
-  predict which folders the agent will touch after it loads a name, or rely on it to open a route when its work moves.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N26** (approved) Writing an artifact's contribution or waivers. Its author edits the artifact; no command writes to it.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N27** (approved) Limiting how long a waiver may last, or who may write one. Review of the artifact decides that.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N28** (approved) Taking an artifact in `list`, `search`, `where`, or `check`. A `load` with a trace shows what it did.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N9** (approved) Editing a generated document by hand. A change goes in the customizer's request, and the document is generated
-  again.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+Shared terms: [glossary](../glossary.md).
 
-**Key terms** (shared terms: [glossary](../glossary.md)):
-
-- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `artifact`, `local`, `repo`, `project`, `user`, `plugin`, or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, `repo` over that, and `local` over that (K23). `managed` applies over the main document, each project section, and the artifact contribution (K27); `project` adds sections after the main document (K24), and `artifact` adds after those (K47). A write goes to `repo`, which reaches everyone working in the repository, to `local`, which reaches only you, in this repository, or to `user`, which reaches only you, in every repository.
+- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `local`, `repo`, `project`, `user`, `plugin`, or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, `repo` over that, and `local` over that (K23). `managed` applies over the main document, and each project section (K27); `project` adds sections after the main document (K24). A write goes to `repo`, which reaches everyone working in the repository, to `local`, which reaches only you, in this repository, or to `user`, which reaches only you, in every repository.
   <!-- ail -->
-- **K2** (assumed) **layer**: one folder read for a name: one per plugin for `plugin`, the calling skill's folder for `default`, `~/.agents/references/` for `user`, `.agents/references/` at the root for `repo`, `cyber-agentkit/references/` in the git folder every worktree of the clone shares for `local`, each `.agents/references/` below the root and each package plugin's (K36) for `project`, the artifact a load names for `artifact`, and, for `managed`, the one beside the managed settings of the harness that detection names as running. Other harnesses' managed folders are never read, and none is read when detection names more than one harness.
+- **K2** (assumed) **layer**: one folder read for a name: one per plugin for `plugin`, the calling skill's folder for `default`, `~/.agents/references/` for `user`, `.agents/references/` at the root for `repo`, `cyber-agentkit/references/` in the git folder every worktree of the clone shares for `local`, each `.agents/references/` below the root and each package plugin's (K36) for `project`, and, for `managed`, the one beside the managed settings of the harness that detection names as running. Other harnesses' managed folders are never read, and none is read when detection names more than one harness.
   <!-- ail -->
 - **K4** (assumed) **qualified name**: `<plugin>/<name>`: that plugin's implementation of a name, with the stack it builds on.
   <!-- ail -->
@@ -169,26 +118,12 @@ what can be found, and every fault is reported as a warning.
   <!-- ail -->
 - **K26** (assumed) **stale**: said of a generated `repo`, `local`, or `user` document, or a project section, when a source's recorded plugin version differs from the installed one, or a recorded source is gone. Load still uses it, and suggests revising it. A plugin's or a default's own file is compared only by `check`.
   <!-- ail -->
-- **K27** (assumed) **managed contribution**: the file answering the name in `references/` of the current harness's managed
-  folder, placed there by an admin. It applies at load over the main document, each project section, and the artifact
-  contribution, with its merge operation (K5), so it ranks above every other tier. Its text reaches the agent only
-  through load: no written contribution holds it, generated or not.
+- **K27** (assumed) **managed contribution**: the file answering the name in `references/` of the current harness's managed folder, placed there by an admin. It applies at load over the main document, each project section, with its merge operation (K5), so it ranks above every other tier. Its text reaches the agent only through load: no written contribution holds it, generated or not.
   <!-- ail -->
-- **K28** (assumed) **resolved reference**: what load returns for a name: the main document, followed by its project sections and
-  then the artifact contribution, with the managed contribution applied over each (K27). A section's id comment, where a
-  contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
+- **K28** (assumed) **resolved reference**: what load returns for a name: the main document, followed by its project sections, with the managed contribution applied over each (K27). A section's id comment, where a contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
   <!-- ail -->
 - **K49** (assumed) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out; its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, so its output is unchanged.
   <!-- ail sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form; sdd.decided-by: cyber-agentkit#661 -->
-- **K46** (assumed) **artifact**: the one file a skill works on, such as one feature's spec, that a load names by its path. It is a
-  Markdown file inside the root, and it is read only for its contributions.
-  <!-- ail -->
-- **K47** (assumed) **artifact contribution**: the artifact's entry for a name: text it adds to the reference, and waivers. It follows
-  the project sections in the resolved reference. Its text adds; it drops or replaces nothing below it.
-  <!-- ail -->
-- **K48** (assumed) **waiver**: an artifact's statement that one section of a reference, by heading path, does not apply to it, with a
-  reason and an expiry date. Until the expiry, the section's text gives way to a note saying so.
-  <!-- ail -->
 - **K36** (assumed) **package plugin**: a plugin that a `package.json` below the root declares and the plugin tier does not hold (R13).
   It never joins the stack: its contribution of a name reaches only that package's folder, as a project section
   (R115), so the main document is the same from every working folder.
@@ -246,16 +181,54 @@ what can be found, and every fault is reported as a warning.
   section relies on.
   <!-- ail -->
 
+## Non-goals
+
+- **N1** (approved) Installing, enabling, or removing plugins. That is [dependencies](../dependencies/README.md).
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N2** (approved) Finding references by meaning. Results are returned in a deterministic order.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N3** (approved) Reading any path, or a folder other than `references/`. A name is never a path. Non-Markdown references are [formats](./formats/README.md); `assets/` belongs to [asset](../asset/README.md).
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N13** (approved) Reading company or team instructions a harness delivers from a server. The agent combines them at run time
+  (`.research/machine-wide-content`).
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N14** (approved) Running a model when a name is loaded, in this version. A model runs only when a customizer generates or revises a
+  document.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N15** (approved) Detecting where the agent works, or reloading when its work moves. Every folder's additions are delivered up
+  front.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N7** (approved) Finding a document for a single use, such as one feature's spec. The consuming skill points the agent at it.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N8** (approved) Noticing changes to a source's content. Only a plugin's version is compared; a customizer who changes their
+  request generates the document again.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N17** (approved) A routing table that lists project sections in place of their text. Every project section is inlined: no one can
+  predict which folders the agent will touch after it loads a name, or rely on it to open a route when its work moves.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N9** (approved) Editing a generated document by hand. A change goes in the customizer's request, and the document is generated
+  again.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+
 ## Use Cases
 
-**Actors and goals.** A4, A5.7, A7, and A8 are affected by the outcome without invoking it.
+**Actors and goals.** A4, A7, and A8 are affected by the outcome without invoking it.
 
 | ID | Actor | Goal |
 | --- | --- | --- |
 | A1.1 | A1 consumer (a skill, or the agent running it) | Load the instructions it names: the main document and each project section after it, with any managed contribution applied over both, marked with the folder it applies to |
 | A1.2 | A1 | When a name can't be answered, know the reason, since each needs a different next step, and carry on |
 | A1.4 | A1 | Hand work to another agent with the rules both follow quoted in the brief, and know whether a report answered to them |
-| A1.5 | A1 | Load the instructions for the one artifact it works on, with that artifact's additions and waivers applied |
 | A1.3 | A1 | Know the order of precedence for combining the document with instructions it cannot load: company and team instructions, and a single feature's own |
 | A2.1 | A2 inspector (anyone) | Know what an agent reads for a name, and why |
 | A3.1 | A3 finder (anyone) | Find the names that exist, to load one or customize one |
@@ -280,9 +253,6 @@ what can be found, and every fault is reported as a warning.
 | A7.3 | A7 | When a step fails on a system, learn whether the system differs from its description, and how to report it |
 | A8.1 | A8 project maintainer (a team owning one folder of a monorepo) | Add only what differs in their folder, and have the agent follow it whenever its work is there |
 | A8.2 | A8 | List a plugin in their package's `package.json` and have its version of a name apply only to work in their folder |
-| A5.7 | A5 | Know when an artifact sets aside one of their sections, why, and until when, and keep a section it must not lower |
-| A9.1 | A9 artifact author (who writes the artifact a skill works on, such as one feature's spec) | Add what applies to their artifact alone to the reference loaded for it |
-| A9.2 | A9 | Set one section aside for their artifact, visibly, with a reason and an expiry |
 
 **Child specs.** Each use case lives in the child that owns it; UC8 stays here.
 
@@ -292,11 +262,10 @@ what can be found, and every fault is reported as a warning.
 | [annotations](./annotations/README.md) | resolve's UC1.24, UC1.25 | Annotation composition |
 | [write](./write/README.md) | UC5, UC9, UC11, UC18, UC20, UC22, UC23 | Writing, Migrating |
 | [interfaces](./interfaces/README.md) | UC6, UC15, UC24 | Interfaces, Families |
-| [skill](./skill/README.md) | UC4, UC12, UC17 | Fallback, Load |
+| [consume](consume/README.md) | UC4, UC12, UC17 | Fallback, Load |
 | [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
-| [artifact](./artifact/README.md) | UC38, UC39 | Artifact contributions, Waivers |
 
 ### **UC8** (induced) — Consumers read a stable output (A1.1)
 
@@ -310,6 +279,7 @@ what can be found, and every fault is reported as a warning.
   and a consumer reads status, metadata, and codes instead of prose. Removing or renaming a field is a breaking change.
   Each failure and warning carries a stable code; the human wording is not a contract. Warnings are in one place, so a
   consumer reads every fault from there. Project sections are records of their own.
+- **Success:** the consumer reads status, metadata, and codes instead of prose.
 - **Extensions:**
   - **UC8.1** (assumed) A name not `found`: its entry carries the status and a code, and the other names still resolve.
     <!-- ail -->
@@ -331,12 +301,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
   answered, a no-op and an empty answer included; a name not `found` is a status in the answer, not a failure. Exit 1:
   the command was called correctly but could not complete. Exit 2: it was called incorrectly, and retrying cannot help.
   <!-- ail sdd.from: resolve#UC1, UC8, interfaces#UC6 -->
-- **R44** (induced) In text, one name prints its resolved reference; several print each in the order asked, each marked with
-  its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section
-  follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks
-  where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative
-  to the root. The artifact contribution follows the project sections as `<artifact path="...">...</artifact>`, its
-  path relative to the root.
+- **R44** (induced) In text, one name prints its resolved reference; several print each in the order asked, each marked with its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative to the root.
   <!-- ail sdd.from: resolve#UC1 -->
 
 **Names**
@@ -383,7 +348,7 @@ None.
   text OpenCode and Gemini CLI give a loaded skill): #114.
 - Machine-wide and managed content, including admin skill folders: `.research/machine-wide-content`.
 - Where each harness keeps a plugin's skills, its install records, same-name precedence, what a loaded skill is told
-  about its folder, and that a plugin-root `references/` is ours: `.research/skill-resolution`.
+  about its folder, and that a plugin-root `references/` is ours: [`.research/skill-resolution`](../../../../../.research/skill-resolution/conclusion.md).
 - Skill folders package managers write (pnpm, `npx skills`) and which harnesses read them:
   `.research/package-manager-skills`.
 - The agent-facing procedure: `skills/reference/SKILL.md` and `skills/reference/references/load.md`.

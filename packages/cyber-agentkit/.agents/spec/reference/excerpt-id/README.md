@@ -19,6 +19,13 @@ Child of [reference/contracts](../contracts/README.md). Syntax is the design's: 
 
 Today `excerpt` finds a party's section by matching the heading text to the party name. Rewording the heading breaks every brief that quotes it, even when the section still declares an id. A file that does not opt in has no ids, so heading text is the only address it has.
 
+## Key terms
+
+- **K1** (induced) **declared id**: the id a section of an opted-in file declares, as [instruction-model](../../instruction-model/README.md) reads it.
+  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+- **K2** (induced) Shared: [reference/contracts](../contracts/README.md) UC35, R159, R160, and [instruction-model](../../instruction-model/README.md) K2, K9.
+  <!-- ail sdd.from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
+
 ## Non-goals
 
 - **N1** (directed) Changing how `check` matches a listed party to a section. That match stays on the heading text.
@@ -30,14 +37,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **N4** (induced) Changing the excerpt of a contract that does not opt in. Heading text keeps working there.
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 
-## Key terms
-
-- **K1** (induced) **declared id**: the id a section of an opted-in file declares, as [instruction-model](../../instruction-model/README.md) reads it.
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
-- **K2** (induced) Shared: [reference/contracts](../contracts/README.md) UC35, R159, R160, and [instruction-model](../../instruction-model/README.md) K2, K9.
-  <!-- ail sdd.from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -96,21 +96,19 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **R4** (directed) A contract that does not opt in is excerpted by the listed party heading, as today. (UC2, N4)
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 - **R5** (induced) An opted-in contract whose heading still matches the listed party is excerpted when the caller names that party. (UC3)
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#664, Council 2026-12-24 Q18 -->
 - **R6** (induced) An opted-in contract whose heading no longer matches the listed party is refused when the caller names the party rather than the id. (UC3.1)
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
+- **R7** (directed) When one argument matches one section's declared id and another section's heading, the declared id wins. (UC1)
+  <!-- ail sdd.decided-by: Council 2026-12-24 Q19 -->
 
 ## Open questions
 
-- **Q1** (directed) When the contract opts in, may the caller still name the listed party, or only the declared id. Recommendation: accept the declared id, and also the listed party name while the heading still matches, so a brief written before the contract opted in keeps working until the heading is reworded.
-  <!-- ail sdd.decided-by: cyber-agentkit#664 -->
-- **Q2** (assumed) When the argument matches both a declared id and a different party's heading. Recommendation: the declared id wins, because an opted-in file addresses a section by id.
-  <!-- ail -->
-
-This spec is not ready until Q1 and Q2 are answered.
+None.
 
 ## References
 
 - Issue [#664](https://github.com/cyber-uni/cyber-agentkit/issues/664). Parent [#655](https://github.com/cyber-uni/cyber-agentkit/issues/655).
 - [reference/contracts](../contracts/README.md), [instruction-model](../../instruction-model/README.md).
+- Research for the instruction language this builds on: [skill instruction language prior art](../../../../../../.research/skill-instruction-language-prior-art/conclusion.md).
 - [agent instruction language](../../../../../../docs/agent-instruction-language.md): Opt-in, Section identifiers.

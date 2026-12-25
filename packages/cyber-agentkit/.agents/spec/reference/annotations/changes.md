@@ -24,6 +24,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (directed, the Council 2026-12-15, Q10 O23 "Fix it in this pull request": "Keep section ids through composition in the same pull request, so a layered reference is read by its sections.")
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R171
 
 Record before 2026-12-23: (directed, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107", approving the directions and not the exact words; from the Council's Q10 O23 and ../../docs/agent-instruction-language.md D1, revised within the Council's cyber-agentkit#660 Q70 O143, Q71 O146, and Q74 O153 and cyber-agentkit#732 Q1 O1 and Q2 O4, split for cyber-agentkit#732 into "R171", R190, R191, R192, and R193)
@@ -40,17 +42,35 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D1; removed sdd.from ../../docs/agent-instruction-language.md D1; imports entry agent-instruction-language.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R190
 
 Record before 2026-12-23: (directed, the one `ail` comment from the Council's cyber-agentkit#660 Q74 O153 "Yes, canonical", whose "passes `format --check`" the Council's 2026-12-17 answers override; scope from the Council 2026-12-17, "pod Q13 O29", "Q12, Q13: ok.", choosing "leave it; R190 covers composed output only, and its wording says so"; split for the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words."; split from R171 for cyber-agentkit#732)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732.
 
+The record of R189, which was retired into this statement and whose ID is not reused:
+
+Record before 2026-12-17: induced, known limit, from the code, evidence: commit c37a04afc; R180; instruction-format R5
+
+Retired for #732 (finding F8): folded into R190, the composed form, whose goal is that composed output passes `instruction format --check`.
+
+The record of R198, which was retired (this statement, R195, R197, and R200 state the form) and whose ID is not reused:
+
+Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, pod Q15, spec Q18: "q46: ok.", choosing O33: "place a directed statement naming V7 that the Council chose this exact form"; departs from check V7 by the Council's choice; re-pointed for R190's split by the Council's pod Q16 O118) The exact written form that R190, R195 to R197, and R200 give a composed section, one `ail` comment, its key order, and the blank lines around the run, is the Council's choice and part of what the consumer gets. Check V7 does not count that form as a pinned encoding. (UC1)
+
+Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R191
 
 Record before 2026-12-23: (directed, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107", approving the directions and not the exact words; split from R171 for cyber-agentkit#732, from the Council's cyber-agentkit#732 Q2 O4)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; removed sdd.from cyber-agentkit#732 Q2 O4; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732 Q2; added sdd.decided-by cyber-agentkit#732 O4.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R192
 
@@ -62,6 +82,8 @@ For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments o
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; removed sdd.from cyber-agentkit#743; removed sdd.from cyber-agentkit#735; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1; added sdd.decided-by cyber-agentkit#743; added sdd.decided-by cyber-agentkit#735.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R193
 
 Record before 2026-12-23: (induced, relabelled by the Council 2026-12-17, "pod Q7 (Council Q26) O107": "o107"; split from R171 for cyber-agentkit#732, from .agents/spec/instruction-model/README.md K3, .agents/spec/instruction-model/README.md K16, .agents/spec/instruction-model/README.md R41)
@@ -69,6 +91,8 @@ Record before 2026-12-23: (induced, relabelled by the Council 2026-12-17, "pod Q
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-17; removed sdd.from cyber-agentkit#732; added sdd.decided-by Council 2026-12-17; added sdd.decided-by cyber-agentkit#732.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#K3; added sdd.from instruction-model#K16; added sdd.from instruction-model#R41; removed sdd.from .agents/spec/instruction-model/README.md K3; removed sdd.from .agents/spec/instruction-model/README.md K16; removed sdd.from .agents/spec/instruction-model/README.md R41; imports entry instruction-model.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R194
 
@@ -80,17 +104,23 @@ For cyber-agentkit#781 (2026-12-22): a file with Windows line endings is returne
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts; imports entry resolve-reference.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R195
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8", O94: "Q8, where 'adding blank line as default' applies: O94: only after the heading. When composition writes, it adds a blank line between the heading and the comments; after the comments, it keeps whatever the source had (a blank line if one was there, none if not)."; and the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words."; which layer is the run's layer as R190 stated it, and the `combine` case from the code, "code-controller's finding D4" for cyber-agentkit#732; R5, R180)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R196
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, "pod Q10 O23", "spec Q17": "Q10: O23.", and the same choice as Council Q41 O97, asked "Do you choose O97 for Q41?": "yes", choosing "whatever the layer whose text follows had after its own run, or one blank line if that layer has no run"; reason: it needs no look-forward or HTML exception, and a mermaid or Marp code block may need its annotation right before it; and the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words."; which layer's text follows from the code, "code-controller's finding D4" for cyber-agentkit#732, and the no-text case from "Ready judge's finding F8"; R6, R195)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R197
 
@@ -104,13 +134,19 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-block#R2; removed sdd.from `.agents/spec/instruction-model/heading-block/README.md` R2; imports entry heading-block.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R199
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8": "Since the html case requires look forward, and that's just one known case, let's simplify the rule by removing the blank line after part. We don't even require the blank line after heading. We just support with or without blank line, with adding blank line as default."; trimmed 2026-12-17 to what it adds to R192, the Council's "pod Q21 O45": "ok, to these: … Q21: O45."; split from R190 for the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words.")
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R200
 
 Record before 2026-12-23: (directed, the Council 2026-12-17, Q27 relayed as "pod Q8", O94: "Q8, where 'adding blank line as default' applies: O94: only after the heading. When composition writes, it adds a blank line between the heading and the comments; after the comments, it keeps whatever the source had (a blank line if one was there, none if not)."; split from R190 for the Council 2026-12-17, "pod Q16", Council Q47: "q47: 'the spacing after the comments' - this is dropped.", then "o118.", choosing O118: "R190 says nothing about the spacing after the comments. Keeping the source's spacing stays a rule, stated only in R195 and R196 per Q10 O23. The rest of R190's behaviors are split into one directed statement each, with the Council's words.")
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R201
 
@@ -128,6 +164,14 @@ For #732 (2026-12-22, the pod's finding Q35 on cyber-agentkit#735): a file's own
 
 For cyber-agentkit#766 (2026-12-22): the example of a refused text was "such as one where two layers declare the same id". It also described two layers giving one section the same id, which R218 writes once, so it now reads "such as one where two sections carry the same id (R218)". The Council approved the wording: "q2: ok". The link to R221 is added for cyber-agentkit#768. The meaning is unchanged.
 
+The record of the closed question Q23, whose ID is not reused:
+
+The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
+
+Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R218
 
 Record before 2026-12-23: (induced, from the code, 2026-12-22, for the cold spec judge's finding F8 on cyber-agentkit#735)
@@ -138,6 +182,8 @@ For cyber-agentkit#766 (2026-12-22): "or annotates another, with an id a lower s
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#735; added sdd.decided-by cyber-agentkit#735.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R221
 
 Record before 2026-12-23: (approved, the Council 2026-12-22, cyber-agentkit#768 Q1 O2: "q1: ok.", choosing "only when the project section opts in itself")
@@ -145,6 +191,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-22, cyber-agentkit#768 
 Added 2026-12-22 for cyber-agentkit#768, which asked whether a managed opt-in reaches a project section. The Council chose O2, today's behavior: a team's text is not reformatted because of a file its author may never see. Windows line endings, which that issue also names, are left to cyber-agentkit#781: composition does not read their headings yet.
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#768 Q1 O2; added sdd.decided-by cyber-agentkit#768 Q1; added sdd.decided-by cyber-agentkit#768 O2.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R222
 
@@ -154,6 +202,8 @@ Added 2026-12-22 for cyber-agentkit#768, which asked where the notice goes when 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#768; added sdd.decided-by cyber-agentkit#768.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R179
 
 Record before 2026-12-23: (induced, from the code, revised within the Council's cyber-agentkit#660 Q70 O143 and Q71 O146 and cyber-agentkit#732 Q1 O1 and Q2 O4)
@@ -161,6 +211,8 @@ Record before 2026-12-23: (induced, from the code, revised within the Council's 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts`, commit 208350b20; revision 1, from the Oracle's finding that composition moved a comment after a blank line under the heading and gave the section an id its file does not declare; revision 2, 2026-12-17, evidence: the Council's #660 Q70 O143 and Q71 O146, instruction-model R42: a blank line between the heading and the comment no longer makes the comment body text; revision 3, 2026-12-17, override: the words "a comment that spans more than one line" no longer hold; evidence: the Council's #732 Q1 O1 "ok" (composition reads a heading's comments as the parser does) and Q2 O4 "ok" (an annotation with text after its `-->` is kept as written)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R172
 
@@ -174,6 +226,8 @@ For #732 (the fourth judge's finding F8): the sentence "A marker after text appl
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R173
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, Q18 O40 "Own set replaces, id stays": "An upper layer that writes any annotation replaces the lower set, except `id`, which stays unless it writes its own. An upper layer that writes none keeps the lower set. Lower `depends` and notes can then be dropped by writing any annotation."; replaces the key-by-key rule of revision 3, reason: R170, directed by the Council in Q10, and the address keeps resolving through composition; amended 2026-12-17, cyber-agentkit#660 Q74 O153; citation re-pointed from R171 to R193 2026-12-17, the Council's "pod Q19 O41": "ok, to these: Q19: O41.")
@@ -181,6 +235,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-15, Q18 O40 "Own set re
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153.
 
 For cyber-agentkit#744: no longer cites `R171 to R193`, which names no place to look it up.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R180
 
@@ -196,6 +252,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 For cyber-agentkit#744: no longer cites `Q18 O40`, which names no place to look it up.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R181
 
 Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-model/README.md R41, revised 2026-12-17 for "Ready judge's finding F6" on cyber-agentkit#732, and cut to links for the final judge's finding F3 on cyber-agentkit#732)
@@ -205,6 +263,8 @@ Record before 2026-12-17: induced, code, evidence: commit 16625887e; revised 202
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R41; removed sdd.from .agents/spec/instruction-model/README.md R41.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R182
 
@@ -226,6 +286,8 @@ For #732 (2026-12-22, the cold spec judge's finding F5 on cyber-agentkit#735): s
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; removed sdd.from cyber-agentkit#732 Q1 O1; removed sdd.from cyber-agentkit#743; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143; added sdd.decided-by cyber-agentkit#732 Q1; added sdd.decided-by cyber-agentkit#732 O1; added sdd.decided-by cyber-agentkit#743.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R183
 
 Record before 2026-12-23: (induced, from the code, R179, and R181; its exception to R195 and R196 kept here and R196's text left as it is, the operator 166554, 2026-12-22, "pod Q30 O68")
@@ -244,6 +306,8 @@ For #732 (2026-12-22, the cold spec judge's finding F6 on cyber-agentkit#735): t
 
 The operator 166554, 2026-12-22, pod Q30 O68: R196's text stays as the Council directed it, and the exception for a comment that joins the run lives in this statement.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R184
 
 Record before 2026-12-23: (induced, from the code, R171, R172, R173, and R182, revised within the Council's cyber-agentkit#660 Q74 O153, and 2026-12-17 for the Council's Q27 O94 on R190, and 2026-12-17 from the code, "code-controller's finding D4" for cyber-agentkit#732: a run with no blank line before it is handled the same, and re-pointed to R195 and R200 for the Council's "pod Q16 O118", and cut to links for the confirming judge's finding F4 on cyber-agentkit#732)
@@ -254,6 +318,8 @@ For #732 (finding F2): the composed layout is left to R190.
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153; added sdd.decided-by cyber-agentkit#732.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R185
 
 Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-model/README.md R61)
@@ -261,6 +327,8 @@ Record before 2026-12-23: (induced, from the code and .agents/spec/instruction-m
 Record before 2026-12-17: induced, from the code, evidence: the shared reader `src/instruction-language/heading-annotation-run.ts` that composition uses since commit e9bfe6eeb, and its `heading-annotation-run.spec.md`; R171, R179; instruction-model R61
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-model/README.md R61.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
 ## R186
 
@@ -278,6 +346,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R42; added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-model/README.md R42; removed sdd.from .agents/spec/instruction-model/README.md R61.
 
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R187
 
 Record before 2026-12-23: (induced, from the code, R185, .agents/spec/instruction-model/README.md R61, and .agents/spec/instruction-format/README.md R5, .agents/spec/instruction-format/README.md R188 folded in for cyber-agentkit#732, revised 2026-12-17 for the Council's Q27 O94 on R190: the one blank line it wrote before an indented marker is now what the source had, re-pointed to R195 for the Council's "pod Q16 O118", and cut to a link for the confirming judge's finding F4 on cyber-agentkit#732)
@@ -292,6 +362,14 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R61; added sdd.from instruction-format#R5; removed sdd.from .agents/spec/instruction-model/README.md R61; removed sdd.from .agents/spec/instruction-format/README.md R5; imports entry instruction-format.
 
+The record of R188, which was retired into this statement and whose ID is not reused:
+
+Record before 2026-12-17: induced, from the code, evidence: `hasBody` in `src/references/reference-document.ts`, commit c37a04afc; R187
+
+Retired for #732 (finding F8): folded into R187, whose text now says that such a marker counts as the section's body and prints.
+
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
 ## R178
 
 Record before 2026-12-23: (induced, from the code, revised 2026-12-17 for "Ready judge's finding F1" on cyber-agentkit#732, and for the final judge's finding F1)
@@ -300,26 +378,916 @@ Record before 2026-12-17: induced, from the code, evidence: `src/references/refe
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#732.
 
-## R188
+For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
 
-Record before 2026-12-17: induced, from the code, evidence: `hasBody` in `src/references/reference-document.ts`, commit c37a04afc; R187
+## R170.1
 
-Retired for #732 (finding F8): folded into R187, whose text now says that such a marker counts as the section's body and prints.
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
-## R189
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts; imports entry reference-document.
 
-Record before 2026-12-17: induced, known limit, from the code, evidence: commit c37a04afc; R180; instruction-format R5
+## R170.2
 
-Retired for #732 (finding F8): folded into R190, the composed form, whose goal is that composed output passes `instruction format --check`.
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
-## R198
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, pod Q15, spec Q18: "q46: ok.", choosing O33: "place a directed statement naming V7 that the Council chose this exact form"; departs from check V7 by the Council's choice; re-pointed for R190's split by the Council's pod Q16 O118) The exact written form that R190, R195 to R197, and R200 give a composed section, one `ail` comment, its key order, and the blank lines around the run, is the Council's choice and part of what the consumer gets. Check V7 does not count that form as a pinned encoding. (UC1)
+## R170.3
 
-Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
-## Q23
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
+## R170.4
 
-Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R170.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.10
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.11
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R171.12
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R172.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R172.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R172.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R172.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.10
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.11
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.12
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.13
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.14
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.15
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R173.16
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R180.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R178.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R178.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R178.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R178.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R178.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R179.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R181.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R181.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R181.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R181.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R181.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R182.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R183.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R183.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R183.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R183.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R183.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R184.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R185.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R185.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R186.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R187.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R187.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R187.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R187.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R187.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R190.15
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R190.16
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R190.17
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R190.18
+
+Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts; imports entry resolve-reference.
+
+## R191.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R191.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R191.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R191.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R192.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R193.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R193.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R193.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R193.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R193.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R194.1
+
+Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
+
+## R194.2
+
+Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
+
+## R195.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.6
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.7
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.8
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.9
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.10
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R195.11
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R196.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R196.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R196.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R197.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R199.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R199.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R199.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R199.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R200.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R200.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R200.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R200.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R201.6
+
+Record before 2026-12-23: (induced, from src/references/canonical-composed-text.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from canonical-composed-text; removed sdd.from src/references/canonical-composed-text.ts; imports entry canonical-composed-text.
+
+## R201.4
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R201.5
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R201.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R201.2
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R201.3
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R218.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
+
+## R221.1
+
+Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
+
+## R221.2
+
+Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts; imports entry reference-project-sections.
+
+## R221.3
+
+Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
+
+## R222.1
+
+Record before 2026-12-23: (induced, from src/references/reference-document.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.

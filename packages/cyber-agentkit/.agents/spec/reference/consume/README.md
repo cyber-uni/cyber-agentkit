@@ -5,7 +5,7 @@ metadata:
   ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
-# reference/skill — a skill loads the references it names, and carries on when one is not answered
+# reference/consume — a skill loads the references it names, and carries on when one is not answered
 
 Part of [reference](../README.md). Its What, key terms, actors, adapters, names, and output contract apply here;
 IDs are shared across the parent and its children.
@@ -18,8 +18,10 @@ IDs are shared across the parent and its children.
 
 - **Trigger:** a name comes back with a status other than `found` or with a warning, or the command does not run.
 - **Entry points:** Skill: the `reference` skill's Load mode. This use case is behavior of the skill's instructions.
+- **Inputs:** each name's status and warnings, or that the command did not run.
 - **Outcome:** the consumer takes the step the reason calls for and carries on; the agent user is told what the agent
   runs without, and what to revise.
+- **Success:** the consumer takes the step the reason calls for and carries on.
 - **Extensions:**
   - **UC4.1** (assumed) `missing`: the consumer carries on without it, and the user is told the name was not loaded. No substitute
     is searched for, and the skill does not read its own default instead: the command already included it. When a
@@ -63,6 +65,7 @@ IDs are shared across the parent and its children.
   runs, Load resolves the names with the skill's folder as the `default` tier (UC1), acts on what the load reports
   (UC4), and follows the result in order of precedence (UC17); a customizer finds the defaults with `list` (UC3) and
   customizes them (UC18), and a plugin author implements or extends them (UC15, UC7).
+- **Success:** the skill carries one load line naming its references and the `reference` skill with its package.
 - **Extensions:**
   - **UC12.1** (assumed) A skill written for one harness: the line may add that harness's typed form of the skill
     (`.research/harness-detection` R4). A harness with no typed form recorded gets the words only.
@@ -93,6 +96,7 @@ IDs are shared across the parent and its children.
   the feature's own document, then the resolved reference. Within the resolved reference, the project section for the
   folder the work is in ranks over the main document. A managed contribution needs no ranking: load already applied it
   over both (K27). The agent follows a project section whenever its work is in that folder.
+- **Success:** where instructions conflict, the agent follows them in the order of precedence.
 - **Extensions:**
   - **UC17.1** (assumed) Nothing else applies: the resolved reference is followed as loaded.
     <!-- ail -->
@@ -121,6 +125,7 @@ IDs are shared across the parent and its children.
   lists each copy with its state: `current`, `missing`, `stale`, `misnamed`, `orphan`, or `unbundled`. Without
   `--check`, the command writes the missing and stale copies. It never deletes an orphan copy and never renames a
   misnamed one: those are the author's decision. With `--check`, any copy not `current` or `unbundled` is a failure.
+- **Success:** every copy the report lists is `current` or `unbundled`, or the report shows which are not.
 - **Extensions:**
   - **UC25.1** (assumed) No plugin manifest above the skill and no `--plugin`: refused, and nothing is written.
     <!-- ail -->
@@ -155,6 +160,7 @@ IDs are shared across the parent and its children.
   is a suggestion for the author to judge, never a pass or fail. `uses` reports each name the text loads, whether a
   bundled default ships beside it, and which tier answers it here, and the interfaces whose implementations it loads.
   Neither writes anything.
+- **Success:** the author gets the pattern leads and the names the text loads, and nothing is written.
 - **Extensions:**
   - **UC28.1** (assumed) A path where nothing is: a usage error, and nothing is read.
     <!-- ail -->
@@ -192,11 +198,7 @@ instruction, not by what an agent does.
 
 **Load (UC12, UC17)**
 
-- **R89** (induced) The load line names the references and "the `reference` skill of `cyber-agentkit`", or, for an
-  interface, "the implementations of the `<id>` interface", and, for a skill that works on one artifact, "for
-  `<artifact>`" (UC38); for a skill written for one harness, it may add that
-  harness's typed form of the skill. When the agent cannot tell the caller's folder, Load runs without the skill's
-  default and tells the user.
+- **R89** (induced) The load line names the references and "the `reference` skill of `cyber-agentkit`", or, for an interface, "the implementations of the `<id>` interface"; for a skill written for one harness, it may add that harness's typed form of the skill. When the agent cannot tell the caller's folder, Load runs without the skill's default and tells the user.
   <!-- ail sdd.from: UC12 -->
 - **R90** (induced) With the loaded references, Load states the order to follow where instructions conflict: company and
   team instructions, then a single feature's own document, then the resolved reference, or the default read by fallback
@@ -206,3 +208,7 @@ instruction, not by what an agent does.
 - **R91** (induced) Load tells the agent to follow a project section whenever its work is in that folder, from the moment
   the work moves there, without loading again.
   <!-- ail sdd.from: UC17 -->
+
+## Open questions
+
+None.

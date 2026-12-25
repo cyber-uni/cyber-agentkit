@@ -43,6 +43,7 @@ version to one text, and a function and a command check a report's opening lines
 - **Inputs:** the id, the version, the parties, and a top-level section per party.
 - **Outcome:** `check` passes the contract when its block is well formed, its name is `<id>.contract`, each party is a
   top-level section in the listed order, and its body carries no version line of its own.
+- **Success:** `check` passes the contract.
 - **Extensions:**
   - **UC34.1** (assumed) The block is malformed, or the name does not match its id: `check` fails it.
     <!-- ail -->
@@ -60,6 +61,7 @@ version to one text, and a function and a command check a report's opening lines
 - **Inputs:** the contract's name and the party whose section the brief carries.
 - **Outcome:** the version line built from the block, then that party's section word for word, ready to put into the
   brief. Every skill quotes a contract the same way.
+- **Success:** the version line, then that party's section word for word, ready to put into the brief.
 - **Extensions:**
   - **UC35.1** (assumed) The name is not a contract, or the party is not one it lists: the command refuses with a code.
     <!-- ail -->
@@ -73,6 +75,7 @@ version to one text, and a function and a command check a report's opening lines
 - **Inputs:** the contract as composed, and for the guard a git ref.
 - **Outcome:** a customization that changes the text carries its own id or version, and an edited contract file
   carries a higher version than at the ref. Either one that does not fails `check`.
+- **Success:** one version names one text: a customization or an edit that breaks this fails `check`.
 - **Extensions:**
   - **UC36.1** (assumed) The contract did not exist at the ref: it passes.
     <!-- ail -->
@@ -90,6 +93,8 @@ version to one text, and a function and a command check a report's opening lines
 - **Outcome:** the report passes when it opens with the exact version line, a `Model:` line, and `Status: done` or
   `Status: blocked`, in that order; otherwise the answer names the first wrong line. A failed report is an answer, not
   an error.
+- **Success:** the delegator learns that the report passes, or which line is wrong first.
+- **Extensions:** none, the spec records none for this use case.
 
 ## Criteria
 
