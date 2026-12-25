@@ -36,7 +36,8 @@
 	],
 	"capabilities": {
 		"untrustedWorkspaces": {
-			"supported": true
+			"supported": "limited",
+			"description": "Coloring and check errors work as usual. The command that installs the cyber-agentkit plugin is off."
 		},
 		"virtualWorkspaces": {
 			"supported": "limited",
@@ -44,6 +45,14 @@
 		}
 	},
 	"contributes": {
+		"commands": [
+			{
+				"command": "ail.installPlugin",
+				"category": "Agent Instruction Language",
+				"title": "Install cyber-agentkit Plugin",
+				"enablement": "isWorkspaceTrusted"
+			}
+		],
 		"grammars": [
 			{
 				"scopeName": "ail.injection.markdown",
@@ -80,11 +89,13 @@
 		"verify": "pnpm typecheck && pnpm lint && pnpm test"
 	},
 	"devDependencies": {
+		"@types/cross-spawn": "^6.0.6",
 		"@types/node": "^24.10.1",
 		"@types/vscode": "1.101.0",
 		"@vscode/vsce": "4.1.1",
 		"ail-language-server": "workspace:*",
 		"ail-textmate": "workspace:*",
+		"cross-spawn": "^7.0.6",
 		"ovsx": "1.5.0",
 		"fflate": "^0.8.2",
 		"tsdown": "^0.23.0",
