@@ -18,7 +18,7 @@ type Manifest = {
 	browser: string
 	activationEvents: string[]
 	dependencies?: unknown
-	contributes: { grammars: Grammar[] }
+	contributes: { grammars: Grammar[]; commands: unknown[] }
 }
 const shipped = (path: string) => {
 	const file = files[`extension/${path.replace(/^\.\//, '')}`]
@@ -75,16 +75,35 @@ describe('the built .vsix', () => {
 		expect(manifest().dependencies).toBeUndefined()
 	})
 
-	it('has an entry for VS Code for the web that loads nothing', () => {
-		const module = { exports: {} as { activate?: () => void } }
-		// No `require`, `process`, or other Node global is in reach, as in a web worker.
-		runInNewContext(shipped(manifest().browser), { module, exports: module.exports })
-		expect(module.exports.activate?.()).toBeUndefined()
+	it('has an entry for VS Code for the web that loads only vscode, and registers the install command', async () => {
+		const module = { exports: {} as { activate?: (context: { subscriptions: unknown[] }) => void } }
+		const registered = new Map<string, () => Promise<void>>()
+		const shown: string[] = []
+		const vscode = {
+			commands: { registerCommand: (name: string, run: () => Promise<void>) => registered.set(name, run) },
+			workspace: { isTrusted: true },
+			window: { showInformationMessage: async (message: string) => void shown.push(message) },
+		}
+		const load = (name: string) => {
+			if (name !== 'vscode') throw new Error(`the web entry loads ${name}`)
+			return vscode
+		}
+		// Nothing else is in reach: no `process` or other Node global, as in a web worker.
+		runInNewContext(shipped(manifest().browser), { module, exports: module.exports, require: load })
+		module.exports.activate?.({ subscriptions: [] })
+		await registered.get('ail.installPlugin')?.()
+		expect(shown).toEqual([expect.stringContaining('cannot install')])
+	})
+
+	it('turns the install command off in Restricted Mode', () => {
+		expect(manifest().contributes.commands).toEqual([
+			expect.objectContaining({ command: 'ail.installPlugin', enablement: 'isWorkspaceTrusted' }),
+		])
 	})
 
 	it('names the packages whose code it carries', () => {
 		const notices = shipped('ThirdPartyNotices.txt')
-		for (const name of ['vscode-languageclient', 'vscode-languageserver', 'micromark', 'yaml', 'semver'])
+		for (const name of ['cross-spawn', 'vscode-languageclient', 'vscode-languageserver', 'micromark', 'yaml', 'semver'])
 			expect(notices).toMatch(new RegExp(`^${name} \\d\\S* \\(\\w+\\)$`, 'm'))
 	})
 })

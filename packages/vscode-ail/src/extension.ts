@@ -3,10 +3,13 @@ import { join } from 'node:path'
 import type { ExtensionContext } from 'vscode'
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
 import { documentSelector } from './document-selector.js'
+import { registerInstallCommand } from './install/command.js'
 
 let client: LanguageClient | undefined
 
 export async function activate(context: ExtensionContext): Promise<void> {
+	// Before the server starts, so the command works even where the server does not.
+	context.subscriptions.push(registerInstallCommand())
 	client = new LanguageClient(
 		'ail',
 		'Agent Instruction Language',

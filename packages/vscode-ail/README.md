@@ -26,6 +26,24 @@ its mistakes are underlined.
 
 It needs VS Code 1.101 or later. An older VS Code keeps version 0.1.0, which only colors.
 
+## Install the cyber-agentkit plugin
+
+[cyber-agentkit](https://cyber-uni.github.io/cyber-agentkit/) is the agent plugin that checks and edits AIL files.
+Run **Agent Instruction Language: Install cyber-agentkit Plugin** from the Command Palette to install it for Claude
+Code, Codex, Copilot CLI, or Copilot in VS Code. For each one you pick, you choose the marketplace:
+
+- one you already added that lists `cyber-agentkit`
+- `cyber-uni/marketplace`
+- another one you type: `org/repo`, an HTTPS Git URL, or an SSH Git URL (`git@host:path.git`)
+
+Nothing is added or installed until you choose. The command line harnesses run in a terminal you can see, and VS Code
+asks you to confirm before it installs. That terminal cannot answer a password or host key prompt. When a command
+needs one, run it in your own terminal.
+
+The command is off in Restricted Mode. Where it cannot install, such as in VS Code for the web, it shows the
+[install instructions](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/install/). Cursor always
+gets the instructions.
+
 ## What it highlights
 
 | Syntax | Example |
