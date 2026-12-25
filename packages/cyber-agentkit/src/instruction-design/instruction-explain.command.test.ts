@@ -882,7 +882,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(printed()).not.toContain('demo.front front matter')
 	})
 
-	it('E33: reads the file it is given by its own front matter: a reference file with front matter and only the comment form does not opt in (R38, UC1.15)', async () => {
+	it('E33: reads the file it is given by its own front matter: a reference file with front matter and only the comment form does not opt in (R38, instruction-explain#UC1.15)', async () => {
 		const skill = makeSkill(
 			{
 				...referenceSkillFiles(true),

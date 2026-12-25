@@ -20,7 +20,9 @@ parent and its children.
 
 ## Use cases
 
-### UC3 — Judge each plugin section (A3.1, A2.1)
+### **UC3** (induced) — Judge each plugin section (A3.1, A2.1)
+
+<!-- ail sdd.from: judge-sections -->
 
 - **Trigger:** a check, `doctor`, or `enhance` asks for the verdict of each plugin section in an `AGENTS.md`.
 - **UC3.20** (approved) **Entry points:** library function, and command subcommand; `enhance` and `doctor` use the library function.

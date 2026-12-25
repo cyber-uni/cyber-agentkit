@@ -31,7 +31,7 @@ These extend [resolve](../resolve/README.md) UC1, resolve names.
 
 ## Criteria
 
-Edge IDs are in [realization](../realization.md).
+Edge IDs are in [realization](realization.md).
 
 **Annotation composition**
 

@@ -2,6 +2,7 @@
 spec-type: behavioral
 metadata:
   ail: "1.0"
+  ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
 # reference/skill — a skill loads the references it names, and carries on when one is not answered
@@ -11,7 +12,9 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### UC4 — Act on what a load reports (A1.2, A7.1, A7.2)
+### **UC4** (induced) — Act on what a load reports (A1.2, A7.1, A7.2)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a name comes back with a status other than `found` or with a warning, or the command does not run.
 - **Entry points:** Skill: the `reference` skill's Load mode. This use case is behavior of the skill's instructions.
@@ -46,7 +49,9 @@ IDs are shared across the parent and its children.
     loaded, and the user is told that Migrate mode brings the files up to date (UC23).
     <!-- ail -->
 
-### UC12 — Wire a skill to load references (A6.1)
+### **UC12** (induced) — Wire a skill to load references (A6.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a skill author wants a skill to load references by name, with defaults others can customize.
 - **Entry points:** Skill: the `reference` skill's Wire a skill mode, which gives the load line: "Load `<name>` and
@@ -74,7 +79,9 @@ IDs are shared across the parent and its children.
     is then `missing`, and UC4.1 tells the user.
     <!-- ail -->
 
-### UC17 — Follow the reference in order of precedence (A1.3)
+### **UC17** (induced) — Follow the reference in order of precedence (A1.3)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** an agent works from a resolved reference while it also holds instructions the command cannot load:
   company or team instructions a harness delivers (N13), or a single feature's own document that the consuming skill
@@ -98,7 +105,9 @@ IDs are shared across the parent and its children.
   - **UC17.5** (assumed) The command did not run (UC4.4): the default is followed in the same order.
     <!-- ail -->
 
-### UC25 — Keep a skill's bundled default copies in step with its plugin (A6.1)
+### **UC25** (induced) — Keep a skill's bundled default copies in step with its plugin (A6.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a skill ships its own copy of each plugin reference it loads, since an installed skill gets only its
   own folder, and the plugin's canonical reference has changed, or a load line has been added or dropped. A release or
@@ -130,7 +139,9 @@ IDs are shared across the parent and its children.
     of an interface answers only when no other tier holds the interface (R14).
     <!-- ail -->
 
-### UC28 — Advise on what a text hard-codes, and list what it loads (A6.1)
+### **UC28** (induced) — Advise on what a text hard-codes, and list what it loads (A6.1)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** an author wants to know what a text an agent reads (a skill folder, an `AGENTS.md`, an agent
   definition, a command file) hard-codes that another team would choose differently, or which references it loads and

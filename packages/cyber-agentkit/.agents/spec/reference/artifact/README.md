@@ -3,6 +3,7 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-load: ../../../../skills/reference/references/load.md
 ---
 
 # reference/artifact — the artifact a skill works on contributes to the reference loaded for it
@@ -12,7 +13,9 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### UC38 — Load a reference for one artifact (A1.5, A9.1)
+### **UC38** (induced) — Load a reference for one artifact (A1.5, A9.1)
+
+<!-- ail sdd.from: reference-load -->
 
 - **Trigger:** a skill works on one artifact, such as one feature's spec, and loads a reference the artifact adds to,
   such as the checklist the spec is judged by.
@@ -48,7 +51,9 @@ IDs are shared across the parent and its children.
     new name, as R97 says for a tier file.
     <!-- ail -->
 
-### UC39 — Waive one section for an artifact (A9.2, A5.7)
+### **UC39** (induced) — Waive one section for an artifact (A9.2, A5.7)
+
+<!-- ail sdd.from: reference-load -->
 
 - **Trigger:** the artifact's author decides that one section of the reference does not apply to the artifact for now,
   such as a spec waiving one checklist criterion until a dependency ships.

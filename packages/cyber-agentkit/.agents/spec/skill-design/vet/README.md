@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-vet: ../../../../skills/skill/references/vet.md
 ---
 
 # skill-design/vet — a maintainer knows whether a third-party skill is safe to install, before installing it
@@ -16,7 +17,9 @@ from. It reuses the Security aspect, so a new Security check applies to both.
 
 ## Use cases
 
-### UC26 — Vet a third-party skill before installing it (A5.1)
+### **UC26** (induced) — Vet a third-party skill before installing it (A5.1)
+
+<!-- ail sdd.from: skill-vet -->
 
 - **Trigger:** a maintainer is about to install a skill from a source they do not own, such as a GitHub repository
   they have not used before.
@@ -45,7 +48,9 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   setup step. `/skill vet` reports both findings with their locations, says the install is blocked, and shows the
   repository has no license and no commit in two years.
 
-### UC27 — Share the sources a team trusts (A5.1)
+### **UC27** (induced) — Share the sources a team trusts (A5.1)
+
+<!-- ail sdd.from: skill-vet -->
 
 - **Trigger:** a team vets skills from the same sources again and again, and each person would otherwise name them on
   every run.

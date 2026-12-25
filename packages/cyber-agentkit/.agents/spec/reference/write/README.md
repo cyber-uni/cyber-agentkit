@@ -3,6 +3,9 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
+  ail.imports.reference-customize: ../../../../skills/reference/references/customize.md
+  ail.imports.reference-create: ../../../../skills/reference/references/create.md
 ---
 
 # reference/write — contributions are created, customized, and removed without editing an installed plugin
@@ -12,7 +15,9 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### UC5 — Create a reference (A5.1, A6.1, A6.2, A6.4)
+### **UC5** (induced) — Create a reference (A5.1, A6.1, A6.2, A6.4)
+
+<!-- ail sdd.from: reference-create -->
 
 - **Trigger:** an author creates a reference: a new name, a skill's default, an implementation of an interface (the
   owner's or another skill's), or an extension of an existing implementation. It goes into their plugin's or skill's
@@ -38,7 +43,9 @@ IDs are shared across the parent and its children.
     base entirely, is a snapshot of its own with no `extends` on that plugin.
     <!-- ail -->
 
-### UC18 — Customize a reference (A5.1, A8.1)
+### **UC18** (induced) — Customize a reference (A5.1, A8.1)
+
+<!-- ail sdd.from: reference-customize -->
 
 - **Trigger:** a customizer wants to change what a skill reads for a name, for the repository, for themselves, or for
   one project folder: by picking which plugins and sections it builds on, by saying in their own words what to change
@@ -100,7 +107,9 @@ IDs are shared across the parent and its children.
     naming the hiding contribution. A selection (UC9) is written likewise.
     <!-- ail -->
 
-### UC20 — Revise a stale generated document (A5.4, A7.2)
+### **UC20** (induced) — Revise a stale generated document (A5.4, A7.2)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** load reports a generated document stale (UC1.14) and Load passes that on (UC4.6), or a customizer wants
   a generated document brought up to date after updating plugins.
@@ -131,7 +140,9 @@ IDs are shared across the parent and its children.
   - **UC20.7** (assumed) The command cannot run: nothing is written, and the skill says so (UC4.4).
     <!-- ail -->
 
-### UC9 — Pick what a name builds on (A5.3)
+### **UC9** (induced) — Pick what a name builds on (A5.3)
+
+<!-- ail sdd.from: reference-customize -->
 
 - **Trigger:** a name is ambiguous, or a customizer wants to choose which plugins, or the default, a name builds on,
   in what order, and which of their sections.
@@ -156,7 +167,9 @@ IDs are shared across the parent and its children.
     picks, or writes the same picks again, which records it as declined; either stops the warning (R114).
     <!-- ail -->
 
-### UC11 — Remove a customization (A5.2)
+### **UC11** (induced) — Remove a customization (A5.2)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a customizer wants a `repo`, `local`, `user`, or project-folder contribution gone, or an author wants
   one gone from their plugin's or skill's source.
@@ -184,7 +197,9 @@ IDs are shared across the parent and its children.
     goes by itself.
     <!-- ail -->
 
-### UC22 — Migrate legacy files (A5.5, A6.6)
+### **UC22** (induced) — Migrate legacy files (A5.5, A6.6)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** load or check warns `reference-legacy-format` or `reference-renamed` (UC1.22, UC19.9; [reference](../README.md) R219), or a customizer
   updates a plugin that moved to 2.0 or renamed its names. The customizer often does not know cyber-agentkit is there:
@@ -229,7 +244,9 @@ IDs are shared across the parent and its children.
   - **UC22.10** (assumed) A `repo`, `local`, or `user` file whose `extends` names a plugin for a name that moved to another plugin (UC19.11): each such step is rewritten to the new owner, shown as a rename row. A name that moved under another name is manual.
     <!-- ail -->
 
-### UC23 — Migrate from the skill (A5.5)
+### **UC23** (induced) — Migrate from the skill (A5.5)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a load reports `reference-legacy-format` or `reference-renamed` ([reference](../README.md) R219), or the user asks to migrate their
   reference files.

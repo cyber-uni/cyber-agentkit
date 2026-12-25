@@ -89,7 +89,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 
 ## Use cases
 
-### UC1 — Explain the sections of a file (A1.2, A2.1, A3.1)
+### **UC1** (induced) — Explain the sections of a file (A1.2, A2.1, A3.1)
+
+<!-- ail sdd.from: instruction-explain -->
 
 - **Trigger:** a person asks what the sections of an opted-in instruction file depend on.
 - **Entry points:** command `instruction explain <file>`, primary.
@@ -135,7 +137,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC1.19** (directed) The file is not part of a skill, such as an `AGENTS.md`, and `instruction compare` has stored results for its wordings: for each section, the command names the results a change to it would make stale, those of a section that depends on it included, and says so when there is none.
     <!-- ail sdd.decided-by: cyber-agentkit#707 -->
 
-### UC2 — Explain one section (A2.1, A1.2)
+### **UC2** (induced) — Explain one section (A2.1, A1.2)
+
+<!-- ail sdd.from: instruction-explain -->
 
 - **Trigger:** a person asks about one section of an opted-in file.
 - **Entry points:** command `instruction explain <file> --section <address>`, primary. The address is as `instruction find` takes it ([instruction-model](../instruction-model/README.md) K9, [instruction-check](../instruction-check/README.md) UC2).
@@ -149,7 +153,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC2.3** (induced) The file does not opt in: as UC1.1.
     <!-- ail sdd.from: instruction-check#UC2.1 -->
 
-### UC3 — Explain an eval case (A1.1)
+### **UC3** (induced) — Explain an eval case (A1.1)
+
+<!-- ail sdd.from: instruction-explain -->
 
 - **Trigger:** an author asks what an eval case of a skill depends on, for instance after the case went stale.
 - **Entry points:** command `instruction explain <file> --case <name>`, primary. The case's scope is named by the case; no flag names a scope directly.
@@ -179,7 +185,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC3.11** (directed) The case names the criteria it grades: the command names each one and where it sits, beside the case's own definition.
     <!-- ail sdd.decided-by: cyber-agentkit#708 -->
 
-### UC4 — Read the facts as data (A4.1)
+### **UC4** (induced) — Read the facts as data (A4.1)
+
+<!-- ail sdd.from: instruction-explain -->
 
 - **Trigger:** a program or CI job asks for the explanation as data.
 - **Entry points:** the command of UC1 to UC3 with the global `--format json`, primary.

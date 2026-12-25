@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-update: ../../../../skills/skill/references/update.md
 ---
 
 # skill-design/update — an existing skill is changed for a named reason, and only what the change touched is re-run
@@ -12,7 +13,9 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### UC29 — Update a skill for a reason the work names (A1.9)
+### **UC29** (induced) — Update a skill for a reason the work names (A1.9)
+
+<!-- ail sdd.from: skill-update -->
 
 - **Trigger:** other work edits an existing skill: a request, an issue, or a bug, including work that never says
   "skill" but changes a skill's files or a reference it loads.

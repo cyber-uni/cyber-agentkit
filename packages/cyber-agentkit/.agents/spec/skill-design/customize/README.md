@@ -7,6 +7,7 @@ metadata:
   ail.imports.fix: ../fix/README.md
   ail.imports.instruction-model: ../../instruction-model/README.md
   ail.imports.skill-design: ../README.md
+  ail.imports.skill-customize: ../../../../skills/skill/references/customize.md
 ---
 
 # skill-design/customize — a team chooses each aspect's implementation and how much each command applies on its own
@@ -16,7 +17,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 ## Use cases
 
-### UC8 — Choose an implementation for one aspect (A3.1, A3.5)
+### **UC8** (induced) — Choose an implementation for one aspect (A3.1, A3.5)
+
+<!-- ail sdd.from: skill-customize -->
 
 - **Trigger:** a team wants a different rule for one step of designing a skill, such as its own trigger check, and
   keeps the rest.
@@ -29,7 +32,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **Extensions:** none beyond reference UC9 and UC18; at run time a pick that cannot be found falls back to the
   default, as in UC1.3.
 
-### UC9 — Choose for every aspect at once (A3.2, A3.4)
+### **UC9** (induced) — Choose for every aspect at once (A3.2, A3.4)
+
+<!-- ail sdd.from: skill-customize -->
 
 - **Trigger:** a team adopts `skill-design` and wants to choose an implementation for each aspect in one pass, or see
   which one each aspect uses.
@@ -46,7 +51,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     current pick, and the result names them.
     <!-- ail -->
 
-### UC10 — Set how much each command applies on its own (A3.3)
+### **UC10** (induced) — Set how much each command applies on its own (A3.3)
+
+<!-- ail sdd.from: skill-customize -->
 
 - **Trigger:** a team or user wants commands to apply more, or less, without asking.
 - **Entry points:** skill (primary): `/skill customize`, which hands the levels to the `reference` skill's Customize

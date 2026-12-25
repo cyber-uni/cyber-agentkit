@@ -3,6 +3,7 @@ spec-type: behavioral
 metadata:
   ail: "1.0"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
 ---
 
 # reference/capabilities — what a system can do is written once, and every way of using it builds on that
@@ -46,7 +47,9 @@ reference by name.
 
 ## Use Cases
 
-### UC29 — Describe a system once (A6.7)
+### **UC29** (induced) — Describe a system once (A6.7)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a plugin author, or whoever knows a system best, wants skills and blueprints to know what it can do,
   such as cyber-asana describing Asana.
@@ -68,7 +71,9 @@ reference by name.
     as for any name.
     <!-- ail -->
 
-### UC30 — Offer a way to use a system for a consumer's interface (A6.8)
+### **UC30** (induced) — Offer a way to use a system for a consumer's interface (A6.8)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a plugin author wants a consumer's skills to work on a system without a change to them, one way among
   possibly several, such as cyber-asana offering `project-tracker.blueprints.asana.sections` and
@@ -93,7 +98,9 @@ reference by name.
     ([dependencies](../../dependencies/README.md)); without it, UC30.1.
     <!-- ail -->
 
-### UC31 — Describe a setup that differs from the system's docs (A5.6)
+### **UC31** (induced) — Describe a setup that differs from the system's docs (A5.6)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a team's setup lacks a feature or runs an older version, such as a self-hosted GitLab tier without
   epics.
@@ -108,7 +115,9 @@ reference by name.
   - **UC31.2** (assumed) The capability reference is not `found` when a blueprint loads: the blueprint loads, with a warning.
     <!-- ail -->
 
-### UC32 — Examine the system a capability reference describes (A6.7, A7.3)
+### **UC32** (induced) — Examine the system a capability reference describes (A6.7, A7.3)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** an author is about to update Verified; or a user's step failed and they want to know whether their
   system differs from what the reference says.
@@ -127,7 +136,9 @@ reference by name.
   - **UC32.3** (assumed) The version found is one Verified does not cover: the report says the reference is unverified for it.
     <!-- ail -->
 
-### UC33 — A step fails while following a blueprint (A7.3)
+### **UC33** (induced) — A step fails while following a blueprint (A7.3)
+
+<!-- ail sdd.from: reference-skill -->
 
 - **Trigger:** a consuming skill's step fails while it follows a blueprint.
 - **Entry points:** Skill: the `reference` skill's load procedure, which a consuming skill follows.

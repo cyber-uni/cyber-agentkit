@@ -6,6 +6,7 @@ metadata:
   ail.imports.interfaces: interfaces/README.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.references-reference: ../../../src/references/reference.command.ts
 ---
 
 # reference — an agent gets the instructions that apply wherever it works, however many places customize them
@@ -297,7 +298,9 @@ what can be found, and every fault is reported as a warning.
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
 | [artifact](./artifact/README.md) | UC38, UC39 | Artifact contributions, Waivers |
 
-### UC8 — Consumers read a stable output (A1.1)
+### **UC8** (induced) — Consumers read a stable output (A1.1)
+
+<!-- ail sdd.from: references-reference -->
 
 - **Trigger:** a consumer's code (a skill's script, or a program using the library) needs fields from a result, not
   prose.

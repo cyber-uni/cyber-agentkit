@@ -268,7 +268,7 @@ describe('instruction history, the P3 section format', () => {
 		expect(errors()).toMatch(/baseline-unreadable/)
 	})
 
-	it('E15: a rename starts a new history: the old history is neither read nor moved for the new id (R4, UC1.2)', async () => {
+	it('E15: a rename starts a new history: the old history is neither read nor moved for the new id (R4, history#UC1.2)', async () => {
 		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
 		await run('text', ...retireArgs(root, 'a'))
 		git(root, 'add', '-A')

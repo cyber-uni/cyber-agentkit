@@ -128,7 +128,7 @@ it('E5: a bare version may come first, with entries after it', () => {
 	expect(parseAnnotation('<!-- ail one -->')).toBeUndefined()
 })
 
-it('E8: a part that cannot be read is left out, the keys beside it are kept, and the part is named', () => {
+it('a part that cannot be read is left out, the keys beside it are kept, and the part is named', () => {
 	expect(parseAnnotation('<!-- ail id: a; oops -->')).toEqual({
 		keys: [{ key: 'id', items: ['a'] }],
 		malformed: ['oops'],

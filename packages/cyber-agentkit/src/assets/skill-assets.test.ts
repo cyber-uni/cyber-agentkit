@@ -80,7 +80,7 @@ describe('asset (R1 to R7)', () => {
 		expect(skill).toBeTruthy()
 	})
 
-	it('refuses to show a binary file (UC1.4)', () => {
+	it('refuses to show a binary file (asset#UC1.4)', () => {
 		const { root, skill } = repo()
 		mkdirSync(join(skill, 'assets'))
 		writeFileSync(join(skill, 'assets', 'p.bin'), Buffer.from([1, 0, 2]))

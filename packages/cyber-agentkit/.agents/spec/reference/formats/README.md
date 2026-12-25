@@ -6,6 +6,7 @@ metadata:
   ail.imports.write: ../write/README.md
   ail.imports.skill-design: ../../skill-design/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.reference-load: ../../../../skills/reference/references/load.md
 ---
 
 # reference/formats — a name can be answered by a file that is not Markdown
@@ -44,7 +45,9 @@ name.
 
 ## Use Cases
 
-### UC13 — Load a reference that is not Markdown (A1.1, A5.1, A6.1)
+### **UC13** (induced) — Load a reference that is not Markdown (A1.1, A5.1, A6.1)
+
+<!-- ail sdd.from: reference-load -->
 
 - **Trigger:** a consumer names a reference that a tier holds as a non-Markdown file, such as `<name>.json`.
 - **Entry points:** Skill: Load mode. Code: `reference load <name>`; `loadReference`; the same for `where`, `list`,

@@ -3,6 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+  ail.imports.skill-enhance: ../../../../skills/skill/references/enhance.md
 ---
 
 # skill-design/enhance — an author gets suggestions to improve a skill that passes, and applies only the ones they accept
@@ -12,7 +13,9 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### UC5 — Suggest enhancements to a skill (A1.5, A2.1)
+### **UC5** (induced) — Suggest enhancements to a skill (A1.5, A2.1)
+
+<!-- ail sdd.from: skill-enhance -->
 
 - **Trigger:** the skill passes `check`, and the author wants to know what could make it better. They may have evidence
   from using it, such as a run that went wrong or a correction they made, or a request of their own.
@@ -45,7 +48,9 @@ contract apply here; IDs are shared across the parent and its children.
   release-notes` suggests a criterion excluding them, citing that correction, and Security suggests asking before the
   skill posts to GitHub. The author accepts both.
 
-### UC7 — Improve a skill from its own use (A2.1)
+### **UC7** (induced) — Improve a skill from its own use (A2.1)
+
+<!-- ail sdd.from: skill-enhance -->
 
 - **Trigger:** while or after using a skill, the agent sees evidence that the skill could be better: the user corrected
   the result, a step failed or was worked around, or the skill fired when it should not have, or did not when it

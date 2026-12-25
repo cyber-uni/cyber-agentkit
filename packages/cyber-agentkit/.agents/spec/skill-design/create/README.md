@@ -4,6 +4,7 @@ status: draft
 metadata:
   ail: "1.0"
   ail.imports.skillify: ../skillify/README.md
+  ail.imports.skill-create: ../../../../skills/skill/references/create.md
 ---
 
 # skill-design/create — an author gets a working skill from a described job
@@ -13,7 +14,9 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### UC1 — Create a skill for a described job (A1.1)
+### **UC1** (induced) — Create a skill for a described job (A1.1)
+
+<!-- ail sdd.from: skill-create -->
 
 - **Trigger:** the author wants an agent to do a job repeatably, and has no skill for it.
 - **Entry points:** skill (primary): `/skill create [description]`.

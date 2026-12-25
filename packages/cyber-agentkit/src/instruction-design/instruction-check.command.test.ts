@@ -87,7 +87,7 @@ describe('instruction check', () => {
 		expect(printed()).toMatch(/passed \(0 failing, 1 warnings\)/)
 	})
 
-	it('E30: with --strict, check fails on a warning and names it, and passes what holds none (R35)', async () => {
+	it('with --strict, check fails on a warning and names it, and passes what holds none (R35)', async () => {
 		const typo = write('AGENTS.md', `${head}## A\n<!-- ail depnds: #a -->\n`)
 		expect(await run('check', typo)).toBe(0)
 		stdout.mockClear()
@@ -317,7 +317,7 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
-	it('E23: find tells a file that cannot be read apart from the other three outcomes (R8, UC2.7)', async () => {
+	it('E23: find tells a file that cannot be read apart from the other three outcomes (R8, instruction-check#UC2.7)', async () => {
 		expect(await run('find', join(root, 'missing.md'), 'a')).toBe(1)
 		expect(errors()).toMatch(/file-unreadable/)
 		expect(errors()).not.toMatch(/not-opted-in|section-not-found|section-ambiguous/)
@@ -405,7 +405,7 @@ describe('instruction find', () => {
 		expect(printed()).not.toContain('namespace')
 	})
 
-	it('E21: find prints an entry like a section: its address, its own lines, and its range in JSON (R22, UC2.5)', async () => {
+	it('E21: find prints an entry like a section: its address, its own lines, and its range in JSON (R22, instruction-check#UC2.5)', async () => {
 		const file = write('AGENTS.md', `${head}## A\n\n**UC7.1** First.\n\nSecond.\n`)
 		expect(await run('find', file, 'a/UC7.1')).toBe(0)
 		expect(printed()).toBe('id path: t/a/UC7.1\n\n**UC7.1** First.\n')
@@ -420,7 +420,7 @@ describe('instruction find', () => {
 		})
 	})
 
-	it('E22: an address ambiguous for an edge is ambiguous for find, listing each full address (R22, UC2.6)', async () => {
+	it('E22: an address ambiguous for an edge is ambiguous for find, listing each full address (R22, instruction-check#UC2.6)', async () => {
 		const file = write('AGENTS.md', `${head}## **X1** X\n\n## A\n\n**X1** Text.\n`)
 		expect(await run('find', file, 'X1')).toBe(1)
 		expect(errors()).toMatch(/section-ambiguous/)
@@ -428,7 +428,7 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
-	it('E24: find prints a section or an entry of a file whose check fails, and the first of two entries with one id (R28, UC2.8)', async () => {
+	it('E24: find prints a section or an entry of a file whose check fails, and the first of two entries with one id (R28, instruction-check#UC2.8)', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail depends: #gone -->\n\n**X1** First.\n\n**X1** Later.\n`)
 		expect(await run('check', file)).toBe(1)
 		stdout.mockClear()

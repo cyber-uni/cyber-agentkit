@@ -5,7 +5,6 @@
 | R1 | holds | edges R1-E1, E2; tests checker E2; command E4, E11 | 2026-12-14 | 62d2848db |  | instruction-check/README.md#R1@5d2ffc1299c8; instruction-check/realization.md#R1@4e204c3dcb1f |
 | R2 | holds | edges R2-E1, E2; tests checker E2; command E1, E4 | 2026-12-14 | 62d2848db |  | instruction-check/README.md#R2@5c3b2e665d19; instruction-check/realization.md#R2@3123882ae70b |
 | R3 | holds | edges R3-E1, E2; tests checker E3; command E2 | 2026-12-14 | 62d2848db |  | instruction-check/README.md#R3@f13cd41ac78c; instruction-check/realization.md#R3@eeb47f0d44b8 |
-| R4 | holds | edges R4-E1..E3; tests check-instruction-file, instruction-check.command | 2026-12-14 | e02ca4086 |  | instruction-check/README.md#R4@cec1c348ebe8; instruction-check/realization.md#R4@3603abba98f2 |
 | R5 | holds | edges R5-E1; tests command E5 | 2026-12-14 | 62d2848db |  | instruction-check/README.md#R5@47357ea4fa1e; instruction-check/realization.md#R5@71e6a0c5d4ef |
 | R6 | holds | edges R6-E1, E2; tests checker E4; command E6 | 2026-12-14 | 62d2848db |  | instruction-check/README.md#R6@b1e9201f2462; instruction-check/realization.md#R6@85572325c01d |
 | R7 | holds | 395 tests in packages/cyber-agentkit/src/instruction-language and src/instruction-design pass; gate --script pass | 2026-12-17 | 45688366a |  | packages/cyber-agentkit/.agents/spec/instruction-check/README.md#R7@45c4fef1ffdb; packages/cyber-agentkit/.agents/spec/instruction-check/realization.md#R7@597fd292a0e0 |

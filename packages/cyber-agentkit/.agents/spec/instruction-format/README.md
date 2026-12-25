@@ -5,6 +5,7 @@ metadata:
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.format-instruction-file: ../../../src/instruction-language/format-instruction-file.ts
 ---
 
 # instruction-format — opted-in instruction files are held to one canonical form, which an author, an agent, or CI can write and check
@@ -68,7 +69,9 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 
 ## Use cases
 
-### UC1 — Format files (A1.1)
+### **UC1** (induced) — Format files (A1.1)
+
+<!-- ail sdd.from: format-instruction-file -->
 
 - **Trigger:** an author or an agent asks to format one or more instruction files or folders.
 - **Entry points:** command `instruction format`, primary. The command serves any file that opts in, whatever its kind.
@@ -95,7 +98,9 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
   - **UC1.7** (assumed) a file that can be read but not written: format leaves it as it was, says why, and fails.
     <!-- ail -->
 
-### UC2 — Check files (A2.1)
+### **UC2** (induced) — Check files (A2.1)
+
+<!-- ail sdd.from: format-instruction-file -->
 
 - **Trigger:** a CI job, or an author, asks whether opted-in files are in canonical form.
 - **Entry points:** command `instruction format` with its check option, primary.

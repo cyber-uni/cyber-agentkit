@@ -49,7 +49,9 @@ Actors are assumed: the Council named the change, not the actors.
 
 ## Use cases
 
-### UC1 — Name a wording (A1.1)
+### **UC1** (induced) — Name a wording (A1.1)
+
+<!-- ail sdd.from: instruction-compare -->
 
 - **Trigger:** an author names a wording to compare.
 - **Entry points:** command `instruction compare`, primary; each wording is a name (K2).
@@ -72,7 +74,9 @@ Actors are assumed: the Council named the change, not the actors.
   - **UC1.6** (assumed) Nothing matches the part after `#`, as an address or a heading: naming fails and says no section was found, told apart from an ambiguous address.
     <!-- ail -->
 
-### UC2 — Keep cases and results with the section (A1.2)
+### **UC2** (induced) — Keep cases and results with the section (A1.2)
+
+<!-- ail sdd.from: instruction-compare -->
 
 - **Trigger:** an author compares a wording and the cases and results are kept for it.
 - **Entry points:** command `instruction compare`, primary.
