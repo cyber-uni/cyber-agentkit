@@ -731,3 +731,11 @@ Induced from asset-resolve-command: the edge follows how the code is split.
 ## R100.5
 
 Induced from asset-catalog: the edge follows how the code is split.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 934184c55 (2026-10-21). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: skill-assets`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 60d922444 (2026-10-22). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: select-asset, copy-asset, skill-assets`.

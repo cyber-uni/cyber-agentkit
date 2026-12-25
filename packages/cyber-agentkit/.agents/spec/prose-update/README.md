@@ -78,19 +78,19 @@ without collision, so the facts report whether a revision is an append, and an a
   both texts are matched in order, earliest first.
   <!-- ail -->
 
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 wording author (maintains the addition) | Ship a new wording and keep the old one, so sections written from it can still be recognised |
-| A1.2 | A1 | See whether a revision was an append or a rewrite |
-| A2.1 | A2 calling skill (acts for the owner; any skill that writes prose the owner may edit) | Hand over the offered, found, and historic prose and get recommended prose back |
-| A2.2 | A2 | Be told when a decision was judgment, not mechanical, so it can ask the owner |
-| A2.3 | A2, or a program using the library | Get the mechanical facts and the merged text, with no judgment involved |
-| A3.1 | A3 owner (never invokes) | Keep the sentences they wrote through every update |
-| A3.2 | A3 | Be asked only about parts where the facts do not settle the update |
+| A1 | A1 wording author (maintains the addition) | Ship a new wording and keep the old one, so sections written from it can still be recognised |
+| A1 | A1 | See whether a revision was an append or a rewrite |
+| A2 | A2 calling skill (acts for the owner; any skill that writes prose the owner may edit) | Hand over the offered, found, and historic prose and get recommended prose back |
+| A2 | A2 | Be told when a decision was judgment, not mechanical, so it can ask the owner |
+| A2 | A2, or a program using the library | Get the mechanical facts and the merged text, with no judgment involved |
+| A3 | A3 owner (never invokes) | Keep the sentences they wrote through every update |
+| A3 | A3 | Be asked only about parts where the facts do not settle the update |
 
-## Child specs
+## Use cases
 
 Each use case lives in the child that owns the capability. The delivery (skill, script, library) is an entry point of the
 use case, never a reason to split.
@@ -100,7 +100,7 @@ use case, never a reason to split.
 | [update](./update/README.md) | Bring found text to the offered wording | UC5, UC1 | Outcomes, Update, Several sections, Script and skill inputs, Skill behavior |
 | [history](./history/README.md) | Keep the retired wordings | UC3 | History |
 
-## Cross-cutting criteria
+## Criteria
 
 - **R14** (assumed) The same inputs give the same outcomes and text on every call. No outcome depends on a model, a clock, or a file
   beyond the inputs. (UC1, UC3)

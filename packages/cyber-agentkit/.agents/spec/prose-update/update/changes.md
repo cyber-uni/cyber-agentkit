@@ -133,3 +133,11 @@ Record before 2026-12-23: (assumed)
 ## R29
 
 Record before 2026-12-23: (assumed)
+
+## UC5
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 3db0c95bf (2026-10-23). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: prose-update-skill`.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 3db0c95bf (2026-10-23). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: prose-update-skill`.

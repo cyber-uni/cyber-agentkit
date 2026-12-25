@@ -815,3 +815,11 @@ Induced from how the code is split in cyber-agentkit#795: caller calls commands.
 ## R44.1
 
 Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit affc62bc9 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: check-instruction-file`.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit affc62bc9 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: find-section`.

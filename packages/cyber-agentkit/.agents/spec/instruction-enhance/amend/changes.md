@@ -436,14 +436,918 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format#R5; removed sdd.from `.agents/spec/instruction-format/README.md` R5.
 
-## Section: UC4 — Enhance the plugin sections of an AGENTS.md (A2.1, A2.2)
+## UC4
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 2: "Keeps the name buddy-agent-harness users know") on the line "**Entry points:** skill `enhance` of cyber-agentkit, primary; a…"
-
-## UC4
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; added sdd.decided-by Council 2026-12-14.
 
 ## R94
 
 Induced 2026-12-23 from the code of cyber-agentkit#795 (commit e233e62a0): the plan gives the file a state of its own and a reason, adoption refuses it, and the command reads both files first and fails on either one. R21 and R64 speak of a file that does not opt in. That a section the global file holds by id stays reported as already there is left to R44.
+
+## R17.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R17.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts; imports entry enhance-files.
+
+## R18.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts; imports entry apply-enhancement.
+
+## R18.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R19.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R19.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R20.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R20.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R21.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R21.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R21.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R21.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R21.5
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R21.6
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts; imports entry adopt-sections.
+
+## R44.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R44.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R44.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R44.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R45.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R45.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R45.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R45.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R47.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R47.2
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R47.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R48.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R48.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R48.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R46.1
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R46.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R46.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R51.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R52.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R55.1
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R55.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R55.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R56.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R56.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R56.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R56.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R56.5
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R56.6
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R57.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R57.2
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R57.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R54.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R58.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R58.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R58.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R58.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R59.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R60.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R60.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R61.1
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R63.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R63.2
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R63.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R63.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R63.5
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R64.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R64.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R64.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R64.4
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R64.5
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R64.6
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R65.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R65.2
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R66.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts; imports entry recognise-sections.
+
+## R66.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R66.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R67.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R67.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R67.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R67.4
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R68.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R68.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R68.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R68.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R68.5
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R68.6
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R68.7
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R68.8
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R69.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R69.2
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R70.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R70.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R70.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R70.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R70.5
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R71.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R71.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R71.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R72.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R72.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R72.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R72.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R73.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R73.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R73.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R73.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R81.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R81.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R81.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R81.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R81.5
+
+Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts; imports entry parse-instruction-file.
+
+## R81.6
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R81.7
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R82.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R82.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R82.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R83.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R83.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R83.3
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R84.1
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R75.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R75.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R76.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R76.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R77.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R77.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R78.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R78.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R79.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R79.2
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R80.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R80.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R80.3
+
+Record before 2026-12-23: (induced, from skills/enhance/SKILL.md)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance; removed sdd.from skills/enhance/SKILL.md.
+
+## R85.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R85.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R86.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R86.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/plan-enhance.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from plan-enhance; removed sdd.from src/section-enhance/plan-enhance.ts.
+
+## R87.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R87.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts.
+
+## R88.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R88.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R88.3
+
+Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
+
+## R88.4
+
+Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts.
+
+## R88.5
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R88.6
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R88.7
+
+Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts; imports entry heading-annotation-run.
+
+## R89.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R89.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/adopt-sections.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from adopt-sections; removed sdd.from src/section-enhance/adopt-sections.ts.
+
+## R89.3
+
+Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts.
+
+## R90.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R90.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R90.3
+
+Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts.
+
+## R91.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R91.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R92.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R92.2
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
+
+## R93.1
+
+Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.

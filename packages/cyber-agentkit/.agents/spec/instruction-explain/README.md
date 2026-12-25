@@ -29,29 +29,6 @@ Today the only way to know what an eval case depends on is to read the hashing c
 
 This capability prints those dependencies from the model. For a skill, it also prints what a case's scope reads, which is the set of inputs the stale-case check of `skill test` uses for the scope, and then the case's own definition, which that check also uses. It changes no file.
 
-## Non-goals
-
-- **N1** (directed) Moving, splitting, and merging sections; a strict check mode; and, for the always-loaded profile, anything beyond the sections view of UC1.4 and the stored comparisons of UC1.19 ([#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)).
-  <!-- ail sdd.from: agents, instruction-model#N1; sdd.decided-by: cyber-agentkit#658, Council 2026-12-17, Council 2026-12-14 {Q2, O4} -->
-- **N2** (directed) The hint in `skill test` that leads an author here. The skill-design test spec states it (R240).
-  <!-- ail sdd.decided-by: cyber-agentkit#709 -->
-- **N3** (directed) A way to print a scope's closure other than through a case: no `--scope` flag, and the bare command does not print scope closures.
-  <!-- ail sdd.decided-by: Council 2026-12-14 {Q1, O1} -->
-- **N4** (directed) Explaining the cases of `instruction compare`: what a case runs or reads. The command names the stored results a change would make stale (R45), and says nothing of their cases.
-  <!-- ail sdd.decided-by: cyber-agentkit#707, Council 2026-12-14 {Q2, O4} -->
-- **N5** (assumed) Comparing with the recorded results of `skill test`. "What a change would make stale" comes from dependencies alone; `skill check` already reports which input of a stale case changed.
-  <!-- ail -->
-- **N6** (directed) Criteria in the model or its schema, an edge from a criterion, and hashing scoped to one criterion. The language defines no criteria; the command shows those the skill tools read (R43).
-  <!-- ail sdd.from: instruction-model#N1; sdd.decided-by: cyber-agentkit#708 -->
-- **N7** (assumed) Changing the file, or any other file.
-  <!-- ail -->
-- **N8** (directed) Searching for skills outside the plugin a shared reference belongs to, and for any skill when the file is in no plugin's shared references folder. The command says plainly that they are not searched (R32).
-  <!-- ail sdd.decided-by: cyber-agentkit#711, Council 2026-12-15 {Q7, O16} -->
-- **N9** (directed) Composing the text of a named reference: the command explains the sections, ids, and edges of the file it is given. Of the reference the file is a layer of, it composes only whether it opts in (R41).
-  <!-- ail sdd.decided-by: cyber-agentkit#712, Council 2026-12-15 {Q14, O31} -->
-- **N10** (directed) An explanation of an entry of its own, and what the edges of an entry nothing names reach. An entry is shown where an edge names it (R40).
-  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q54, O102}, cyber-agentkit#729 -->
-
 ## Key terms
 
 Shared terms: [glossary](../glossary.md); opted in, edge, resolved and unresolved, model, id path, address, and namespace are [instruction-model](../instruction-model/README.md) K2, K5, K6, K7, K8, K9, and K10; stale and opt-in of a skill are [skill-design](../skill-design/README.md) K12 and K19.
@@ -75,21 +52,44 @@ Shared terms: [glossary](../glossary.md); opted in, edge, resolved and unresolve
 - **K9** (induced) **case's own definition**: what belongs to one case apart from its scope: its entry in the evals, its rubrics (or, when its entry names no criteria, the skill's criteria list), and the files its entry names, such as a files folder, a setup script, or a stub.
   <!-- ail sdd.from: 866f2248b, test#R180 -->
 
-## Actors and goals
+## Non-goals
+
+- **N1** (directed) Moving, splitting, and merging sections; a strict check mode; and, for the always-loaded profile, anything beyond the sections view of UC1.4 and the stored comparisons of UC1.19 ([#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)).
+  <!-- ail sdd.from: agents, instruction-model#N1; sdd.decided-by: cyber-agentkit#658, Council 2026-12-17, Council 2026-12-14 {Q2, O4} -->
+- **N2** (directed) The hint in `skill test` that leads an author here. The skill-design test spec states it (R240).
+  <!-- ail sdd.decided-by: cyber-agentkit#709 -->
+- **N3** (directed) A way to print a scope's closure other than through a case: no `--scope` flag, and the bare command does not print scope closures.
+  <!-- ail sdd.decided-by: Council 2026-12-14 {Q1, O1} -->
+- **N4** (directed) Explaining the cases of `instruction compare`: what a case runs or reads. The command names the stored results a change would make stale (R45), and says nothing of their cases.
+  <!-- ail sdd.decided-by: cyber-agentkit#707, Council 2026-12-14 {Q2, O4} -->
+- **N5** (assumed) Comparing with the recorded results of `skill test`. "What a change would make stale" comes from dependencies alone; `skill check` already reports which input of a stale case changed.
+  <!-- ail -->
+- **N6** (directed) Criteria in the model or its schema, an edge from a criterion, and hashing scoped to one criterion. The language defines no criteria; the command shows those the skill tools read (R43).
+  <!-- ail sdd.from: instruction-model#N1; sdd.decided-by: cyber-agentkit#708 -->
+- **N7** (assumed) Changing the file, or any other file.
+  <!-- ail -->
+- **N8** (directed) Searching for skills outside the plugin a shared reference belongs to, and for any skill when the file is in no plugin's shared references folder. The command says plainly that they are not searched (R32).
+  <!-- ail sdd.decided-by: cyber-agentkit#711, Council 2026-12-15 {Q7, O16} -->
+- **N9** (directed) Composing the text of a named reference: the command explains the sections, ids, and edges of the file it is given. Of the reference the file is a layer of, it composes only whether it opts in (R41).
+  <!-- ail sdd.decided-by: cyber-agentkit#712, Council 2026-12-15 {Q14, O31} -->
+- **N10** (directed) An explanation of an entry of its own, and what the edges of an entry nothing names reach. An entry is shown where an edge names it (R40).
+  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q54, O102}, cyber-agentkit#729 -->
+
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 author of a skill | See why an edit made an eval case stale, by what the case's scope reads |
-| A1.2 | A1 | Know before an edit which sections, scopes, and cases it would make stale |
-| A2.1 | A2 reviewer | Check that a new `depends` edge is what the section really needs |
-| A3.1 | A3 author of an opted-in file that is not part of a skill, such as an `AGENTS.md` | See what each section depends on and what depends on it |
-| A4.1 | A4 program or CI job | Read the same facts as data |
+| A1 | A1 author of a skill | See why an edit made an eval case stale, by what the case's scope reads |
+| A1 | A1 | Know before an edit which sections, scopes, and cases it would make stale |
+| A2 | A2 reviewer | Check that a new `depends` edge is what the section really needs |
+| A3 | A3 author of an opted-in file that is not part of a skill, such as an `AGENTS.md` | See what each section depends on and what depends on it |
+| A4 | A4 program or CI job | Read the same facts as data |
 
-Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, and the command's outputs in #658; the other actors are the agent's.
+Actors are assumed: the Council named the use cases of the first goal of A1 and the goal of A2 in #661, and the command's outputs in #658; the other actors are the agent's.
 
 ## Use cases
 
-### **UC1** (induced) — Explain the sections of a file (A1.2, A2.1, A3.1)
+### **UC1** (induced) — Explain the sections of a file (A1, A2, A3)
 
 <!-- ail sdd.from: instruction-explain -->
 
@@ -137,7 +137,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC1.19** (directed) The file is not part of a skill, such as an `AGENTS.md`, and `instruction compare` has stored results for its wordings: for each section, the command names the results a change to it would make stale, those of a section that depends on it included, and says so when there is none.
     <!-- ail sdd.decided-by: cyber-agentkit#707 -->
 
-### **UC2** (induced) — Explain one section (A2.1, A1.2)
+### **UC2** (induced) — Explain one section (A2, A1)
 
 <!-- ail sdd.from: instruction-explain -->
 
@@ -153,7 +153,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC2.3** (induced) The file does not opt in: as UC1.1.
     <!-- ail sdd.from: instruction-check#UC2.1 -->
 
-### **UC3** (induced) — Explain an eval case (A1.1)
+### **UC3** (induced) — Explain an eval case (A1)
 
 <!-- ail sdd.from: instruction-explain -->
 
@@ -185,7 +185,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC3.11** (directed) The case names the criteria it grades: the command names each one and where it sits, beside the case's own definition.
     <!-- ail sdd.decided-by: cyber-agentkit#708 -->
 
-### **UC4** (induced) — Read the facts as data (A4.1)
+### **UC4** (induced) — Read the facts as data (A4)
 
 <!-- ail sdd.from: instruction-explain -->
 

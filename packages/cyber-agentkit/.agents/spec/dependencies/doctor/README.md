@@ -6,14 +6,14 @@ metadata:
   ail.imports.dependency-skill: ../../../../skills/dependency/SKILL.md
 ---
 
-# dependencies/skill — a user asks `/dependency doctor` and learns what a plugin needs, without anything changing
+# dependencies/doctor — a user asks `/dependency doctor` and learns what a plugin needs, without anything changing
 
 Part of [dependencies](../README.md). Its What, non-goals, key terms, and actors apply here; IDs are shared across the
 parent and this child. The skill's eval cases hold the functional detail.
 
 ## Use Cases
 
-### **UC4** (induced) — Examine a plugin's dependencies through the skill (A1.1)
+### **UC4** (induced) — Examine a plugin's dependencies through the skill (A1)
 
 <!-- ail sdd.from: dependency-skill -->
 
@@ -22,7 +22,7 @@ parent and this child. The skill's eval cases hold the functional detail.
 - **Entry points:** Skill: the `dependency` router skill's `doctor` command. It runs the CLI of UC1.
 - **Inputs:** the plugin root the user names, else the current folder; the harness the user names, else the one
   detected.
-- **Outcome:** the user reads each dependency's state, each problem with its code, and the command's steps in order.
+- **Success:** the user reads each dependency's state, each problem with its code, and the command's steps in order.
 - **Extensions:**
   - **UC4.1** (assumed) The plugin declares none: the user is told so.
     <!-- ail -->
@@ -44,6 +44,10 @@ parent and this child. The skill's eval cases hold the functional detail.
   <!-- ail sdd.from: UC4 -->
 - **R28** (induced) With no harness detected or named, the skill asks for one instead of guessing.
   <!-- ail sdd.from: UC4.2 -->
+
+## Open questions
+
+None.
 
 ## References
 

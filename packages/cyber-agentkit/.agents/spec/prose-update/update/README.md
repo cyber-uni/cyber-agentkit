@@ -11,7 +11,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ## Use cases
 
-### **UC5** (induced) — Recommend updated prose (A2.1, A2.2, A3.1, A3.2)
+### **UC5** (induced) — Recommend updated prose (A2, A3)
 
 <!-- ail sdd.from: prose-update-skill -->
 
@@ -29,7 +29,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
   - **UC5.3** (assumed) The offered wording is empty: refused (R33).
     <!-- ail -->
 
-### **UC1** (induced) — Get the mechanical facts and the merged text (A2.3, A1.2)
+### **UC1** (induced) — Get the mechanical facts and the merged text (A2, A1)
 
 <!-- ail sdd.from: prose-update-skill -->
 
@@ -56,7 +56,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ## Criteria
 
-**Outcomes** (UC1)
+### UC1 — Outcomes
 
 - **R1** (assumed) `classify` returns, for each part, exactly one outcome of `up-to-date`, `update`, `conflict`, `owners`,
   `undetermined`. A part on one side only gets its outcome from R22 or R23.
@@ -76,7 +76,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
   sentence count, and the revision kind (K6).
   <!-- ail -->
 
-**Update** (UC1)
+### UC1 — Update
 
 - **R6** (assumed) `update`: a found part equal to its base part sentence for sentence takes the offered part with no owner
   sentences. Otherwise base, found part and offered part merge three-way at sentence level with no collision. A collision is two
@@ -95,7 +95,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 - **R30** (assumed) For `up-to-date` and `owners`, the returned text is the found text unchanged; for `update` it is the merged text.
   <!-- ail -->
 
-**Several sections** (UC1)
+### UC1 — Several sections
 
 - **R21** (assumed) Text is divided into parts (K9) and each part is classified and merged by R1–R9. Parts are matched across the
   base, the found text, and the offered wording by heading path.
@@ -121,7 +121,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 - **R25** (assumed) A heading renamed by either side is a removed part and an added part; no outcome depends on guessing a rename.
   <!-- ail -->
 
-**Script and skill inputs** (UC1, UC5)
+### UC1 — Script and skill inputs (UC5)
 
 - **R26** (assumed) The skill script prints, for each part: path, outcome, reason when `undetermined`, base, shared count and the base's sentence count,
   revision kind, the text for `up-to-date`, `owners` and `update`, and the collisions for `conflict`. It uses the same
@@ -131,7 +131,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
   is either a history text (parsed by R11) or one or more retired wordings. It reads no file the caller did not name.
   <!-- ail -->
 
-**Skill behavior** (UC5; judged by an agent scenario, because no deterministic test reaches it)
+### UC5 — Skill behavior (judged by an agent scenario, because no deterministic test reaches it)
 
 - **R18** (assumed) For outcomes `up-to-date`, `owners` and `update`, the recommended prose is the library's text, with no sentence
   marked `decided`.

@@ -20,7 +20,7 @@ parent and its children.
 
 ## Use cases
 
-### **UC1** (induced) — Retire a section's wording (A1.1)
+### **UC1** (induced) — Retire a section's wording (A1)
 
 <!-- ail sdd.from: section-history-command -->
 
@@ -37,7 +37,7 @@ parent and its children.
   - **UC1.3** (induced) The section had no history: retiring writes one, holding the outgoing wording.
     <!-- ail sdd.from: section-history-command -->
 
-### **UC2** (induced) — Require a history entry when a section's wording changes (A1.2)
+### **UC2** (induced) — Require a history entry when a section's wording changes (A1)
 
 <!-- ail sdd.from: section-history-command, check-history -->
 

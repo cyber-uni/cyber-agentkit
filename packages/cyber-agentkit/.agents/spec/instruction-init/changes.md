@@ -37,3 +37,71 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 ## R12
 
 Induced 2026-12-23 from the code of cyber-agentkit#795 (commits af118d888 and 4de18653e): a short key is read before a file of the same name (imports R2), and two links such as `ctl` and `./ctl` give one proposed edge. R4 says which links are proposed an edge, not how the edge is written.
+
+## G1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703, #658`. This entry dates from 2026-12-24.
+
+## K1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (induced), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## K2
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (induced), with no annotation. This entry dates from 2026-12-24.
+
+## N1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## N4
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (induced), annotated `ail sdd.from: instruction-format N6`. This entry dates from 2026-12-24.
+
+## N5
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (induced), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## UC1.1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), with no annotation. This entry dates from 2026-12-24.
+
+## UC3.1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), with no annotation. This entry dates from 2026-12-24.
+
+## R1
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## R2
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703, instruction-model K2`. This entry dates from 2026-12-24.
+
+## R5
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## R6
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703, instruction-format K1`. This entry dates from 2026-12-24.
+
+## R8
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## R9
+
+No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
+
+## UC1
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 70515e1eb (2026-12-20). Its heading had the state (directed) there, with no source named.
+
+## UC2
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 70515e1eb (2026-12-20). Its heading had the state (directed) there, with no source named.
+
+## UC3
+
+No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 70515e1eb (2026-12-20). Its heading had the state (directed) there, with no source named.

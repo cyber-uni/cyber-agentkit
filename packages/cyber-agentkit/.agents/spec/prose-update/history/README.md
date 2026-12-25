@@ -11,7 +11,7 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 
 ## Use cases
 
-### **UC3** (induced) — Read and extend the history (A1.1)
+### **UC3** (induced) — Read and extend the history (A1)
 
 <!-- ail sdd.from: history -->
 
@@ -28,7 +28,7 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 
 ## Criteria
 
-**History** (UC3)
+### UC3 — History
 
 - **R11** (assumed) `parseHistory` takes text and returns each retired wording as text, date, reason, newest first. An entry that does
   not parse is returned in `invalid` with its position; the rest are returned.

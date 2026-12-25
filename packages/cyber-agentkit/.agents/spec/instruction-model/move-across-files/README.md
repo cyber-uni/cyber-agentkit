@@ -47,12 +47,12 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that edits opted-in instruction files | Move a section under another parent and keep every `depends` edge, in that file and in each named other file, pointing at the moved declarations |
+| A1 | A1 tool that edits opted-in instruction files | Move a section under another parent and keep every `depends` edge, in that file and in each named other file, pointing at the moved declarations |
 | A2 | A2 instruction file author (never invokes) | Have the rest of each named file stay byte for byte as written |
 
 ## Use cases
 
-### **UC1** (directed) — A tool moves a section across named files (A1.1, A2)
+### **UC1** (directed) — A tool moves a section across named files (A1, A2)
 <!-- ail -->
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root, and names other files whose `depends` edges should follow.

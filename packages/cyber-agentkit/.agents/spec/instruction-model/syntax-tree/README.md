@@ -42,13 +42,13 @@ Before this slice, the reader walked the file line by line and returned a model 
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1.1 | A1 tool that reads an opted-in instruction file | Walk a tree of the file's Markdown and AIL nodes, each with its source range |
-| A1.2 | A1 | Keep using the current model while the tree is added |
+| A1 | A1 tool that reads an opted-in instruction file | Walk a tree of the file's Markdown and AIL nodes, each with its source range |
+| A1 | A1 | Keep using the current model while the tree is added |
 | A2 | A2 instruction file author (never invokes) | Have a later rewrite leave untouched text as written |
 
 ## Use cases
 
-### **UC1** (directed) — A tool reads an opted-in file as a tree (A1.1)
+### **UC1** (directed) — A tool reads an opted-in file as a tree (A1)
 <!-- ail -->
 
 - **Trigger:** a tool asks for the syntax tree of an opted-in file.
@@ -61,7 +61,7 @@ Before this slice, the reader walked the file line by line and returned a model 
   - **UC1.2** (assumed) A fenced code block is one node; its contents are not read as headings, labels, or annotations.
     <!-- ail -->
 
-### **UC2** (assumed) — The current model is still available (A1.2)
+### **UC2** (assumed) — The current model is still available (A1)
 <!-- ail -->
 
 - **Trigger:** a tool asks for the model of the same opted-in file.
