@@ -8,8 +8,7 @@ metadata:
 
 # source-ranges — the model says where its parts are written
 
-(assumed) A tool goes from what the model holds to the text of the file that wrote it, without searching the file again.
-<!-- ail -->
+A tool goes from what the model holds to the text of the file that wrote it, without searching the file again.
 
 The terms of the parent project spec, [instruction-model — an opted-in agent instruction file is read into a model of its sections, ids, and dependency edges](../README.md), hold here.
 
