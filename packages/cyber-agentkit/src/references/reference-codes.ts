@@ -58,6 +58,10 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a plugin changing a reference another plugin owns, with no written `extends` choosing it',
 	},
+	'plugin-name-shared': {
+		kind: 'warning',
+		when: 'two plugins of one name holding a reference differently, of which one is read',
+	},
 	'reference-locked': {
 		kind: 'warning',
 		when: 'a plugin held back from a reference its owner locks, with no written `extends` choosing it',

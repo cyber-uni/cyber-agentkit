@@ -389,6 +389,7 @@ interface:
 				'plugin-not-selected',
 				'plugin-changed',
 				'reference-locked',
+				'plugin-name-shared',
 				'default-folder-missing',
 				'reference-stale',
 				'reference-renamed',

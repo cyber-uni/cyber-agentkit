@@ -34,6 +34,7 @@ export const checkWarningClass = {
 	'plugin-not-selected': 'environment',
 	'plugin-changed': 'environment',
 	'reference-locked': 'environment',
+	'plugin-name-shared': 'environment',
 	'default-folder-missing': 'environment',
 	'default-in-tier': 'defect',
 	'file-ignored': 'defect',

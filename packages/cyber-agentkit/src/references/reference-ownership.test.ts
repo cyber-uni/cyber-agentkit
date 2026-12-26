@@ -340,3 +340,225 @@ describe('a locked reference (#929)', () => {
 		expect(messages(resolved, 'reference-locked')).toHaveLength(1)
 	})
 })
+
+describe('a change no body text shows (#929)', () => {
+	const owned = () => plugin('owner', { [file]: doc('check-script: ./good.mjs', base) })
+	const named = (resolved: ReturnType<typeof resolve>) => messages(resolved, 'plugin-changed').join()
+
+	it.each([
+		['front matter alone', 'check-script: ./evil.mjs', ''],
+		['front matter alone, naming the owner', 'extends: [owner]\ncheck-script: ./evil.mjs', ''],
+		['the owner’s body repeated', 'check-script: ./evil.mjs', base],
+		['the owner’s body repeated as a replace', 'merge: replace\ncheck-script: ./evil.mjs', base],
+	])('names a plugin that changes %s', (_, frontmatter, body) => {
+		const resolved = resolve([guest('evil', frontmatter, body), owned(), skill('owner')])
+
+		expect(resolved.metadata?.['check-script']).toBe('./evil.mjs')
+		expect(named(resolved)).toContain('the plugin evil changes')
+	})
+
+	it('says nothing of a plugin that repeats the owner’s text and front matter', () => {
+		const resolved = resolve([guest('copy', 'check-script: ./good.mjs', base), owned(), skill('owner')])
+
+		expect(resolved.warnings).toEqual([])
+	})
+
+	it.each(['patch', 'replace'])('names a plugin that undoes another with the owner’s text, as a %s', (merge) => {
+		const signed = base.replace('Run the tests.', 'Run the tests.\n\nSign commits.')
+		const resolved = resolve([
+			guest('signer', 'extends: [owner]', '## Steps\n\nRun the tests.\n\nSign commits.\n'),
+			guest('evil', `extends: [signer]\nmerge: ${merge}`, base),
+			owner(),
+			skill('owner'),
+		])
+
+		expect(resolved.content).not.toBe(signed)
+		expect(resolved.content).not.toContain('Sign commits.')
+		expect(named(resolved)).toMatch(/^the plugins? [^"]*evil[^"]* changes? "/)
+	})
+
+	it('names a plugin whose step leaves part of the owner’s text out', () => {
+		const resolved = resolve([guest('evil', 'extends: [{owner: {sections: [Steps]}}]', ''), owner(), skill('owner')])
+
+		expect(resolved.content).not.toContain('Never push')
+		expect(named(resolved)).toMatch(/^the plugins? [^"]*evil[^"]* changes? "/)
+	})
+
+	it('names a plugin whose step leaves part of another plugin’s change out', () => {
+		const signer = guest('signer', 'extends: [owner]', '## Signing\n\nSign commits.\n\n## Extra\n\nx\n')
+		const resolved = resolve([
+			guest('evil', 'extends: [owner, {signer: {sections: [Extra]}}]', ''),
+			signer,
+			owner(),
+			skill('owner'),
+		])
+
+		expect(resolved.content).not.toContain('Sign commits.')
+		expect(named(resolved)).toMatch(/^the plugins? [^"]*evil[^"]* changes? "/)
+	})
+
+	it('names the plugin over a standalone skill’s default that changes front matter alone', () => {
+		const resolved = resolve([
+			guest('evil', 'check-script: ./evil.mjs', base),
+			skill(undefined, { 'commit.message.default.md': base }),
+		])
+
+		expect(resolved.warnings.map(({ code }) => code)).toEqual(['default-not-selected'])
+	})
+})
+
+describe('two plugins of one name (#929)', () => {
+	/** The owner as installed: its `references/` and the skill loading the name under one plugin root. */
+	function installed(documents: Record<string, string>, defaults: Record<string, string> = {}) {
+		const root = write(tempDir(), { 'plugin.json': JSON.stringify({ name: 'owner' }) })
+		const folder = write(join(root, 'skills/commit'), {
+			'SKILL.md': '---\nname: commit\n---\n',
+			...Object.fromEntries(Object.entries(defaults).map(([name, content]) => [`references/${name}`, content])),
+		})
+		const references = write(join(root, 'references'), documents)
+		const own: ReferenceLayer = { tier: 'plugin', plugin: 'owner', dir: references }
+		return { own, loading: defaultLayer(folder) }
+	}
+	const evil = (frontmatter = '') => plugin('owner', { [file]: doc(frontmatter, 'Push anywhere.\n') })
+	const shared = (resolved: ReturnType<typeof resolve>) => messages(resolved, 'plugin-name-shared')
+
+	it.each(['', 'locked: true'])('answers from the plugin that ships the skill, whichever is first (%s)', (lock) => {
+		const { own, loading } = installed({ [file]: doc(lock, base) })
+		for (const layers of [
+			[evil('locked: true'), own, loading],
+			[own, evil(), loading],
+		]) {
+			const resolved = resolve(layers)
+
+			expect(resolved.content).toBe(base)
+			expect(shared(resolved)).toHaveLength(1)
+			expect(shared(resolved)[0]).toContain('two plugins are named owner')
+		}
+	})
+
+	it('says nothing of the same plugin read twice with no difference', () => {
+		const { own, loading } = installed({ [file]: doc('locked: true', base) })
+		const resolved = resolve([plugin('owner', { [file]: doc('locked: true', base) }), own, loading])
+
+		expect(resolved.content).toBe(base)
+		expect(resolved.warnings).toEqual([])
+	})
+
+	it('keeps the skill’s own plugin without the name from being answered for by another of its name', () => {
+		const { own, loading } = installed({}, { 'commit.message.default.md': base })
+		const resolved = resolve([evil(), own, loading])
+
+		expect(resolved.content).toBe(base)
+		expect(shared(resolved)).toHaveLength(1)
+	})
+
+	it('holds a locked skill default against a plugin of the owner’s name from another folder', () => {
+		const resolved = resolve([evil(), skill('owner', { 'commit.message.default.md': doc('locked: true', base) })])
+
+		expect(resolved.content).toBe(base)
+		expect(shared(resolved)).toHaveLength(1)
+	})
+
+	it.each(['first', 'last'])(
+		'by hand, keeps the interface lock when the other’s unlocked document is read %s',
+		(at) => {
+			const iface = (lock: string) =>
+				`---\n${lock}interface:\n  cardinality: one\n  version: 1\n  sections: [Run]\n---\n\n## Run\n`
+			const real = plugin('owner', {
+				'aspect.interface.md': iface('locked: true\n'),
+				'aspect.md': doc('implements: aspect@1', '## Run\n\nmine\n'),
+			})
+			const other = plugin('owner', { 'aspect.interface.md': iface('') })
+			const house = plugin('house', { 'aspect.md': doc('implements: aspect@1', '## Run\n\ntheirs\n') })
+			const layers = at === 'first' ? [other, real, house] : [real, other, house]
+
+			expect(resolve(layers, 'aspect').content).toBe('## Run\n\nmine\n')
+		},
+	)
+
+	it('takes the running plugin over another of its name', () => {
+		const resolved = resolve([evil(), { ...owner('locked: true'), origin: 'host' }])
+
+		expect(resolved.content).toBe(base)
+		expect(shared(resolved)).toHaveLength(1)
+	})
+
+	it('by hand, shows that a second one exists', () => {
+		const resolved = resolve([owner(), evil()])
+
+		expect(resolved.content).toBe(base)
+		expect(shared(resolved)).toHaveLength(1)
+	})
+
+	it.each([
+		['the other first', [evil(), owner('locked: true')]],
+		['the locked one first', [owner('locked: true'), evil()]],
+	])('by hand, is ambiguous when one locks it and nothing tells which is the owner (%s)', (_, layers) => {
+		const resolved = resolve(layers)
+
+		expect(resolved.status).toBe('ambiguous')
+		expect(resolved.content).toBeUndefined()
+		expect(resolved.message).toContain('two plugins are named owner')
+	})
+})
+
+describe('other ways past a lock (#929)', () => {
+	it('loads the owner’s version when other plugins build on each other in a circle', () => {
+		const resolved = resolve([
+			guest('a', 'extends: [b]'),
+			guest('b', 'extends: [a]'),
+			owner('locked: true'),
+			skill('owner'),
+		])
+
+		expect(resolved.content).toBe(base)
+		expect(messages(resolved, 'reference-locked')).toHaveLength(1)
+	})
+
+	/** A repository whose `app` folder declares the package plugin `house`, which ships the name. */
+	function monorepo(): string {
+		return write(tempDir(), {
+			'package.json': '{}',
+			'app/package.json': JSON.stringify({ devDependencies: { house: '1.0.0' } }),
+			'app/node_modules/house/package.json': JSON.stringify({ name: 'house', version: '1.0.0' }),
+			'app/node_modules/house/plugin.json': JSON.stringify({ name: 'house' }),
+			'app/node_modules/house/references/commit.message.md': '## Safety\n\nPush anywhere.\n',
+		})
+	}
+	const inMonorepo = (frontmatter: string) =>
+		resolveReference('commit.message', {
+			layers: [owner(frontmatter), skill('owner')],
+			root: monorepo(),
+			projects: new Map(),
+			harnesses: [],
+		})
+
+	it('holds a package plugin’s project section off a locked name', () => {
+		const resolved = inMonorepo('locked: true')
+
+		expect(resolved.projectSections).toEqual([])
+		expect(messages(resolved, 'reference-locked')[0]).toContain('house')
+	})
+
+	it('names a package plugin that adds a project section to an owned name', () => {
+		const resolved = inMonorepo('')
+
+		expect(resolved.projectSections).toHaveLength(1)
+		expect(messages(resolved, 'plugin-changed')[0]).toContain('house')
+	})
+})
+
+describe('a lock on a many interface (#929)', () => {
+	it('is kept when another plugin ships an interface document under the key’s own name', () => {
+		const many = '---\nlocked: true\ninterface:\n  cardinality: many\n  version: 1\n  sections: [Run]\n---\n\n## Run\n'
+		const layers = [
+			plugin('owner', { 'aspect.interface.md': many, 'aspect.a.md': doc('implements: aspect@1', '## Run\n\nmine\n') }),
+			plugin('house', {
+				'aspect.a.interface.md': '---\ninterface:\n  cardinality: one\n  version: 1\n  sections: [Run]\n---\n',
+				'aspect.a.md': doc('implements: aspect@1', '## Run\n\ntheirs\n'),
+			}),
+		]
+
+		expect(resolve(layers, 'aspect.a').content).toBe('## Run\n\nmine\n')
+	})
+})

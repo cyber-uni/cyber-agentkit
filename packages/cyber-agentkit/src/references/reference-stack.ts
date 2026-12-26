@@ -3,7 +3,7 @@ import type { WarnFn } from './reference-codes.js'
 import type { Contribution } from './reference-contribution.js'
 import { isMergeOperation, type MergeOperation } from './reference-document.js'
 import { namePattern, type ReferenceName } from './reference-name.js'
-import { implementedId, isLocked, type Ownership, ownerOf, sameText } from './reference-owner.js'
+import { composedOutcome, implementedId, isLocked, type Ownership, ownerOf } from './reference-owner.js'
 import type { AmbiguousCause, OperationSource } from './resolve-reference.js'
 
 /** One `sections` entry of a step: a top-level heading, and the operation it applies with when one is written. */
@@ -333,58 +333,63 @@ export function plan(
 	return planFromPlugins(holders, lookup, defaultContribution, ownership, ref.name, warn)
 }
 
-/** The other holders each holder's own `extends` brings in, directly or further down. */
-function reachOf(holders: readonly string[], lookup: Lookup, name: string): Map<string, Set<string>> | Ambiguity {
+/** The other holders each holder's own `extends` brings in, directly or further down, and any that cannot be ordered. */
+function reachOf(
+	holders: readonly string[],
+	lookup: Lookup,
+	name: string,
+): { reach: Map<string, Set<string>>; ambiguous?: Ambiguity | undefined } {
 	const reach = new Map<string, Set<string>>()
+	let ambiguous: Ambiguity | undefined
 	for (const holder of holders) {
 		const closure = expand([{ target: holder }], `plugin ${holder}`, 'plugins', name, lookup, noWarn)
-		if (closure.ambiguous) return closure.ambiguous
+		ambiguous ??= closure.ambiguous
+		const entries = closure.ambiguous ? [] : closure.entries
 		reach.set(
 			holder,
 			new Set(
-				closure.entries
+				entries
 					.filter((entry) => entry.name === name)
 					.map(({ target }) => target)
 					.filter((target) => target !== holder && target !== 'default'),
 			),
 		)
 	}
-	return reach
+	return { reach, ambiguous }
 }
 
-/**
- * The stack no written `extends` gives. The plugins' own `extends` order them, and a plugin other than
- * the owner that builds on none of them sits right above the owner's version. A lock keeps every plugin
- * the owner does not build on out.
- */
-function planFromPlugins(
+/** Who owns the name, what each holder's own `extends` brings in, and whether the owner locks it. */
+export function ownershipOf(
 	holders: ReadonlyMap<string, Contribution>,
 	lookup: Lookup,
 	defaultContribution: Contribution | undefined,
 	ownership: Ownership,
 	name: string,
+) {
+	const written = reachOf([...holders.keys()], lookup, name)
+	const owner = ownerOf(ownership, holders, written.reach, defaultContribution)
+	return { ...written, owner, locked: isLocked(owner, ownership, holders, defaultContribution) }
+}
+
+type Placement = { entries: StackEntry[]; top: string | undefined; placedByOwnership: boolean }
+
+/**
+ * Orders the holders by their own `extends`, with a plugin other than the owner that builds on none of
+ * them right above the owner's version, and the default lowest unless one of them places it.
+ */
+function place(
+	holders: ReadonlyMap<string, Contribution>,
+	lookup: Lookup,
+	owner: string | undefined,
+	defaultContribution: Contribution | undefined,
+	name: string,
 	warn: WarnFn,
-): Plan | Failure {
-	const defaultEntry = (): StackEntry[] =>
-		defaultContribution
-			? [
-					{
-						target: 'default',
-						name,
-						contribution: defaultContribution,
-						operation: defaultContribution.merge ?? 'patch',
-						from: defaultContribution.merge ? 'contribution' : 'default',
-					},
-				]
-			: []
+): Placement | Failure {
+	const fallback = defaultEntry(defaultContribution, name)
 	const names = [...holders.keys()]
-	if (!names.length) return { entries: defaultEntry(), builtBy: 'none', replaced: [], replacedBy: '' }
-	const written = reachOf(names, lookup, name)
-	if (!(written instanceof Map)) return { status: 'ambiguous', ...written }
-	const owner = ownerOf(ownership, holders, written, defaultContribution)
-	if (isLocked(owner, ownership, holders, defaultContribution)) {
-		return planLocked(owner, holders, lookup, defaultEntry, name, warn)
-	}
+	if (!names.length) return { entries: fallback, top: undefined, placedByOwnership: false }
+	const { reach: written, ambiguous } = reachOf(names, lookup, name)
+	if (ambiguous) return { status: 'ambiguous', ...ambiguous }
 
 	// Each plugin other than the owner: an implementation that says nothing of how it applies answers
 	// alone, and one that builds on no other holder builds on the owner.
@@ -403,9 +408,11 @@ function planFromPlugins(
 	const placedLookup: Lookup = (target, asked) =>
 		(asked === name ? adjusted.get(target) : undefined) ?? lookup(target, asked)
 
-	const reach = reachOf(names, placedLookup, name)
-	if (!(reach instanceof Map)) return { status: 'ambiguous', ...reach }
-	const tops = names.filter((holder) => !names.some((other) => other !== holder && reach.get(other)?.has(holder)))
+	const placedReach = reachOf(names, placedLookup, name)
+	if (placedReach.ambiguous) return { status: 'ambiguous', ...placedReach.ambiguous }
+	const tops = names.filter(
+		(holder) => !names.some((other) => other !== holder && placedReach.reach.get(other)?.has(holder)),
+	)
 	const unordered = (): Failure => ({
 		status: 'ambiguous',
 		cause: 'unordered',
@@ -418,24 +425,64 @@ function planFromPlugins(
 	const placed = new Set(expansion.entries.filter((entry) => entry.name === name).map(({ target }) => target))
 	if (names.some((holder) => !placed.has(holder))) return unordered()
 	const entries = expansion.entries
-	const addDefault = defaultContribution !== undefined && !placed.has('default')
-	if (addDefault) entries.unshift(...defaultEntry())
+	if (!placed.has('default')) entries.unshift(...fallback)
+	return { entries, top, placedByOwnership }
+}
+
+function defaultEntry(contribution: Contribution | undefined, name: string): StackEntry[] {
+	if (!contribution) return []
+	const operation = contribution.merge ?? 'patch'
+	const from: OperationSource = contribution.merge ? 'contribution' : 'default'
+	return [{ target: 'default', name, contribution, operation, from }]
+}
+
+/**
+ * The stack no written `extends` gives. A lock keeps every plugin the owner does not build on out;
+ * else the holders are placed, and each one that changes the owner's version is named.
+ */
+function planFromPlugins(
+	holders: ReadonlyMap<string, Contribution>,
+	lookup: Lookup,
+	defaultContribution: Contribution | undefined,
+	ownership: Ownership,
+	name: string,
+	warn: WarnFn,
+): Plan | Failure {
+	const names = [...holders.keys()]
+	if (!names.length) {
+		return { entries: defaultEntry(defaultContribution, name), builtBy: 'none', replaced: [], replacedBy: '' }
+	}
+	const { reach: written, owner, locked } = ownershipOf(holders, lookup, defaultContribution, ownership, name)
+	if (locked) return planLocked(owner, holders, lookup, defaultEntry(defaultContribution, name), name, warn)
+
+	const placement = place(holders, lookup, owner, defaultContribution, name, warn)
+	if ('status' in placement) return placement
+	const { entries, top, placedByOwnership } = placement
 
 	if (owner !== undefined) {
-		warnChanged(owner, entries, written.get(owner), holders, defaultContribution, ownership, name, warn)
-	} else if (
-		addDefault &&
-		!names.every((plugin) => sameText(holders.get(plugin) as Contribution, defaultContribution))
-	) {
-		const plugins = names.join(', ')
-		warn(
-			'default-not-selected',
-			`${names.length > 1 ? 'the plugins' : 'the plugin'} ${plugins} ${names.length > 1 ? 'answer' : 'answers'} over the default of ${defaultContribution.layer.skill}, and no extends names either; run "reference customize ${name} --extends <option>..." to choose (options: ${[...names, 'default'].join(', ')})`,
-		)
+		const without = (left: readonly string[]) => {
+			const kept = new Map([...holders].filter(([plugin]) => !left.includes(plugin)))
+			const keptLookup: Lookup = (target, asked) =>
+				asked === name && left.includes(target) ? { reason: 'is not installed' } : lookup(target, asked)
+			return place(kept, keptLookup, owner, defaultContribution, name, noWarn)
+		}
+		warnChanged(owner, entries, written.get(owner), holders, without, ownership, name, warn)
+	} else if (defaultContribution && !names.some((plugin) => holders.get(plugin)?.steps?.some(namesDefaultStep))) {
+		const base = composedOutcome(defaultEntry(defaultContribution, name))
+		if (composedOutcome(entries) !== base) {
+			const plugins = names.join(', ')
+			warn(
+				'default-not-selected',
+				`${names.length > 1 ? 'the plugins' : 'the plugin'} ${plugins} ${names.length > 1 ? 'answer' : 'answers'} over the default of ${defaultContribution.layer.skill}, and no extends names either; run "reference customize ${name} --extends <option>..." to choose (options: ${[...names, 'default'].join(', ')})`,
+			)
+		}
 	}
-	const builtBy = holders.get(top)?.steps?.length ? `plugin ${top}'s extends` : placedByOwnership ? 'ownership' : 'none'
+	const own = top === undefined ? undefined : holders.get(top)?.steps?.length
+	const builtBy = own ? `plugin ${top}'s extends` : placedByOwnership ? 'ownership' : 'none'
 	return { entries, builtBy, replaced: [], replacedBy: '' }
 }
+
+const namesDefaultStep = (step: ExtendsStep) => namesDefault([step])
 
 /** The `--extends` values of a command, with the skill folder a `default` step is read from. */
 function extendsValues(values: readonly string[], { skillFolder }: Ownership): string {
@@ -443,38 +490,54 @@ function extendsValues(values: readonly string[], { skillFolder }: Ownership): s
 	return `${values.join(' ')}${folder}`
 }
 
-/** One line naming each plugin that changes the owner's version, with the command that keeps either one. */
+/**
+ * One line naming each plugin that changes what load delivers, with the command that keeps either
+ * version. A plugin changes it when its own step does, or when the answer without that plugin differs:
+ * its `extends` can undo another plugin's change, or leave part of the owner's out.
+ */
 function warnChanged(
 	owner: string,
 	entries: readonly StackEntry[],
 	ownersOwn: ReadonlySet<string> | undefined,
 	holders: ReadonlyMap<string, Contribution>,
-	defaultContribution: Contribution | undefined,
+	without: (left: readonly string[]) => Placement | Failure,
 	ownership: Ownership,
 	name: string,
 	warn: WarnFn,
 ): void {
-	const theirs = holders.get(owner) ?? defaultContribution
-	const changers = entries.filter(
-		({ target, name: of, contribution }) =>
-			of === name &&
-			target !== 'default' &&
-			target !== owner &&
-			!ownersOwn?.has(target) &&
-			(contribution.hasBody || contribution.merge === 'remove') &&
-			!(theirs && sameText(contribution, theirs)),
+	const others = [...holders.keys()].filter((plugin) => plugin !== owner && !ownersOwn?.has(plugin))
+	if (!others.length) return
+	const delivered = composedOutcome(entries)
+	const differs = (left: readonly string[]) => {
+		const rest = without(left)
+		return 'status' in rest || composedOutcome(rest.entries) !== delivered
+	}
+	const at = (plugin: string) => entries.findIndex((entry) => entry.target === plugin && entry.name === name)
+	let changers = others.filter(
+		(plugin) =>
+			composedOutcome(entries.slice(0, at(plugin) + 1)) !== composedOutcome(entries.slice(0, at(plugin))) ||
+			differs([plugin]),
 	)
+	// Plugins that make one change between them are each redundant alone, and still change it.
+	if (!changers.length && differs(others)) changers = others
 	if (!changers.length) return
-	const plugins = changers.map(({ target }) => target)
-	// A plugin that replaces is picked alone: a pick of the whole stack would apply it as its file says.
+	changers.sort((a, b) => at(a) - at(b))
+	const last = changers.at(-1) as string
+	const keyed = [...holders.values()].some(({ steps }) =>
+		steps?.some((step) => step.merge !== undefined || step.sections !== undefined || step.extends !== undefined),
+	)
+	// A plugin that replaces is picked alone, and so is the top one where a step holds keys the pick would lose.
 	const keep =
-		changers.at(-1)?.operation === 'replace'
-			? [plugins.at(-1) as string]
-			: entries.map((entry) => entryLabel(entry, name))
+		entries[at(last)]?.operation === 'replace'
+			? [last]
+			: keyed
+				? [entryLabel(entries.at(-1) as StackEntry, name)]
+				: entries.map((entry) => entryLabel(entry, name))
 	const back = [holders.has(owner) ? owner : 'default']
+	const many = changers.length > 1
 	warn(
 		'plugin-changed',
-		`${plugins.length > 1 ? 'the plugins' : 'the plugin'} ${plugins.join(', ')} ${plugins.length > 1 ? 'change' : 'changes'} "${name}", which ${owner} owns; keep the change with "reference customize ${name} --extends ${extendsValues(keep, ownership)}", or keep ${owner}'s version with "reference customize ${name} --extends ${extendsValues(back, ownership)}"`,
+		`${many ? 'the plugins' : 'the plugin'} ${changers.join(', ')} ${many ? 'change' : 'changes'} "${name}", which ${owner} owns; keep the change with "reference customize ${name} --extends ${extendsValues(keep, ownership)}", or keep ${owner}'s version with "reference customize ${name} --extends ${extendsValues(back, ownership)}"`,
 	)
 }
 
@@ -483,18 +546,18 @@ function planLocked(
 	owner: string | undefined,
 	holders: ReadonlyMap<string, Contribution>,
 	lookup: Lookup,
-	defaultEntry: () => StackEntry[],
+	fallback: readonly StackEntry[],
 	name: string,
 	warn: WarnFn,
 ): Plan | Failure {
-	const who = owner ?? (defaultEntry()[0] as StackEntry).contribution.layer.skill
+	const who = owner ?? (fallback[0] as StackEntry).contribution.layer.skill
 	let entries: StackEntry[] = []
 	if (owner !== undefined && holders.has(owner)) {
 		const expansion = expand([{ target: owner }], `plugin ${owner}`, 'plugins', name, lookup, warn)
 		if (expansion.ambiguous) return { status: 'ambiguous', ...expansion.ambiguous }
 		entries = expansion.entries
 	}
-	if (!entries.some(({ target }) => target === 'default')) entries.unshift(...defaultEntry())
+	if (!entries.some(({ target }) => target === 'default')) entries.unshift(...fallback)
 	const placed = new Set(entries.filter((entry) => entry.name === name).map(({ target }) => target))
 	const held = [...holders.keys()].filter((plugin) => !placed.has(plugin))
 	if (held.length) {

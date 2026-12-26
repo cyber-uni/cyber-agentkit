@@ -42,6 +42,8 @@ export type ReferenceLayer = {
 	skill?: string | undefined
 	/** The default tier: the plugin that ships the skill, which owns what the skill loads; absent for a standalone skill. */
 	ownerPlugin?: string | undefined
+	/** The default tier: the root folder of that plugin, which tells it from another of its name. */
+	ownerRoot?: string | undefined
 	/** The plugin tier: how the plugin came to be read. */
 	origin?: PluginOrigin | undefined
 	/** The plugin tier: the installed version, from the install record, else the plugin manifest, else `package.json`. */
@@ -304,7 +306,7 @@ export function defaultLayer(folder: string): ReferenceLayer {
 		tier: 'default',
 		dir,
 		skill: skillName(folder) ?? basename(folder),
-		...(ownerPlugin === undefined ? {} : { ownerPlugin }),
+		...(ownerPlugin === undefined ? {} : { ownerPlugin, ownerRoot: root }),
 	}
 }
 
