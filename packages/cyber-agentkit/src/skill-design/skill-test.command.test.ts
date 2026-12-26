@@ -3326,6 +3326,29 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			expect(twoPrsOf(at.root)).toMatchObject({ passed: 5, ran: 7, runsReused: { runs: 5, added: 2 } })
 		})
 
+		it('says in the text report how many runs it reused, from which result, and how many are new', async () => {
+			const at = await saved()
+			const first = latestOf(at.root).at
+			stdout.mockClear()
+			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+				createSkillCommand({ ...offline, runPromptfoo: armRun({ baselineRuns: 0 }) }),
+			)
+			await app.parse([
+				'node',
+				'cyber-agentkit',
+				'skill',
+				'test',
+				at.skill.folder,
+				'--root',
+				at.root,
+				'--all',
+				'--runs',
+				'5',
+				...whole,
+			])
+			expect(printed()).toContain(`runs reused: two-prs — 3 runs with the skill from the result of ${first}, 2 new`)
+		})
+
 		it('counts and prices only the new runs with --estimate, and says what it keeps', async () => {
 			const at = await saved()
 			stdout.mockClear()

@@ -6,7 +6,7 @@ import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
 import type { PromptfooRun } from '../skill-design/skill-test.js'
-import { createInstructionCommand } from './instruction.command.js'
+import { compareText, createInstructionCommand } from './instruction.command.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -354,6 +354,15 @@ describe('instruction compare, adding runs to saved ones (#923)', () => {
 		expect(await compare(root, again.run, ...wording, '--runs', '7')).toBe(0)
 		expect(again.made).toEqual({ A: 2, B: 2 })
 		expect(c1(root)).toMatchObject({ A: { passed: 5, ran: 7 } })
+	})
+
+	it('says in the text report how many runs it reused, from which result, and how many are new', async () => {
+		const root = await compared()
+		const first = saved(root).at
+		await toFive(root)
+		expect(compareText(saved(root))).toContain(
+			`runs reused: one-fix — 3 per wording from the result of ${first}, 2 per wording new`,
+		)
 	})
 
 	it("keeps each wording's own runs when the two are named the other way round", async () => {
