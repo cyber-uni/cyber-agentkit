@@ -1,9 +1,9 @@
 ---
-title: cyber-agentkit
-description: For people who write instructions for AI coding agents and developers who build agent tools. Write and test skills, improve AGENTS.md, share reference documents, and build on one library.
+title: Engineer your agent instructions like software
+description: AIL gives AGENTS.md and skills structure, so tools can check every reference, trace what depends on a rule, and refactor safely. Then run real agents to prove which wording works.
 template: splash
 hero:
-  tagline: A toolkit for people who write skills, AGENTS.md, and shared reference documents for AI coding agents, and for developers who build agent tools. It works across harnesses.
+  tagline: 'Your AGENTS.md and skills steer every agent you run, yet nothing tells you when they break. AIL gives them structure, so tools can check every reference, trace what depends on a rule, and refactor safely. Then run real agents to prove which wording works.<br /><br />Installs in Claude Code, Codex, Cursor, and GitHub Copilot CLI.'
   actions:
     # Starlight uses hero action links as written and does not prepend `base`, unlike
     # sidebar `slug:` entries. A relative link here resolves against the current URL, so it
@@ -12,8 +12,8 @@ hero:
     - text: Install the plugin
       link: /cyber-agentkit/packages/cyber-agentkit/install/
       icon: right-arrow
-    - text: Get started
-      link: /cyber-agentkit/packages/cyber-agentkit/
+    - text: See how AIL works
+      link: /cyber-agentkit/instruction-language/
       variant: minimal
 ---
 
@@ -47,6 +47,33 @@ Add the marketplace, then install the plugin:
 For Cursor and Copilot in VS Code, and for the library and command from npm, see
 [Install](/cyber-agentkit/packages/cyber-agentkit/install/).
 
+## Your agent instructions, checked like code
+
+"Follow the commit rules above" works until someone renames that heading. Nothing reports the break, and the
+agent has to guess. AIL, the agent instruction language, lets the text name the section instead:
+
+```md title="AGENTS.md"
+<!-- ail 1.0 -->
+
+# AGENTS.md
+
+## Commit discipline
+
+Commit each unit of work.
+
+## Releases
+
+Follow [#commit-discipline] before you tag a release.
+```
+
+- Catch broken references in CI with `instruction check`.
+- Rename, move, split, or merge a section, and its references are updated with it.
+- See what relies on a rule before you change it.
+- Rerun only the skill tests an edit affects.
+- It is still plain Markdown, and a file that does not opt in is not affected.
+
+<small>AIL is experimental: [its syntax and commands may change](/cyber-agentkit/instruction-language/).</small>
+
 ## What you can do
 
 <CardGrid>
@@ -58,11 +85,10 @@ For Cursor and Copilot in VS Code, and for the library and command from npm, see
 		[skill testing](/cyber-agentkit/skill-testing/).
 	</Card>
 	<Card title="Improve AGENTS.md" icon="approve-check">
-		Compare two wordings of a section by running both. Give a file's sections ids, and check that no
-		reference between them is broken.
+		Compare two wordings of a section by running both on the same cases, on Claude Code or Codex. You see how
+		often each one meets your criteria, and which wins.
 
-		Start with the [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/). The
-		ids come from the [instruction language](/cyber-agentkit/instruction-language/), which is experimental.
+		Start with the [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/).
 	</Card>
 	<Card title="Share reference documents" icon="open-book">
 		A reference is a document an agent reads by name. A plugin ships it, and a user or a repository changes
@@ -78,8 +104,3 @@ For Cursor and Copilot in VS Code, and for the library and command from npm, see
 		Start with the [Library API](/cyber-agentkit/packages/cyber-agentkit/library/).
 	</Card>
 </CardGrid>
-
-Every harness answer rests on a vendor source recorded in
-[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection),
-and worktree leasing on
-[`.research/worktree-management`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/worktree-management).

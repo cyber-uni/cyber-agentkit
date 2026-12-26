@@ -11,8 +11,14 @@
 [![release](https://github.com/cyber-uni/cyber-agentkit/actions/workflows/release.yml/badge.svg)](https://github.com/cyber-uni/cyber-agentkit/actions/workflows/release.yml)
 ![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-An agent-harness-agnostic toolkit, for people who write instructions for AI coding agents and
-developers who build agent tools.
+**Engineer your agent instructions like software**
+
+Your AGENTS.md and skills steer every agent you run, yet nothing tells you when they break. AIL gives them structure, so tools can check every reference, trace what depends on a rule, and refactor safely. Then run real agents to prove which wording works.
+
+Installs in Claude Code, Codex, Cursor, and GitHub Copilot CLI.
+
+`cyber-agentkit` is an agent-harness-agnostic toolkit, for people who write instructions for AI
+coding agents and developers who build agent tools.
 
 **Status: released.** `cyber-agentkit` is published on npm and follows semantic versioning: a
 breaking change to the library's API ships in a new major version. The agent instruction language
@@ -41,12 +47,42 @@ copilot plugin install cyber-agentkit@cyber-uni
 [Install](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/install/) covers Cursor, Copilot in VS Code, and the
 library and command from npm.
 
+## Your agent instructions, checked like code
+
+"Follow the commit rules above" works until someone renames that heading. Nothing reports the
+break, and the agent has to guess. AIL, the
+[agent instruction language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/),
+lets the text name the section instead:
+
+```md
+<!-- ail 1.0 -->
+
+# AGENTS.md
+
+## Commit discipline
+
+Commit each unit of work.
+
+## Releases
+
+Follow [#commit-discipline] before you tag a release.
+```
+
+- Catch broken references in CI with `instruction check`.
+- Rename, move, split, or merge a section, and its references are updated with it.
+- See what relies on a rule before you change it.
+- Rerun only the skill tests an edit affects.
+- It is still plain Markdown, and a file that does not opt in is not affected.
+
+AIL is experimental:
+[its syntax and commands may change](https://cyber-uni.github.io/cyber-agentkit/instruction-language/).
+
 ## What you can do
 
 | You want to | What cyber-agentkit does | Start here |
 | --- | --- | --- |
 | Write and test skills | The `skill` skill creates a skill, checks its files without starting a model, tests it by running its eval cases, and vets a third-party skill before you install it | [`skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/), [skill testing](https://cyber-uni.github.io/cyber-agentkit/skill-testing/) |
-| Improve `AGENTS.md` | Compares two wordings of a section by running both. In a file that opts in to the instruction language, checks that no reference between sections is broken | [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/), [instruction language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) |
+| Improve `AGENTS.md` | Compares two wordings of a section by running both on the same cases, on Claude Code or Codex, and reports how often each meets your criteria | [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) |
 | Share reference documents | A plugin ships a document an agent reads by name, and a user or a repository changes only the sections it needs | [Reference system](https://cyber-uni.github.io/cyber-agentkit/reference-system/), [public registry](https://cyber-uni.github.io/cyber-agentkit/registry/) |
 | Build a tool on the library | Detects the running harness, queries what it holds, checks a plugin's dependencies, resolves references, and leases git worktrees to concurrent sessions. It depends on no other agent tool | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
 

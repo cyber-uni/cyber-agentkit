@@ -11,7 +11,7 @@ const target = join(web, 'public/llms.txt')
 
 const INTRO = `# cyber-agentkit
 
-> An agent-harness-agnostic toolkit: detect which agent harness is running, check plugin dependencies, resolve named reference documents layered across tiers, and lease git worktrees. It ships as a library, a command line, and an agent plugin.
+> Engineer your agent instructions like software: AIL gives AGENTS.md and skills structure, so tools can check every reference, trace what depends on a rule, and refactor safely. An agent-harness-agnostic toolkit that also tests skills, compares wordings by running real agents, resolves shared reference documents, detects the running harness, checks plugin dependencies, and leases git worktrees. It ships as a library, a command line, and an agent plugin.
 
 Every page below is also plain Markdown, with no HTML: append \`.md\` to a page's path, as in \`${ORIGIN}reference-system/interfaces.md\`. Read only the page that answers the question. Pages for each skill, each CLI command, and each registry entry are generated at build time and are not listed here; their paths follow the same \`.md\` rule, and \`${ORIGIN}registry.json\` lists every registered entry.`
 
