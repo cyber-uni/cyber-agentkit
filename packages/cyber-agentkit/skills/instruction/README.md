@@ -36,7 +36,7 @@ approval. Installed as a Claude Code plugin, it is `/cyber-agentkit:instruction`
 
 A comparison runs each case 5 times with each wording, unless the cases file or `--runs` sets another count. Before the
 first run it estimates the runs, judge calls, and cost, and starts nothing when that is over the budget: $10 or 100
-runs, judge calls counted as runs. To change the budget, put it under a `## compare budget` heading in
+runs. Calls to the judge model count toward the cost, not the 100 runs. To change the budget, put it under a `## compare budget` heading in
 `.agents/references/skill-design.autonomy.md`, or for yourself alone in `~/.agents/references/skill-design.autonomy.md`:
 
 ```markdown

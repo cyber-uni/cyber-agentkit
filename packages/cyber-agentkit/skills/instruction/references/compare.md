@@ -70,8 +70,8 @@ compare budget. Then ask, and start nothing until they answer. Pass `--budget-co
 only with limits the author gave or approved.
 
 The budget is the first of these: a `## compare budget` heading, written as `$10 or 100 runs`; a `## test budget`
-heading that the repository or the user set, not one a plugin ships; else $10 or 100 runs. A judge call counts as a
-run. Both headings go in `.agents/references/skill-design.autonomy.md`, or for the author alone in the same path under
+heading that the repository or the user set, not one a plugin ships; else $10 or 100 runs. A judge call counts toward the
+cost, not the runs. Both headings go in `.agents/references/skill-design.autonomy.md`, or for the author alone in the same path under
 `~/`.
 
 Each run starts in a fresh copy of the case's files committed in a git repository, with the wording written to the

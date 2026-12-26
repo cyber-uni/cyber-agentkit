@@ -12,8 +12,25 @@ import type { TestPlan } from '../skill-design/test-plan.js'
 import { plannedRuns } from '../skill-design/test-progress.js'
 import { armLabels, type CompareResult } from './instruction-compare.js'
 
-/** The budget of a comparison no one set one for: a limit on its cost, and one on its runs and judge calls together. */
+/** The budget of a comparison no one set one for: a limit on its cost, judging included, and one on its agent runs. */
 export const defaultCompareBudget: TestBudget = { cost: 10, runs: 100 }
+
+/**
+ * What one call to the judge costs, in US dollars, on a harness whose judge usage was recorded. A judge call reads one
+ * reply and a rubric, so it costs far less than a run. From 11,932 Sonnet judge calls recorded in promptfoo's own
+ * results (2026-12-26), priced at the per-token rates the provider holds a run's cost cap to: mean $0.027, median
+ * $0.026, 90th percentile $0.032. A harness with no figure prices a judge call as a run.
+ */
+export const defaultCostPerJudgeCall: Partial<Record<string, number>> = { 'claude-code': 0.03 }
+
+/**
+ * A judge's price over a Sonnet judge's, from the per-token rates the provider holds a run's cost cap to. A model the
+ * name does not tell, such as `default` or a tier, takes the dearest, so the estimate asks rather than under-prices.
+ */
+function judgeRate(model: string | undefined): number {
+	if (/haiku/i.test(model ?? '')) return 1 / 3
+	return /sonnet/i.test(model ?? '') ? 1 : 5 / 3
+}
 
 export type CompareBudget = TestBudget & {
 	/** The heading of `skill-design.autonomy` the budget was read from, or the built-in default. */
@@ -71,13 +88,14 @@ export type CompareEstimate = {
 	budget: CompareBudget
 	/** The limits of `budget` the author gave for this comparison. */
 	given: (keyof TestBudget)[]
-	/** The runs and judge calls, and the cost when one is known, are at or under the budget. */
+	/** The agent runs, and the cost when one is known, are at or under the budget; judge calls count toward cost only. */
 	within: boolean
 }
 
 /**
  * What a comparison is expected to make and cost, before its first run, against its budget. A run costs what the last
- * saved comparison cost per run, else the harness's default; a judge call costs the same as a run.
+ * saved comparison cost per run, else the harness's default; a judge call, which that saved cost leaves out, costs the
+ * harness's recorded figure at the judge model's rate, else the same as a run.
  */
 export function estimateCompare(
 	plan: TestPlan,
@@ -92,7 +110,12 @@ export function estimateCompare(
 		0,
 	)
 	const perRun = last?.cost && last.totalRuns ? last.cost / last.totalRuns : defaultCostPerRun[harness]
-	const cost = perRun === undefined ? null : Math.round(perRun * (runs + judgeCalls) * 100) / 100
+	const recorded = defaultCostPerJudgeCall[harness]
+	const perCall = recorded === undefined ? perRun : recorded * judgeRate(plan.judge)
+	const cost =
+		perRun === undefined || perCall === undefined
+			? null
+			: Math.round((perRun * runs + perCall * judgeCalls) * 100) / 100
 	const budget = { ...configured, cost: given.cost ?? configured.cost, runs: given.runs ?? configured.runs }
 	return {
 		runs,
@@ -100,7 +123,7 @@ export function estimateCompare(
 		cost,
 		budget,
 		given: (['cost', 'runs'] as const).filter((limit) => given[limit] !== undefined),
-		within: runs + judgeCalls <= budget.runs && (cost === null || cost <= budget.cost),
+		within: runs <= budget.runs && (cost === null || cost <= budget.cost),
 	}
 }
 
@@ -117,7 +140,7 @@ function budgetOrigin({ budget, given }: CompareEstimate): string {
 export function compareEstimateText(estimate: CompareEstimate): string {
 	const { runs, judgeCalls, cost, budget } = estimate
 	const about = cost === null ? 'no cost known' : `about $${cost.toFixed(2)}`
-	return `estimate ${runs} runs and ${judgeCalls} judge calls (${runs + judgeCalls} counted), ${about}; budget $${budget.cost} or ${budget.runs} runs, ${budgetOrigin(estimate)}: ${estimate.within ? 'within' : 'over'}`
+	return `estimate ${runs} runs and ${judgeCalls} judge calls, ${about}; budget $${budget.cost} or ${budget.runs} runs, ${budgetOrigin(estimate)}: ${estimate.within ? 'within' : 'over'}`
 }
 
 /** What an author whose comparison is over budget is told. */

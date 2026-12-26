@@ -145,7 +145,7 @@ function compareCommand({
 	return command({
 		name: 'compare',
 		description:
-			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), 5 runs per case unless the cases file or `--runs` says otherwise, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: `## compare budget` of the `skill-design.autonomy` reference, else its `## test budget` as the repository or user set it, else $10 or 100 runs, judge calls counted as runs. Makes model calls unless `--plan` is given.",
+			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), 5 runs per case unless the cases file or `--runs` says otherwise, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: `## compare budget` of the `skill-design.autonomy` reference, else its `## test budget` as the repository or user set it, else $10 or 100 runs. Judge calls count toward the cost, not the runs. Makes model calls unless `--plan` is given.",
 		arguments: [
 			{
 				name: 'a',
@@ -172,7 +172,7 @@ function compareCommand({
 			},
 			'budget-runs': {
 				description:
-					'The most runs and judge calls together this comparison may make, in place of the run limit of its budget.',
+					'The most agent runs this comparison may make, in place of the run limit of its budget.',
 				type: t.number().optional(),
 			},
 			name: {

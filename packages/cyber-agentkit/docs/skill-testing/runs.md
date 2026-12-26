@@ -180,9 +180,11 @@ run. `--resume` is needed only for a batch the usage limit cut off partway.
 cases file sets `runs` or you pass `--runs`. With no `threshold` in the cases file, a criterion passes in a wording when
 more than half of the runs meet it, such as 3 of 5.
 
-Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count as runs, and
-each is priced as a run. A run is priced from the last saved comparison of the same name, or else from the harness's
-default. Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
+Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count toward the cost, not the run limit. A run
+is priced from the last saved comparison of the same name, or else from the harness's default. A judge call costs much
+less than a run: on Claude Code a Sonnet judge call is priced at $0.03, from recorded judge usage, a Haiku one at a third
+of that, and any other at five thirds. On another harness a judge call is priced as a run.
+Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
 budget, and how to go on. `--plan` shows the same without starting.
 
 The budget is $10 or 100 runs for one comparison, whichever comes first. To change it for a repository, add this to

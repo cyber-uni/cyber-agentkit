@@ -210,7 +210,7 @@ describe('instruction compare, its budget', () => {
 		expect(await compare(root, fake.run, ...wording, '--budget-runs', '9')).toBe(1)
 		expect(fake.started.times).toBe(0)
 		expect(errors()).toContain('error: over-budget: no run was started')
-		expect(errors()).toContain('estimate 10 runs and 0 judge calls (10 counted), about $1.80')
+		expect(errors()).toContain('estimate 10 runs and 0 judge calls, about $1.80')
 		expect(errors()).toContain('budget $10 or 9 runs, from --budget-runs, the other limit from the built-in default')
 		expect(errors()).toContain('--budget-cost <dollars> or --budget-runs <n>')
 		expect(errors()).toContain('--runs <n>')
@@ -229,7 +229,7 @@ describe('instruction compare, its budget', () => {
 		const fake = fakeRun()
 		expect(await compare(repo(), fake.run, ...wording, '--budget-cost', '1.8', '--budget-runs', '10')).toBe(0)
 		expect(fake.started.times).toBe(1)
-		expect(errors()).toContain('estimate 10 runs and 0 judge calls (10 counted), about $1.80; budget $1.8 or 10 runs')
+		expect(errors()).toContain('estimate 10 runs and 0 judge calls, about $1.80; budget $1.8 or 10 runs')
 	})
 
 	it('R7: counts the judge calls when a judge is named', async () => {

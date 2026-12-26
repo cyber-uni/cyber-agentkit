@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceLayer, ReferenceLayers, ReferenceTier } from '../references/reference-layers.js'
+import { promptfooProviderSource } from '../skill-design/promptfoo-provider-source.js'
 import type { TestPlan } from '../skill-design/test-plan.js'
 import {
 	type CompareBudget,
@@ -48,6 +49,7 @@ const budgetOf = (source: ReferenceLayers) => compareBudget(source, source.root 
 const plan = (cases: number, runs: number, judged = 0): TestPlan =>
 	({
 		runs,
+		judge: 'sonnet',
 		cases: Array.from({ length: cases }, (_, i) => ({
 			id: `c${i}`,
 			kind: 'outcome',
@@ -68,19 +70,44 @@ const estimate = (
 ) => estimateCompare(of, harness, last, limits, given)
 
 describe('estimating a comparison', () => {
-	it('E1: counts each judge call, one per judged criterion per run per wording, toward cost and the run limit', () => {
+	it('E1: counts each judge call, one per judged criterion per run per wording, toward cost, not the run limit', () => {
 		const of = estimate(plan(2, 5, 3), { cost: 1, totalRuns: 10 })
-		expect(of).toMatchObject({ runs: 20, judgeCalls: 60, cost: 8, within: true })
-		// 20 runs alone are within 70; with the judge calls they are not.
-		expect(estimate(plan(2, 5, 3), undefined, 'codex', { ...budget, runs: 70 }).within).toBe(false)
-		expect(estimate(plan(2, 5), undefined, 'codex', { ...budget, runs: 70 }).within).toBe(true)
+		expect(of).toMatchObject({ runs: 20, judgeCalls: 60, cost: 3.8, within: true })
+		// 20 runs and 60 judge calls: only the runs are held to the run limit.
+		expect(estimate(plan(2, 5, 3), undefined, 'codex', { ...budget, runs: 20 }).within).toBe(true)
+		expect(estimate(plan(2, 5, 3), undefined, 'codex', { ...budget, runs: 19 }).within).toBe(false)
 	})
 
-	it("E2: prices a run and a judge call from the last saved comparison, else the harness's default", () => {
-		expect(estimate(plan(1, 5, 1), { cost: 5, totalRuns: 10 }).cost).toBe(10)
-		expect(estimate(plan(1, 5, 1)).cost).toBe(3.6)
+	it("E2: prices a run from the last saved comparison, else the harness's default", () => {
+		expect(estimate(plan(1, 5), { cost: 5, totalRuns: 10 }).cost).toBe(5)
+		expect(estimate(plan(1, 5)).cost).toBe(1.8)
 		expect(estimate(plan(1, 5), { totalRuns: 10 }).cost).toBe(1.8)
 		expect(estimate(plan(1, 5), { cost: 5, totalRuns: 10 }, 'codex').cost).toBe(5)
+	})
+
+	it('E13: prices a judge call from its recorded usage, apart from the run price, else as a run', () => {
+		expect(estimate(plan(1, 5, 1), { cost: 5, totalRuns: 10 }).cost).toBe(5.3)
+		// Three cases with one judged criterion each, with nothing saved: within the default budget.
+		expect(estimate(plan(3, 5, 1))).toMatchObject({ runs: 30, judgeCalls: 30, cost: 6.3, within: true })
+		expect(estimate(plan(1, 5, 1), { cost: 5, totalRuns: 10 }, 'codex').cost).toBe(10)
+	})
+
+	it("E14: prices a judge call at its model's rate, the dearest when the name does not tell", () => {
+		const cost = (judge: string) => estimate({ ...plan(3, 5, 1), judge }).cost
+		expect(cost('claude-sonnet-5-6')).toBe(6.3)
+		expect(cost('haiku')).toBe(5.7)
+		expect(cost('opus')).toBe(6.9)
+		expect(cost('default')).toBe(6.9)
+	})
+
+	it("E14: keeps the judge model ratios to the rates a run's cost cap is held to", () => {
+		const rate = (family: string) =>
+			Number(new RegExp(`family: /${family}/i?, input: (\\d+)`).exec(promptfooProviderSource)?.[1])
+		const price = (judge: string) => estimate({ ...plan(1, 100, 1), judge }, { cost: 1, totalRuns: 100 }).cost ?? 0
+		// 200 runs at $0.01, then 200 judge calls.
+		const each = (judge: string) => (price(judge) - 2) / 200
+		expect(each('haiku') / each('sonnet')).toBeCloseTo(rate('haiku') / rate('sonnet'))
+		expect(each('opus') / each('sonnet')).toBeCloseTo(rate('.') / rate('sonnet'))
 	})
 
 	it('E3: says no cost is known when no price is, and lets the run limit alone decide', () => {
@@ -107,7 +134,7 @@ describe('estimating a comparison', () => {
 
 	it('E12: states the estimate, the budget, where each limit came from, and how to go on', () => {
 		const text = overBudgetText(estimate(plan(20, 5, 1), undefined, 'claude-code', budget, { cost: 1 }))
-		expect(text).toContain('200 runs and 200 judge calls (400 counted), about $72.00')
+		expect(text).toContain('200 runs and 200 judge calls, about $42.00')
 		expect(text).toContain('budget $1 or 100 runs, from --budget-cost, the other limit from the built-in default')
 		for (const way of ['--budget-cost', '--budget-runs', '--runs <n>', '## compare budget']) expect(text).toContain(way)
 		expect(overBudgetText(estimate(plan(20, 5), undefined, 'codex'))).toContain('no cost known')
