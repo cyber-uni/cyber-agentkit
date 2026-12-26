@@ -102,6 +102,18 @@ describe('sealing a statement (cyber-agentkit#931)', () => {
 		expect(sealInstructionStatement(froms, path, 'R1').status).toBe('rewritten')
 	})
 
+	it('keeps the seal when the words are wrapped anew, outside fenced code', () => {
+		const wrapped = sealed(file('- **R1** (assumed) Keep every\n  test small.'), 'R1').text
+		for (const next of [
+			wrapped.replace('every\n  test small.', 'every test small.'),
+			wrapped.replace('every\n  test', 'every test\n '),
+		])
+			expect(codes(next), next).not.toContain('broken-seal')
+		const code = sealed(file('- **R1** (assumed) Run:\n\n  ```sh\n  # never\n  rm x\n  ```'), 'R1').text
+		expect(codes(code)).not.toContain('broken-seal')
+		expect(codes(code.replace('# never\n  rm x', '# never rm x'))).toContain('broken-seal')
+	})
+
 	it('leaves a seal on an entry with no id unread', () => {
 		const text = file('- Keep it.\n  <!-- ail seal: 00000000 -->')
 		expect(codes(text)).toEqual(['unplaced-key'])

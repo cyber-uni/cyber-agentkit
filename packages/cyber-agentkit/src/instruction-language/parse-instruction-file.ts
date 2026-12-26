@@ -834,7 +834,8 @@ function readInstruction(
 
 		/**
 		 * What a statement's seal covers: its state and words, without its list marker and bold ID, so that a renumbered id
-		 * keeps the seal, without comments and blank lines, and without a nested statement, which stands for itself.
+		 * keeps the seal, without comments and blank lines, and without a nested statement, which stands for itself. Lines
+		 * are joined by a space, so that wrapping them anew keeps the seal; a fenced code block keeps its line breaks.
 		 */
 		function statementText(entry: InstructionEntry): string {
 			const first = entry.range.startLine - 1
@@ -846,7 +847,7 @@ function readInstruction(
 			for (const other of entries)
 				if (other.id !== undefined && other !== entry && other.range.startLine > entry.range.startLine)
 					skip(other.range.startLine - 1, other.range.endLine - 1)
-			return lines
+			const kept = lines
 				.slice(first, entry.range.endLine)
 				.flatMap((text, at) => {
 					if (skipped.has(first + at)) return []
@@ -854,7 +855,18 @@ function readInstruction(
 					return [own.trim().replace(/\s+/g, ' ')]
 				})
 				.filter((text) => text !== '')
-				.join('\n')
+			let words = ''
+			let fence: string | undefined
+			let closed = false
+			for (const line of kept) {
+				const mark = /^(?:`{3,}|~{3,})/.exec(line)?.[0]
+				const broken = fence !== undefined || mark !== undefined || closed
+				words += `${words === '' ? '' : broken ? '\n' : ' '}${line}`
+				closed = fence !== undefined && line === mark && line.startsWith(fence)
+				if (closed) fence = undefined
+				else fence ??= mark
+			}
+			return words
 		}
 
 		/**
