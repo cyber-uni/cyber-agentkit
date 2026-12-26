@@ -1,6 +1,7 @@
 import {
 	type Annotation,
 	type AnnotationKey,
+	annotationItemSpans,
 	parseAnnotation,
 	parseVersion,
 	reservedSyntax,
@@ -8,7 +9,13 @@ import {
 	unreadableParts,
 } from './annotations.js'
 import { declaresShortKey } from './declaration-keys.js'
-import { effectiveFrontMatter, frontMatterAil, frontMatterBlock, repeatedDeclaration } from './front-matter.js'
+import {
+	effectiveFrontMatter,
+	frontMatterAil,
+	frontMatterBlock,
+	frontMatterToolKeys,
+	repeatedDeclaration,
+} from './front-matter.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type {
@@ -16,6 +23,7 @@ import type {
 	InstructionEdge,
 	InstructionEntry,
 	InstructionKey,
+	InstructionKeyRanges,
 	InstructionMention,
 	InstructionModel,
 	InstructionOwnedRanges,
@@ -243,6 +251,23 @@ function readInstruction(
 		offsets.push(at)
 		at += line.length + 1
 	}
+	/** The 1-based line the character at `offset` is on. */
+	const lineAt = (offset: number) => {
+		let low = 0
+		let high = offsets.length
+		while (low < high) {
+			const middle = (low + high) >> 1
+			if ((offsets[middle] as number) <= offset) low = middle + 1
+			else high = middle
+		}
+		return low
+	}
+	const rangeAt = (start: number, end: number): InstructionRange => ({
+		start,
+		end,
+		startLine: lineAt(start),
+		endLine: lineAt(Math.max(start, end - 1)),
+	})
 	const own = frontMatterBlock(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
@@ -273,16 +298,27 @@ function readInstruction(
 		problems.push(...read.problems)
 	}
 
-	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
+	const addEdges = (
+		items: string[],
+		section: number | undefined,
+		line: number,
+		entry?: number,
+		/** Where each item starts, when the text writes it. */
+		starts: readonly (number | undefined)[] = [],
+	) => {
 		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
-		for (const item of items)
-			for (const { target, written } of targetMembers(item, (name) => isUrlKey(name, shortKeys)))
+		items.forEach((item, index) => {
+			const from = starts[index]
+			for (const { target, written, start, end } of targetMembers(item, (name) => isUrlKey(name, shortKeys)))
 				edges.push({
+					kind: 'edge',
 					...at,
 					...(written === 'target' ? {} : { group: item }),
 					...namedBy(target, filePath, shortKeys),
 					line,
+					...(from === undefined ? {} : { range: rangeAt(from + start, from + end) }),
 				})
+		})
 	}
 
 	let version: string | undefined
@@ -293,6 +329,20 @@ function readInstruction(
 	const alwaysLoaded = () => /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
 	/** Where an annotation sits: a section's heading, an entry (a paragraph or list item), or the whole file. */
 	type Target = { section?: number; entry?: number }
+	// Where the text writes each key of an annotation comment.
+	const written = new Map<AnnotationKey, InstructionKeyRanges>()
+	const locate = (comment: Comment, annotation: Annotation) => {
+		const first = lines[comment.start] as string
+		const base = (offsets[comment.start] as number) + first.length - first.trimStart().length
+		const range = (from: number, to: number) => rangeAt(base + from, base + to)
+		annotationItemSpans(comment.text)?.forEach(({ keySpan, value, items }, index) => {
+			written.set(annotation.keys[index] as AnnotationKey, {
+				range: range(keySpan.start, value.end),
+				valueRange: range(value.start, value.end),
+				itemRanges: items.map(({ start, end }) => range(start, end)),
+			})
+		})
+	}
 	const keyOf = (annotation: AnnotationKey, target: Target, line: number) => {
 		const { section, entry } = target
 		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
@@ -304,7 +354,15 @@ function readInstruction(
 				line,
 			})
 		}
-		if (annotation.key === 'depends') addEdges(annotation.items, section, line, entry)
+		const ranges = written.get(annotation) as InstructionKeyRanges
+		if (annotation.key === 'depends')
+			addEdges(
+				annotation.items,
+				section,
+				line,
+				entry,
+				ranges.itemRanges.map(({ start }) => start),
+			)
 		else if (annotation.key === 'id' && (section !== undefined || entry !== undefined))
 			problems.push({
 				code: 'removed-id-key',
@@ -313,14 +371,14 @@ function readInstruction(
 				line,
 			})
 		else if (annotation.key === 'from' && entry !== undefined)
-			(entries[entry] as InstructionEntry).from = annotation.items.join(', ')
+			Object.assign(entries[entry] as InstructionEntry, { from: annotation.items.join(', '), fromRanges: ranges })
 		else if (annotation.key === 'from' && section !== undefined)
-			(sections[section] as InstructionSection).from = annotation.items.join(', ')
+			Object.assign(sections[section] as InstructionSection, { from: annotation.items.join(', '), fromRanges: ranges })
 		else if (annotation.key === 'seal' && entry === undefined && section !== undefined)
-			(sections[section] as InstructionSection).seal = annotation.items.join(', ')
+			Object.assign(sections[section] as InstructionSection, { seal: annotation.items.join(', '), sealRanges: ranges })
 		else if (annotation.key === 'plugin' && entry === undefined && section !== undefined)
-			claim(annotation.items, section, line)
-		else keys.push({ key: annotation.key, values: annotation.items, ...at, line })
+			claim(annotation.items, section, line, ranges)
+		else keys.push({ key: annotation.key, values: annotation.items, ...at, line, ...ranges })
 	}
 	// The line of each bold ID and each claim, by where it must be unique.
 	const seen = new Map<string, number>()
@@ -347,7 +405,8 @@ function readInstruction(
 	// The sections whose heading leads with a bold ID, and the claim of each section a plugin claims.
 	const labelled = new Set<number>()
 	const claims = new Map<number, string>()
-	const claim = (items: string[], section: number, line: number) => {
+	const claimRanges = new Map<number, InstructionKeyRanges>()
+	const claim = (items: string[], section: number, line: number, ranges: InstructionKeyRanges) => {
 		const value = items.join(', ')
 		const named = claimPattern.exec(value)
 		if (!named || !alwaysLoaded()) {
@@ -360,6 +419,7 @@ function readInstruction(
 		if (claims.has(section)) return
 		if (taken(`claim:${value}`, value, line, section, 'section')) return
 		claims.set(section, value)
+		claimRanges.set(section, ranges)
 	}
 	/** A heading's bold leading label, the id that takes the anchor's place. */
 	const declareLabel = (id: string, section: number, line: number) => {
@@ -452,6 +512,7 @@ function readInstruction(
 	const read = comments.flatMap((comment) => {
 		const annotation = parseAnnotation(comment.text)
 		if (!annotation) return []
+		locate(comment, annotation)
 		const describesEntry = comment.anchor !== undefined && comment.anchor.kind !== 'heading'
 		const file = comment.end < firstHeading && (!describesEntry || annotation.version !== undefined)
 		return [{ comment, annotation, file }]
@@ -506,24 +567,42 @@ function readInstruction(
 				message: `the annotation on line ${comment.start + 1} comes before the first heading of a file that opts in through its front matter, so it describes nothing and is not read: the file's version and edges go in \`metadata.ail\` and \`metadata.ail.depends\``,
 				line: comment.start + 1,
 			})
-		const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
+		for (const { key, values, keySpan, valueSpan, itemSpans } of frontMatterToolKeys(meta, source))
+			keys.push({
+				key,
+				values,
+				line: keySpan === undefined ? 1 : lineAt(keySpan.start),
+				...(keySpan === undefined || valueSpan === undefined
+					? {}
+					: {
+							range: rangeAt(keySpan.start, valueSpan.end),
+							valueRange: rangeAt(valueSpan.start, valueSpan.end),
+							itemRanges: itemSpans.map(({ start, end }) => rangeAt(start, end)),
+						}),
+			})
 		const implementsLine = front.raw.split('\n').findIndex((line) => /^(["']?)implements\1\s*:/.test(line)) + 2
+		const writtenAil = frontMatterAil(source)
 		declare(
 			[
-				...frontMatterDeclarations(meta, frontMatterAil(source)?.declarations ?? [], lineAt),
+				...frontMatterDeclarations(meta, writtenAil?.declarations ?? [], lineAt),
 				...referenceImplements(effective, Math.max(1, implementsLine)),
 			].sort((a, b) => a.line - b.line),
 		)
 		const depends = meta['ail.depends']
 		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.depends\s*:/.test(line)) + 2)
-		if (typeof depends === 'string') addEdges(splitItems(depends), undefined, at)
-		else if (Array.isArray(depends)) {
-			addEdges(
-				depends.filter((item): item is string => typeof item === 'string').map((item) => item.trim()),
-				undefined,
-				at,
-			)
-		}
+		const items =
+			typeof depends === 'string'
+				? splitItems(depends)
+				: Array.isArray(depends)
+					? depends.filter((item): item is string => typeof item === 'string').map((item) => item.trim())
+					: []
+		// Where the text writes each item, when it writes it as YAML reads it.
+		const spans = [...(writtenAil?.depends ?? [])]
+		const starts = items.map((item) => {
+			const span = item === '' ? undefined : spans.shift()
+			return span?.text === item ? span.start : undefined
+		})
+		addEdges(items, undefined, at, undefined, starts)
 	} else {
 		if (optInComment) declare(commentDeclarations(optInComment.text, optInComment.start + 1))
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
@@ -862,6 +941,7 @@ function readInstruction(
 			section.namespace = namespace
 			section.id = path.slice(path.lastIndexOf('/') + 1)
 			section.idPath = claimed
+			section.pluginRanges = claimRanges.get(index) as InstructionKeyRanges
 		} else if (own !== undefined) section.idPath = above === undefined ? own : `${above}/${own}`
 		paths[index] = section.idPath ?? above
 		if (own !== undefined && section.idPath !== anchors[index]) section.anchorPath = anchors[index] as string
@@ -920,7 +1000,6 @@ function readInstruction(
 	const found = readMentions(source, bodyStart, region ? (offsets[region.start] as number) : source.length, (name) =>
 		isUrlKey(name, shortKeys),
 	)
-	const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
 	const sectionAt = (line: number) => {
 		const section = headings.filter((heading) => heading.line < line).length - 1
 		return section < 0 ? {} : { section }
@@ -933,12 +1012,13 @@ function readInstruction(
 		)
 		const inner = around.sort((a, b) => b.start - a.start)[0]
 		return {
+			kind: 'mention',
 			...sectionAt(line),
 			...(inner === undefined ? {} : { entry: inner.entry }),
 			...(group === undefined ? {} : { group }),
 			...namedBy(target, filePath, shortKeys),
 			line,
-			range: { start, end, startLine: line, endLine: lineAt(end) },
+			range: rangeAt(start, end),
 		}
 	})
 	for (const { text, start } of found.hidden) {

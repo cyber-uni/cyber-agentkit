@@ -24064,6 +24064,170 @@
 			"statements": {},
 			"retired": []
 		},
+		".agents/spec/instruction-model/source-ranges/spec.md": {
+			"statements": {
+				"K1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						}
+					]
+				},
+				"N1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						}
+					]
+				},
+				"R1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"R8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/instruction-model/source-ranges/spec.md#UC1"
+							]
+						}
+					]
+				},
+				"UC1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#903",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/instruction-model/source-ranges/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/split-across-files/README.md": {
 			"statements": {
 				"G1": {

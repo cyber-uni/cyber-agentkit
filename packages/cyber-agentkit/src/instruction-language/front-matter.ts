@@ -1,5 +1,5 @@
 import { CST, Parser, parse, parseDocument } from 'yaml'
-import { splitCommas } from './annotations.js'
+import { isPrefixedKey, splitCommas, splitItems } from './annotations.js'
 import { metadataDeclarationOf } from './declaration-keys.js'
 import { withoutRecordKeys } from './record-keys.js'
 
@@ -81,6 +81,71 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 		depends: dependsItems,
 		...(declarations.length === 0 ? {} : { declarations }),
 	}
+}
+
+/** A tool's own key of the `metadata` map, with its values as YAML reads them and where the text writes them. */
+export type FrontMatterToolKey = {
+	/** The key without YAML quotes, such as `sdd.from`. */
+	key: string
+	values: string[]
+	/** Offsets into the text; absent when the block does not write the key. */
+	keySpan?: { start: number; end: number }
+	valueSpan?: { start: number; end: number }
+	/** One for each of `values`; empty when the YAML writes the value differently from what it reads to. */
+	itemSpans: { start: number; end: number }[]
+}
+
+/**
+ * The `<tool>.<key>` keys of a front matter's `metadata` map, in its order: `metadata` is the map as read, and `text`,
+ * which has `\n` line breaks, is where they are looked for. A key under the language's own name, `ail`, is the
+ * language's. A string is split on `,` as an annotation's value is, a list is one item for each string it holds, and a
+ * key with any other value, or with no item, is left out.
+ */
+export function frontMatterToolKeys(metadata: Record<string, unknown>, text: string): FrontMatterToolKey[] {
+	const match = blockPattern.exec(text)
+	const raw = match?.[1] ?? ''
+	const base = (match?.[0].indexOf('\n') ?? 0) + 1
+	const pairs = mapPairs(parseDocument(raw).value)
+	const written = mapPairs(pairs?.find((pair) => scalarValue(pair.key) === 'metadata')?.value) ?? []
+	return Object.entries(metadata).flatMap(([key, value]): FrontMatterToolKey[] => {
+		if (!isPrefixedKey(key) || key.startsWith('ail.')) return []
+		const values =
+			typeof value === 'string'
+				? splitItems(value)
+				: Array.isArray(value)
+					? value.flatMap((item) => (typeof item === 'string' && item.trim() !== '' ? [item.trim()] : []))
+					: []
+		if (values.length === 0) return []
+		const pair = written.find((one) => scalarValue(one.key) === key)
+		const name = spanOf(raw, base, scalarOf(pair?.key))
+		if (pair === undefined || name === undefined) return [{ key, values, itemSpans: [] }]
+		const items = dependsSpans(raw, base, pair.value)
+		const inner = valueSpanOf(raw, base, pair.value)
+		const same = items.length === values.length && items.every((item, at) => sameText(item.text, values[at] as string))
+		return [
+			{
+				key,
+				values,
+				keySpan: { start: name.start, end: name.end },
+				...(inner === undefined ? {} : { valueSpan: inner }),
+				itemSpans: same ? items.map(({ start, end }) => ({ start, end })) : [],
+			},
+		]
+	})
+}
+
+/** Whether a source text reads to `value` with nothing but its line breaks folded. */
+const sameText = (source: string, value: string) => source.replace(/\s+/g, ' ') === value.replace(/\s+/g, ' ')
+
+/** Where a value is written: a scalar without its quotes or its block header, a list from its first mark to its last. */
+function valueSpanOf(raw: string, base: number, node: unknown): { start: number; end: number } | undefined {
+	const scalar = scalarOf(node)
+	const range = rangeOf(node)
+	if (range === undefined) return undefined
+	const inner =
+		scalar === undefined ? { text: raw.slice(range[0], range[1]), start: range[0] } : scalarInner(raw, scalar)
+	const start = base + inner.start + inner.text.length - inner.text.trimStart().length
+	return { start, end: start + inner.text.trim().length }
 }
 
 function declarationOf(raw: string, base: number, pair: YamlPair, cut: Cut): FrontMatterDeclaration | undefined {
@@ -204,6 +269,11 @@ function isSeq(node: unknown): node is Iterable<unknown> {
 
 function scalarInner(raw: string, scalar: YamlScalar): { text: string; start: number } {
 	const token = raw.slice(scalar.range[0], scalar.range[1])
+	// A block scalar's text starts on the line under its `|` or `>` header.
+	if (/^[|>]/.test(token)) {
+		const body = token.indexOf('\n') + 1 || token.length
+		return { text: token.slice(body), start: scalar.range[0] + body }
+	}
 	const quoted = (token.startsWith('"') || token.startsWith("'")) && token.length >= 2
 	return quoted ? { text: token.slice(1, -1), start: scalar.range[0] + 1 } : { text: token, start: scalar.range[0] }
 }

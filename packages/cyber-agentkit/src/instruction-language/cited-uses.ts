@@ -67,6 +67,8 @@ export function citationsOf(source: string, path: string, cites: readonly string
 						key,
 						written: source.slice(start, end),
 						edge: {
+							// Only `key` of the use says it is a cited item; it is no mention.
+							kind: 'edge',
 							...named,
 							target: member.target,
 							line,

@@ -133,7 +133,7 @@ function rewriteUses(
 		const place =
 			use.cite !== undefined
 				? use.cite.place
-				: 'range' in use.edge
+				: use.edge.kind === 'mention'
 					? undefined
 					: dependsTargetRange(tree, use.edge.line, use.edge.target, used)
 		return { use, index, place, next: shortened(use, address(use)) }
@@ -149,7 +149,7 @@ function rewriteUses(
 	const spans = removals(source, repeated)
 	for (const { use, index, place, next } of placed) {
 		const { target } = use.edge
-		const range = 'range' in use.edge ? use.edge.range : place
+		const range = use.edge.kind === 'mention' ? use.edge.range : place
 		if (removed.has(index) || next === undefined || next === use.address) continue
 		if (use.cite !== undefined) {
 			const { written } = use.cite

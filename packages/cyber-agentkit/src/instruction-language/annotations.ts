@@ -62,6 +62,7 @@ export function annotationItemSpans(comment: string):
 			key: string
 			keySpan: AnnotationItemSpan
 			colon: AnnotationItemSpan
+			value: AnnotationItemSpan
 			items: AnnotationItemSpan[]
 			commas: AnnotationItemSpan[]
 	  }[]
@@ -120,6 +121,8 @@ type LocatedKey = {
 	key: string
 	keySpan: AnnotationItemSpan
 	colon: AnnotationItemSpan
+	/** The value as written, commas included, without the space around it. */
+	value: AnnotationItemSpan
 	items: AnnotationItemSpan[]
 	commas: AnnotationItemSpan[]
 }
@@ -181,6 +184,7 @@ function locateAnnotation(comment: string): Located | undefined {
 			key,
 			keySpan,
 			colon: { text: ':', start: part.start + colon, end: part.start + colon + 1 },
+			value: trimmedSpan({ text: value, start: part.start + colon + 1 }),
 			items,
 			commas,
 		})

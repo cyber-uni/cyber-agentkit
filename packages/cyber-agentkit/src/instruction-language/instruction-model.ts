@@ -3,8 +3,20 @@ import type { DeclarationKind } from './declaration-keys.js'
 import type { InstructionTarget } from './parse-target.js'
 import type { StatementState } from './states.js'
 
-/** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
+/**
+ * Where a part of the file sits in the LF-normalized text, with a leading BOM dropped: character offsets from 0 (UTF-16
+ * code units, end exclusive) and 1-based lines, `endLine` the line the last character is on.
+ */
 export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
+
+/** Where a key is written: the key with its value, the value as a whole, and each item, in the order of the values. */
+export type InstructionKeyRanges = {
+	/** From the key's name to the end of its value. */
+	range: InstructionRange
+	/** The value as written, with its commas and without the space around it, and without the quotes YAML puts on it. */
+	valueRange: InstructionRange
+	itemRanges: InstructionRange[]
+}
 
 /** One heading of the file and what follows it, up to the next heading. */
 export type InstructionSection = {
@@ -36,8 +48,14 @@ export type InstructionSection = {
 	stateRange?: InstructionRange
 	/** Who or what the state came from (the key `from`). */
 	from?: string
+	/** Where the `from` the model holds is written; present with `from`. */
+	fromRanges?: InstructionKeyRanges
 	/** The fingerprint of the text its settled state covers (the key `seal`). */
 	seal?: string
+	/** Where the `seal` the model holds is written; present with `seal`. */
+	sealRanges?: InstructionKeyRanges
+	/** Where the key `plugin` that claims the section is written; present with `namespace`. */
+	pluginRanges?: InstructionKeyRanges
 	/** The fingerprint of the text its settled state covers now; only a section with a settled state has one. */
 	covered?: string
 	range: InstructionRange
@@ -76,6 +94,8 @@ export type InstructionEntry = {
 	stateRange?: InstructionRange
 	/** Who or what the state came from (the key `from`). */
 	from?: string
+	/** Where the `from` the model holds is written; present with `from`. */
+	fromRanges?: InstructionKeyRanges
 	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */
 	section?: number
 	/** The 1-based line its text starts on. */
@@ -86,6 +106,14 @@ export type InstructionEntry = {
 
 /** A `depends` item: the file or the section of a file that the source depends on. */
 export type InstructionEdge = {
+	/** `edge` for a `depends` item, `mention` for a mention. */
+	kind: 'edge' | 'mention'
+	/**
+	 * Where its target is written; for a member of a group, its address or the range that takes it in. Absent only where
+	 * the file's text does not write it: front matter given from outside the text, or a front matter value whose YAML
+	 * writing differs from what it reads to.
+	 */
+	range?: InstructionRange
 	/** The index in `sections` of the section that declares it, or that holds the entry that does; absent for an edge of the whole file. */
 	section?: number
 	/** The index in `entries` of the entry that declares it; absent for an edge of a section or of the whole file. */
@@ -123,6 +151,7 @@ export type InstructionEdge = {
  * those it sits in.
  */
 export type InstructionMention = InstructionEdge & {
+	kind: 'mention'
 	/** Where its target is written, without the brackets; for a member of a group, its address or the range that takes it in. */
 	range: InstructionRange
 }
@@ -149,10 +178,19 @@ export type InstructionDeclaration = {
 	line: number
 }
 
-/** An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits. */
+/**
+ * An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits.
+ * A tool's own front matter key, `metadata.<tool>.<key>`, is one of the whole file. The ranges are absent only where the
+ * file's text does not write the part (see `InstructionEdge.range`); `itemRanges` holds one for each of `values`.
+ */
 export type InstructionKey = {
 	key: string
 	values: string[]
+	/** From the key's name to the end of its value. */
+	range?: InstructionRange
+	/** The value as written, with its commas and without the space around it. */
+	valueRange?: InstructionRange
+	itemRanges?: InstructionRange[]
 	/** The index in `sections` of the section it sits in; absent for a key of the whole file. */
 	section?: number
 	/** The index in `entries` of the paragraph or list item it annotates; absent for one of a section or of the whole file. */

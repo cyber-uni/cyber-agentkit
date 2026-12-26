@@ -20,7 +20,7 @@ it('E1: a file that does not opt in yields no model', () => {
 })
 
 it('E2: reads the frontmatter form into sections, ids, and edges', () => {
-	expect(parseInstructionFile(fixtures.skillWithFrontmatter, skill)).toEqual({
+	expect(asBefore(parseInstructionFile(fixtures.skillWithFrontmatter, skill))).toEqual({
 		path: skill,
 		version: '1.0',
 		parsedVersion: { segments: ['1', '0'] },
@@ -149,7 +149,7 @@ it('E4: a reference file gets its own model, with edges resolved from its own pa
 	const model = parseInstructionFile(fixtures.referenceFile, 'skills/example/references/api.md')
 	expect(model?.path).toBe('skills/example/references/api.md')
 	expect(model?.sections.map((section) => section.id)).toEqual(['api-reference', 'endpoints'])
-	expect(model?.edges).toEqual([
+	expect(asBefore(model?.edges)).toEqual([
 		{
 			target: '../SKILL.md#intent',
 			path: 'skills/example/SKILL.md',
@@ -267,10 +267,10 @@ it('R1, R2, R4: a heading annotation after a blank line between comments describ
 
 it('E6: keeps an entry with an unknown key, where it sits', () => {
 	const model = parseInstructionFile(fixtures.unknownKey, skill)
-	expect(model?.keys).toEqual([{ key: 'owner', values: ['team-a', 'team-b'], section: 1, line: 5 }])
+	expect(asBefore(model?.keys)).toEqual([{ key: 'owner', values: ['team-a', 'team-b'], section: 1, line: 5 }])
 	expect(model?.sections[1]?.id).toBe('notes')
 	const file = parseInstructionFile('<!-- ail 1.0; owner: me -->\n# T\n', skill)
-	expect(file?.keys).toEqual([{ key: 'owner', values: ['me'], line: 1 }])
+	expect(asBefore(file?.keys)).toEqual([{ key: 'owner', values: ['me'], line: 1 }])
 })
 
 it('E7: skips a comment that is not an annotation and reads the next one', () => {
@@ -376,7 +376,7 @@ it('E14: reads a setext heading as a heading', () => {
 it('E15: a URL item is kept as written and not resolved', () => {
 	const text = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail depends: https://example.com/docs/../a#top, ./b.md -->\n'
 	const model = parseInstructionFile(text, 'skills/s/SKILL.md')
-	expect(model?.edges[0]).toEqual({
+	expect(asBefore(model?.edges[0])).toEqual({
 		section: 1,
 		target: 'https://example.com/docs/../a#top',
 		path: 'https://example.com/docs/../a#top',
@@ -458,7 +458,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	const notes = { start: 18, end: 27, startLine: 3, endLine: 4 }
 	const implementation = { start: 27, end: 116, startLine: 5, endLine: 8 }
 	const setup = { start: 116, end: 125, startLine: 9, endLine: 9 }
-	expect(read(4)).toEqual({
+	expect(asBefore(read(4))).toEqual({
 		path: skill,
 		version: '1.0',
 		parsedVersion: { segments: ['1', '0'] },
@@ -592,7 +592,7 @@ it('a `ref:` depends item is a reference edge that names no file, and an invalid
 		'skills/s/references/a.md',
 	)
 	const [whole, section, bad, empty, file] = model?.edges ?? []
-	expect(whole).toEqual({
+	expect(asBefore(whole)).toEqual({
 		target: 'ref:style',
 		path: 'ref:style',
 		reference: 'style',
@@ -820,6 +820,21 @@ it('E32: a file with no namespace is read as before', () => {
 		'example/setup',
 	])
 })
+
+/** A model, or a part of one, without the fields that say where its parts are written and whether a use is a mention. */
+function asBefore(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(asBefore)
+	if (typeof value !== 'object' || value === null) return value
+	const added = ['valueRange', 'itemRanges', 'fromRanges', 'sealRanges', 'pluginRanges']
+	// `range` is new on an edge and on a key; a section and an entry had theirs.
+	if ('target' in value) added.push('kind', 'range')
+	if ('values' in value) added.push('range')
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => !added.includes(name))
+			.map(([name, inner]) => [name, asBefore(inner)]),
+	)
+}
 
 describe('managed regions at the end of an always-loaded file', () => {
 	const body = '<!-- ail 1.0 -->\n# T\n\n## Last\n<!-- ail plugin: plug:last -->\n\nOne. Two.\n'
@@ -1127,7 +1142,7 @@ describe('the ail tag, entries, and prefixed keys', () => {
 
 	it("E48: a prefixed key is kept as another tool's, on a section or an entry, and changes nothing else", () => {
 		const model = read('## A\n<!-- ail sdd.state: ready, draft -->\n\n**N1** Text.\n<!-- ail sdd.note: x -->\n')
-		expect(model?.keys).toEqual([
+		expect(asBefore(model?.keys)).toEqual([
 			{ key: 'sdd.state', values: ['ready', 'draft'], section: 1, line: 5 },
 			{ key: 'sdd.note', values: ['x'], section: 1, entry: 0, line: 8 },
 		])
@@ -1144,7 +1159,7 @@ describe('the ail tag, entries, and prefixed keys', () => {
 		expect(file).toMatchObject({ version: '1.0', optIn: 'comment' })
 		expect(file?.edges).toMatchObject([{ target: 'references/api.md', status: 'unchecked' }])
 		expect(file?.edges[0]).not.toHaveProperty('section')
-		expect(file?.keys).toEqual([{ key: 'owner', values: ['me'], line: 1 }])
+		expect(asBefore(file?.keys)).toEqual([{ key: 'owner', values: ['me'], line: 1 }])
 		// in two comments
 		expect(parseInstructionFile('<!-- ail depends: a.md -->\n<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')).toMatchObject({
 			version: '1.0',
