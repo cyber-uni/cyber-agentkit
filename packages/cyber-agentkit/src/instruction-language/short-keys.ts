@@ -2,9 +2,9 @@ import { type Annotation, annotationItemSpans, annotationMalformedSpans, splitIt
 import { declarationOf, declaresShortKey, metadataDeclarationOf } from './declaration-keys.js'
 import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
-import { type InstructionTarget, isUrlAddress, noFullName, parseTarget } from './parse-target.js'
+import { type InstructionTarget, isUrl, isUrlAddress, noFullName, parseTarget } from './parse-target.js'
 import { referenceImplementsPattern } from './record-keys.js'
-import { isUrl, pathFrom } from './resolve-edges.js'
+import { pathFrom } from './resolve-edges.js'
 import { formatAddress } from './section-address.js'
 
 /** A short key: letters, digits, and `-`, starting with a letter, so a name with a `.` or a `/` is always a path. */

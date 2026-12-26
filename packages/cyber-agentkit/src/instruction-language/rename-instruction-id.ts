@@ -1,19 +1,13 @@
-import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
+import { findDeclaration } from './declaration.js'
+import { declaresByLabel, renamedDeclaration } from './declaration-edit.js'
+import { type InstructionUse, under, writtenAt } from './find-uses.js'
 import { isIdentifier } from './identifier.js'
-import { type InstructionRealPath, instructionHome } from './instruction-home.js'
+import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import {
-	changeDeclarations,
-	type InstructionChangeRefusal,
-	type InstructionUse,
-	normalizedText,
-	replaceSpans,
-	under,
-	withoutOthers,
-	writtenAt,
-} from './rewrite-uses.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
+import { changeDeclarations, type InstructionChangeRefusal, withoutOthers } from './rewrite-uses.js'
 import { addressSegment, headingAnchor, splitNamespace } from './section-address.js'
+import { normalizedText, replaceSpans } from './source-text.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 const claimNamePattern = new RegExp(`^${addressSegment}$`, 'u')

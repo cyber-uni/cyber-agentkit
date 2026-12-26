@@ -1,4 +1,5 @@
 import type { InstructionVersion } from './annotations.js'
+import type { DeclarationKind } from './declaration-keys.js'
 import type { InstructionTarget } from './parse-target.js'
 import type { StatementState } from './states.js'
 
@@ -131,7 +132,7 @@ export type InstructionDeclaration = {
 	/** The short key; absent for the line the reference system reads, `implements: <id>@<version>` (instruction-model/imports R14). */
 	key?: string
 	/** `implements` also says that the file fulfils what the target asks for. */
-	kind: 'import' | 'implements'
+	kind: DeclarationKind
 	/** The target as written; `ref:<id>@<version>` for the reference system's own line. */
 	target: string
 	/** The target read as the grammar's, without a version. */

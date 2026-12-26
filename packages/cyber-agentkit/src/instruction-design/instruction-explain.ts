@@ -7,9 +7,10 @@ import type {
 	InstructionModel,
 } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { isUrl } from '../instruction-language/parse-target.js'
 import { instructionRecordKeys } from '../instruction-language/record-keys.js'
 import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
-import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
+import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 import {
 	type SectionFacts,

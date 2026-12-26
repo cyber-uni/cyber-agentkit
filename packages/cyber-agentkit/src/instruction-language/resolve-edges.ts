@@ -24,11 +24,6 @@ export type InstructionReferenceLookup = (name: string) => InstructionFound | un
 /** Whether an asset of that full file name is there: the asset loader's answer, by its own rules. */
 export type InstructionAssetLookup = (name: string) => boolean
 
-/** Whether a `depends` item is a URL, such as `https://example.com/a`: it is kept as written and never resolved. */
-export function isUrl(target: string): boolean {
-	return /^[a-z][a-z0-9+.-]*:\/\//i.test(target)
-}
-
 /** Normalizes a path to `/` separators, without `.` or inner `..` segments. */
 export function normalizePath(path: string): string {
 	const parts: string[] = []

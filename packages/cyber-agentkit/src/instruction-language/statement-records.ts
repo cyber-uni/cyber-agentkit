@@ -4,7 +4,7 @@ import { findDeclaration } from './declaration.js'
 import type { InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
-import { normalizedText } from './rewrite-uses.js'
+import { normalizedText } from './source-text.js'
 import type { StatementState } from './states.js'
 
 /** What is recorded about the state of a section or a statement. */

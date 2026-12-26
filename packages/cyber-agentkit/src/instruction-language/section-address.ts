@@ -1,5 +1,4 @@
 import { type InstructionIdentifier, parseIdentifier } from './identifier.js'
-import type { InstructionModel, InstructionSection } from './instruction-model.js'
 
 /** A section id: a letter, then letters, digits, and hyphens. */
 export const idGrammar = '[A-Za-z][A-Za-z0-9-]*'
@@ -149,7 +148,7 @@ function titlePaths(sections: readonly Matchable[]): string[] {
 }
 
 /** What the matcher reads of a section; an entry has no level. */
-type Matchable = Pick<InstructionSection, 'idPath' | 'anchorPath'> & { level?: number }
+type Matchable = { idPath?: string; anchorPath?: string; level?: number }
 
 /**
  * Finds the section an address names: a section matches when its id path, or its path of heading anchors, equals the
@@ -212,7 +211,10 @@ export type AddressMatch =
  * Finds what an address names among the sections and the entries of a model together (instruction-model R57): the one
  * matcher both an edge and a lookup use, so an address that is ambiguous for one is ambiguous for the other.
  */
-export function matchAddress(model: Pick<InstructionModel, 'sections' | 'entries'>, address: string): AddressMatch {
+export function matchAddress(
+	model: { sections: readonly Matchable[]; entries?: readonly Matchable[] },
+	address: string,
+): AddressMatch {
 	const entries = model.entries ?? []
 	const match = matchSection([...model.sections, ...entries], address)
 	if (match.status !== 'found') return match

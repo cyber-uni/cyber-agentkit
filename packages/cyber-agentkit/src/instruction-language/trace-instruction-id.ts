@@ -1,16 +1,10 @@
 import { findDeclaration } from './declaration.js'
-import { type InstructionHome, type InstructionRealPath, instructionHome } from './instruction-home.js'
+import { type InstructionFileText, type InstructionUse, otherFiles, usesOf, writtenAt } from './find-uses.js'
+import { type InstructionHome, type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import {
-	type InstructionFileText,
-	type InstructionUse,
-	normalizedText,
-	otherFiles,
-	usesOf,
-	writtenAt,
-} from './rewrite-uses.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
+import { normalizedText } from './source-text.js'
 
 /** One file the caller names for an across-files trace (instruction-trace-across-files K1). */
 export type InstructionTraceFile = {

@@ -3,10 +3,11 @@ import { frontMatterBlock } from './front-matter.js'
 import { withHeadingComment } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
+import { isUrl } from './parse-target.js'
 import { readLinks } from './read-markdown.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
-import { isUrl, pathFrom } from './resolve-edges.js'
-import { asWritten, normalizedText } from './rewrite-uses.js'
+import { pathFrom } from './resolve-edges.js'
+import { asWritten, normalizedText } from './source-text.js'
 
 /** The opt-in comment written to a file that has no front matter. */
 export const initOptInMarker = '<!-- ail 1.0 -->'

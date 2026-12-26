@@ -1,7 +1,7 @@
-import { citationsOf, type InstructionCitation } from './cited-uses.js'
+import { type InstructionFileText, type InstructionUse, otherFiles, usesOf } from './find-uses.js'
 import { isIdentifier } from './identifier.js'
 import type { InstructionHome } from './instruction-home.js'
-import type { InstructionEdge, InstructionMention, InstructionModel } from './instruction-model.js'
+import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import {
 	type DependsPlace,
@@ -9,102 +9,8 @@ import {
 	type InstructionUnlocatedEdge,
 	parseInstructionTree,
 } from './parse-instruction-tree.js'
-import { pathFrom } from './resolve-edges.js'
-import { matchAddress, splitNamespace } from './section-address.js'
-
-/** A use of a declaration of the home file, the file whose declarations change: a `depends` edge or a mention of it. */
-export type InstructionUse = {
-	edge: InstructionEdge | InstructionMention
-	/** The address as it is written. */
-	address: string
-	kind: 'section' | 'entry'
-	/** The full id path of the declaration it names. */
-	idPath: string
-	/** Set on an item of a cited key, which is no edge and no mention. */
-	cite?: Pick<InstructionCitation, 'key' | 'written' | 'place'>
-}
-
-/** One file a rewrite reads or answers. */
-export type InstructionFileText = { path: string; text: string }
-
-/** A replacement: the text that takes the place of `start` to `end`. */
-export type Span = { start: number; end: number; text: string }
-
-/** The text the parser reads: line breaks as `\n`, and no byte order mark. */
-export function normalizedText(text: string): string {
-	return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-}
-
-/**
- * `next`, a rewrite of `normalizedText(original)`, with the byte order mark and the line breaks `original` has. In a file
- * that mixes line breaks a line keeps its own, and a new line takes the one most lines have.
- */
-export function asWritten(original: string, next: string): string {
-	const mark = original.startsWith('\uFEFF') ? '\uFEFF' : ''
-	const written = [...original.slice(mark.length).matchAll(/([^\r\n]*)(\r\n|\r|\n)/g)].map(([, line, ending]) => ({
-		line: line as string,
-		ending: ending as string,
-	}))
-	const counts = new Map<string, number>()
-	for (const { ending } of written) counts.set(ending, (counts.get(ending) ?? 0) + 1)
-	const [usual = '\n'] = [...counts].sort((a, b) => b[1] - a[1]).map(([ending]) => ending)
-	if (counts.size < 2) return `${mark}${usual === '\n' ? next : next.replace(/\n/g, usual)}`
-	const lines = next.split('\n')
-	const last = lines.pop() as string
-	// The lines before and after the change keep their place; between them, a line is found by its text.
-	const most = Math.min(lines.length, written.length)
-	let head = 0
-	while (head < most && lines[head] === written[head]?.line) head++
-	let tail = 0
-	while (tail < most - head && lines.at(-1 - tail) === written.at(-1 - tail)?.line) tail++
-	const byText = new Map<string, string[]>()
-	for (const { line, ending } of written.slice(head, written.length - tail))
-		byText.set(line, [...(byText.get(line) ?? []), ending])
-	const endingOf = (line: string, index: number) => {
-		if (index < head || lines.length === written.length) return written[index]?.ending
-		const fromEnd = lines.length - index
-		return fromEnd <= tail ? written.at(-fromEnd)?.ending : byText.get(line)?.shift()
-	}
-	return `${mark}${lines.map((line, index) => `${line}${endingOf(line, index) ?? usual}`).join('')}${last}`
-}
-
-/** `source` with each span replaced. The spans do not overlap. */
-export function replaceSpans(source: string, spans: readonly Span[]): string {
-	return [...spans]
-		.sort((a, b) => b.start - a.start)
-		.reduce((next, span) => `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`, source)
-}
-
-/** Every use, in the file `model` was read from `source`, of a declaration of `home`: edges, mentions, cited items. */
-export function usesOf(source: string, model: InstructionModel, home: InstructionHome): InstructionUse[] {
-	const homeFile = home.fileOf(home.path)
-	const names = home.otherNames(model.path)
-	// A relative path is read from each name the file was given by, as `check` reads it there.
-	const reaches = ({ path, parsed }: InstructionEdge) =>
-		home.fileOf(path) === homeFile ||
-		(parsed.kind === 'path' &&
-			parsed.file !== '' &&
-			names.some((name) => home.fileOf(pathFrom(name, parsed.file)) === homeFile))
-	const used = (edge: InstructionEdge | InstructionMention): InstructionUse[] => {
-		if (edge.id === undefined || edge.reference !== undefined || !reaches(edge)) return []
-		const match = matchAddress(home.model, edge.id)
-		if (match.status !== 'found') return []
-		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]
-		if (declared?.idPath === undefined) return []
-		return [{ edge, address: edge.id, kind: match.kind, idPath: declared.idPath }]
-	}
-	return [
-		...[...model.edges, ...(model.mentions ?? [])].flatMap(used),
-		...citationsOf(source, model.path, home.cites).flatMap(({ edge, ...cite }) =>
-			used(edge).map((use) => ({ ...use, cite })),
-		),
-	]
-}
-
-/** Whether an id path is the one of a declaration, or of something in it. */
-export function under(path: string, ancestor: string): boolean {
-	return path === ancestor || path.startsWith(`${ancestor}/`)
-}
+import { matchAddress } from './section-address.js'
+import { asWritten, normalizedText, replaceSpans, type Span } from './source-text.js'
 
 /** The id path each declaration has after a change that keeps their order, by the one it has now, where they differ. */
 export function movedPaths(before: InstructionModel, after: InstructionModel): Map<string, string> {
@@ -118,14 +24,6 @@ export function movedPaths(before: InstructionModel, after: InstructionModel): M
 	compare(before.sections, after.sections)
 	compare(before.entries, after.entries)
 	return moved
-}
-
-/** Where the address of a use writes the id of the declaration at `idPath`: its place among the ids of the address. */
-export function writtenAt(use: InstructionUse, idPath: string): number | undefined {
-	if (!under(use.idPath, idPath)) return undefined
-	const depth = (path: string) => splitNamespace(path).rest.split('/').length
-	const at = depth(idPath) - 1 - (depth(use.idPath) - depth(use.address))
-	return at < 0 ? undefined : at
 }
 
 /** The new address without the leading ids the old one left out, such as the title of the document. */
@@ -272,17 +170,6 @@ function rewriteUses(
 		spans.push({ start: range.start, end: range.end, text: `${head}${next}` })
 	}
 	return { text: replaceSpans(source, spans), removed }
-}
-
-/** The named files other than `home` that opt in, each once. */
-export function otherFiles<File extends InstructionFileText>(home: InstructionHome, others: readonly File[]): File[] {
-	const seen = new Set([home.fileOf(home.path)])
-	return others.filter((other) => {
-		const file = home.fileOf(other.path)
-		if (seen.has(file) || parseInstructionFile(other.text, other.path) === undefined) return false
-		seen.add(file)
-		return true
-	})
 }
 
 /** A use that a change would leave naming nothing, or another declaration than it names now. */

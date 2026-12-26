@@ -1,16 +1,11 @@
-import { droppedDeclaration, findDeclaration } from './declaration.js'
-import { type InstructionRealPath, instructionHome } from './instruction-home.js'
+import { findDeclaration } from './declaration.js'
+import { droppedDeclaration } from './declaration-edit.js'
+import { writtenAt } from './find-uses.js'
+import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import {
-	changeDeclarations,
-	type InstructionChangeRefusal,
-	movedPaths,
-	normalizedText,
-	replaceSpans,
-	type Span,
-	writtenAt,
-} from './rewrite-uses.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
+import { changeDeclarations, type InstructionChangeRefusal, movedPaths } from './rewrite-uses.js'
+import { normalizedText, replaceSpans, type Span } from './source-text.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What deleting an address in one opted-in file answers (instruction-delete R1 to R5). */

@@ -1,6 +1,5 @@
 import { parseFullAssetName } from '../assets/asset-name.js'
 import { formatIdentifier, type InstructionIdentifier, parseIdentifier } from './identifier.js'
-import { isUrl } from './resolve-edges.js'
 import { type InstructionAddress, parseAddress } from './section-address.js'
 
 /**
@@ -31,6 +30,11 @@ const longestRange = 1000
 
 /** What follows the `#` of a short key for a URL: the name of a part of a page (instruction-model/imports R7). */
 const urlAddressPattern = /^[A-Za-z][A-Za-z0-9._-]*$/
+
+/** Whether a `depends` item is a URL, such as `https://example.com/a`: it is kept as written and never resolved. */
+export function isUrl(target: string): boolean {
+	return /^[a-z][a-z0-9+.-]*:\/\//i.test(target)
+}
 
 /** Why the name after `asset:` names no asset. */
 export const noFullName = (name: string) =>

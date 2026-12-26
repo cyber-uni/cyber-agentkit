@@ -1,0 +1,71 @@
+import { citationsOf, type InstructionCitation } from './cited-uses.js'
+import type { InstructionHome } from './instruction-home.js'
+import type { InstructionEdge, InstructionMention, InstructionModel } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { pathFrom } from './resolve-edges.js'
+import { matchAddress, splitNamespace } from './section-address.js'
+
+/** A use of a declaration of the home file, the file whose declarations change: a `depends` edge or a mention of it. */
+export type InstructionUse = {
+	edge: InstructionEdge | InstructionMention
+	/** The address as it is written. */
+	address: string
+	kind: 'section' | 'entry'
+	/** The full id path of the declaration it names. */
+	idPath: string
+	/** Set on an item of a cited key, which is no edge and no mention. */
+	cite?: Pick<InstructionCitation, 'key' | 'written' | 'place'>
+}
+
+/** One file a rewrite reads or answers. */
+export type InstructionFileText = { path: string; text: string }
+
+/** Every use, in the file `model` was read from `source`, of a declaration of `home`: edges, mentions, cited items. */
+export function usesOf(source: string, model: InstructionModel, home: InstructionHome): InstructionUse[] {
+	const homeFile = home.fileOf(home.path)
+	const names = home.otherNames(model.path)
+	// A relative path is read from each name the file was given by, as `check` reads it there.
+	const reaches = ({ path, parsed }: InstructionEdge) =>
+		home.fileOf(path) === homeFile ||
+		(parsed.kind === 'path' &&
+			parsed.file !== '' &&
+			names.some((name) => home.fileOf(pathFrom(name, parsed.file)) === homeFile))
+	const used = (edge: InstructionEdge | InstructionMention): InstructionUse[] => {
+		if (edge.id === undefined || edge.reference !== undefined || !reaches(edge)) return []
+		const match = matchAddress(home.model, edge.id)
+		if (match.status !== 'found') return []
+		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]
+		if (declared?.idPath === undefined) return []
+		return [{ edge, address: edge.id, kind: match.kind, idPath: declared.idPath }]
+	}
+	return [
+		...[...model.edges, ...(model.mentions ?? [])].flatMap(used),
+		...citationsOf(source, model.path, home.cites).flatMap(({ edge, ...cite }) =>
+			used(edge).map((use) => ({ ...use, cite })),
+		),
+	]
+}
+
+/** Whether an id path is the one of a declaration, or of something in it. */
+export function under(path: string, ancestor: string): boolean {
+	return path === ancestor || path.startsWith(`${ancestor}/`)
+}
+
+/** Where the address of a use writes the id of the declaration at `idPath`: its place among the ids of the address. */
+export function writtenAt(use: InstructionUse, idPath: string): number | undefined {
+	if (!under(use.idPath, idPath)) return undefined
+	const depth = (path: string) => splitNamespace(path).rest.split('/').length
+	const at = depth(idPath) - 1 - (depth(use.idPath) - depth(use.address))
+	return at < 0 ? undefined : at
+}
+
+/** The named files other than `home` that opt in, each once. */
+export function otherFiles<File extends InstructionFileText>(home: InstructionHome, others: readonly File[]): File[] {
+	const seen = new Set([home.fileOf(home.path)])
+	return others.filter((other) => {
+		const file = home.fileOf(other.path)
+		if (seen.has(file) || parseInstructionFile(other.text, other.path) === undefined) return false
+		seen.add(file)
+		return true
+	})
+}
