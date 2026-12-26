@@ -1,4 +1,5 @@
-import { droppedDeclaration, findDeclaration } from './declaration.js'
+import { findDeclaration } from './declaration.js'
+import { droppedDeclaration } from './declaration-edit.js'
 import { writtenAt } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'

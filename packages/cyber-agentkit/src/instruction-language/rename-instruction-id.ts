@@ -1,4 +1,5 @@
-import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
+import { findDeclaration } from './declaration.js'
+import { declaresByLabel, renamedDeclaration } from './declaration-edit.js'
 import { type InstructionUse, under, writtenAt } from './find-uses.js'
 import { isIdentifier } from './identifier.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
