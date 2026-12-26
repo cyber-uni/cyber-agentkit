@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
+import { evalReport, reportMarkdown } from './eval-report.js'
 import { type ModelResolve, resolveModels } from './model-probe.js'
 import type { PluginEvalRun } from './plugin-eval-backend.js'
 import type { PluginList } from './plugin-load.js'
@@ -1330,6 +1331,20 @@ describe('skill test progress (UC6)', () => {
 			const root = gitRepo()
 			expect(await test(skill.folder, fakeRun({}), root, '--resume', '--runs', '5')).not.toBe(0)
 			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('resume-options')
+		})
+	})
+
+	describe('no threshold in the evals (#926)', () => {
+		it('shows the majority of the runs as the pass mark, in the result and in the report', async () => {
+			const skill = goodSkill({ 'evals/evals.yaml': `runs: 5\n${goodEvals}` })
+			const root = gitRepo()
+			await test(skill.folder, fakeRun({}, true, 5), root, '--accept')
+			expect(JSON.parse(printed())).toMatchObject({ runs: 5, threshold: 3 })
+			const expected = JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8'))
+			expect(expected).toMatchObject({ runs: 5, threshold: 3 })
+			expect(reportMarkdown(evalReport('release-notes', expected, { labels: {}, history: [] }))).toContain(
+				'5 runs per case, passes at 3 of 5',
+			)
 		})
 	})
 

@@ -353,6 +353,35 @@ describe('stubs in the plan (#484, R198)', () => {
 	})
 })
 
+describe('the pass mark of evals that set no threshold (#926)', () => {
+	const planned = (lines: string) => {
+		const result = planTest(goodSkill({ 'evals/evals.yaml': `${lines}${goodEvals}` }), {})
+		if ('problem' in result) throw new Error(result.problem)
+		return result.plan
+	}
+
+	it.each([
+		[1, 1],
+		[2, 2],
+		[3, 2],
+		[4, 3],
+		[5, 3],
+	])('is more than half of %i runs: %i', (runs, threshold) => {
+		expect(planned(`runs: ${runs}\n`)).toMatchObject({ runs, threshold })
+	})
+
+	it('leaves a threshold the evals set as written', () => {
+		expect(planned('runs: 5\nthreshold: 2\n')).toMatchObject({ runs: 5, threshold: 2 })
+		expect(planned('runs: 5\nthreshold: 5\n')).toMatchObject({ runs: 5, threshold: 5 })
+	})
+
+	it.each([1, 2, 4, 5, 7])('is the same for %i runs set in the evals and chosen with --runs', (runs) => {
+		const inEvals = planned(`runs: ${runs}\n`).threshold
+		expect(withRuns(planned(''), runs).threshold).toBe(inEvals)
+		expect(withRuns(planned('runs: 9\n'), runs).threshold).toBe(inEvals)
+	})
+})
+
 describe('withRuns (#536)', () => {
 	const planned = () => {
 		const result = planTest(goodSkill(), {})

@@ -737,9 +737,10 @@ function withEvals(skill: SkillFiles): CheckOutcome[] {
 	)
 
 	const runs = evals.runs ?? 3
-	const threshold = evals.threshold ?? 2
+	// Evals that set no threshold pass on more than half of the runs (#926), which is never more than the runs.
+	const threshold = evals.threshold
 	outcomes.push(
-		threshold <= runs
+		threshold === undefined || threshold <= runs
 			? { id: 'VER-5', status: 'pass' }
 			: { id: 'VER-5', status: 'fail', message: `\`threshold\` ${threshold} is more than \`runs\` ${runs}`, file },
 	)
