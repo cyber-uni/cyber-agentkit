@@ -114,6 +114,25 @@ describe('sealing a statement (cyber-agentkit#931)', () => {
 		expect(codes(code.replace('# never\n  rm x', '# never rm x'))).toContain('broken-seal')
 	})
 
+	it('keeps the line breaks of a fenced block behind a list marker or in a quote', () => {
+		for (const [open, inner] of [
+			['- ```sh', '  '],
+			['> ```sh', '> '],
+		] as const) {
+			const block = [
+				'- **R1** (assumed) Run:',
+				'',
+				`  ${open}`,
+				`  ${inner}# never`,
+				`  ${inner}rm x`,
+				`  ${inner}\`\`\``,
+			]
+			const text = sealed(file(block.join('\n')), 'R1').text
+			expect(codes(text), open).not.toContain('broken-seal')
+			expect(codes(text.replace(`# never\n  ${inner}rm x`, '# never rm x')), open).toContain('broken-seal')
+		}
+	})
+
 	it('leaves a seal on an entry with no id unread', () => {
 		const text = file('- Keep it.\n  <!-- ail seal: 00000000 -->')
 		expect(codes(text)).toEqual(['unplaced-key'])

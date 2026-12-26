@@ -101,6 +101,7 @@ export type InstructionLayout = {
 /** What `plugin` holds: the plugin's name, `:`, and its own name for the section, a path when the section sits in another of its. */
 const claimPattern = new RegExp(`^(${namespacePattern}):((?:${addressSegment}/)*${addressSegment})$`, 'u')
 
+const containerMarksPattern = /^(?:(?:>|(?:[-*+]|\d{1,9}[.)])(?= )) ?)+/
 const leadingLabelPattern = /^\*\*[A-Z]{1,3}\d+(?:\.\d+)*\*\*/
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -859,10 +860,12 @@ function readInstruction(
 			let fence: string | undefined
 			let closed = false
 			for (const line of kept) {
-				const mark = /^(?:`{3,}|~{3,})/.exec(line)?.[0]
+				// A fence may open behind a list marker or a quote mark, and then its lines carry the quote mark too.
+				const code = line.replace(containerMarksPattern, '')
+				const mark = /^(?:`{3,}|~{3,})/.exec(code)?.[0]
 				const broken = fence !== undefined || mark !== undefined || closed
 				words += `${words === '' ? '' : broken ? '\n' : ' '}${line}`
-				closed = fence !== undefined && line === mark && line.startsWith(fence)
+				closed = fence !== undefined && code === mark && code.startsWith(fence)
 				if (closed) fence = undefined
 				else fence ??= mark
 			}
