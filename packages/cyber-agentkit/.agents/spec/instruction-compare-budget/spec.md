@@ -25,8 +25,8 @@ A comparison and a wording are as [instruction-compare](../instruction-compare/R
 
 Shared terms: [glossary](../glossary.md).
 
-- **K1** (assumed) **planned runs**: the runs a comparison sets out to make of each case with each wording.
-  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K1** (assumed) **planned runs**: the runs a comparison sets out to judge each case on with each wording, the reused ones included.
+  <!-- ail sdd.from: cyber-agentkit#915, cyber-agentkit#923 -->
 - **K2** (assumed) **judge call**: one request to the judge model to grade what a run did.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **K3** (accepted) **budget**: a limit on a comparison's cost, which covers its runs and its judge calls, and a limit on its count of runs.
@@ -80,8 +80,8 @@ Each actor's goal is a goal above.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - Inputs (assumed) the two wordings, the cases file, and optionally a run count.
   <!-- ail sdd.from: cyber-agentkit#915 -->
-- Success (assumed) each case runs the planned runs with each wording, and each criterion passes or fails in each wording.
-  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Success (assumed) each case has the planned runs with each wording, made now or reused, and each criterion passes or fails in each wording.
+  <!-- ail sdd.from: cyber-agentkit#915, cyber-agentkit#923 -->
 - Extensions:
   - **UC1.1** (assumed) The cases file sets a run count: that count is planned.
     <!-- ail sdd.from: cyber-agentkit#915 -->
@@ -156,8 +156,8 @@ Each actor's goal is a goal above.
   <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
 - **R8** (assumed) A judge call is priced from the harness's default cost per judge call, adjusted to the rates the package holds for the judge model's family, apart from the price of a run; a judge of a family it holds no rate for, or one the name does not tell, is priced at the highest rate it holds; on a harness with no such default, it is priced as a run. (UC2)
   <!-- ail -->
-- **R9** (assumed) A run is priced from what the last saved comparison under the same name cost, divided by the runs it planned, whatever harness or model it ran on; when that comparison records no cost, or there is none, from the harness's default cost per run. (UC2)
-  <!-- ail -->
+- **R9** (assumed) A run is priced from what the last saved comparison under the same name cost, divided by the new runs it planned, those it did not reuse, whatever harness or model it ran on; when that comparison records no cost, or there is none, from the harness's default cost per run. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
 - **R10** (assumed) When no price for a run is known, the estimate says no cost is known, and only the run limit decides whether the comparison is within budget. (UC2)
   <!-- ail -->
 - **R11** (assumed) A comparison whose estimate is over the cost limit, or over the run limit, starts no run. (UC2)
@@ -205,13 +205,30 @@ Each actor's goal is a goal above.
   <!-- ail sdd.decided-by: Council 2026-12-26 -->
 - **R31** (assumed) A configured limit of zero applies as written. (UC3)
   <!-- ail -->
-- **R32** (assumed) The skill's readme and the website's documentation of comparing each say how to choose the run count: 1 to check that a case works, 3 for a quick look, 5 to decide between two wordings; to choose before running; to answer an unclear 3-run comparison with a fresh 5-run one of both wordings; and to report the run count and name no winner from fewer than 5 runs. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R32** (assumed) The skill's readme and the website's documentation of comparing each say how to choose the run count: 1 to check that a case works, 3 for a quick look, 5 to decide between two wordings; to fix the final count before running; to answer an unclear 3-run comparison by asking it for 5 runs, which adds the missing runs to both wordings; and to report the run count and name no winner from fewer than 5 runs. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#915, cyber-agentkit#923 -->
 - **R33** (assumed) A budget that a project section the repository wrote sets counts for a comparison run in that section's folder or below it, the deepest section first, ahead of the main document's budget of the same kind. (UC3)
   <!-- ail sdd.from: compare-budget; sdd.why: as a project section counts for work in its folder -->
 - **R34** (accepted) When the cases file sets no threshold and 5 runs are planned, a criterion passes in a wording when at least 3 of them meet it. (UC1)
   <!-- ail from: Council 2026-12-26 -->
   <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+
+### Added runs
+
+- **R35** (assumed) A comparison that plans more runs (K1) than the last saved comparison under the same name made keeps those runs and makes only the missing ones, of each case with each wording, and the verdict counts them all. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R36** (assumed) Saved runs are reused only while the wording, the case, its checks, the model, the judge, and the harness are the same; when any of them changed, all runs are new. A new version of the harness is not a change. Runs of a saved comparison that records nothing to compare those with, as one saved before runs could be added, are not reused. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R37** (assumed) A comparison never adds runs to one wording only: when the saved runs of either wording cannot be reused, neither wording reuses any. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R38** (assumed) A comparison that plans no more runs than the saved comparison made makes all its runs afresh. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R39** (assumed) Added runs are made even when they can no longer change the verdict. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R40** (assumed) The estimate and the budget count and price only the new runs and their judge calls. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R41** (assumed) The result and the report say how many runs were reused, from which saved comparison, and how many are new. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
 
 ## Open questions
 
