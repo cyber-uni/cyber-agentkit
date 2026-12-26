@@ -9,8 +9,8 @@ import {
 	type TestBudget,
 } from '../skill-design/test-estimate.js'
 import type { TestPlan } from '../skill-design/test-plan.js'
-import { plannedRuns } from '../skill-design/test-progress.js'
-import { armLabels, type CompareResult } from './instruction-compare.js'
+import { type CompareReuse, compareRuns } from './compare-reuse.js'
+import type { CompareResult } from './instruction-compare.js'
 
 /** The budget of a comparison no one set one for: a limit on its cost, judging included, and one on its agent runs. */
 export const defaultCompareBudget: TestBudget = { cost: 10, runs: 100 }
@@ -103,10 +103,12 @@ export function estimateCompare(
 	last: Pick<CompareResult, 'cost' | 'totalRuns'> | undefined,
 	configured: CompareBudget,
 	given: GivenLimits = {},
+	kept: CompareReuse['kept'] = {},
 ): CompareEstimate {
-	const runs = plannedRuns(plan)
+	// Only new runs are counted, judged, and priced (#923).
+	const runs = compareRuns(plan, kept)
 	const judgeCalls = plan.cases.reduce(
-		(sum, item) => sum + Object.keys(item.judged).length * plan.runs * armLabels.length,
+		(sum, item) => sum + Object.keys(item.judged).length * compareRuns({ ...plan, cases: [item] }, kept),
 		0,
 	)
 	const perRun = last?.cost && last.totalRuns ? last.cost / last.totalRuns : defaultCostPerRun[harness]

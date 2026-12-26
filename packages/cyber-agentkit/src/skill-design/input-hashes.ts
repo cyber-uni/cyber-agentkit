@@ -433,6 +433,17 @@ function caseHash(
 	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts), of }
 }
 
+/** An outcome case's definition hash, for a cases file that is no skill's, as `instruction compare` reads one (#923). */
+export function caseDefinitionHash(
+	item: NonNullable<EvalsFile['outcome']>[number],
+	folder: string,
+	rubrics: NonNullable<EvalsFile['rubrics']>,
+	criteria: string[],
+): string {
+	return caseHash({ id: item.id, kind: 'outcome', item, folder, scope: '' } as SuiteCase, folder, rubrics, criteria)
+		.definition
+}
+
 /**
  * The paths one case owns, hashed with the case's own definition (R180): its files folder, setup script, and stub files
  * and folders, relative to the folder of the eval file that lists it.

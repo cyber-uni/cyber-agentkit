@@ -36,12 +36,15 @@ import { findRoot, type ReferencePlugin, referenceLayers } from '../references/r
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
 import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { judgeCommand } from '../section-judge/judge.command.js'
+import { type ModelResolve, resolveModels } from '../skill-design/model-probe.js'
+import { runsRerunLines } from '../skill-design/run-reuse.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
-import { skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
+import { harnessDefault, skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
 import { notRunLine } from '../skill-design/test-result.js'
 import { compareBudget, compareEstimateText, estimateCompare, overBudgetText } from './compare-budget.js'
+import { type CompareReuse, compareRecords, compareReuse, savedComparisons } from './compare-reuse.js'
 import { composedReference } from './composed-reference.js'
 import { type InstructionAssets, instructionAssets } from './instruction-assets.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
@@ -62,6 +65,8 @@ import { lookupInstructionFile } from './lookup-instruction-file.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
+	/** How `instruction compare` asks the harness which model each name passed stands for (#567); tests pass a fake. */
+	resolveModels?: ModelResolve | undefined
 	plugin?: ReferencePlugin | undefined
 	/** The package's version, which a hook `instruction install` writes pins. */
 	version?: string | undefined
@@ -85,6 +90,20 @@ function fail(code: string, problem: string, exit: number = exitCodes.error): ne
 const percent = (passed: number, ran: number) => (ran ? `${Math.round((passed / ran) * 100)}%` : '-')
 
 /** The text report; `folder` is where the result was saved, so the replies file is named in full. */
+/** `3 per wording`, or each wording's own count when they differ. */
+const armCounts = ({ A, B }: Record<'A' | 'B', number>) => (A === B ? `${A} per wording` : `A ${A} and B ${B}`)
+
+/** What the plan says of the saved runs it keeps, before any run: each case's counts, and why others run again. */
+function compareReuseLines(runs: number, { kept, rerun }: CompareReuse): string[] {
+	return [
+		...Object.entries(kept).map(
+			([id, { A, B }]) =>
+				`runs reused: ${id} — ${armCounts({ A: A.runs, B: B.runs })} from the result of ${A.at}, ${armCounts({ A: runs - A.runs, B: runs - B.runs })} new`,
+		),
+		...runsRerunLines(rerun),
+	]
+}
+
 export function compareText(result: CompareResult, folder?: string): string {
 	const { A, B } = result.wordings
 	const lines = [
@@ -106,9 +125,14 @@ export function compareText(result: CompareResult, folder?: string): string {
 		for (const arm of ['A', 'B'] as const)
 			for (const failure of item.failures?.[arm] ?? [])
 				lines.push(
-					`  ${arm} ${failure.case} run ${failure.run}: ${failure.output.split('\n').slice(0, 3).join(' ').slice(0, 200)}`,
+					`  ${arm} ${failure.case} run ${failure.run}${failure.from ? ` of the result of ${failure.from}` : ''}: ${failure.output.split('\n').slice(0, 3).join(' ').slice(0, 200)}`,
 				)
 	}
+	for (const item of result.runsReused ?? [])
+		lines.push(
+			`runs reused: ${item.case} — ${armCounts(item.runs)} from the result of ${item.from}, ${armCounts(item.added)} new`,
+		)
+	lines.push(...runsRerunLines(result.runsRerun ?? []))
 	for (const item of result.notRun) lines.push(notRunLine(item))
 	for (const item of result.blocked ?? [])
 		lines.push(
@@ -141,11 +165,12 @@ function compareCommand({
 	runPromptfoo: run = runPromptfoo,
 	progress,
 	threads,
+	resolveModels: askModels = resolveModels,
 }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'compare',
 		description:
-			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), 5 runs per case unless the cases file or `--runs` says otherwise, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: `## compare budget` of the `skill-design.autonomy` reference, else its `## test budget` as the repository or user set it, else $10 or 100 runs. Judge calls count toward the cost, not the runs. Makes model calls unless `--plan` is given.",
+			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), 5 runs per case unless the cases file or `--runs` says otherwise, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Asked for more runs than the saved comparison made, it keeps the saved runs of both wordings and makes only the missing ones, while neither wording, the cases, the model, nor the judge changed. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: `## compare budget` of the `skill-design.autonomy` reference, else its `## test budget` as the repository or user set it, else $10 or 100 runs. Judge calls count toward the cost, not the runs. Makes model calls unless `--plan` is given.",
 		arguments: [
 			{
 				name: 'a',
@@ -273,7 +298,6 @@ function compareCommand({
 			for (const warning of planned.warnings) process.stderr.write(`warning: ${warning}\n`)
 			const resultFolder = compareResultsFolder(where, name)
 			const last = readLatestCompare(resultFolder)
-			const line = comparePlanLine(planned.plan, last)
 			const layers = await referenceLayers({
 				root: args.root,
 				cwd: process.cwd(),
@@ -287,7 +311,32 @@ function compareCommand({
 				process.stderr.write(
 					`warning: budget-unread: the \`## ${heading}\` heading of skill-design.autonomy names no limit that can be read, so it counts as not set\n`,
 				)
-			const estimate = estimateCompare(planned.plan, harness.id, last, budget, given)
+			// Read only for a run or for saved runs to compare with: `--plan` needs it for nothing else.
+			const saves = savedComparisons(resultFolder)
+			const sandbox = !args.plan || saves.length ? testSandbox(layers, undefined) : undefined
+			// A comparison asked for more runs than a saved one made keeps both wordings' runs and makes only the rest (#923).
+			const adds = saves.some((item) => item.caseRecords && item.runs < planned.plan.runs)
+			const model = args.model ?? harnessDefault
+			let models: Record<string, string> | undefined
+			const askedNames = [model, ...planned.plan.cases.flatMap((item) => item.model ?? [])]
+			if (adds) {
+				const asked = await askModels(harness, [...new Set(askedNames)])
+				if ('problem' in asked)
+					process.stderr.write(
+						`warning: model-unresolved: could not ask ${harness.id} which model ${model} stands for (${asked.problem}); runs recorded on the model they ran on run again\n`,
+					)
+				else models = asked.models
+			}
+			const recordsFor = (ranOn?: Record<string, string>) =>
+				sandbox
+					? compareRecords(planned.plan, cases, { A: a, B: b }, { harness: harness.id, sandbox, models, model, ranOn })
+					: {}
+			const reuse = compareReuse(planned.plan, recordsFor(), saves)
+			const line = comparePlanLine(planned.plan, last, reuse.kept)
+			const estimate = estimateCompare(planned.plan, harness.id, last, budget, given, reuse.kept)
+			const reuseText = compareReuseLines(planned.plan.runs, reuse)
+				.map((text) => `${text}\n`)
+				.join('')
 			const estimateLine = `instruction compare: ${compareEstimateText(estimate)}`
 			if (args.plan)
 				return result(
@@ -303,17 +352,27 @@ function compareCommand({
 						estimatedCost: estimate.cost,
 						budget: estimate.budget,
 						within: estimate.within,
+						...(Object.keys(reuse.kept).length
+							? {
+									runsReused: Object.entries(reuse.kept).map(([id, arms]) => ({
+										case: id,
+										from: arms.A.at,
+										runs: { A: arms.A.runs, B: arms.B.runs },
+									})),
+								}
+							: {}),
+						...(reuse.rerun.length ? { runsRerun: reuse.rerun } : {}),
 					},
-					{ render: { text: () => `${line}\n${estimateLine}\n` } },
+					{ render: { text: () => `${line}\n${estimateLine}\n${reuseText}` } },
 				)
 			if (!estimate.within) fail('over-budget', overBudgetText(estimate))
 			const verification = loadAspect('skill-design.aspects.verification', layers, display)
-			const sandbox = testSandbox(layers, undefined)
 			// Progress goes to stderr, never into the result, and `--silent` turns it off.
 			const report =
 				this.ui?.displayLevel === 'none' ? undefined : (text: string) => void process.stderr.write(`${text}\n`)
 			report?.(line)
 			report?.(estimateLine)
+			for (const text of compareReuseLines(planned.plan.runs, reuse)) report?.(text)
 			const ran = await runCompare({
 				plan: planned.plan,
 				instruction: name,
@@ -325,7 +384,9 @@ function compareCommand({
 				verification: `${verification.name} from ${verification.implementation}`,
 				at: new Date().toISOString(),
 				harness,
-				sandbox,
+				sandbox: sandbox as NonNullable<typeof sandbox>,
+				reuse,
+				records: recordsFor,
 				run,
 				progress: report ? { ...progress, write: report } : undefined,
 			})

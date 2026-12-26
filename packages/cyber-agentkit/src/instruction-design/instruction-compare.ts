@@ -13,10 +13,11 @@ import { join } from 'node:path'
 import { stringify } from 'yaml'
 import { promptfooConfig } from '../skill-design/promptfoo-config.js'
 import { promptfooHookSource, promptfooProviderSource } from '../skill-design/promptfoo-provider-source.js'
+import type { RunParts } from '../skill-design/run-reuse.js'
 import { type PromptfooRun, pruneHistory, setupProblem, stem } from '../skill-design/skill-test.js'
 import { type SkillTestHarness, skillTestHarness } from '../skill-design/skill-test-harness.js'
 import type { TestPlan } from '../skill-design/test-plan.js'
-import { type ProgressWatch, plannedRuns, watchProgress } from '../skill-design/test-progress.js'
+import { type ProgressWatch, watchProgress } from '../skill-design/test-progress.js'
 import {
 	type Failure,
 	type NotRun,
@@ -27,6 +28,7 @@ import {
 	type TestResult,
 } from '../skill-design/test-result.js'
 import type { SandboxSettings } from '../skill-design/test-sandbox.js'
+import { type ArmRecord, armPlan, type CaseRecords, type CompareReuse, compareRuns } from './compare-reuse.js'
 import { textHash, type Wording } from './wording.js'
 
 /** The two arms of a comparison, in the order the author named the wordings. */
@@ -67,6 +69,12 @@ export type CompareResult = {
 	/** Each wording as named, with the hash of the text its runs loaded. */
 	wordings: Record<ArmLabel, { source: string; sha256: string }>
 	criteria: CompareCriterion[]
+	/** What each case's runs in each wording rest on, and their counts, so a later comparison with more runs keeps them (#923). */
+	caseRecords?: CaseRecords
+	/** The cases that kept saved runs of both wordings and made only the rest, each with the `at` they come from (#923). */
+	runsReused?: { case: string; from: string; runs: Record<ArmLabel, number>; added: Record<ArmLabel, number> }[]
+	/** The cases asked for more runs than they have saved that ran them all again, each with why (#923). */
+	runsRerun?: { case: string; reason: string }[]
 	/** Each case's status in each arm: it passes when every criterion it tests meets the threshold there. */
 	caseStatus: { case: string; A: Status; B: Status }[]
 	/** The arm that won more criteria, or `tie`; `none` when no criterion was decided in both arms. */
@@ -106,10 +114,14 @@ export function readCompareOutput(
 		cases: string
 		statements: Record<string, string>
 		wordings: Record<ArmLabel, Wording>
+		/** The saved runs each case keeps, and what each case's runs rest on (#923). */
+		reuse?: CompareReuse | undefined
+		records?: Record<string, Record<ArmLabel, RunParts>> | undefined
 	},
 ): CompareResult {
+	const kept = meta.reuse?.kept ?? {}
 	const read = (main: ArmLabel, other: ArmLabel): TestResult =>
-		readPromptfooOutput(output, plan, {
+		readPromptfooOutput(output, armPlan(plan, kept, main), {
 			skill: meta.instruction,
 			at: meta.at,
 			verification: meta.verification,
@@ -169,11 +181,29 @@ export function readCompareOutput(
 			target: item.target,
 		})),
 	)
+	const caseRecords = recordsOf({ A: a, B: b }, meta.records ?? {})
+	const runsReused = a.cases.flatMap((item) => {
+		const mine = kept[item.case]
+		const other = b.cases.find((entry) => entry.case === item.case)
+		return mine
+			? [
+					{
+						case: item.case,
+						from: mine.A.at,
+						runs: { A: mine.A.runs, B: mine.B.runs },
+						added: { A: item.runsReused?.added ?? 0, B: other?.runsReused?.added ?? 0 },
+					},
+				]
+			: []
+	})
 	return {
 		version: 1,
 		instruction: meta.instruction,
 		at: meta.at,
 		verification: meta.verification,
+		...(Object.keys(caseRecords).length ? { caseRecords } : {}),
+		...(runsReused.length ? { runsReused } : {}),
+		...(meta.reuse?.rerun.length ? { runsRerun: meta.reuse.rerun } : {}),
 		runs: plan.runs,
 		threshold: plan.threshold,
 		cases: meta.cases,
@@ -191,7 +221,69 @@ export function readCompareOutput(
 	}
 }
 
+/** What a later comparison keeps: each case's counts in both wordings, for the cases both arms decided in full. */
+function recordsOf(
+	arms: Record<ArmLabel, TestResult>,
+	records: Record<string, Record<ArmLabel, RunParts>>,
+): CaseRecords {
+	const stopped = new Set(armLabels.flatMap((label) => arms[label].incomplete?.left ?? []).map((item) => item.case))
+	const armRecord = (label: ArmLabel, id: string, record: RunParts): ArmRecord | undefined => {
+		const item = arms[label].cases.find((entry) => entry.case === id)
+		if (!item?.ran || !item.criteria) return undefined
+		const failures = Object.fromEntries(
+			arms[label].criteria.flatMap((criterion) => {
+				const mine = (criterion.failures ?? [])
+					.filter((failure) => failure.case === id)
+					.map((failure) => ({ ...failure, from: failure.from ?? arms[label].at }))
+				return mine.length ? [[criterion.id, mine]] : []
+			}),
+		)
+		return {
+			record,
+			runs: item.ran,
+			passed: item.passed ?? 0,
+			criteria: Object.fromEntries(
+				Object.entries(item.criteria).map(([criterion, count]) => [
+					criterion,
+					{ passed: count.passed ?? 0, ran: count.ran ?? 0 },
+				]),
+			),
+			...(item.cost?.skill ? { cost: item.cost.skill } : {}),
+			...(Object.keys(failures).length ? { failures } : {}),
+		}
+	}
+	return Object.fromEntries(
+		Object.entries(records).flatMap(([id, record]): [string, CaseRecords[string]][] => {
+			const A = armRecord('A', id, record.A)
+			const B = armRecord('B', id, record.B)
+			return A && B && !stopped.has(id) ? [[id, { A, B }]] : []
+		}),
+	)
+}
+
+/** The model ID each case's runs ran on, as the harness reported it (#567). */
+function ranOn(output: unknown, plan: TestPlan): Record<string, string> {
+	const read = readPromptfooOutput(output, plan, {
+		skill: '',
+		at: '',
+		verification: '',
+		baseline: 'B',
+		baselineRan: false,
+		arms: { main: 'A', other: 'B' },
+	})
+	return Object.fromEntries(
+		read.cases.flatMap((item) => {
+			const model = item.actualModel ?? read.actualModel
+			return model ? [[item.case, model] as const] : []
+		}),
+	)
+}
+
 export type CompareOptions = {
+	/** The saved runs each case keeps (#923). */
+	reuse?: CompareReuse | undefined
+	/** What each case's runs rest on, by case ID and wording, given what they ran on (#923). */
+	records?: ((ranOn: Record<string, string>) => Record<string, Record<ArmLabel, RunParts>>) | undefined
 	plan: TestPlan
 	instruction: string
 	cases: string
@@ -240,12 +332,15 @@ export async function runCompare(
 			judge: options.judge,
 			provider: './provider.mjs',
 			progress: { file: progressFile, hook: './progress-hook.mjs' },
+			armRuns: (item) => {
+				const mine = options.reuse?.kept[item.id]
+				return mine ? { A: options.plan.runs - mine.A.runs, B: options.plan.runs - mine.B.runs } : undefined
+			},
 		})
 		writeFileSync(join(folder, 'promptfooconfig.yaml'), stringify(config))
 		const started = Date.now()
-		const watch = options.progress
-			? watchProgress({ ...options.progress, file: progressFile, total: plannedRuns(options.plan) })
-			: undefined
+		const total = compareRuns(options.plan, options.reuse?.kept)
+		const watch = options.progress ? watchProgress({ ...options.progress, file: progressFile, total }) : undefined
 		let ran: Awaited<ReturnType<PromptfooRun>>
 		try {
 			ran = await options.run(folder, 'promptfooconfig.yaml', 'output.json')
@@ -256,13 +351,16 @@ export async function runCompare(
 		if ('problem' in ran) return { problem: `promptfoo did not run: ${ran.problem}` }
 		const setup = setupProblem(ran.output)
 		if (setup) return setup
-		const result = readCompareOutput(ran.output, options.plan, options)
+		const result = readCompareOutput(ran.output, options.plan, {
+			...options,
+			records: options.records?.(ranOn(ran.output, options.plan)),
+		})
 		const evalId = (ran.output as { evalId?: unknown } | undefined)?.evalId
 		return {
 			result: {
 				...result,
 				durationMs,
-				totalRuns: plannedRuns(options.plan),
+				totalRuns: total,
 				...(typeof evalId === 'string' && evalId ? { evalId } : {}),
 			},
 			replies: readReplies(ran.output, (label) => label ?? '?'),
@@ -337,9 +435,13 @@ export function savedCompares(base: string): SavedCompare[] {
 export function comparePlanLine(
 	plan: TestPlan,
 	last?: Pick<CompareResult, 'durationMs' | 'cost' | 'totalRuns'> | undefined,
+	kept: CompareReuse['kept'] = {},
 ): string {
-	const total = plannedRuns(plan)
-	let line = `instruction compare: ${total} runs (${plan.cases.length} cases × ${plan.runs} runs × 2 wordings); ${plan.concurrency} at once`
+	const total = compareRuns(plan, kept)
+	const reusing = Object.keys(kept).length
+		? `, ${Object.keys(kept).length} ${Object.keys(kept).length === 1 ? 'case keeps its' : 'cases keep their'} saved runs`
+		: ''
+	let line = `instruction compare: ${total} runs (${plan.cases.length} cases × ${plan.runs} runs × 2 wordings${reusing}); ${plan.concurrency} at once`
 	const before: string[] = []
 	if (last?.durationMs) {
 		const minutes = last.durationMs / 60_000
