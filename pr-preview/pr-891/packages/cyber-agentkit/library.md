@@ -163,6 +163,29 @@ const model = parseInstructionFile(text, 'skills/my-skill/SKILL.md')
 // model?.sections, model?.edges, model?.problems; undefined when the file did not opt in
 ```
 
+The model also says where its parts are written, so a tool can point at one without reading the file again. Every
+position is an `InstructionRange`: `start` and `end` are character offsets (UTF-16 code units, from 0, `end` exclusive),
+and `startLine` and `endLine` are line numbers from 1. Both count over the text with `\n` line breaks and no byte order
+mark, so before you cut a file with a range, turn each `\r\n` and lone `\r` into `\n` and drop the mark.
+
+- A key in `keys` has `range` (the key with its value), `valueRange` (the value as written, commas included), and
+  `itemRanges` (one for each of `values`).
+- A section has `fromRanges`, `sealRanges`, and `pluginRanges`, and an entry has `fromRanges`: the same three positions,
+  in an `InstructionKeyRanges`.
+- A `depends` edge and a mention have `range`, where the target is written. For a member of a group, it is the member's
+  own address, or the range such as `R3..R5` that takes it in.
+
+An edge has `kind: 'edge'` and a mention `kind: 'mention'`. Tell them apart by it, since both have a `range`.
+
+A tool writes its own frontmatter keys under `metadata`, as `<tool>.<key>`, such as `sdd.from`. The model holds each one
+in `keys` as a key of the whole file, its value split at commas, or one value for each string of a list. A value that is
+neither a string nor a list of strings is left out, and so are the language's `ail` keys, a `metadata` key with no dot, and
+a key outside `metadata`.
+
+A range is absent only where the file's text does not write the part: front matter passed as the third argument, such as a
+reference's composed front matter, or a front matter value that YAML reads differently from how it is written (an escape),
+whose `itemRanges` is empty.
+
 `parseInstructionFile()` is pure, so it resolves only edges inside the file. An edge to another file stays `unchecked`
 until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)` answers `{ model }` for a file that is
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
@@ -170,7 +193,7 @@ there (with `model` undefined when it did not opt in) and `undefined` for a file
 
 A mention is a target with an address in square brackets in a paragraph, a list item, or a table row, such as `[#R4]`,
 `[spec.md#auth]`, or `[spec.md#{R1, R3..R5}]`. The model holds each one in `mentions` (type `InstructionMention`): what an
-edge holds, and the source range of its target. It resolves as an edge does, and one that names nothing is an
+edge holds, with `kind: 'mention'`. It resolves as an edge does, and one that names nothing is an
 `unresolved-mention` problem, which fails `checkInstructionFile`. It is not a dependency, so it never makes an eval result
 stale. A heading, code, a comment, and a Markdown link hold no mention. Text that reads as a mention and that Markdown takes
 as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
