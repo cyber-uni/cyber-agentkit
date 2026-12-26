@@ -1,16 +1,10 @@
+import { type InstructionUse, otherFiles } from './find-uses.js'
 import { isIdentifier } from './identifier.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
-import {
-	changeDeclarations,
-	type InstructionChangeRefusal,
-	type InstructionUse,
-	movedPaths,
-	otherFiles,
-	withoutOthers,
-} from './rewrite-uses.js'
+import { changeDeclarations, type InstructionChangeRefusal, movedPaths, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import { shiftHeadings, subtree, subtreeEnd } from './shift-headings.js'
 import { normalizedText } from './source-text.js'

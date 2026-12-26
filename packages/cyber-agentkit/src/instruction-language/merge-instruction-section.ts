@@ -1,15 +1,11 @@
 import type { Declaration } from './declaration.js'
+import type { InstructionUse } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
-import {
-	changeDeclarations,
-	type InstructionChangeRefusal,
-	type InstructionUse,
-	withoutOthers,
-} from './rewrite-uses.js'
+import { changeDeclarations, type InstructionChangeRefusal, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import { normalizedText } from './source-text.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'

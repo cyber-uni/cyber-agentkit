@@ -1,8 +1,9 @@
 import { droppedDeclaration, findDeclaration } from './declaration.js'
+import { writtenAt } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
-import { changeDeclarations, type InstructionChangeRefusal, movedPaths, writtenAt } from './rewrite-uses.js'
+import { changeDeclarations, type InstructionChangeRefusal, movedPaths } from './rewrite-uses.js'
 import { normalizedText, replaceSpans, type Span } from './source-text.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
