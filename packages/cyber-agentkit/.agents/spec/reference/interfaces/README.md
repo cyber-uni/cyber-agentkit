@@ -103,12 +103,10 @@ IDs are shared across the parent and its children.
   the name as UC1 resolves it. `check` tells the author whether it meets the interface.
 - **Success:** the implementation is in effect once the plugin is installed, and `check` tells the author whether it meets the interface.
 - **Extensions:**
-  - **UC15.1** (assumed) Cardinality `one`, and only the owner's default besides: the plugin's document answers, with the warning
-    UC1.10 gives until a selection names it, or none when its own `extends` names `default` (R56).
-    <!-- ail -->
-  - **UC15.2** (assumed) Cardinality `one`, and another plugin implements it too: the name is `ambiguous` (UC1.2) until the
-    customizer picks (UC4.2, UC9).
-    <!-- ail -->
+  - **UC15.1** (assumed) Cardinality `one`, and only the owner's default besides: unless the name is locked (resolve R240), the plugin's document answers, alone when it writes no `extends` and no `merge` (resolve R236), with the `plugin-changed` warning (resolve R237) until a written `extends` settles it.
+    <!-- ail sdd.from: cyber-agentkit#929 -->
+  - **UC15.2** (assumed) Cardinality `one`, and another plugin implements it too: over the owner's implementation, the added plugin's answers alone, with the `plugin-changed` warning (resolve R235, R236, R237), unless the name is locked (resolve R240); when two plugins other than the owner implement it and neither builds on the other, the name is `ambiguous` (UC1.2) until the customizer picks (UC4.2, UC9).
+    <!-- ail sdd.from: cyber-agentkit#929 -->
   - **UC15.3** (assumed) Cardinality `many`, and another plugin ships the same key: the name is `ambiguous` (UC1.2), and both are
     left out of `implementations`, with the reason available.
     <!-- ail -->
@@ -177,8 +175,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R86** (induced) `check` warns when a plugin or default file extends another plugin and the version it recorded
   differs from that plugin's installed version, and the check still passes. `load` gives no such warning.
   <!-- ail sdd.from: UC6 -->
-- **R87** (induced) Two plugins holding the same `<id>.<key>` of a `many` interface make that name `ambiguous`: both are left out of `implementations` until a customizer picks one (`UC9`), and then only the pick is listed. A plugin's `merge: replace` implementation of a `one` interface answers over the owner's default as R56 says.
-  <!-- ail sdd.from: UC15 -->
+- **R87** (assumed) Two plugins holding the same `<id>.<key>` of a `many` interface make that name `ambiguous`: both are left out of `implementations` until a customizer picks one (`UC9`), and then only the pick is listed. A plugin's implementation of a `one` interface that replaces the owner's (`merge: replace`, or none written, resolve R236) answers alone, with the warning of resolve R237, unless the name is locked (resolve R240).
+  <!-- ail sdd.from: UC15, cyber-agentkit#929 -->
 - **R112** (induced) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
   <!-- ail sdd.from: UC6 -->
 - **R116** (induced) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails

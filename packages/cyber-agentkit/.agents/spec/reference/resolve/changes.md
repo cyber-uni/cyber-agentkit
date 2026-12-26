@@ -10,6 +10,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Revised from cyber-agentkit#929: "A fork. Two plugins build on the same version and nothing orders them. This still asks, as today." The wording is an agent's, so the state is assumed. Updated through the command: text; added sdd.from cyber-agentkit#929.
+
 ## UC1.5
 
 Record before 2026-12-23: (assumed)
@@ -25,6 +27,8 @@ Record before 2026-12-23: (assumed)
 ## UC1.10
 
 Record before 2026-12-23: (assumed)
+
+Revised from cyber-agentkit#929: the warning over a default now depends on whether a plugin ships the loading skill. The wording is an agent's, so the state is assumed. Updated through the command: text; added sdd.from cyber-agentkit#929.
 
 ## UC1.21
 
@@ -232,6 +236,8 @@ Record before 2026-12-23: (induced, UC1)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+Revised from cyber-agentkit#929: an added implementation of a `one` interface replaces with no `merge` written (R236). The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
+
 ## R100
 
 Record before 2026-12-23: (induced, UC1, UC2)
@@ -308,6 +314,8 @@ Record before 2026-12-23: (induced, UC1, UC7)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+Revised from cyber-agentkit#929: an added plugin with no `extends` is now ordered above the owner's version (R235) instead of left unordered. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
@@ -333,6 +341,8 @@ Record before 2026-12-23: (induced, UC7)
 ## R56
 
 Record before 2026-12-23: (induced, UC1)
+
+Revised from cyber-agentkit#929: "A plugin's own version above the default of its own skill gives no warning." and another plugin's change is told by R237. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
 
 ## R9
 
@@ -983,3 +993,43 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/references/reference-loads.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-loads; removed sdd.from src/references/reference-loads.ts; imports entry reference-loads.
+
+## R234
+
+Added from cyber-agentkit#929, which says: "The owner is the plugin that ships the skill that loads the reference or, for an implementation, the plugin that declares the interface." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Revised after the cold spec judge: the two owner rules could name different plugins; the implementation rule now comes first. Updated through the command: text.
+
+## R235
+
+Added from cyber-agentkit#929, which says: "An added plugin with no `extends` applies right above the owner's version." The issue is approved; this wording is an agent's, so the state is assumed.
+
+## R236
+
+Added from cyber-agentkit#929, which says: "An added plugin implements an interface taking one implementation answers alone in the owner's place, with a notice." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Revised after the cold spec judge: a written step's merge and the replace default could disagree. Updated through the command: text.
+
+## R237
+
+Added from cyber-agentkit#929, which says: "When a plugin changes a reference another plugin owns, the load says so in one line that names both, and gives the command for keeping either version. It does so whether or not the plugin wrote `extends`." The issue is approved; this wording is an agent's, so the state is assumed.
+
+## R238
+
+Added from cyber-agentkit#929, which says: "A choice the user saved silences it. A plugin installed after that choice is still announced." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Revised after the cold spec judge: R113 raises no warning for a managed extends. Updated through the command: text.
+
+## R239
+
+Added from cyber-agentkit#929, which says: "An owner can lock a reference. No other plugin changes it until the user chooses that plugin" The issue is approved; this wording is an agent's, so the state is assumed.
+
+## R240
+
+Added from cyber-agentkit#929, which says: "No other plugin changes it until the user chooses that plugin, and the owner's version loads meanwhile." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Revised after the cold spec judge: the lock holds back plugins only, not the tiers above, nor what the owner's extends names. Updated through the command: text.
+
+## R241
+
+Added from cyber-agentkit#929, which says: "The sandbox settings of `skill test` are locked from the start." The issue is approved; this wording is an agent's, so the state is assumed.
