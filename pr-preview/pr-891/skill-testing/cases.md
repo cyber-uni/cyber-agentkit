@@ -7,7 +7,7 @@ A skill keeps its cases in `evals/evals.yaml`. Every case has an `id`, and every
 
 ```yaml
 runs: 3            # runs per case; optional
-threshold: 2       # runs a criterion must pass out of `runs`; optional
+threshold: 2       # runs a criterion must pass out of `runs`; optional, more than half by default
 timeout: 300       # seconds one run may take; optional, 300 by default
 trigger:
   - id: last-release
