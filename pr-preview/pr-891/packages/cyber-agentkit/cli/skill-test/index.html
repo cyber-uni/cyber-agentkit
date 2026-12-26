@@ -219,7 +219,7 @@
 <td><code dir="auto">--runs</code></td>
 <td>number</td>
 <td>no</td>
-<td>Run each case this many times, for this test only, instead of the skill’s own count (<code dir="auto">runs</code> in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with –case to run only them more times. The result and the expected entries it writes record the count, and –estimate counts the runs it plans. Takes no –resume; a resume runs with the count its test had.</td>
+<td>Run each case this many times, for this test only, instead of the skill’s own count (<code dir="auto">runs</code> in evals/evals.yaml, 3 by default). A skill that keeps the default pass mark (no <code dir="auto">threshold</code>, or 2 of 3) passes on more than half of the runs, so 3 of 5; a mark of its own keeps its share, rounded up. A case with fewer saved runs keeps them and makes only the missing ones while nothing they rest on changed. Name the cases with –case to run only them more times. The result and the expected entries it writes record the count, and –estimate counts the runs it plans. Takes no –resume; a resume runs with the count its test had.</td>
 </tr>
 <tr>
 <td><code dir="auto">--estimate</code></td>
