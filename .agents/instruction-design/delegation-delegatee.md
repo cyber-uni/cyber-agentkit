@@ -33,9 +33,13 @@ The two wordings are:
 
 ## Run
 
-The runs call a model and cost money, so agree a budget first. They need Claude Code logged in, and
-`bubblewrap`, `socat`, and `ripgrep`. Keep `TMPDIR` short: the script sandbox cannot create its
-sockets under a long path.
+The runs call a model and cost money, so agree a budget first. One run per case cost $0.93 on
+`claude-sonnet-5-6`; expect about three times that for 3 runs per case.
+
+The runs need `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` in the
+environment: with Claude Code 2.1.358, a run does not see the `claude` login of your own session.
+They also need `bubblewrap`, `socat`, and `ripgrep`. Keep `TMPDIR` short: the script sandbox cannot
+create its sockets under a long path.
 
 From the repository root, after `pnpm build`:
 
@@ -52,13 +56,11 @@ node packages/cyber-agentkit/bin/cyber-agentkit.mjs instruction compare \
 `--runs 1` makes 6 runs, the smallest round. Leave it out for 3 runs per case, 18 in all. Add `--plan`
 to count the runs without starting them. Without `--judge`, C2, C5, and C7 are not tested.
 
-With `--runs 1`, read each criterion's pass rate, not its status: the cases file's `threshold` of 2
-stays in place, so every status reads as failed.
-
 ## Record the results
 
 The command saves `latest.json` and the replies under `results/delegation-delegatee/`, which git
-ignores. Copy both into `records/delegation-delegatee/`, check them for local paths, and commit them.
+ignores. Copy both into [records/delegation-delegatee/](records/delegation-delegatee/README.md), name
+the first `<time>.json`, remove local paths, and commit them.
 
 ## After an edit to the contract
 
