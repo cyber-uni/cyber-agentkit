@@ -40,8 +40,8 @@ import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
 import { skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
-import { plannedRuns } from '../skill-design/test-progress.js'
 import { notRunLine } from '../skill-design/test-result.js'
+import { compareBudget, compareEstimateText, estimateCompare, overBudgetText } from './compare-budget.js'
 import { composedReference } from './composed-reference.js'
 import { type InstructionAssets, instructionAssets } from './instruction-assets.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
@@ -145,7 +145,7 @@ function compareCommand({
 	return command({
 		name: 'compare',
 		description:
-			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), several runs per case, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Makes model calls unless `--plan` is given.",
+			"Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), 5 runs per case unless the cases file or `--runs` says otherwise, each in a fresh folder, and save each criterion's pass rate per wording and the winner. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: `## compare budget` of the `skill-design.autonomy` reference, else its `## test budget` as the repository or user set it, else $10 or 100 runs. Judge calls count toward the cost, not the runs. Makes model calls unless `--plan` is given.",
 		arguments: [
 			{
 				name: 'a',
@@ -162,7 +162,16 @@ function compareCommand({
 				type: t.string().optional(),
 			},
 			runs: {
-				description: "Runs per case per wording, in place of the cases file's `runs` (3 by default).",
+				description: "Runs per case per wording, in place of the cases file's `runs`; 5 when neither sets a count.",
+				type: t.number().optional(),
+			},
+			'budget-cost': {
+				description:
+					'The most this comparison may be estimated to cost, in US dollars, in place of the cost limit of its budget.',
+				type: t.number().optional(),
+			},
+			'budget-runs': {
+				description: 'The most agent runs this comparison may make, in place of the run limit of its budget.',
 				type: t.number().optional(),
 			},
 			name: {
@@ -171,7 +180,8 @@ function compareCommand({
 				type: t.string().optional(),
 			},
 			plan: {
-				description: 'Print how many runs the comparison makes, and start none.',
+				description:
+					'Print the runs the comparison makes, its estimate, its budget, and whether it is within, and start none.',
 				type: t.boolean().optional(),
 			},
 			harness: {
@@ -217,6 +227,8 @@ function compareCommand({
 				b: string
 				cases?: string | undefined
 				runs?: number | undefined
+				'budget-cost'?: number | undefined
+				'budget-runs'?: number | undefined
 				name?: string | undefined
 				plan?: boolean | undefined
 				harness?: string | undefined
@@ -227,6 +239,11 @@ function compareCommand({
 		) {
 			if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1))
 				fail('bad-runs', '--runs is not a positive whole number', exitCodes.usage)
+			const given = { cost: args['budget-cost'], runs: args['budget-runs'] }
+			if (given.cost !== undefined && !(Number.isFinite(given.cost) && given.cost > 0))
+				fail('bad-budget', '--budget-cost is not a positive amount', exitCodes.usage)
+			if (given.runs !== undefined && (!Number.isInteger(given.runs) || given.runs < 1))
+				fail('bad-budget', '--budget-runs is not a positive whole number', exitCodes.usage)
 			const wordings: Wording[] = []
 			for (const source of [args.a, args.b]) {
 				const read = readWording(source, process.cwd())
@@ -255,20 +272,8 @@ function compareCommand({
 			if ('problem' in planned) fail(planned.code, planned.problem)
 			for (const warning of planned.warnings) process.stderr.write(`warning: ${warning}\n`)
 			const resultFolder = compareResultsFolder(where, name)
-			const line = comparePlanLine(planned.plan, readLatestCompare(resultFolder))
-			if (args.plan)
-				return result(
-					{
-						instruction: name,
-						cases: casesShown,
-						totalRuns: plannedRuns(planned.plan),
-						caseCount: planned.plan.cases.length,
-						runs: planned.plan.runs,
-						concurrency: planned.plan.concurrency,
-						wordings: { A: a.source, B: b.source },
-					},
-					{ render: { text: () => `${line}\n` } },
-				)
+			const last = readLatestCompare(resultFolder)
+			const line = comparePlanLine(planned.plan, last)
 			const layers = await referenceLayers({
 				root: args.root,
 				cwd: process.cwd(),
@@ -277,12 +282,38 @@ function compareCommand({
 				env: process.env,
 				plugin,
 			})
+			const { budget, unread } = compareBudget(layers, process.cwd())
+			for (const heading of unread)
+				process.stderr.write(
+					`warning: budget-unread: the \`## ${heading}\` heading of skill-design.autonomy names no limit that can be read, so it counts as not set\n`,
+				)
+			const estimate = estimateCompare(planned.plan, harness.id, last, budget, given)
+			const estimateLine = `instruction compare: ${compareEstimateText(estimate)}`
+			if (args.plan)
+				return result(
+					{
+						instruction: name,
+						cases: casesShown,
+						totalRuns: estimate.runs,
+						caseCount: planned.plan.cases.length,
+						runs: planned.plan.runs,
+						concurrency: planned.plan.concurrency,
+						wordings: { A: a.source, B: b.source },
+						judgeCalls: estimate.judgeCalls,
+						estimatedCost: estimate.cost,
+						budget: estimate.budget,
+						within: estimate.within,
+					},
+					{ render: { text: () => `${line}\n${estimateLine}\n` } },
+				)
+			if (!estimate.within) fail('over-budget', overBudgetText(estimate))
 			const verification = loadAspect('skill-design.aspects.verification', layers, display)
 			const sandbox = testSandbox(layers, undefined)
 			// Progress goes to stderr, never into the result, and `--silent` turns it off.
 			const report =
 				this.ui?.displayLevel === 'none' ? undefined : (text: string) => void process.stderr.write(`${text}\n`)
 			report?.(line)
+			report?.(estimateLine)
 			const ran = await runCompare({
 				plan: planned.plan,
 				instruction: name,

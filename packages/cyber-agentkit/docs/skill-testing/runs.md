@@ -115,6 +115,10 @@ reference, `$5 or 60 runs` as shipped. Within it, the test starts. Over it, the 
 it all, run some cases with `--case`, or not run it. A request that names the runs, such as "run the full test", is the
 answer for that run.
 
+To change the test budget, run `/skill customize`, or put it under a `## test budget` heading in
+`.agents/references/skill-design.autonomy.md`, or in the same path under `~/` for yourself alone, written as
+`$5 or 60 runs`.
+
 A usage limit stops a test early. The result is then `incomplete`, no case with a run at the limit gets an expected
 entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
 that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
@@ -169,6 +173,53 @@ npx -y cyber-agentkit skill test skills/release-notes --batches all
 A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. A case
 bigger than the ceiling is a batch of its own. `--estimate` lists the batches and prices the prefix this command would
 run. `--resume` is needed only for a batch the usage limit cut off partway.
+
+## Comparing two wordings
+
+`instruction compare <A> <B>` has its own run count and budget. It runs each case 5 times with each wording, unless the
+cases file sets `runs` or you pass `--runs`. With no `threshold` in the cases file, a criterion passes in a wording when
+more than half of the runs meet it, such as 3 of 5.
+
+Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count toward the cost, not the run limit. A run
+is priced from the last saved comparison of the same name, or else from the harness's default. A judge call costs much
+less than a run: on Claude Code a Sonnet judge call is priced at $0.03, from recorded judge usage, a Haiku one at a third
+of that, and any other at five thirds. On another harness a judge call is priced as a run.
+Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
+budget, and how to go on. `--plan` shows the same without starting.
+
+The budget is $10 or 100 runs for one comparison, whichever comes first. To change it for a repository, add this to
+`.agents/references/skill-design.autonomy.md`, or for yourself alone to the same path under `~/`:
+
+```markdown
+## compare budget
+
+$20 or 200 runs
+```
+
+With no `compare budget`, a `test budget` that you or the repository set applies to comparisons too. A `test budget` that
+only a plugin or a skill ships does not. `--budget-cost` and `--budget-runs` each change one limit for one comparison:
+
+```sh
+npx -y cyber-agentkit instruction compare AGENTS.md#commits drafts/commits.md --budget-runs 200
+```
+
+### How many runs
+
+Choose the run count before you run, and say why, by what the comparison has to show. Within the budget, choose without
+asking.
+
+| Runs per case | Use it to | What the result supports |
+| --- | --- | --- |
+| 1 | check that a new or changed case works | nothing about which wording is better |
+| 3 | take a quick look, or answer a clear pass or fail question | "looks better", not "is better" |
+| 5, the default | decide between two wordings | a winner |
+
+Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
+report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
+like evidence.
+
+The command itself does not enforce this: it names a winner at any run count. `skill test` keeps its 3 runs; rerun only
+the cases whose runs split, with `--case` and `--runs 5`.
 
 ## Login
 

@@ -34,8 +34,8 @@ stops with `error: no-cases`, draft the cases:
 The cases file is a skill's `evals/evals.yaml` without `trigger`, plus `criteria`:
 
 ```yaml
-runs: 3          # runs per case per wording; optional
-threshold: 2     # runs a criterion must pass out of `runs`; optional
+runs: 5          # runs per case per wording; optional, 5 by default
+threshold: 3     # runs a criterion must pass out of `runs`; optional, more than half by default
 criteria:
   C1: The change is committed before the reply ends.
   C2: The commit message starts with a Conventional Commits type.
@@ -56,11 +56,23 @@ approval.
 
 ## 3. Run
 
-`--plan` prints how many runs the comparison makes: every case, `runs` times, with each wording. Tell the author that
-number, and about how long and how much the last comparison took when the line says so, before starting. Each run
-makes model calls. Stating the number is not a question: go on unless the request asked only for the count. Then run `compare <A> <B>` with the same options, passing `--runs <n>` when the author named a run
+`--plan` prints how many runs the comparison makes (every case, `runs` times, with each wording), the estimate (those
+runs, the judge calls, and their cost), the budget, and whether the estimate is within it. Tell the author the number
+of runs, and about how long and how much the last comparison took when the line says so, before starting. Each run
+makes model calls. Stating the number is not a question: within the budget, go on unless the request asked only for
+the count. Then run `compare <A> <B>` with the same options, passing `--runs <n>` when the author named a run
 count and `--judge <model>` only when they named a judge. Start it in the background where the harness can, and pass on
 its progress lines on stderr at most once a minute, as `skill test` does. Never quote the model's replies in an update.
+
+Over the budget, the command starts no run and stops with `error: over-budget`. Tell the author the estimate, the
+budget, and the ways on: raise the budget for this comparison, make fewer runs or name a smaller cases file, or set a
+compare budget. Then ask, and start nothing until they answer. Pass `--budget-cost <dollars>` and `--budget-runs <n>`
+only with limits the author gave or approved.
+
+The budget is the first of these: a `## compare budget` heading, written as `$10 or 100 runs`; a `## test budget`
+heading that the repository or the user set, not one a plugin ships; else $10 or 100 runs. A judge call counts toward the
+cost, not the runs. Both headings go in `.agents/references/skill-design.autonomy.md`, or for the author alone in the same path under
+`~/`.
 
 Each run starts in a fresh copy of the case's files committed in a git repository, with the wording written to the
 harness's project instruction file (`CLAUDE.md` on Claude Code, `AGENTS.md` on Codex), after what the case's own file
