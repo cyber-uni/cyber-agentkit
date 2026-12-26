@@ -144,6 +144,9 @@ whether that is within the test budget. The budget is the <code dir="auto">test 
 reference, <code dir="auto">$5 or 60 runs</code> as shipped. Within it, the test starts. Over it, the <code dir="auto">skill</code> skill stops and asks whether to run
 it all, run some cases with <code dir="auto">--case</code>, or not run it. A request that names the runs, such as “run the full test”, is the
 answer for that run.</p>
+<p>To change the test budget, run <code dir="auto">/skill customize</code>, or put it under a <code dir="auto">## test budget</code> heading in
+<code dir="auto">.agents/references/skill-design.autonomy.md</code>, or in the same path under <code dir="auto">~/</code> for yourself alone, written as
+<code dir="auto">$5 or 60 runs</code>.</p>
 <p>A usage limit stops a test early. The result is then <code dir="auto">incomplete</code>, no case with a run at the limit gets an expected
 entry, and <code dir="auto">skill test &lt;folder&gt; --resume</code> runs only the runs left once the limit resets. A resume works after a test
 that saved entries for the cases it finished: it plans each case’s baseline as the stopped test did.</p>
@@ -201,7 +204,8 @@ budget, and how to go on. <code dir="auto">--plan</code> shows the same without 
 only a plugin or a skill ships does not. <code dir="auto">--budget-cost</code> and <code dir="auto">--budget-runs</code> each change one limit for one comparison:</p>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">instruction</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">compare</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">AGENTS.md#commits</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">drafts/commits.md</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--budget-runs</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#F78C6C;--1:#AA0982">200</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx -y cyber-agentkit instruction compare AGENTS.md#commits drafts/commits.md --budget-runs 200"><div></div></button></div></figure></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="how-many-runs">How many runs</h3><a class="sl-anchor-link" href="#how-many-runs"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “How many runs”</span></a></div>
-<p>Choose the run count before you run, by what the comparison has to show:</p>
+<p>Choose the run count before you run, and say why, by what the comparison has to show. Within the budget, choose without
+asking.</p>
 <table>
 <thead>
 <tr>
@@ -231,6 +235,8 @@ only a plugin or a skill ships does not. <code dir="auto">--budget-cost</code> a
 <p>Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
 report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
 like evidence.</p>
+<p>The command itself does not enforce this: it names a winner at any run count. <code dir="auto">skill test</code> keeps its 3 runs; rerun only
+the cases whose runs split, with <code dir="auto">--case</code> and <code dir="auto">--runs 5</code>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="login">Login</h2><a class="sl-anchor-link" href="#login"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Login”</span></a></div>
 <p>Before the first run, the test asks Claude Code whether a run is logged in, which spends nothing. When it is not, the
 test stops with <code dir="auto">error: login:</code> and says why. It also stops with <code dir="auto">error: plugin-load:</code> when a plugin a run loads does
