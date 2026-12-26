@@ -18,6 +18,12 @@ if (harness !== 'unknown') skillsDirectories(harness)
 
 `detectHarness()` reports `unknown` rather than guess when no harness matches or more than one does.
 
+The library depends on no other agent tool, so any of them can build on it. Every harness answer rests on a vendor
+source recorded in
+[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection),
+and worktree leasing on
+[`.research/worktree-management`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/worktree-management).
+
 ## Harness queries
 
 | Function | Answers |
@@ -47,8 +53,8 @@ of an interface and, for a `one` interface, the one in use (`inUse`). Given a fa
 interface under the prefix, and `customizeReference()` writes the same picks for each; `isFamilyName()` tells a family
 from a single name. A function that cannot
 complete throws `ReferenceError`, which carries a stable `code`. `createReferenceCommand()` and
-`createReferenceCommands()` build the [`reference` command](/cyber-agentkit/packages/cyber-agentkit/cli/)
-for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
+`createReferenceCommands()`, from the `cyber-agentkit/commands` subpath, build the
+[`reference` command](/cyber-agentkit/packages/cyber-agentkit/cli/) for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
 `buddy-agent-harness reference`, so each command's help examples start with it. `createAssetCommand()` takes
 the same `path` for the `asset` commands. The [Reference system](/cyber-agentkit/reference-system/) section explains the concepts behind them.
 
@@ -148,12 +154,13 @@ edge or a mention that names nothing, or reserved syntax is a problem in the mod
 
 A section is a `unit` when its heading has a bold ID, a plugin claims it, or a `depends` of the same file names it. Only a
 unit owns text of its own. A unit and an entry have a `name`, the ids of the units above it and its own, which is what
-eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `formatInstructionFile`
+eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `instruction format`
 takes it out.
 
 A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`. `stateRange`
 is the source range of the state word.
-`checkInstructionFile` checks them. `findStatementState(text, path, address)` answers the state an address has and where
+`checkInstructionFile` checks them. The next two functions come from the `cyber-agentkit/instruction-language`
+subpath. `findStatementState(text, path, address)` answers the state an address has and where
 it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
 state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
 only when the owner confirmed that text. It writes no file. The commands are `instruction state`, which only reads, and
@@ -217,7 +224,7 @@ one of its sections then has the reason `repeated-declaration`.
 
 An `asset:<file name>` edge or declaration has `parsed.kind` `asset`. It stays unchecked unless you pass `resolveInstructionEdges` a fourth
 argument, an `InstructionAssetLookup` that answers whether an asset of that file name is there, or pass the same function as
-`assets` in the options of `checkInstructionFile`. `formatInstructionFile` takes the same lookup as its fourth argument.
+`assets` in the options of `checkInstructionFile`.
 `instructionAssets(plugin, root)`, from `cyber-agentkit`, answers the lookup `instruction check` uses: give it the folder to
 read assets from, the working folder by default, and call its answer with the path of the file being checked.
 
@@ -282,7 +289,8 @@ other file that does not opt in is left as written. When the move is refused, no
 When a move, a split, or a merge makes two items of one `depends` list name the same declaration, the first stays and
 the others are taken out, in the changed file and in each named other file. A mention is never taken out.
 
-Each of the `…Across` functions takes `realPath` as an optional last argument: a function that gives a path with its
+Each of the `…Across` functions takes two optional arguments after `others`: `realPath`, then `cites`, the keys beside
+`from`, such as `sdd.from`, whose items name ids. `realPath` is a function that gives a path with its
 symlinks followed. Two paths with the same real path are then one file, answered once, and a reference that reaches the
 changed file through a symlink counts. The library reads no file, so without `realPath` each path is a file of its own.
 
@@ -350,7 +358,8 @@ prints the same result as data; it exits 0 whenever judging ran, so a `doctor` o
 global agent instructions file, one action: `offer` (the plugin's newer wording merged with the owner's own sentences),
 `add` (a section the file lacks, for the file its front matter says it belongs in, with the plugin's coverage test beside
 it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
-`nothing`, `tell-where` (the file it belongs in does not opt in, cannot be read, or was not given), or `unresolved`. It reads and writes
+`nothing`, `tell-where` (the file it belongs in does not opt in, cannot be read, or was not given), `tag` (the file holds
+the section without an id, recognised by its text), or `unresolved`. It reads and writes
 nothing. A file whose frontmatter writes a declaration of a short key twice has the status `repeated-declaration` in the plan, and is
 offered nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
 matter, optionally followed by the reason in prose (`destination: global, it is personal`), which the item carries as
@@ -371,11 +380,12 @@ section it claims is `already-global`, and one it holds without a claim is for t
 coverage test, which it applies to the repository file and the global file, opted in or not. A repository file and a global file that are
 the same file (a symlink) are written once. `cyber-agentkit instruction enhance
 <file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
-`--resolve <key>=<file>` or `--to <key>=repository` names what the owner approved. The `enhance` skill runs it as a
+`--resolve <key>=<file>`, `--to <key>=repository`, or `--adopt <repository|global>` names what the owner approved.
+`--adopt` opts that file in and gives an id to each section recognised by its text. The `enhance` skill runs it as a
 dialogue, one section at a time. It always passes the global agent instructions file it has loaded, applies the plugin's
 coverage test before it offers a section the owner may already cover, and applies a present section's staleness test.
 
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)
-documents the harness and reference functions with their options, return shapes, and the research claim behind each answer.
+documents most harness and reference functions with their options, return shapes, and the research claim behind each answer.

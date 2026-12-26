@@ -26,7 +26,7 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 
 ```text
 $ cyber-agentkit instruction check notes.md --format text
-notes.md:10: error unresolved-edge: the edge `#instal` does not resolve: it names a section or an entry its file does not declare
+notes.md:10: error unresolved-edge: the edge `#instal` does not resolve: it names a section or an entry its file does not declare; name a section by its heading anchor, such as `#commit-discipline`, or by a bold ID in its heading (the key `id` is no longer read)
 notes.md:5: warning unknown-key: the annotation key `depnds` is not known, so it is kept and not acted on
 notes.md: failed (1 failing, 1 warnings)
 ```

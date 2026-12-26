@@ -149,8 +149,8 @@ still use the old name.
 ## Assets are not references
 
 A skill can also let others override a data file in its `assets/` folder. That is the `asset` skill's job, not the
-`reference` skill's. `asset load`, `asset names`, `asset where`, and `asset select` read the same tiers, over these
-folders:
+`reference` skill's. `asset load`, `asset names`, `asset where`, and `asset select` read tiers much like a reference's,
+with no local tier, over these folders:
 
 - `.agents/assets/` in the project and under the home directory;
 - a plugin's `assets/`;

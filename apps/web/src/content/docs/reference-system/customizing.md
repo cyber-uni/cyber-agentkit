@@ -198,7 +198,7 @@ Pick the order, bottom first, with `customize --extends`:
 npx -y cyber-agentkit reference customize release-checklist --extends acme-release house-style
 ```
 
-It adds the pick to the repository's file and keeps its body:
+It adds the pick to the repository's file and keeps its body. It also adds a `notice` line, left out here:
 
 ```md
 ---
@@ -269,7 +269,8 @@ runs no model; the agent that calls it does the generating:
    `sources` the body was built from with their versions, and your `request`. `--merge` says how it applies, `patch` by
    default.
 
-For the request "Add a step to post the release notes in #releases.", the repository file it writes is:
+For the request "Add a step to post the release notes in #releases.", the repository file it writes is as follows,
+with the `notice` line left out:
 
 ```md
 ---

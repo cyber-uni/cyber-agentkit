@@ -22,7 +22,8 @@ A file with no `notice` in its frontmatter is not a version 1 form, but `check` 
 `reference migrate` finds these files, and the files under a name a plugin renamed, and prints the
 plan: each file, its tier, and the change. It writes nothing until you add `--write`. It reads the repo,
 user, and local tiers, and every project section. With `--plugin <folder>` or `--default <folder>`, it
-reads only that folder instead. A user-tier or local-tier file has no git history to
+reads only that folder instead. It renames a skill's default at
+`references/<name>.md` only with `--default <folder>` and that name. A user-tier or local-tier file has no git history to
 restore it, so read its rows before you apply them. No earlier version read a qualified-name override, so
 applying one turns on an override that never applied. A change it cannot make safely is a `manual` row
 that says what to do. These are:
@@ -39,12 +40,13 @@ npx -y cyber-agentkit reference migrate          # print the plan
 npx -y cyber-agentkit reference migrate --write  # apply it
 ```
 
-For a repository file `.agents/references/old-style.md` that still says `merge: first-wins`, the plan is one row
-(the path is shortened here):
+For a repository file `.agents/references/old-style.md` that still says `merge: first-wins`, and has no `notice`, the plan
+is two rows (the path is shortened here):
 
 ```text
-changes[1]{path,tier,name,form,from,to}:
+changes[2]{path,tier,name,form,from,to}:
   <root>/.agents/references/old-style.md,repo,old-style,first-wins,"merge: first-wins","merge: replace"
+  <root>/.agents/references/old-style.md,repo,old-style,notice-missing,no `notice` in the frontmatter,adds the `notice` that says the file is one tier of the reference
 ```
 
 The `reference` skill's Migrate mode shows you every row and runs `--write` only after you approve.

@@ -26,8 +26,8 @@ A result carries the model and judge, the run count and threshold, and:
 | `incomplete` | The usage limit stopped the test |
 | `replies` | The file, beside the result, holding the reply of every run, passed or failed, with its tool calls |
 
-A criterion has a `status` of `pass`, `fail`, or `not-tested`, with a reason: no rubric, or a judge it ran without. A
-case is `not-run` when it did not run.
+A criterion has a `status` of `pass`, `fail`, `known-failure`, `not-run`, or `not-tested`. A `not-tested` criterion
+has a reason, such as no rubric or a judge it ran without. A case is `not-run` when it did not run.
 
 A sandbox failure is not the skill's failure, so a test reports it before any pass rate and offers no fix for it. A
 case with a sandbox failure gets no expected entry, and `skill accept` saves it once you have seen it.

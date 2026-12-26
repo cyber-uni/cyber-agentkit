@@ -54,18 +54,18 @@ Pass at most one of these options. None of them writes to a managed folder or to
 or skill. `--dry-run` prints what a write would do. A write that a contribution above would hide still happens, with
 a `reference-hidden` warning. A write never takes a qualified name.
 
-`--root` sets the repository root on every subcommand except `advise`, `defaults`, and `registry`. By default it is
+`--root` sets the repository root on every subcommand except `advise`, `defaults`, `register`, and `registry`. By default it is
 the nearest folder that holds `.git`, starting at the working folder and moving up. A root that does not exist fails with `root-missing`.
 
 ## Output
 
 Output is agent-first: a command prints only the fields that answer it. The global `--format` is `toon` (the
-default), `json`, or `text`. `load`, `create`, `customize`, and `delete` print text unless `--format` says otherwise.
+default), `json`, or `text`. `load`, `excerpt`, `docs`, `create`, `customize`, and `delete` print text unless `--format` says otherwise.
 
 - `load` prints one found name's document alone. Several names print as `<reference name="...">` blocks in the order
   asked. A name not found prints `<reference name="..." status="..." code="...">message</reference>` in its place.
-- `load --format json` gives each found name's content as a string. A name not found, one with warnings, or one with
-  project sections is a record. `--metadata` makes every entry a record with its `status` and `metadata`.
+- `load --format json` gives each found name's content as a string. A name not found, one that is not Markdown, one with
+  warnings, or one with project sections is a record. With `--trace`, every entry is a record. `--metadata` makes every entry a record with its `status` and `metadata`.
 - `--trace` adds the trace. In text it prints on stderr. [Customizing a reference](/cyber-agentkit/reference-system/customizing/#see-why-a-name-resolved-as-it-did)
   shows how to read it.
 
@@ -82,6 +82,7 @@ stderr. The value holds `error`, a stable `code`, any detail fields, and `help`.
 | 0 | The command answered. This includes `load` for a name not found (its `status` and `code` are in the answer), a `check` with failures, and an empty `list`, `search`, `docs`, or `implementations` |
 | 1 | The command could not complete, such as a refused write (`file-exists`, `name-outside-interface`) or a missing root |
 | 2 | A usage error, such as a missing name or two scope flags at once |
+| 3 | `registry show` found no entry with that name (`registry-entry-not-found`) |
 
 A warning never changes the exit code.
 
