@@ -266,6 +266,10 @@ differently, one is read and the load warns `plugin-name-shared`:
 2. else the plugin running the command;
 3. else the first one read.
 
+In the third case, a name whose `check-script` would run also warns unless the two plugin folders hold the same
+files: what a script imports is not followed, so any difference, a link that leaves the folder, or a script outside it is
+reported. Code outside the plugin folder is not compared.
+
 With neither of the first two, and one of the two locking the name, the name is `ambiguous`. A plugin read twice with no
 difference, such as an installed copy beside the repository's own, draws nothing.
 
