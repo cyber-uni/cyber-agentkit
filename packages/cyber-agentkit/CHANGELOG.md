@@ -1,5 +1,31 @@
 # cyber-agentkit
 
+## 3.2.0
+
+### Minor Changes
+
+- 94fb0aa: `instruction compare` now runs each case 5 times per wording by default, with a criterion passing on a majority of the runs, and checks an estimate against a budget before the first run. Over the budget it starts nothing and says how to go on. The budget is $10 or 100 agent runs, with judge calls counted toward the cost, and a `## compare budget` heading of the `skill-design.autonomy` reference, or a `## test budget` you set, changes it. `--budget-cost` and `--budget-runs` change it for one comparison.
+- 1c74ea2: Add `cyber-agentkit instruction install`, which installs one instruction text, a Markdown file or one of its sections, either as a section of an instruction file (the default) or as a SessionStart hook on Claude Code, Codex, and GitHub Copilot CLI. Without `--as` it shows both and writes nothing. The hook adds nothing when a file the harness loads already carries the text, so installing both ways loads it once. This replaces `cyberplace hook register` for instruction hooks.
+- c431d92: The instruction model says where its parts are written. Each key has `range`, `valueRange`, and `itemRanges`; a section's
+  `from`, `seal`, and `plugin` and an entry's `from` have them too (`fromRanges`, `sealRanges`, `pluginRanges`); and each
+  `depends` edge has the `range` of its target. An edge and a mention now carry `kind`, `edge` or `mention`. A tool's own
+  front matter keys, `metadata.<tool>.<key>`, are in `keys`.
+  
+  `range` is no longer what tells a mention from an edge: read `kind`. TypeScript code that builds an `InstructionEdge`
+  itself must now give it a `kind`.
+- 7184829: Asking `skill test` or `instruction compare` for more runs of an unchanged case now keeps the saved runs and makes only the missing ones, so going from 3 runs to 5 costs 2 new runs per case, with each arm or wording, and the verdict counts all 5. When the skill or wording, case, checks, harness, model, or judge changed, every run is new. `--estimate` and `--plan` count and price only the new runs, and the report says how many were reused, from which result. Under `skill test --runs`, a skill that keeps the default pass mark now passes on more than half of the runs, such as 3 of 5 rather than 4 of 5; a stricter mark of its own keeps its share.
+- cfb260a: A plugin you add now works without a question first: a reference it shares with the plugin that owns the name applies above the owner's version, and `load` says so in one `plugin-changed` line with the command that keeps either one. Two plugins that build on the same version are still `ambiguous`. An owner can lock a reference with `locked: true`, and the `skill test` sandbox references and the `skill vet` trusted sources list ship locked. Two plugins of one name that differ are reported. A plugin's own copy over its own skill's default no longer warns.
+
+### Patch Changes
+
+- 5d7ea87: A skill whose evals set no `threshold` now passes a case only on more than half of its runs, such as 3 of 5. The mark was
+  2 runs whatever the run count. A skill that sets `runs` above 3 and no `threshold` may now fail cases that passed before.
+  A saved result does not turn stale for this, so run `skill test --all` to judge such a skill again. A single run with no
+  `threshold` now passes on that run, and `skill check` no longer fails it.
+- 739cff3: When a failed round stops `skill test`, the report now says why, how many cases did not run, and which option runs them. The help of `--all`, `--batches`, and `--keep-going` says how they differ.
+- 5ad478d: Fix `skill test` leaving a `skill-test-models-*` folder in the system temp directory each time it asks Claude Code which model each name stands for.
+- b653c9b: Correct the commands, flags, defaults, and harness list that the package readme and the bundled documentation pages named wrongly.
+
 ## 3.1.0
 
 ### Minor Changes
