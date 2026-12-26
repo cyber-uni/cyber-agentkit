@@ -88,7 +88,7 @@
 		"clibuilder": "^12.2.0",
 		"mdast-util-from-markdown": "2.1.0",
 		"micromark": "4.0.3",
-		"rolldown": "~1.4.0",
+		"rolldown": "~1.5.0",
 		"tsdown": "^0.23.0",
 		"tsx": "^4.22.3",
 		"typescript": "^7.0.0",
