@@ -323,4 +323,16 @@ describe('instruction compare documentation', () => {
 		expect(text).toContain('## compare budget')
 		expect(text).toContain('.agents/references/skill-design.autonomy.md')
 	})
+
+	it.each([
+		'../../docs/skill-testing/runs.md',
+		'../../../../apps/web/src/content/docs/skill-testing/runs.md',
+		'../../skills/instruction/README.md',
+	])('R32: %s says how to choose the run count', (page) => {
+		const text = readFileSync(fileURLToPath(new URL(page, import.meta.url)), 'utf8').replace(/\s+/g, ' ')
+		expect(text).toMatch(/choose the run count before/i)
+		expect(text).toMatch(/fresh 5-run comparison of both/)
+		expect(text).toMatch(/report the run count/i)
+		expect(text).toMatch(/name no winner from fewer than 5 runs/i)
+	})
 })

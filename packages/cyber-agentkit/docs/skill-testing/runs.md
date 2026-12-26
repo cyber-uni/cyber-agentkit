@@ -207,7 +207,7 @@ Choose the run count before you run, by what the comparison has to show:
 | 3 | take a quick look, or answer a clear pass or fail question | "looks better", not "is better" |
 | 5, the default | decide between two wordings | a winner |
 
-Name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
+Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
 report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
 like evidence.
 

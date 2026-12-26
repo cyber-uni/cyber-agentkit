@@ -49,7 +49,8 @@ Without that heading, a `## test budget` the repository or user set applies to c
 `--budget-runs` change a limit for one comparison.
 
 Choose the run count before running: 1 to check that a case works, 3 for a quick look, 5 to decide between the
-wordings. Name no winner from fewer than 5 runs, and when 3 are unclear, start a fresh 5-run comparison of both.
+wordings. Report the run count, and name no winner from fewer than 5 runs. When 3 are unclear, start a fresh 5-run comparison of
+both and report both.
 
 It ships in the `cyber-agentkit` plugin:
 
