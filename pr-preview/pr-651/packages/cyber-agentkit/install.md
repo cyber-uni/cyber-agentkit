@@ -7,7 +7,7 @@ package. The plugin is the same package packaged for an agent harness.
 
 ## As a library or command
 
-Node 22 or later is required, as the repository root declares in `engines`.
+Node 22.12 or later in the 22 line, or Node 24 or later, is required, as the package declares in `engines`.
 
 ```sh
 npm install cyber-agentkit
