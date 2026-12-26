@@ -192,9 +192,11 @@ run. <code dir="auto">--resume</code> is needed only for a batch the usage limit
 <p><code dir="auto">instruction compare &lt;A&gt; &lt;B&gt;</code> has its own run count and budget. It runs each case 5 times with each wording, unless the
 cases file sets <code dir="auto">runs</code> or you pass <code dir="auto">--runs</code>. With no <code dir="auto">threshold</code> in the cases file, a criterion passes in a wording when
 more than half of the runs meet it, such as 3 of 5.</p>
-<p>Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count as runs, and
-each is priced as a run. A run is priced from the last saved comparison of the same name, or else from the harness’s
-default. Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
+<p>Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count toward the cost, not the run limit. A run
+is priced from the last saved comparison of the same name, or else from the harness’s default. A judge call costs much
+less than a run: on Claude Code a Sonnet judge call is priced at $0.03, from recorded judge usage, a Haiku one at a third
+of that, and any other at five thirds. On another harness a judge call is priced as a run.
+Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
 budget, and how to go on. <code dir="auto">--plan</code> shows the same without starting.</p>
 <p>The budget is $10 or 100 runs for one comparison, whichever comes first. To change it for a repository, add this to
 <code dir="auto">.agents/references/skill-design.autonomy.md</code>, or for yourself alone to the same path under <code dir="auto">~/</code>:</p>
