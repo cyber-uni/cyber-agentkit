@@ -95,7 +95,7 @@
 		"@vscode/vsce": "4.1.1",
 		"ail-language-server": "workspace:*",
 		"ail-textmate": "workspace:*",
-		"cross-spawn": "^7.0.6",
+		"cross-spawn": "^8.0.0",
 		"ovsx": "1.5.0",
 		"fflate": "^0.8.2",
 		"tsdown": "^0.23.0",
