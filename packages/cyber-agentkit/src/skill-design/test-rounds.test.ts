@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Category } from './category-score.js'
 import type { PlannedCase } from './test-plan.js'
-import { planRounds, roundsLeft, roundsText, runRounds, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
+import {
+	planRounds,
+	roundsLeft,
+	roundsText,
+	runRounds,
+	sharedChangedScopes,
+	stopHint,
+	withLaterRounds,
+} from './test-rounds.js'
 
 const weights: Record<Category, number> = { corpus: 5, acceptance: 5, trigger: 3, unit: 2, edge: 1 }
 /** A case named `<scope>/<name>`, of the given category. */
@@ -118,5 +126,30 @@ describe('roundsText (#793)', () => {
 		expect(text).toContain('failed: b')
 		expect(text).toContain('not reached: c, d')
 		expect(roundsText(undefined)).toEqual([])
+	})
+})
+
+describe('stopHint (#925)', () => {
+	const stopped = { ran: 1, of: 4, failed: ['a'], notReached: ['c', 'd'] }
+
+	it('R278: says why the test stopped, how many cases did not run, and what runs them', () => {
+		expect(stopHint(stopped)).toBe(
+			'Stopped after round 1 of 4: `a` failed. 2 cases did not run. Add `--keep-going` to run every round.',
+		)
+		expect(stopHint({ ...stopped, failed: ['a', 'b'], notReached: ['c'] })).toContain('`a`, `b` failed. 1 case did')
+	})
+
+	it('R279: says nothing when every case ran, or a round that could not run stopped the test', () => {
+		expect(stopHint(undefined)).toBeUndefined()
+		expect(stopHint({ ran: 4, of: 4, failed: ['a'] })).toBeUndefined()
+		expect(stopHint({ ran: 1, of: 4, notReached: ['c'], problem: 'network' })).toBeUndefined()
+		expect(stopHint({ ...stopped, problem: 'network' })).toBeUndefined()
+	})
+
+	it('R281, R282: names the options that work for a split test and for a resumed one', () => {
+		expect(stopHint(stopped, { split: true })).toContain('Add `--batches all --keep-going` to run every round.')
+		expect(stopHint(stopped, { resumed: true })).toContain(
+			'Run the test again without `--resume` and with `--keep-going` to run every round.',
+		)
 	})
 })
