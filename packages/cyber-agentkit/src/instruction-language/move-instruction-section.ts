@@ -6,12 +6,12 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
-	normalizedText,
 	under,
 	withoutOthers,
 } from './rewrite-uses.js'
 import { matchAddress, matchSection } from './section-address.js'
 import { sectionsEnd, shiftHeadings, subtreeEnd } from './shift-headings.js'
+import { normalizedText } from './source-text.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What moving a section in one opted-in file answers (instruction-move R1 to R7). */

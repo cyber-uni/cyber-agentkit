@@ -8,10 +8,10 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
-	normalizedText,
 	withoutOthers,
 } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
+import { normalizedText } from './source-text.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What merging two sections in one opted-in file answers (instruction-merge R1 to R7). */

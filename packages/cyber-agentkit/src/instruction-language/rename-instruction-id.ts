@@ -7,13 +7,12 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
-	normalizedText,
-	replaceSpans,
 	under,
 	withoutOthers,
 	writtenAt,
 } from './rewrite-uses.js'
 import { addressSegment, headingAnchor, splitNamespace } from './section-address.js'
+import { normalizedText, replaceSpans } from './source-text.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 const claimNamePattern = new RegExp(`^${addressSegment}$`, 'u')

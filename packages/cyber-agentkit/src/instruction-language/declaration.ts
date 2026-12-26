@@ -3,8 +3,8 @@ import { isIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
 import { annotationItemRange, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
-import type { Span } from './rewrite-uses.js'
 import { matchAddress } from './section-address.js'
+import type { Span } from './source-text.js'
 
 /** Which declaration of a file: a section or an entry, by its index in the model. */
 export type DeclarationIndex = { kind: 'section' | 'entry'; index: number }

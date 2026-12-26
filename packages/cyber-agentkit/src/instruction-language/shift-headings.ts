@@ -1,6 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
-import { replaceSpans, type Span } from './rewrite-uses.js'
+import { replaceSpans, type Span } from './source-text.js'
 
 /** The end of the text sections can hold: the end of the file, or the start of a managed region there. */
 export function sectionsEnd(source: string, model: Pick<InstructionModel, 'trailingRegion'>): number {

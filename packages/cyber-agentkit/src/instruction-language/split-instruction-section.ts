@@ -8,12 +8,12 @@ import {
 	type InstructionChangeRefusal,
 	type InstructionUse,
 	movedPaths,
-	normalizedText,
 	otherFiles,
 	withoutOthers,
 } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import { shiftHeadings, subtree, subtreeEnd } from './shift-headings.js'
+import { normalizedText } from './source-text.js'
 import { dependentsAcross, type InstructionTraceDependent } from './trace-instruction-id.js'
 
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */

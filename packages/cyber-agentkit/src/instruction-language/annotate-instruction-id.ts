@@ -14,7 +14,7 @@ import type { InstructionModel } from './instruction-model.js'
 import { type InstructionLayoutComment, readInstructionLayout } from './parse-instruction-file.js'
 import { itemColumn } from './read-markdown.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
-import { asWritten, normalizedText } from './rewrite-uses.js'
+import { asWritten, normalizedText } from './source-text.js'
 
 /** What setting or removing one key of a declaration answers (instruction-annotate R1 to R7). */
 export type InstructionAnnotate =

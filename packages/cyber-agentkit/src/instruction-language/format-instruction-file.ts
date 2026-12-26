@@ -12,7 +12,7 @@ import {
 import { itemColumn } from './read-markdown.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
 import type { InstructionAssetLookup, InstructionFileLookup } from './resolve-edges.js'
-import { asWritten, normalizedText } from './rewrite-uses.js'
+import { asWritten, normalizedText } from './source-text.js'
 
 /**
  * A problem that keeps format from writing a file (instruction-format K2): one `checkInstructionFile` reports, the same

@@ -4,9 +4,10 @@ import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import { asWritten, type InstructionUse, normalizedText } from './rewrite-uses.js'
+import type { InstructionUse } from './rewrite-uses.js'
 import { matchAddress } from './section-address.js'
 import { sectionsEnd, subtree } from './shift-headings.js'
+import { asWritten, normalizedText } from './source-text.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What removing a declaration with its text answers (instruction-delete R11 to R22). */
