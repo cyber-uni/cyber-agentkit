@@ -11,13 +11,49 @@
 [![release](https://github.com/cyber-uni/cyber-agentkit/actions/workflows/release.yml/badge.svg)](https://github.com/cyber-uni/cyber-agentkit/actions/workflows/release.yml)
 ![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-An agent-harness-agnostic toolkit. It provides the fundamental features agent tools need and makes
-each one work the same way across harnesses.
+An agent-harness-agnostic toolkit, for people who write instructions for AI coding agents and
+developers who build agent tools.
 
-**Status: pre-release.** `cyber-agentkit` is published on npm, and its API may still change
-between minor versions.
+**Status: released.** `cyber-agentkit` is published on npm and follows semantic versioning: a
+breaking change to the library's API ships in a new major version. The agent instruction language
+and the `instruction` commands are experimental, and may change in a minor release.
 
-## The problem
+## Install
+
+It ships as a library, as the `cyber-agentkit` command, and as an agent plugin of the same name for
+Claude Code, Cursor, Codex, and GitHub Copilot CLI. Add the marketplace, then install the plugin
+with your harness's command:
+
+```sh
+# Claude Code
+claude plugin marketplace add cyber-uni/marketplace
+claude plugin install cyber-agentkit@cyber-uni
+
+# Codex
+codex plugin marketplace add cyber-uni/marketplace
+codex plugin add cyber-agentkit@cyber-uni
+
+# Copilot CLI
+copilot plugin marketplace add cyber-uni/marketplace
+copilot plugin install cyber-agentkit@cyber-uni
+```
+
+[Install](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/install/) covers Cursor, Copilot in VS Code, and the
+library and command from npm.
+
+## What you can do
+
+| You want to | What cyber-agentkit does | Start here |
+| --- | --- | --- |
+| Write and test skills | The `skill` skill creates a skill, checks its files without starting a model, tests it by running its eval cases, and vets a third-party skill before you install it | [`skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/), [skill testing](https://cyber-uni.github.io/cyber-agentkit/skill-testing/) |
+| Improve `AGENTS.md` | Compares two wordings of a section by running both. In a file that opts in to the instruction language, checks that no reference between sections is broken | [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/), [instruction language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) |
+| Share reference documents | A plugin ships a document an agent reads by name, and a user or a repository changes only the sections it needs | [Reference system](https://cyber-uni.github.io/cyber-agentkit/reference-system/), [public registry](https://cyber-uni.github.io/cyber-agentkit/registry/) |
+| Build a tool on the library | Detects the running harness, queries what it holds, checks a plugin's dependencies, resolves references, and leases git worktrees to concurrent sessions. It depends on no other agent tool | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
+
+The plugin also ships `prose-update`, which updates prose a tool wrote without losing the owner's
+edits.
+
+## Why a shared library
 
 Every tool that works across AI coding agents, such as a plugin installer, a doctor script, or a
 config migrator, ends up solving the same basics for each harness on its own: which harness is
@@ -25,27 +61,10 @@ running, where it keeps its plugins and policy, what a plugin needs, where an ov
 solves them with its own guesses about env vars, file paths, and process trees, and each guess
 decays differently as vendors change their tooling.
 
-`cyber-agentkit` does each of these once, depending on no other agent tool, so
+`cyber-agentkit` does each of these once, so
 [`universal-plugin`](https://github.com/cyberuni/universal-plugin),
 [`buddy-agent-harness`](https://github.com/repobuddy/buddy-agent-harness), `repobuddy`, and
-`cyberlegion/cyber-mux` share one implementation instead of maintaining four.
-
-## What it does
-
-It ships as a library, as the `cyber-agentkit` command, and as an agent plugin of the same name for
-Claude Code, Cursor, Codex, and GitHub Copilot CLI. In Claude Code, install the plugin:
-
-```text
-/plugin marketplace add cyber-uni/marketplace
-/plugin install cyber-agentkit@cyber-uni
-```
-
-[Install](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/install/) covers the other harnesses. To use it as a
-library:
-
-```sh
-npm install cyber-agentkit
-```
+`cyberlegion/cyber-mux` can share one implementation.
 
 ```ts
 import { detectHarness, skillsDirectories } from 'cyber-agentkit'
@@ -54,25 +73,15 @@ const { harness } = detectHarness() // 'claude-code', 'codex', …, or 'unknown'
 if (harness !== 'unknown') skillsDirectories(harness)
 ```
 
-| Feature | What it gives you |
-| --- | --- |
-| Harness knowledge | Which harness is running, and what it holds: managed-policy locations, plugin storage, installed and enabled plugins, skill naming and directories, how to run it headless |
-| Plugin dependencies | What a plugin declares it needs, whether the running harness has it, and the steps to settle the rest |
-| Reference documents | Named documents an agent reads on demand, composed from contributions in the managed, local, repo, user, plugin, and default tiers, with a `reference` command and skill |
-| Skill tooling | The `skill` command and skill: find, check, test, and examine a skill, and vet a third-party one before installing it |
-| Instruction tooling | The `instruction` command and skill, which compare two wordings of an AGENTS.md section by running them, and `prose-update`, which updates prose a tool wrote without losing the owner's edits |
-| Worktrees | Leasing git worktrees to concurrent agent sessions, so two agents never share a checkout |
-
 Harness detection covers Claude Code, Cursor, Codex, GitHub Copilot CLI, OpenCode, Kilo Code, Gemini
-CLI, Qwen Code, GitHub Copilot in VS Code, Cline, Crush, OpenHands, and the Auggie CLI. It reports
+CLI, Qwen Code, GitHub Copilot in VS Code, Cline, Crush, OpenHands, the Auggie CLI, and Grok Build. It reports
 `unknown` rather than guess when no harness matches or when more than one does.
 
-The [documentation site](https://cyber-uni.github.io/cyber-agentkit/) is the full reference:
-[harness detection](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection/) gives the signal behind each harness
-and the cases that report `unknown`, and the site documents every
+The [documentation site](https://cyber-uni.github.io/cyber-agentkit/) also documents every
 [command](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) and
-[skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/). The
-[package readme](packages/cyber-agentkit/readme.md) documents each library function.
+[skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/), and
+[harness detection](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection/) gives the signal behind each harness.
+The [package readme](packages/cyber-agentkit/readme.md) documents most library functions.
 
 ## Research first
 

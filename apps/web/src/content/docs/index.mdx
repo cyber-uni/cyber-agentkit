@@ -1,9 +1,9 @@
 ---
 title: cyber-agentkit
-description: An agent-harness-agnostic toolkit. The fundamental features agent tools need, working the same way on every harness.
+description: For people who write instructions for AI coding agents and developers who build agent tools. Write and test skills, improve AGENTS.md, share reference documents, and build on one library.
 template: splash
 hero:
-  tagline: Fundamental agent features that work across harnesses, shared across cyberuni's tools.
+  tagline: A toolkit for people who write skills, AGENTS.md, and shared reference documents for AI coding agents, and for developers who build agent tools. It works across harnesses.
   actions:
     # Starlight uses hero action links as written and does not prepend `base`, unlike
     # sidebar `slug:` entries. A relative link here resolves against the current URL, so it
@@ -12,74 +12,70 @@ hero:
     - text: Install the plugin
       link: /cyber-agentkit/packages/cyber-agentkit/install/
       icon: right-arrow
-    - text: Harness detection
-      link: /cyber-agentkit/concepts/harness-detection/
-      variant: secondary
-    - text: References
-      link: /cyber-agentkit/reference-system/
+    - text: Get started
+      link: /cyber-agentkit/packages/cyber-agentkit/
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components'
+import { Card, CardGrid, TabItem, Tabs } from '@astrojs/starlight/components'
 
 ## Install
 
-In Claude Code, add the marketplace and install the plugin:
+Add the marketplace, then install the plugin:
 
-```sh
-/plugin marketplace add cyber-uni/marketplace
-/plugin install cyber-agentkit@cyber-uni
-```
+<Tabs syncKey="harness">
+	<TabItem label="Claude Code">
+		```sh
+		claude plugin marketplace add cyber-uni/marketplace
+		claude plugin install cyber-agentkit@cyber-uni
+		```
+	</TabItem>
+	<TabItem label="Codex">
+		```sh
+		codex plugin marketplace add cyber-uni/marketplace
+		codex plugin add cyber-agentkit@cyber-uni
+		```
+	</TabItem>
+	<TabItem label="Copilot CLI">
+		```sh
+		copilot plugin marketplace add cyber-uni/marketplace
+		copilot plugin install cyber-agentkit@cyber-uni
+		```
+	</TabItem>
+</Tabs>
 
-For Cursor, Codex, and Copilot CLI, see [Install](/cyber-agentkit/packages/cyber-agentkit/install/).
+For Cursor and Copilot in VS Code, and for the library and command from npm, see
+[Install](/cyber-agentkit/packages/cyber-agentkit/install/).
 
-To use it as a library instead:
-
-```sh
-npm install cyber-agentkit
-```
-
-```ts
-import { detectHarness, skillsDirectories } from 'cyber-agentkit'
-
-const { harness } = detectHarness() // 'claude-code', 'codex', …, or 'unknown'
-if (harness !== 'unknown') skillsDirectories(harness)
-```
-
-The package depends on no other agent tool, so any of them can build on it. It also ships as the
-`cyber-agentkit` command; see the
-[package overview](/cyber-agentkit/packages/cyber-agentkit/).
-
-## What it answers
+## What you can do
 
 <CardGrid>
-	<Card title="Which harness is running" icon="magnifier">
-		`detectHarness()` identifies 13 harnesses from the variables they set, and reports `unknown`
-		rather than guess.
+	<Card title="Write and test skills" icon="pencil">
+		Ask the `skill` skill to create a skill, check its files without starting a model, or test it by running
+		its eval cases. It can also vet a third-party skill before you install it.
+
+		Start with the [`skill` skill](/cyber-agentkit/packages/cyber-agentkit/skills/skill/), then read
+		[skill testing](/cyber-agentkit/skill-testing/).
 	</Card>
-	<Card title="Where policy lives" icon="setting">
-		`managedPolicyLocations()` lists managed-policy files, MDM domains, registry keys, and
-		server-side sources.
+	<Card title="Improve AGENTS.md" icon="approve-check">
+		Compare two wordings of a section by running both. Give a file's sections ids, and check that no
+		reference between them is broken.
+
+		Start with the [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/). The
+		ids come from the [instruction language](/cyber-agentkit/instruction-language/), which is experimental.
 	</Card>
-	<Card title="Which plugins are present" icon="puzzle">
-		`pluginStorage()`, `enabledPlugins()`, and `installedPlugins()` say where plugins live, which
-		are enabled, and which folder each one loads from.
+	<Card title="Share reference documents" icon="open-book">
+		A reference is a document an agent reads by name. A plugin ships it, and a user or a repository changes
+		only the sections it needs.
+
+		Start with [what a reference is](/cyber-agentkit/reference-system/). The
+		[public registry](/cyber-agentkit/registry/) lists shared interfaces and capability references.
 	</Card>
-	<Card title="How skills are named and found" icon="document">
-		`skillInvocation()` returns what a user types to run a plugin skill, and
-		`skillsDirectories()` where a harness reads skills from.
-	</Card>
-	<Card title="Which reference applies" icon="open-book">
-		`loadReference()` resolves a named document across the managed, local, project, user, and
-		plugin tiers, merging each override as its frontmatter asks.
-	</Card>
-	<Card title="What an instruction relies on" icon="list-format">
-		[AIL](/cyber-agentkit/instruction-language/) gives the sections of an `AGENTS.md` or a `SKILL.md` ids and
-		dependencies, so tools can check them and restructure the file without breaking a reference.
-	</Card>
-	<Card title="Which worktree a session gets" icon="seti:git">
-		`acquire()` leases a git worktree to one agent session, recycling an idle one before it creates
-		another, and `pruneWorktrees()` removes the ones nothing needs.
+	<Card title="Build a tool on the library" icon="puzzle">
+		Detect the running harness, query what it holds, check a plugin's dependencies, resolve reference
+		documents, and lease git worktrees. The library depends on no other agent tool.
+
+		Start with the [Library API](/cyber-agentkit/packages/cyber-agentkit/library/).
 	</Card>
 </CardGrid>
 
@@ -87,4 +83,3 @@ Every harness answer rests on a vendor source recorded in
 [`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection),
 and worktree leasing on
 [`.research/worktree-management`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/worktree-management).
-The [Library API](/cyber-agentkit/packages/cyber-agentkit/library/) page lists each function.
