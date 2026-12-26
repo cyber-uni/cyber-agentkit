@@ -23,7 +23,7 @@ that.
 | `merge` | merges two declared sections of the same parent, keeping both headings and rewriting every `depends` edge and mention that named the second, in that file and in each file `--also` names |
 | `explain` | shows what each section of an opted-in file reads, reaches, and is read by, and what a change to it would make stale; `--section` narrows it to one section, and `--case` lists everything an eval case's scope reads and the case's own definition, the same inputs `skill test` hashes, and each edge that did not resolve |
 | `state` | prints the state of a section or a rule and who or what it came from |
-| `seal` | shows the text a settled state covers, and on the owner's confirmation writes its fingerprint |
+| `seal` | shows the text a seal covers and writes its fingerprint: a settled section on the owner's confirmation, or a statement in any state |
 | `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 
 ```text
