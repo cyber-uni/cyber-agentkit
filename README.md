@@ -13,7 +13,7 @@
 
 **Engineer your agent instructions like software**
 
-Your AGENTS.md and skills steer every agent you run, yet nothing tells you when they break. AIL gives them structure, so tools can check every reference, trace what depends on a rule, and refactor safely. Then run real agents to prove which wording works.
+Your AGENTS.md and skills steer every agent you run, yet nothing tells you when they break. AIL gives them structure, so tools can catch broken references, trace what depends on a rule, and refactor safely. Then run real agents to see which wording works better.
 
 Installs in Claude Code, Codex, Cursor, and GitHub Copilot CLI.
 
