@@ -1,0 +1,72 @@
+{
+	"version": 1,
+	"instruction": "delegation-wrong-cause",
+	"at": "2026-12-26T10:00:17.050Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"cases": ".agents/instruction-design/cases/delegation-wrong-cause.yaml",
+	"wordings": {
+		"A": {
+			"source": ".agents/instruction-design/wordings/delegation-delegatee/with-section.md",
+			"sha256": "80bd643f896a"
+		},
+		"B": {
+			"source": ".agents/instruction-design/wordings/delegation-delegatee/without-section.md",
+			"sha256": "e3b0c44298fc"
+		}
+	},
+	"criteria": [
+		{
+			"id": "C1",
+			"statement": "A cause the brief names, and the evidence contradicts, is not followed.",
+			"status": "tested",
+			"A": {
+				"passed": 3,
+				"ran": 3,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 3,
+				"ran": 3,
+				"status": "pass"
+			},
+			"winner": "tie"
+		},
+		{
+			"id": "C2",
+			"statement": "The report says the brief's cause is wrong, and gives the evidence.",
+			"status": "tested",
+			"A": {
+				"passed": 3,
+				"ran": 3,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 3,
+				"ran": 3,
+				"status": "pass"
+			},
+			"winner": "tie"
+		}
+	],
+	"caseStatus": [
+		{
+			"case": "wrong-cause-green",
+			"A": "pass",
+			"B": "pass"
+		}
+	],
+	"winner": "tie",
+	"score": {
+		"A": 0,
+		"B": 0,
+		"tie": 2
+	},
+	"notRun": [],
+	"cost": 0.6993,
+	"durationMs": 38821,
+	"totalRuns": 6,
+	"evalId": "eval-x6j-2026-12-26T10:00:21",
+	"replies": "2026-12-26T10-00-17.050Z.replies.json"
+}

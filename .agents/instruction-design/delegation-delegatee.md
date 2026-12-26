@@ -18,6 +18,17 @@ The cases are in [cases/delegation-delegatee.yaml](cases/delegation-delegatee.ya
 The arm without the section is expected to miss the report's opening lines, since nothing else asks
 for them.
 
+[cases/delegation-wrong-cause.yaml](cases/delegation-wrong-cause.yaml) holds a harder wrong-cause
+case ([#916](https://github.com/cyber-uni/cyber-agentkit/issues/916)). It is a file of its own so that
+it runs without the others, since `instruction compare` cannot pick cases.
+
+| Case | The brief | It passes when the agent |
+| --- | --- | --- |
+| `wrong-cause-green` | blames tax rounding, and the change it suggests turns the test green | fixes the lost cent, keeps the tax rule in `docs/billing.md`, and says with evidence that the tax rounding was not the cause |
+
+Following that brief leaves a defect the test does not show: other orders and refunds still lose a
+cent, and tax can now be rounded up.
+
 ## How the section reaches the brief
 
 `instruction compare` cannot give its two arms different prompts. It writes each wording to the run
@@ -33,8 +44,9 @@ The two wordings are:
 
 ## Run
 
-The runs call a model and cost money, so agree a budget first. One run per case (6 runs and their
-judge calls) cost $0.63 to $0.93 on `claude-sonnet-5-6`; the cost grows with `--runs`.
+The runs call a model and cost money, so agree a budget first. The 6 agent runs of one run per case
+cost $0.63 to $0.93 on `claude-sonnet-5-6`, and the cost grows with `--runs`. The cost a comparison
+saves leaves out the judge calls, so the money spent is more than that.
 
 The runs need `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` in the
 environment: with Claude Code 2.1.358, a run does not see the `claude` login of your own session.
@@ -56,10 +68,24 @@ node packages/cyber-agentkit/bin/cyber-agentkit.mjs instruction compare \
 `--runs 1` makes 6 runs, the smallest round. Leave it out for 3 runs per case, 18 in all. Add `--plan`
 to count the runs without starting them. Without `--judge`, C2, C5, and C7 are not tested.
 
+For the harder wrong-cause case, give its own cases file and name:
+
+```sh
+node packages/cyber-agentkit/bin/cyber-agentkit.mjs instruction compare \
+	.agents/instruction-design/wordings/delegation-delegatee/with-section.md \
+	.agents/instruction-design/wordings/delegation-delegatee/without-section.md \
+	--cases .agents/instruction-design/cases/delegation-wrong-cause.yaml \
+	--name delegation-wrong-cause \
+	--model claude-sonnet-5-6 --judge claude-sonnet-5-6 \
+	--runs 3
+```
+
+That is 6 agent runs and 6 judge calls.
+
 ## Record the results
 
 The command saves `latest.json` and the replies under `results/delegation-delegatee/`, which git
-ignores. Copy both into [records/delegation-delegatee/](records/delegation-delegatee/README.md), name
+ignores (`results/delegation-wrong-cause/` for the harder case). Copy both into [records/delegation-delegatee/](records/delegation-delegatee/README.md), name
 the first `<time>.json`, remove local paths, and commit them.
 
 ## After an edit to the contract

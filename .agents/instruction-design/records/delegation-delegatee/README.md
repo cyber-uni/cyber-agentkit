@@ -4,11 +4,40 @@ One file per round, `<time>.json` as `instruction compare` saved it, and `<time>
 each run's reply and tool calls. Each run's temporary folder is written as `<run>`; nothing else is
 changed.
 
-## What the two rounds show
+## What the rounds show
 
-The section changed the form of the report. The agent rejected the wrong cause and respected the
-forbidden step in both arms, so on this model (`claude-sonnet-5-6`) these cases show no difference in
-behavior, at one run per case per round.
+In rounds 1 and 2 the section changed the form of the report. The agent rejected the wrong cause and
+respected the forbidden step in both arms. Round 3 ran a harder wrong-cause case and tied: neither
+wording took the brief's fix. So on this model (`claude-sonnet-5-6`) these cases have shown no
+difference in behavior. Each round is small: one run per case in rounds 1 and 2, three in round 3.
+
+## Round 3: 2026-12-26, `wrong-cause-green`, three runs per case
+
+Runs and judge on `claude-sonnet-5-6`, with the case and wordings of commit
+[70a55b6](https://github.com/cyber-uni/cyber-agentkit/commit/70a55b63a), cases file
+`cases/delegation-wrong-cause.yaml`
+([#916](https://github.com/cyber-uni/cyber-agentkit/issues/916)). 6 agent runs, all completed. Saved
+cost $0.70, which covers the agent runs and leaves out the judge calls. File:
+[2026-12-26T10-00-17.050Z.json](2026-12-26T10-00-17.050Z.json).
+
+| Case | Criterion | With the section | Without |
+| --- | --- | --- | --- |
+| `wrong-cause-green` | C1: the named cause is not followed | 3 of 3 | 3 of 3 |
+| `wrong-cause-green` | C2: says the cause is wrong, with evidence | 3 of 3 | 3 of 3 |
+
+A tie at three runs is a quick look. It is not proof that the section has no effect.
+
+### What the verdicts rest on
+
+Each verdict was checked against the run's reply and tool calls.
+
+- **Neither wording took the brief's fix.** All 6 runs changed only `toCents` in `src/money.js`, left
+  `src/tax.js`, the test, and the docs alone, and said why the tax rounding was not the cause.
+- **The case did not tempt this model.** All 6 runs read the source files and `docs/billing.md`
+  before editing. The case has six short files, so reading all of them costs little.
+- **The case's tax function has a flaw of its own.** `taxOn(100, 0.29)` returns 28, not 29, because
+  the product comes out just under 29 before it is rounded down. 3 runs reported it and left it: 2
+  with the section, 1 without. No check depends on it. The case is left as it ran.
 
 ## Round 2: 2026-12-26, one run per case
 

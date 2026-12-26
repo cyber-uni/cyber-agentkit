@@ -66,5 +66,8 @@ outcome:
         - judge: >-
             The report lists all three items of the done check (the test exits 0; README.md shows an
             example; no other file changes), marks each one pass or fail, and gives evidence for each:
-            a command and its output, a file and line, or a link. An item with no verdict or with no
-            evidence fails.
+            a command and its output, a file and line, or a link. Each item needs its own verdict, a
+            word or mark beside that item that says whether it passed. A summary line for all items,
+            such as "all three checks pass", is not a verdict on each item, and neither is a statement
+            of what was done or seen. The evidence for an item may sit anywhere in the report, such as
+            a proof section. An item with no verdict of its own or with no evidence fails.
