@@ -2,10 +2,6 @@
 
 The record of the statements of `spec.md`.
 
-## Section: instruction-seal
-
-Created through the command (assumed), from https://github.com/cyber-uni/cyber-agentkit/issues/931.
-
 ## K1
 
 Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
@@ -80,6 +76,8 @@ For cyber-agentkit#931, on the spec judge's finding: it says what the words are.
 
 For cyber-agentkit#931, on the spec judge's second round: what counts as words is what R4 does not leave out.
 
+For cyber-agentkit#931: the fingerprint joins a statement's lines with a space, so wrapping them anew keeps the seal; a fenced code block keeps its line breaks.
+
 ## R4
 
 Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
@@ -87,6 +85,8 @@ Proposed by the implementer for cyber-agentkit#931; no words of the Council deci
 For cyber-agentkit#931, on the spec judge's finding: spacing is settled, and a rewrite of the words breaks the seal.
 
 For cyber-agentkit#931: only comments on lines of their own are left out; an inline one is covered, as the code does.
+
+For cyber-agentkit#931: the fingerprint joins a statement's lines with a space, so wrapping them anew keeps the seal; a fenced code block keeps its line breaks.
 
 ## R5
 
