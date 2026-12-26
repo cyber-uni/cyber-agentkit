@@ -15,8 +15,9 @@ npx -y cyber-agentkit skill test skills/release-notes
 - A fresh copy of the case's files, committed in a git repository with a throwaway identity, so a skill or a `script`
   check can use git. The installed skill is left out of `git status`.
 - No user configuration, memory, or user-level skills. Only the skill under test is installed.
-- Web tools off. A run stops at 20 turns, or when its cost passes a cap of $0.50. A case's `turnCap` and `costCap`
-  raise those for that case.
+- Web tools off. A run stops at 20 turns, or when its cost passes a cap: twice what the case's dearest run cost last
+  time, and never under $0.50. A case with no recorded cost gets $0.50. A case's `turnCap` and `costCap` replace those
+  for that case.
 - A time limit of `timeout` seconds, 300 by default. A run that passes it is killed, with the shells and commands it
   started, and counts as not run.
 - One shell command stops after 30 seconds unless the model asks for longer, and after 2 minutes at most. A skill under
@@ -96,7 +97,8 @@ Runs drive Claude Code by default.
   cost, and its definition declares no containment, so only Codex's own `workspace-write` sandbox applies. The test
   warns about it.
 - `--backend plugin-eval` runs the cases on Claude Code's own `claude plugin eval` instead of promptfoo. It has no
-  custom-code graders, so a criterion with a `script` check is reported as not tested. It runs every case on one plugin
+  custom-code or tool-call graders, so a criterion with a `script`, tool-call, or skill-call check is reported as not
+  tested. It runs every case on one plugin
   copy, so a case with stubs is not run (`stubs-unsupported:`) unless you pass `--sequential`. A plugin that declares
   `dependencies` stops it with `error: dependency-unsupported:`. A case with `beside` is not run either
   (`beside-unsupported:`); run it on promptfoo.
@@ -130,7 +132,7 @@ load-bearing case (the only scheduled case for a criterion) comes before one tha
 history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
 of that order. `--estimate` prices that prefix.
 
-Cases of the heaviest weight always all run, unless a failure stops the test. Lighter cases that do not fit the budget
+Cases of the heaviest weight are never sampled. Without `--batches all`, lighter cases that do not fit the budget
 run every load-bearing case, then the prefix of the rest that the budget left can pay for. That sample is the prefix of
 their own order, not a random sample. The result is partial, and those cases are not written as the expected result. A
 budget that covers all the lighter cases runs them all.
