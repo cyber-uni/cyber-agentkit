@@ -1811,6 +1811,11 @@
 				"K1": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#726 Q43",
 							"resolved": []
@@ -1865,6 +1870,11 @@
 							"resolved": [
 								".agents/spec/instruction-check/README.md#R26"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
 						},
 						{
 							"list": "sdd.decided-by",
@@ -2789,6 +2799,42 @@
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R16"
 							]
+						}
+					]
+				},
+				"R45": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R46": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R47": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R48": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
 						}
 					]
 				},
@@ -24136,6 +24182,204 @@
 			"statements": {},
 			"retired": []
 		},
+		".agents/spec/instruction-model/seal/spec.md": {
+			"statements": {
+				"A1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"A2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"K1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"K2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"K3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"N1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"N2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"N3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"R8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"UC1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				},
+				"UC2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/instruction-model/seal/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/source-ranges/spec.md": {
 			"statements": {
 				"K1": {
@@ -24177,6 +24421,11 @@
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#903",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#931",
 							"resolved": []
 						},
 						{

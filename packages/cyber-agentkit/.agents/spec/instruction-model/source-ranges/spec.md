@@ -47,8 +47,8 @@ A tool that reads an opted-in file often has to point back into it: at one item 
 
 - **R1** (assumed) For each key the model holds, it says where the key is written, where its value as a whole is, and where each of its items is, and the text at each source range is exactly that part as written: a free-text value that holds commas is whole in the source range of the value, and the source range of a value written over several lines covers all of them. (UC1)
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
-- **R2** (assumed) Where the model holds what the key `from`, `seal`, or `plugin` gives a section, or what `from` gives an entry, it says where that key is written, where its value as a whole is, and where each item of the value is, and the text at each source range is exactly that part as written; when several comments give the same key, the source ranges are in the comment whose value the model holds. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
+- **R2** (assumed) Where the model holds what the key `from`, `seal`, or `plugin` gives a section, what `from` gives an entry, or what `seal` gives a statement, it says where that key is written, where its value as a whole is, and where each item of the value is, and the text at each source range is exactly that part as written; when several comments give the same key, the source ranges are in the comment whose value the model holds. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#903, cyber-agentkit#931; sdd.serves: UC1 -->
 - **R3** (assumed) Each `depends` edge says where its target is written; for a member of a group, such as `a.md#{R1, R2}`, the source range is that of its own address, or of the range that takes it in. (UC1)
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
 - **R4** (assumed) Each edge and each mention says which it is in a field `kind`, with the value `edge` or `mention`. (UC1)

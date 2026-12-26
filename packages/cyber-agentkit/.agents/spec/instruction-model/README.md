@@ -25,6 +25,7 @@ Syntax (opt-in forms, annotation grammar, key names) is the design's: [agent ins
 | --- | --- | --- |
 | [imports](imports/spec.md) |  | An opted-in file can give a file, a reference, or a URL a short key, and use the key wherever a target is written. |
 | [source-ranges](source-ranges/spec.md) |  | A tool goes from what the model holds to the text of the file that wrote it, without searching the file again. |
+| [seal](seal/spec.md) |  | a tool that writes statements for an owner learns whether one was edited since it was sealed |
 
 ## What
 

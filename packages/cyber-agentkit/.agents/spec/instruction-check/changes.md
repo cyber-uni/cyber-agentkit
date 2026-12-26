@@ -44,6 +44,10 @@ Revised for cyber-agentkit#795: R43 adds the failing problems of a short key. Up
 
 Revised for cyber-agentkit#795: lists R43. Updated through the command: text.
 
+For cyber-agentkit#931: a broken seal is a failing problem, so the kinds gain R45. Was induced; assumed, as the added kind is a proposal.
+
+For cyber-agentkit#931: the kinds gain R48, two seals that disagree.
+
 ## K2
 
 Record before 2026-12-23: (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, cyber-agentkit#726 Q46 O75; terms defined 2026-12-17 on the cold judge's finding, evidence: the parser's extra-id and trailing-text problems; named R16 and R26 on 2026-12-17 on the cold judge's finding that the list left them out (both keep those IDs); defined by what it does 2026-12-17 on the cold judge's findings, meaning unchanged, evidence — the What section; examples reworded, 166554, the session running this PR, 2026-12-22 (cyber-agentkit#738 Q33 O73), not a Council decision)
@@ -51,6 +55,8 @@ Record before 2026-12-23: (induced, the Council 2026-12-14, Q3 O8; revised by th
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q46 O75; removed sdd.from cyber-agentkit#738 Q33 O73; added sdd.decided-by cyber-agentkit#726 Q46; added sdd.decided-by cyber-agentkit#726 O75; added sdd.decided-by cyber-agentkit#738 Q33; added sdd.decided-by cyber-agentkit#738 O73.
 
 Revised for cyber-agentkit#795: lists R44. Updated through the command: text.
+
+For cyber-agentkit#931: a seal that is not read is a warning, so the kinds gain R47. Was induced; assumed, as the added kind is a proposal.
 
 ## K3
 
@@ -823,3 +829,23 @@ No entry was written for this use case before 2026-12-24, and no earlier record 
 ## UC2
 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit affc62bc9 (2026-12-14). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: find-section`.
+
+## R45
+
+Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
+
+For cyber-agentkit#931, on the spec judge's finding: statement, not any entry.
+
+## R46
+
+Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
+
+For cyber-agentkit#931, on the spec judge's finding: statement, not any entry.
+
+## R47
+
+Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
+
+## R48
+
+For cyber-agentkit#931, on the spec judge's finding: two seals that disagree are reported for a statement as for a section.
