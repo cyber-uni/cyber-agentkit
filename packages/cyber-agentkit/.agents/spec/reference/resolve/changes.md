@@ -1052,6 +1052,8 @@ Added after a review of the cyber-agentkit#929 change found a hole: same-named p
 
 Revised after a review of the cyber-agentkit#929 change: two same-named plugins whose files read alike could name different check scripts. The wording is an agent's, so the state is assumed. Updated through the command: text.
 
+Revised after a review of the cyber-agentkit#929 change: a check script may rest on other files of its plugin, so alike documents and scripts do not make two same-named plugins identical. The wording is an agent's, so the state is assumed. Updated through the command: text.
+
 ## R243
 
 Added after a review of the cyber-agentkit#929 change found a hole: package sections were outside both the lock and the notice. The wording is an agent's, so the state is assumed.
