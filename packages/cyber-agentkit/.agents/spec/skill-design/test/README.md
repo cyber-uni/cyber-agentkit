@@ -585,6 +585,12 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: cyber-agentkit#925 -->
 - **R283** (assumed) The command's help tells three requests apart: every case, which includes the cases already current (R177); every batch of a split test, which still stops at a failure (R251); and every round despite failures, under which the run carries on after a failure (R248). The help for every batch points to the request for every round. (UC6.35, UC6.36)
   <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R284** (assumed) With no pass mark (`threshold`) set in a skill's evals, a case passes only when it passes on more than half of the runs planned for it, such as 1 of 1, 2 of 3, 3 of 4, or 3 of 5, and the same run count gives the same mark whether the evals set it or the test chose it (R200). (UC6)
+  <!-- ail sdd.from: UC6, cyber-agentkit#926 -->
+- **R285** (assumed) A pass mark a skill's evals set is used as written at the evals' own run count; under a run count the test chose, R200 says what it becomes. (UC6)
+  <!-- ail sdd.from: UC6, cyber-agentkit#926 -->
+- **R286** (assumed) The result of a test and the report built from it show the pass mark the test used. (UC6)
+  <!-- ail sdd.from: UC6, cyber-agentkit#926 -->
 
 ## Open questions
 

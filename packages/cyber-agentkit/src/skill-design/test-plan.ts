@@ -11,7 +11,10 @@ import type { Failure } from './test-result.js'
 import { type EvalsFile, triggerCaseId } from './verification-checks.js'
 
 export const defaultRuns = 3
-export const defaultThreshold = 2
+/** The pass mark of evals that set no `threshold`: more than half of the runs (#926). */
+export function majorityOf(runs: number): number {
+	return Math.floor(runs / 2) + 1
+}
 /** Seconds one run may take before it is stopped. */
 export const defaultTimeout = 300
 
@@ -170,7 +173,7 @@ export type TestPlan = {
 	recordedJudge?: string
 	runs: number
 	threshold: number
-	/** Set when the evals name no pass mark of their own: no `threshold`, or 2 of 3 runs (#923). */
+	/** Set when the evals name no pass mark of their own: no `threshold`, or the default 2 of 3 runs (#923). */
 	defaultMark?: true
 	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
 	configured?: { runs: number; threshold: number }
@@ -236,7 +239,7 @@ export function withRuns(plan: TestPlan, runs: number): TestPlan {
 		...plan,
 		runs,
 		threshold: plan.defaultMark
-			? Math.floor(runs / 2) + 1
+			? majorityOf(runs)
 			: Math.min(runs, Math.ceil((configured.threshold * runs) / configured.runs)),
 		configured,
 	}
@@ -452,6 +455,7 @@ export function planEvals(
 			warnings.push(
 				`unclassified-field: case ${id} has \`${field}\`, which is neither behavioral nor an annotation; it is not hashed, so editing it does not stale the case`,
 			)
+	const runs = evals.runs ?? defaultRuns
 	const bound = concurrencyBound(threads)
 	let concurrency = bound
 	if (evals.concurrency !== undefined) {
@@ -476,10 +480,9 @@ export function planEvals(
 	}
 	return {
 		plan: {
-			runs: evals.runs ?? defaultRuns,
-			threshold: evals.threshold ?? defaultThreshold,
-			...(evals.threshold === undefined ||
-			(evals.threshold === defaultThreshold && (evals.runs ?? defaultRuns) === defaultRuns)
+			runs,
+			threshold: evals.threshold ?? majorityOf(runs),
+			...(evals.threshold === undefined || (runs === defaultRuns && evals.threshold === majorityOf(defaultRuns))
 				? { defaultMark: true as const }
 				: {}),
 			timeout: evals.timeout ?? defaultTimeout,

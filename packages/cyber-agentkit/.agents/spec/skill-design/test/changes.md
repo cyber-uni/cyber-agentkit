@@ -1115,3 +1115,15 @@ Issue cyber-agentkit#925: "When a run stops early, the output says why, how many
 ## R283
 
 Issue cyber-agentkit#925: "The help text of the three options says how they differ, and `--batches` points to `--keep-going`" The wording is an agent's; no Council words approve it.
+
+## R284
+
+From cyber-agentkit#926: "when evals set no `threshold`, case passes on more half its runs, however run count chosen" and "run count in evals and same count through `--runs` give same mark when no `threshold` set". Assumed: the Council approved the issue's text, not this wording.
+
+## R285
+
+From cyber-agentkit#926: "A `threshold` evals set used written". The reference to R200 keeps what cyber-agentkit#923 does under a chosen run count. Assumed: the Council approved the issue's text, not this wording.
+
+## R286
+
+From cyber-agentkit#926: "result and report show mark used". Assumed: the Council approved the issue's text, not this wording.

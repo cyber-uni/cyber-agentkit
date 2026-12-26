@@ -197,6 +197,12 @@ describe('checkVerification', () => {
 		expect(run(unknownId)).toMatchObject({ status: 'fail', message: 'checks C9 name no criterion' })
 	})
 
+	it('passes one run with no threshold, whose pass mark is that one run (#926)', () => {
+		const evals = goodEvals.replace('trigger:', 'runs: 1\ntrigger:')
+		const outcomes = byId(checkVerification(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': evals })))
+		expect(outcomes['VER-5']).toMatchObject({ status: 'pass' })
+	})
+
 	it('fails too few trigger cases, uncovered or unknown rubrics, missing files, and a threshold over runs', () => {
 		const evals = goodEvals
 			.replace(/ {2}- \{ prompt: review my diff, expect: skip \}\n/, '')

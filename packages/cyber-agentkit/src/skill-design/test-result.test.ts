@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { baselinePassLine } from './skill.command.js'
-import { goodSkill } from './skill-design.fixtures.js'
+import { goodEvals, goodSkill } from './skill-design.fixtures.js'
 import { planTest, type TestPlan } from './test-plan.js'
 import {
 	caseRates,
@@ -119,6 +119,31 @@ describe('readPromptfooOutput', () => {
 		expect(readPromptfooOutput({ results: { results: rows } }, plan, meta).baselineCalls).toEqual({
 			'two-prs': ['notes:code', 'review'],
 		})
+	})
+
+	it('fails a case of 5 runs and no threshold on 2 passes, and passes it on 3, or on all that finished (#926)', () => {
+		const planned = planTest(goodSkill({ 'evals/evals.yaml': `runs: 5\n${goodEvals}` }))
+		if ('problem' in planned) throw new Error(planned.problem)
+		const status = (rows: RowSpec[], more: object[] = []) =>
+			readPromptfooOutput(
+				{ results: { results: [...output(rows).results.results, ...more] } },
+				planned.plan,
+				meta,
+			).cases.find((item) => item.case === 'two-prs')?.status
+		const runs = (passes: boolean[]) =>
+			passes.map((pass, run) => ({ case: 'two-prs', run, checks: { C1: pass, C2: pass } }))
+		expect(status(runs([true, true, false, false, false]))).toBe('fail')
+		expect(status(runs([true, true, true, false, false]))).toBe('pass')
+		// 3 runs the sandbox broke leave 2 finished: both must pass
+		const broken = output([2, 3, 4].map((run) => ({ case: 'two-prs', run }))).results.results.map((made) => ({
+			...made,
+			response: {
+				...made.response,
+				metadata: { ...made.response.metadata, sandboxFault: { fault: 'bwrap-read-only-mount', text: 'bwrap' } },
+			},
+		}))
+		expect(status(runs([true, true]), broken)).toBe('pass')
+		expect(status(runs([true, false]), broken)).toBe('fail')
 	})
 
 	it('reports each trigger case and each criterion against the threshold and the baseline', () => {

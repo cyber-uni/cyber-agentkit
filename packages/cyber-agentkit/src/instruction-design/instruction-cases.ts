@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { parse } from 'yaml'
-import { type PlanResult, planEvals } from '../skill-design/test-plan.js'
+import { majorityOf, type PlanResult, planEvals } from '../skill-design/test-plan.js'
 import { type EvalsFile, evalsProblems } from '../skill-design/verification-checks.js'
 
 /**
@@ -94,6 +94,6 @@ export function planCases(
 	})
 	if ('problem' in planned) return planned
 	const runs = options.runs ?? evals.runs ?? defaultCompareRuns
-	const threshold = evals.threshold ?? Math.floor(runs / 2) + 1
+	const threshold = evals.threshold ?? majorityOf(runs)
 	return { ...planned, plan: { ...planned.plan, runs, threshold } }
 }
