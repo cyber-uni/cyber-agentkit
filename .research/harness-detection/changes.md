@@ -365,3 +365,7 @@ file as `grok`. R8 now watches Grok's public Discovery section
 
 - Added E-CC-D24: where Claude Code finds each plugin component, and that `bin/` is on the Bash tool's `PATH`. `skill
   test` counts these in every baseline key ([cyber-agentkit#869](https://github.com/cyber-uni/cyber-agentkit/issues/869)).
+
+## 2026-12-25 — Claude Code writes its config after close
+
+Added E-CC-H20 for [cyber-uni/cyber-agentkit#911](https://github.com/cyber-uni/cyber-agentkit/issues/911).
