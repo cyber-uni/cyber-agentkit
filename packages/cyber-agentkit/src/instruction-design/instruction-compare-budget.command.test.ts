@@ -446,7 +446,11 @@ describe('instruction compare documentation', () => {
 	])('R32: %s says how to choose the run count', (page) => {
 		const text = readFileSync(fileURLToPath(new URL(page, import.meta.url)), 'utf8').replace(/\s+/g, ' ')
 		expect(text).toMatch(/choose the run count before/i)
-		expect(text).toMatch(/fresh 5-run comparison of both/)
+		// an unclear 3-run round gets the missing runs, not a fresh round (#923)
+		expect(text).toMatch(/ask the same comparison (for )?`--runs 5`/i)
+		expect(text).toMatch(/missing/)
+		expect(text).not.toMatch(/fresh 5-run/)
+		expect(text).toMatch(/fix (the|that) final count before/i)
 		expect(text).toMatch(/report the run count/i)
 		expect(text).toMatch(/name no winner from fewer than 5 runs/i)
 		expect(text).toMatch(/and say why/)
