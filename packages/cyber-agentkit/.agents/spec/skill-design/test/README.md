@@ -573,6 +573,18 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: cyber-agentkit#923 -->
 - **R277** (assumed) The result and the report say how many runs were reused, from which saved result or expected entry, and how many are new. (UC6.33)
   <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R278** (assumed) When a failed case stops a test (R244) before every case selected has run, the report says that the test stopped because of the failure, naming the round and the failed case, how many cases did not run, and which option runs them: the one that runs every round despite failures (R248). (UC6.35)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R279** (assumed) The report gives no such advice (R278) when it would not be true: when the test was already asked to run every round despite failures (R248), when every case selected ran, or when the usage limit (R162) or a round that could not run stopped the test. When the round cut off by the usage limit also holds a failed case, the failure stops the test (R245) and the advice is given. (UC6.35)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R280** (assumed) A test asked to run every batch (R251) that a failed case stops gives the same advice as R278, and its count of cases not run covers the whole command, not only the last batch run. (UC6.35, UC6.36)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R281** (assumed) When a failed case stops a test split into batches that was not asked to run every batch, the advice asks for both every batch and every round despite failures, since asking for every round alone runs only the first batch. (UC6.35, UC6.36)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R282** (assumed) When a failed case stops a resumed test (R163), which refuses to be asked for every round despite failures, the advice is to run the test again without resuming it, asking for every round. (UC6.35)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
+- **R283** (assumed) The command's help tells three requests apart: every case, which includes the cases already current (R177); every batch of a split test, which still stops at a failure (R251); and every round despite failures, under which the run carries on after a failure (R248). The help for every batch points to the request for every round. (UC6.35, UC6.36)
+  <!-- ail sdd.from: cyber-agentkit#925 -->
 
 ## Open questions
 

@@ -151,7 +151,15 @@ import type {
 	TestResult,
 } from './test-result.js'
 import { caseActualModel, notRunKind, notRunLine } from './test-result.js'
-import { planRounds, roundsLeft, roundsText, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
+import {
+	planRounds,
+	type RoundsRun,
+	roundsLeft,
+	roundsText,
+	sharedChangedScopes,
+	stopHint,
+	withLaterRounds,
+} from './test-rounds.js'
 import {
 	defaultTemplate,
 	resolveTestSandbox,
@@ -1454,7 +1462,15 @@ function testCommand({
 			return answer
 		}
 		const first = await execute.call(this, args)
-		if (first.kind === 'done') return finish(first.data, first.text, first.fails)
+		if (first.kind === 'done') {
+			// `--estimate` counts its rounds in the same field; `stopHint` finds nothing to say of a number.
+			const hint = stopHint((first.data as { rounds?: RoundsRun }).rounds, { resumed: !!args.resume })
+			return finish(
+				hint ? { ...(first.data as Record<string, unknown>), hint } : first.data,
+				hint ? () => `${first.text()}${hint}\n` : first.text,
+				first.fails,
+			)
+		}
 		const { batches } = first.planned
 		const runAll = args.batches === 'all'
 		const done: Extract<Executed, { kind: 'done' }>[] = []
@@ -1502,7 +1518,7 @@ function testCommand({
 		const closing = stopped
 			? `batch ${done.length} of ${batches.length} stopped by the usage limit${total}: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
 			: notReached.length || total
-				? `batch ${done.length} of ${batches.length} stopped by a failure${total}. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
+				? `batch ${done.length} of ${batches.length} stopped by a failure${total}. Fix it, then run \`${command}\` again`
 				: done.length === batches.length
 					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
 					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
@@ -1522,13 +1538,17 @@ function testCommand({
 			...(first.overLimit.length ? { overLimit: first.overLimit } : {}),
 			...(allRounds ? { rounds: { ran: allRounds.ran, of: allRounds.of } } : {}),
 		}
-		const data =
-			runAll || done.length !== 1
+		// One hint for the whole command, counted over every batch it ran (R280).
+		const hint = stopHint(allRounds ?? (done[0]?.data as TestResult | undefined)?.rounds, { split: !runAll })
+		const data = {
+			...(runAll || done.length !== 1
 				? { batches: done.map((item) => item.data), batch }
-				: { ...(done[0]?.data as Record<string, unknown>), batch }
+				: { ...(done[0]?.data as Record<string, unknown>), batch }),
+			...(hint ? { hint } : {}),
+		}
 		return finish(
 			data,
-			() => `${done.map((item) => item.text()).join('')}${skippedText}${closing}\n`,
+			() => `${done.map((item) => item.text()).join('')}${skippedText}${closing}\n${hint ? `${hint}\n` : ''}`,
 			done.some((item) => item.fails),
 		)
 	}
@@ -1595,7 +1615,7 @@ function testCommand({
 			},
 			all: {
 				description:
-					"Run every case, not only the stale ones. Without it or --case, a case whose expected entry is current with its definition and its scope's inputs does not run.",
+					"Which cases run: every case, including those already current, not only the stale ones. Without it or --case, a case whose expected entry is current with its definition and its scope's inputs does not run. It does not change where the test stops after a failure (--keep-going).",
 				type: t.boolean().optional(),
 			},
 			'trust-scripts': {
@@ -1630,12 +1650,12 @@ function testCommand({
 			},
 			'keep-going': {
 				description:
-					'Run every round even after one with a failed case, to see every failure at once. The command still exits 1, and the budget still applies.',
+					'What happens after a failure: the run carries on through every round, to see every failure at once, instead of stopping after the first round with a failed case. In a test split into batches, add --batches all to run every batch too. The command still exits 1, and the budget still applies.',
 				type: t.boolean().optional(),
 			},
 			batches: {
 				description:
-					'With `all`, run every selected case, sampling none: every batch of a test split into batches, one after another, stopping at the usage limit or a failed case, and leave the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+					'How much of a split test runs: with `all`, run every selected case, sampling none: every batch of a test split into batches, one after another. It still stops at the usage limit or a failed case (add --keep-going to run on after a failure), and leaves the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
 				type: t.string().optional(),
 			},
 			runs: {

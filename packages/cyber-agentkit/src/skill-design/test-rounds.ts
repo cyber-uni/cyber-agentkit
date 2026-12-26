@@ -161,9 +161,26 @@ export function roundsText(rounds: RoundsRun | undefined): string[] {
 	const lines = [`rounds: ran ${rounds.ran} of ${rounds.of}`]
 	if (rounds.problem) lines.push(`stopped: a round could not run: ${rounds.problem}`)
 	if (rounds.failed) lines.push(`failed: ${rounds.failed.join(', ')}`)
-	if (rounds.notReached)
-		lines.push(
-			`not reached: ${rounds.notReached.join(', ')}; fix what failed and test again, or pass --keep-going to run every round`,
-		)
+	if (rounds.notReached) lines.push(`not reached: ${rounds.notReached.join(', ')}`)
 	return lines
+}
+
+/**
+ * Why a failed case stopped the rounds, how many cases did not run, and what runs them (R278). Nothing when no case was
+ * left, or when a round that could not run stopped them, which running every round does not help (R279).
+ */
+export function stopHint(
+	rounds: RoundsRun | undefined,
+	test: { split?: boolean; resumed?: boolean } = {},
+): string | undefined {
+	if (!rounds?.failed || !rounds.notReached || rounds.problem) return undefined
+	const failed = rounds.failed.map((id) => `\`${id}\``).join(', ')
+	const left = rounds.notReached.length
+	// A split test runs one batch without `--batches all` (R281), and a resume refuses `--keep-going` (R282).
+	const add = test.resumed
+		? 'Run the test again without `--resume` and with `--keep-going`'
+		: test.split
+			? 'Add `--batches all --keep-going`'
+			: 'Add `--keep-going`'
+	return `Stopped after round ${rounds.ran} of ${rounds.of}: ${failed} failed. ${left} ${left === 1 ? 'case' : 'cases'} did not run. ${add} to run every round.`
 }

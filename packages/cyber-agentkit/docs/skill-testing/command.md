@@ -38,7 +38,7 @@ The pages of this section explain them by task:
 | Option | Does |
 | --- | --- |
 | `--case <id>` | Runs only the named cases. Repeatable |
-| `--all` | Runs every case, not only the stale ones |
+| `--all` | Chooses every case, including those already current, not only the stale ones |
 | `--runs <n>` | Runs each chosen case that many times for this test, [keeping the saved runs](../runs/#adding-runs) |
 | `--model <tier or ID>` | Chooses the model each run uses |
 | `--judge <tier or ID>`, `--no-judge` | Chooses the judge, or runs without one |
@@ -50,11 +50,11 @@ The pages of this section explain them by task:
 | `--accept` | Writes the expected entry of each case the test finished |
 | `--accept-passing` | Writes the expected entry of each case that passed, and none for a case that failed. Cannot be used with `--accept` |
 | `--resume` | Runs the runs a usage limit left |
-| `--keep-going` | Runs every round instead of stopping at the first with a failure. The budget still applies |
+| `--keep-going` | Carries on after a failure instead of stopping at the first round with one. The budget still applies |
 | `--estimate` | Makes no run and prints the estimate of the prefix this command would run against the budget, the rounds they take, and the batches a test over it splits into |
 | `--budget-cost`, `--budget-runs` | Overrides the budget |
 | `--batch-cost`, `--batch-runs` | Overrides the ceiling of each batch, which is the budget by default |
-| `--batches all` | Runs every batch of a test split into batches, one after another. The last saved result holds every case that command ran |
+| `--batches all` | Runs every batch of a test split into batches, one after another. It still stops at a failure, without `--keep-going`. The last saved result holds every case that command ran |
 
 ## Output
 

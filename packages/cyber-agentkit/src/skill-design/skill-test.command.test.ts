@@ -4225,6 +4225,78 @@ describe('skill test phases (#639)', () => {
 		expect(latestOf(root).rounds).toEqual({ ran: 3, of: 3, failed: ['two-prs'] })
 	})
 
+	const hintOf = () => (JSON.parse(printed()) as { hint?: string }).hint
+
+	it('R278, R279: says how to run the rest when a failed round stops the test, and not with --keep-going', async () => {
+		stdout.mockClear()
+		await test(goodSkill().folder, fakeRun({}, false), gitRepo(), ...whole)
+		expect(hintOf()).toBe(
+			'Stopped after round 1 of 3: `two-prs` failed. 6 cases did not run. Add `--keep-going` to run every round.',
+		)
+		stdout.mockClear()
+		await test(goodSkill().folder, fakeRun({}, false), gitRepo(), '--keep-going', ...whole)
+		expect(hintOf()).toBeUndefined()
+		stdout.mockClear()
+		await test(goodSkill().folder, fakeRun({}), gitRepo(), ...whole)
+		expect(hintOf()).toBeUndefined()
+	})
+
+	it('R278: ends the text report with the advice', async () => {
+		stdout.mockClear()
+		await cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' })
+			.command(createSkillCommand({ ...offline, runPromptfoo: fakeRun({}, false) }))
+			.parse(['node', 'cyber-agentkit', 'skill', 'test', goodSkill().folder, '--root', gitRepo(), ...whole])
+		expect(printed()).toContain('not reached: trigger-1')
+		expect(printed()).toMatch(/Add `--keep-going` to run every round\.\n$/)
+	})
+
+	it('R279: gives no advice when a round that could not run stops the test', async () => {
+		let calls = 0
+		const run: PromptfooRun = async (...given) =>
+			calls++ ? { problem: 'the network went away' } : fakeRun({})(...given)
+		stdout.mockClear()
+		await test(goodSkill().folder, run, gitRepo(), ...whole)
+		expect(printed()).not.toContain('--keep-going')
+	})
+
+	it('R280, R281: counts the whole split test, and asks for every batch when it was not asked for', async () => {
+		for (const [all, left, add] of [
+			[['--batches', 'all'], 6, 'Add `--keep-going`'],
+			[[], 3, 'Add `--batches all --keep-going`'],
+		] as const) {
+			stdout.mockClear()
+			await test(goodSkill().folder, fakeRun({}, false), gitRepo(), '--batch-runs', '9', ...all)
+			expect(hintOf()).toContain(`${left} cases did not run. ${add} to run every round.`)
+		}
+	})
+
+	it('R282: tells a resumed test to run again without --resume', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const limited: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if ('output' in ran)
+				for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results) {
+					item['response'].error = "limit reached: You've hit your 5-hour limit"
+					item['response'].metadata.limitReached = { text: "You've hit your 5-hour limit", started: false }
+				}
+			return ran
+		}
+		stdout.mockClear()
+		await test(skill.folder, limited, root, ...whole)
+		expect(hintOf()).toBeUndefined()
+		stdout.mockClear()
+		await test(skill.folder, fakeRun({}, false), root, '--resume')
+		expect(hintOf()).toContain('Run the test again without `--resume` and with `--keep-going`')
+	})
+
+	it('R283: tells --all, --batches, and --keep-going apart in their help', () => {
+		const options = createSkillCommand().commands?.find((item) => item.name === 'test')?.options
+		expect(options?.['all']?.description).toMatch(/^Which cases run:.*already current/)
+		expect(options?.['batches']?.description).toMatch(/^How much of a split test runs:.*failed case.*--keep-going/)
+		expect(options?.['keep-going']?.description).toMatch(/^What happens after a failure: the run carries on/)
+	})
+
 	it('R249: says in --estimate how many rounds the runs it prices take', async () => {
 		stdout.mockClear()
 		expect(await test(goodSkill().folder, fakeRun({}), gitRepo(), '--estimate', ...whole)).toBe(0)
