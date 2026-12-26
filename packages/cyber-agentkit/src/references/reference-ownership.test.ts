@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -612,10 +612,9 @@ describe('a plugin that changes nothing is no source of relative values (#929)',
 	})
 
 	it('reports a second plugin of the owner’s name whose script differs behind the same text', () => {
-		const copy = (script: string) => {
-			const layer = owned()
-			writeFileSync(join(layer.dir, 'good.mjs'), script)
-			return layer
+		const copy = (script: string): ReferenceLayer => {
+			const root = write(tempDir(), { [`references/${file}`]: doc(front, body), 'references/good.mjs': script })
+			return { tier: 'plugin', dir: join(root, 'references'), plugin: 'owner' }
 		}
 
 		expect(messages(resolve([copy('one'), copy('two')]), 'plugin-name-shared')).toHaveLength(1)
@@ -651,5 +650,64 @@ describe('a lock written with a value other than true (#929)', () => {
 
 	it.each(['true', 'false'])('says nothing of locked: %s', (value) => {
 		expect(messages(resolve([owner(`locked: ${value}`), skill('owner')]), 'reference-lock-invalid')).toEqual([])
+	})
+})
+
+describe('a second plugin of one name whose script could run other code (#929)', () => {
+	const script = 'import "./helper.mjs"\n'
+	type Copy = { files?: Record<string, string>; checkScript?: string; host?: boolean }
+	/** An installed plugin named `owner`: its manifest, its document, and its script beside the document. */
+	const installedCopy = ({ files = {}, checkScript = './good.mjs', host }: Copy = {}): ReferenceLayer => {
+		const root = write(tempDir(), {
+			'plugin.json': JSON.stringify({ name: 'owner' }),
+			[`references/${file}`]: doc(`check-script: ${checkScript}`, base),
+			'references/good.mjs': script,
+			'references/helper.mjs': 'one',
+			...files,
+		})
+		return { tier: 'plugin', dir: join(root, 'references'), plugin: 'owner', ...(host ? { origin: 'host' } : {}) }
+	}
+	const reported = (...layers: ReferenceLayer[]) => messages(resolve(layers), 'plugin-name-shared')
+
+	it.each([
+		['an imported file', { 'references/helper.mjs': 'two' }],
+		['a file of another folder', { 'lib/util.mjs': 'two' }],
+		['a package it ships', { 'node_modules/dep/index.js': 'two' }],
+	])('is reported when only %s differs', (_, files) => {
+		expect(reported(installedCopy({ files }), installedCopy())).toHaveLength(1)
+	})
+
+	it('is quiet for a copy that is the same in every file, a repository’s .git aside', () => {
+		expect(reported(installedCopy(), installedCopy({ files: { '.git/HEAD': 'ref' } }))).toEqual([])
+	})
+
+	it('is quiet for the same folder reached through a link', () => {
+		const one = installedCopy()
+		const link = join(tempDir(), 'linked')
+		symlinkSync(dirname(one.dir), link)
+
+		expect(reported(one, { ...one, dir: join(link, 'references') })).toEqual([])
+	})
+
+	it('is reported when a link leaves the plugin, whose target’s neighbours are not compared', () => {
+		const linked = () => {
+			const copy = installedCopy()
+			symlinkSync(join(write(tempDir(), { 'x.mjs': 'x' }), 'x.mjs'), join(copy.dir, 'x.mjs'))
+			return copy
+		}
+
+		expect(reported(linked(), linked())).toHaveLength(1)
+	})
+
+	it('is reported when the script is outside the plugin, which nothing compares', () => {
+		const outside = () => installedCopy({ checkScript: '../../shared.mjs' })
+
+		expect(reported(outside(), outside())).toHaveLength(1)
+	})
+
+	it('is quiet when the running plugin answers, whose script is the one that runs', () => {
+		const other = installedCopy({ files: { 'references/helper.mjs': 'two' } })
+
+		expect(reported(other, installedCopy({ host: true }))).toEqual([])
 	})
 })

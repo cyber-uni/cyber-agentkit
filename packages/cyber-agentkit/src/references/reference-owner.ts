@@ -5,6 +5,7 @@ import type { Contribution } from './reference-contribution.js'
 import { renderComposed } from './reference-document.js'
 import { readImplements } from './reference-interface.js'
 import type { ReferenceLayer } from './reference-layers.js'
+import { runsTheSame } from './reference-same-copy.js'
 
 /** The interface a name implements, when exactly the plugins listed hold its interface document. */
 export type InterfaceHolding = { id: string; holders: ReadonlyMap<string, Contribution> }
@@ -193,7 +194,14 @@ export function onePerPlugin(
 			other.entry.outcome = `not read (${from})`
 		}
 		if (chosen) result.holders.set(plugin, chosen)
-		const differing = others.filter((other) => !base || says(other) !== says(base))
+		// A script that runs from a plugin nothing told may import what this comparison did not see.
+		const untold = trusted ? undefined : chosen
+		const differing = others.filter(
+			(other) =>
+				!base ||
+				says(other) !== says(base) ||
+				(untold !== undefined && !runsTheSame(untold, untold.layer.dir, other.layer.dir)),
+		)
 		if (!differing.length) continue
 		const paths = differing.map(({ path }) => display(path)).join(', ')
 		if (!trusted && chosen && [chosen, ...differing].some(locks)) {
