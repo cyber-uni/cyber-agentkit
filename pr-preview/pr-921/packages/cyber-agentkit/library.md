@@ -15,11 +15,7 @@ if (harness !== 'unknown') skillsDirectories(harness)
 
 `detectHarness()` reports `unknown` rather than guess when no harness matches or more than one does.
 
-The library depends on no other agent tool, so any of them can build on it. Every harness answer rests on a vendor
-source recorded in
-[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection),
-and worktree leasing on
-[`.research/worktree-management`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/worktree-management).
+The library depends on no other agent tool, so any of them can build on it.
 
 ## Harness queries
 

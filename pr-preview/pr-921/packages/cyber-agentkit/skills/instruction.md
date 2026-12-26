@@ -26,11 +26,11 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-21 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.8387 of 8 weight.
+**Score** 1. Coverage 7.6875 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 30 of 30 | 30 of 31 |
+| acceptance | 5 | 30 of 30 | 30 of 32 |
 | trigger | 3 | 27 of 27 | 27 of 27 |
 
 The cases ran on `mid`.
