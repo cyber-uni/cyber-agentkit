@@ -48,9 +48,9 @@ $20 or 200 runs
 Without that heading, a `## test budget` the repository or user set applies to comparisons too. `--budget-cost` and
 `--budget-runs` change a limit for one comparison.
 
-Choose the run count before running: 1 to check that a case works, 3 for a quick look, 5 to decide between the
+Choose the run count before running, and say why: 1 to check that a case works, 3 for a quick look, 5 to decide between the
 wordings. Report the run count, and name no winner from fewer than 5 runs. When 3 are unclear, start a fresh 5-run comparison of
-both and report both.
+both and report both. The command itself still names a winner at any run count.
 
 It ships in the `cyber-agentkit` plugin:
 

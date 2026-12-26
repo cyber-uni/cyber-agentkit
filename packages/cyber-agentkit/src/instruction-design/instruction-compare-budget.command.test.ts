@@ -324,6 +324,12 @@ describe('instruction compare documentation', () => {
 		expect(text).toContain('.agents/references/skill-design.autonomy.md')
 	})
 
+	it('R25: the skill README says how to customize the test budget', () => {
+		const text = readFileSync(fileURLToPath(new URL('../../skills/skill/README.md', import.meta.url)), 'utf8')
+		expect(text).toContain('## test budget')
+		expect(text).toContain('.agents/references/skill-design.autonomy.md')
+	})
+
 	it.each([
 		'../../docs/skill-testing/runs.md',
 		'../../../../apps/web/src/content/docs/skill-testing/runs.md',
@@ -334,5 +340,7 @@ describe('instruction compare documentation', () => {
 		expect(text).toMatch(/fresh 5-run comparison of both/)
 		expect(text).toMatch(/report the run count/i)
 		expect(text).toMatch(/name no winner from fewer than 5 runs/i)
+		expect(text).toMatch(/and say why/)
+		expect(text).toMatch(/names a winner at any run count/)
 	})
 })

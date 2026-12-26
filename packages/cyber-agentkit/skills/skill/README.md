@@ -40,7 +40,10 @@ stops. `create`, `fix`, and `enhance` each start by stating their autonomy level
 request or a `skill-design.autonomy` customization sets it; by default `create` applies, `fix` applies what is safe,
 and `enhance` asks, and work that adds or edits a skill, such as implementing an issue, applies. The same reference
 holds a test budget, `$5 or 60 runs` by default: `skill test --estimate` reads it, prices a test from its last saved result
-(or $0.18 a run with none), and prints the `Test budget:` line; a test within the budget runs without asking. A test over the budget, or a decision
+(or $0.18 a run with none), and prints the `Test budget:` line; a test within the budget runs without asking. To change the budget, run
+`/skill customize`, or put it under a `## test budget` heading in `.agents/references/skill-design.autonomy.md` (under
+`~/` for yourself alone). The same heading limits `/instruction compare` too, unless a `## compare budget` heading is
+set. A test over the budget, or a decision
 that is the author's alone, such as changing a skill's Intent, stops the run: the work so far is kept and reported,
 and the reply ends with the question and its options.
 

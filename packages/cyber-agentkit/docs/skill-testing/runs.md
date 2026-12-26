@@ -115,6 +115,10 @@ reference, `$5 or 60 runs` as shipped. Within it, the test starts. Over it, the 
 it all, run some cases with `--case`, or not run it. A request that names the runs, such as "run the full test", is the
 answer for that run.
 
+To change the test budget, run `/skill customize`, or put it under a `## test budget` heading in
+`.agents/references/skill-design.autonomy.md`, or in the same path under `~/` for yourself alone, written as
+`$5 or 60 runs`.
+
 A usage limit stops a test early. The result is then `incomplete`, no case with a run at the limit gets an expected
 entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
 that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
@@ -199,7 +203,8 @@ npx -y cyber-agentkit instruction compare AGENTS.md#commits drafts/commits.md --
 
 ### How many runs
 
-Choose the run count before you run, by what the comparison has to show:
+Choose the run count before you run, and say why, by what the comparison has to show. Within the budget, choose without
+asking.
 
 | Runs per case | Use it to | What the result supports |
 | --- | --- | --- |
@@ -210,6 +215,9 @@ Choose the run count before you run, by what the comparison has to show:
 Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
 report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
 like evidence.
+
+The command itself does not enforce this: it names a winner at any run count. `skill test` keeps its 3 runs; rerun only
+the cases whose runs split, with `--case` and `--runs 5`.
 
 ## Login
 
