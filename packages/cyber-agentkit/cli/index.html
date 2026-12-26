@@ -308,7 +308,7 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/instruction-compare/"><code dir="auto">instruction compare</code></a></td>
-<td>Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (<code dir="auto">CLAUDE.md</code> on Claude Code, <code dir="auto">AGENTS.md</code> on Codex), several runs per case, each in a fresh folder, and save each criterion’s pass rate per wording and the winner. Makes model calls unless <code dir="auto">--plan</code> is given.</td>
+<td>Compare two wordings of an always-loaded instruction: run the same outcome cases with each one loaded as the project instruction file (<code dir="auto">CLAUDE.md</code> on Claude Code, <code dir="auto">AGENTS.md</code> on Codex), 5 runs per case unless the cases file or <code dir="auto">--runs</code> says otherwise, each in a fresh folder, and save each criterion’s pass rate per wording and the winner. Before the first run it estimates the runs, the judge calls, and their cost, and starts nothing when that is over the budget: <code dir="auto">## compare budget</code> of the <code dir="auto">skill-design.autonomy</code> reference, else its <code dir="auto">## test budget</code> as the repository or user set it, else $10 or 100 runs. Judge calls count toward the cost, not the runs. Makes model calls unless <code dir="auto">--plan</code> is given.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/instruction-check/"><code dir="auto">instruction check</code></a></td>
