@@ -152,7 +152,9 @@ as expected. The report names what failed, how many rounds ran (`rounds`: `ran` 
 reach (`notReached`). Fix the failure, then run the same command again: it starts with the case that failed. A known
 failure stays out of the pass rate, stops nothing, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
 
-`--keep-going` runs every round despite failures, for when you want the whole picture at once. The budget still applies.
+When a failure leaves cases not run, the report's `hint` says how many and what to add. `--keep-going` runs every round
+despite failures, for when you want the whole picture at once. In a test split into batches, add `--batches all` too.
+The budget still applies.
 `--estimate` says how many rounds the runs it prices take, before any failure stops them.
 
 ### Batches
