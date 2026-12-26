@@ -13,9 +13,9 @@ metadata:
 
 Says, before the first run of `instruction compare`, what the comparison is expected to make and cost, which budget holds it, and whether it is within that budget. It reads `skill-design.autonomy` without the plugins' and skills' copies, since only what the repository or user set counts.
 
-- **E1** (assumed) the estimate counts the planned runs, and one judge call per judged criterion per run per wording, toward both its cost and the run limit.
+- **E1** (assumed) the estimate counts one judge call per judged criterion per run per wording toward its cost, and only the planned runs toward the run limit.
   <!-- ail sdd.from: instruction-compare-budget#R7 -->
-- **E2** (assumed) a run and a judge call are each priced at what the last saved comparison cost per run, else at the harness's default cost per run.
+- **E2** (assumed) a run is priced at what the last saved comparison cost per run, else at the harness's default cost per run.
   <!-- ail sdd.from: instruction-compare-budget#R9 -->
 - **E3** (assumed) with no price known the estimate has no cost, and the run limit alone decides.
   <!-- ail sdd.from: instruction-compare-budget#R10 -->
@@ -37,6 +37,10 @@ Says, before the first run of `instruction compare`, what the comparison is expe
   <!-- ail sdd.from: instruction-compare-budget#R15 -->
 - **E12** (assumed) the refusal of an estimate over budget states the estimate, the budget and where each limit came from, and how to go on.
   <!-- ail sdd.from: instruction-compare-budget#R12 -->
+- **E13** (assumed) a judge call is priced from the harness's default cost per judge call, apart from the run price; on a harness with none, as a run.
+  <!-- ail sdd.from: instruction-compare-budget#R8 -->
+- **E14** (assumed) a judge call's default cost is adjusted to the rates the package holds for the judge model's family, the highest it holds when the name tells no family it holds.
+  <!-- ail sdd.from: instruction-compare-budget#R8 -->
 
 ## Use cases
 
@@ -59,4 +63,6 @@ flowchart TD
   D -->|"E10: a limit is zero"| O10([done])
   D -->|"E11: the author gives a limit"| O11([done])
   D -->|"E12: the estimate is over"| O12([done])
+  D -->|"E13: a judge call is priced"| O13([done])
+  D -->|"E14: the judge model is priced"| O14([done])
 ```

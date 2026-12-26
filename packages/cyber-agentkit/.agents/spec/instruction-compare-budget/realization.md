@@ -49,7 +49,9 @@ metadata:
 
 ## R8
 
-- **R8.1** (assumed) command -> budget: [budget intent](../../../src/instruction-design/compare-budget.spec.md#intent). Tests: vitest tests `src/instruction-design/compare-budget.test.ts#E2`.
+- **R8.1** (assumed) command -> budget: [budget intent](../../../src/instruction-design/compare-budget.spec.md#intent). Tests: vitest tests `src/instruction-design/compare-budget.test.ts#E13`.
+  <!-- ail sdd.from: compare-budget -->
+- **R8.2** (assumed) command -> budget: [budget intent](../../../src/instruction-design/compare-budget.spec.md#intent). Tests: vitest tests `src/instruction-design/compare-budget.test.ts#E14`.
   <!-- ail sdd.from: compare-budget -->
 
 ## R9

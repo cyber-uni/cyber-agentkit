@@ -12,7 +12,7 @@ From the issue (cyber-agentkit#915), an agent reading it: "Calls judge model cou
 
 ## K3
 
-From the issue (cyber-agentkit#915), an agent reading it: "$10 or 100 runs one comparison, whichever comes first".
+From issue cyber-agentkit#915: "$10 or 100 runs one comparison, whichever comes first". Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## K4
 
@@ -114,7 +114,7 @@ Assumed by the agent that asked for this spec; no Council words: the two one-lim
 
 ## UC3.2
 
-From the issue (cyber-agentkit#915), an agent reading it: "repository or user set".
+From issue cyber-agentkit#915: "repository or user set". Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## UC3.3
 
@@ -152,11 +152,19 @@ From the issue (cyber-agentkit#915), an agent reading it: "Before first run, est
 
 ## R7
 
-From the issue (cyber-agentkit#915), an agent reading it: "Calls judge model count toward both."
+From issue cyber-agentkit#915: "Calls judge model count toward both", narrowed by the Council to the cost limit. Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## R8
 
 Assumed by the agent that asked for this spec; no Council words: "deliberately high, never under-asks".
+
+Revised to follow the code, at the request of the session that talks with the Council: the estimate now prices a judge call from recorded judge usage. On Claude Code the figure is $0.03, from 11,932 recorded Sonnet judge calls (mean $0.027, median $0.026, p90 $0.032) priced at the repository's cost rates; that session reported these figures. It replaces the earlier assumption that a judge call is priced as a run.
+
+The cold spec judge found two readings of a recorded cost and the judge model unstated; this states what the code does.
+
+Revised to follow the code: a piece judge found a dearer judge under-priced, and the coordinating session changed the code so the price follows the judge model.
+
+The cold spec judge found the scope of the dearest rate unstated; this states what the code does.
 
 ## R9
 
@@ -214,7 +222,7 @@ The cold spec judge found it not in line with R30.
 
 ## R19
 
-From the issue (cyber-agentkit#915), an agent reading it: "repository or user set".
+From issue cyber-agentkit#915: "repository or user set". Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## R20
 
@@ -236,13 +244,7 @@ The cold spec judge found the budget was dropped silently. Telling the author is
 
 ## R24
 
-Assumed by the writing agent: the issue names only repository and user (Q2).
-
-The cold spec judge found the managed and local tiers not all placed.
-
-The cold spec judge found it not in line with R30.
-
-The cold spec judge found the tiers were not named as the reference spec names them.
+The tiers are named as the reference spec names them; the issue names only repository and user. Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## R25
 
@@ -286,9 +288,7 @@ The cold spec judge found "runs to its end" broken by the usage limit.
 
 ## R30
 
-Assumed by the writing agent; no Council words. The request excludes only a shipped test budget.
-
-Revised: the cold spec judge found that a shipped compare budget would override a test budget the team set, against G3. Still the writing agent's assumption; the request says only "one a plugin or skill ships does not count" of the test budget.
+A shipped compare budget would otherwise override a test budget the team set. Asked "Do you approve counting only agent runs toward the 100, keeping the budget sources as built, and merging the pull request for #916 into main once its round is recorded and it is clean?", the Council answered "yes, approve all three" (turn in session 7e2d30, then in the session that did this work; mail 1798279268354-2b3fd4). It covers counting only agent runs toward the run limit and the budget sources as built.
 
 ## R31
 
@@ -333,6 +333,8 @@ The edge the Write that implements issue cyber-agentkit#915 drew from how the co
 ## R8.1
 
 The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+The test that decides a judge call's price is now its own, apart from the run price's.
 
 ## R9.1
 
@@ -476,8 +478,12 @@ The edge for the documentation test of the run-count guidance of issue cyber-age
 
 ## R34
 
-Split out of R4. The issue proposes it. The coordinator relayed a Council "ok" to "3 of 5 as the default for instruction compare?" (mails 1798274828953-464fe6 and 1798277987876-0b4913); not recorded as accepted by a subagent: it waits for the session that records the Council's words.
+Split out of R4; issue cyber-agentkit#915 proposes it. Asked "3 of 5 as the default for instruction compare?", the Council answered "ok" (2026-12-26): in session 7e2d30, relayed by mail 1798274828953-464fe6, then as a turn in the session that did this work. It covers the 3 of 5 default only, not the majority at other run counts or any other statement.
 
 ## R34.1
 
 The edge for the criterion split out of R4; the same test decides both.
+
+## R8.2
+
+The test of the price by judge model.
