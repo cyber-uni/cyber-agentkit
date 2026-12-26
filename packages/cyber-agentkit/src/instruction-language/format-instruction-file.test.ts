@@ -385,3 +385,13 @@ describe('asset targets (instruction-format#K2)', () => {
 		expect(format(text).status).not.toBe('refused')
 	})
 })
+
+describe('a comment that writes from before seal', () => {
+	it('is reordered, not refused', () => {
+		const text = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail from: me; seal: 00000000 -->\n\n(approved)\n\nx\n'
+		expect(formatInstructionFile(text, 'AGENTS.md')).toEqual({
+			status: 'formatted',
+			text: text.replace('from: me; seal: 00000000', 'seal: 00000000; from: me'),
+		})
+	})
+})
