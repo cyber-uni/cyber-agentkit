@@ -1,8 +1,8 @@
 import { isIdentifier } from './identifier.js'
-import { type InstructionRealPath, instructionHome } from './instruction-home.js'
+import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
-import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import {
 	changeDeclarations,
 	type InstructionChangeRefusal,

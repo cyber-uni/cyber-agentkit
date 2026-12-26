@@ -1,4 +1,5 @@
 import type { InstructionModel } from './instruction-model.js'
+import { type InstructionRepeatedDeclaration, whyNoModel } from './repeated-declaration.js'
 import { normalizePath } from './resolve-edges.js'
 
 /**
@@ -46,4 +47,20 @@ export function instructionHome(
 		fileOf,
 		otherNames: (path) => names.filter((name) => name !== normalizePath(path) && fileOf(name) === fileOf(path)),
 	}
+}
+
+/**
+ * The first of the files beside `home` that has no model because its front matter writes a declaration twice.
+ * Whether such a file uses a declaration of the home file cannot be told, so a change or a trace names it instead of
+ * passing it over as one that did not opt in (instruction-model/imports R5, R15).
+ */
+export function repeatedAmong(
+	home: InstructionHome,
+	others: readonly { path: string; text: string }[],
+): InstructionRepeatedDeclaration | undefined {
+	for (const { path, text } of others) {
+		const why = home.fileOf(path) === home.fileOf(home.path) ? undefined : whyNoModel(text, path)
+		if (why?.status === 'repeated-declaration') return why
+	}
+	return undefined
 }

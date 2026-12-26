@@ -1,8 +1,8 @@
 import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
 import { isIdentifier } from './identifier.js'
-import { type InstructionRealPath, instructionHome } from './instruction-home.js'
+import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
