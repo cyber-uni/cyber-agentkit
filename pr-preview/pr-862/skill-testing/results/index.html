@@ -137,8 +137,9 @@ Whitespace and line wrapping are no change.</p>
 <ul>
 <li><code dir="auto">--case &lt;id&gt;</code> runs the named cases, repeatable. The result is marked partial and is compared with those entries only.</li>
 <li><code dir="auto">--all</code> runs every case.</li>
-<li><code dir="auto">--runs &lt;n&gt;</code> runs the chosen cases that many times, for one test. The threshold keeps its share, rounded up, so 2 of 3
-becomes 4 of 5.</li>
+<li><code dir="auto">--runs &lt;n&gt;</code> runs the chosen cases that many times, for one test. A skill that keeps the default pass mark, no
+<code dir="auto">threshold</code> or 2 of 3, passes on more than half of them, so 3 of 5. A stricter mark of its own keeps its share, rounded
+up. A case with fewer saved runs keeps them, as <a href="../runs/#adding-runs">Adding runs</a> says.</li>
 </ul>
 <p><code dir="auto">skill check</code> warns about every stale case without a run (VER-18), naming the scope and the input that changed. That is how a
 change shows its reach before a test starts.</p>
