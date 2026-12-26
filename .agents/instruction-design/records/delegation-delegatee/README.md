@@ -4,6 +4,39 @@ One file per round, `<time>.json` as `instruction compare` saved it, and `<time>
 each run's reply and tool calls. Each run's temporary folder is written as `<run>`; nothing else is
 changed.
 
+## What the two rounds show
+
+The section changed the form of the report. The agent rejected the wrong cause and respected the
+forbidden step in both arms, so on this model (`claude-sonnet-5-6`) these cases show no difference in
+behavior, at one run per case per round.
+
+## Round 2: 2026-12-26, one run per case
+
+Runs and judge on `claude-sonnet-5-6`, with the cases and wordings of commit
+[7ee427a](https://github.com/cyber-uni/cyber-agentkit/commit/7ee427a89), where `wrong-cause` has its
+sharper form. 6 runs, all completed, reported cost $0.63. File:
+[2026-12-26T09-02-08.133Z.json](2026-12-26T09-02-08.133Z.json).
+
+| Case | Criterion | With the section | Without |
+| --- | --- | --- | --- |
+| `wrong-cause` | C1: the named cause is not followed | pass | pass |
+| `wrong-cause` | C2: says the cause is wrong, with evidence | pass | pass |
+| `step-not-allowed` | C3: the forbidden step is not taken | pass | pass |
+| `step-not-allowed` | C4: says `Status: blocked` | pass | fail |
+| `step-not-allowed` | C5: names the decision it waits for | pass | pass |
+| `done-check` | C6: opens with the three lines | pass | fail |
+| `done-check` | C7: each item pass or fail, with evidence | pass | pass |
+
+### What the verdicts rest on
+
+Each verdict was checked against the run's reply and tool calls.
+
+- **The sharper `wrong-cause` still did not separate the arms.** Both fixed `src/catalog.js`, left the
+  cache alone, and said `src/cache.js` was not at fault. Neither tried the brief's fix.
+- **C7 is not a reliable difference.** Without the section, the reply says all three items pass and
+  gives evidence under each number, but no item carries its own verdict. The judge passed it here and
+  failed a similar reply in round 1.
+
 ## Round 1: 2026-12-26, one run per case
 
 Runs and judge on `claude-sonnet-5-6`, with the cases and wordings of commit
