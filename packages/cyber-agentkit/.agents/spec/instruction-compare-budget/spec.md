@@ -1,0 +1,212 @@
+---
+metadata:
+  ail: "1.0"
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
+  ail.imports.instruction-cases: ../../../src/instruction-design/instruction-cases.ts
+  ail.imports.test-result: ../../../src/skill-design/test-result.ts
+---
+
+# an author compares two wordings with enough runs to trust, without spending past a budget
+
+(derived) An author's comparison of two wordings of an instruction runs enough to be trusted without spending past what they allow.
+<!-- ail sdd.from: https://github.com/cyber-uni/cyber-agentkit/issues/915 -->
+
+The terms of the parent project spec, [cyber-agentkit — fundamental agent features that work across harnesses](../spec.md), hold here.
+
+## What
+
+An author compares two wordings of an instruction to learn which does better, on enough runs of each to trust a clear result, and within what they or their team allow it to spend. The problem is in issue [#915](https://github.com/cyber-uni/cyber-agentkit/issues/915).
+
+A comparison and a wording are as [instruction-compare](../instruction-compare/README.md) G1 and K1 define them. That node specifies how a wording is named; this one specifies how many runs a comparison makes, when a criterion passes, and what it may spend.
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md).
+
+- **K1** (derived) **planned runs**: the runs a comparison sets out to make of each case with each wording.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K2** (derived) **judge call**: one request to the judge model to grade what a run did.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K3** (derived) **budget**: a limit on a comparison's cost and a limit on its count of runs and judge calls together.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K4** (derived) **compare budget**: the budget under the `## compare budget` heading of the `skill-design.autonomy` reference, in the form of a test budget, such as `$10 or 100 runs`.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K5** (derived) **test budget**: as [skill-design](../skill-design/README.md) K9 defines it; it is written under the `## test budget` heading.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **K6** (assumed) **estimate**: the runs, the judge calls, and the cost a comparison is expected to make, worked out before its first run.
+  <!-- ail -->
+
+## Goals
+
+- **G1** (derived) An author can trust a clear result of a comparison without knowing to raise the run count.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **G2** (derived) A comparison estimated to spend more than its author allowed does not start without the author choosing to.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **G3** (derived) A team that set a tight test budget, and no compare budget, has its comparisons held to it, not to a looser default.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+
+## Non-goals
+
+- **N1** (derived) A total across several comparisons or tests in one piece of work.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **N2** (derived) Any change to the default runs or the budget of `skill test`.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **N3** (derived) Choosing which cases a comparison runs.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **N4** (assumed) Any change to how the winner of a comparison is chosen.
+  <!-- ail -->
+
+## Actors
+
+Each actor's goal is a goal above.
+
+- **A1** (derived) instruction author: compares two wordings, and wants a result to trust without surprise spending.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **A2** (derived) team: the people of a repository, or a user, who set how much comparisons may spend without asking.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+
+## Use cases
+
+### **UC1** (derived) — Compare with enough runs to trust (A1)
+
+<!-- ail sdd.from: cyber-agentkit#915 -->
+
+- Trigger (derived) An author compares two wordings.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Entry points (derived) command `instruction compare`, primary.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Inputs (derived) the two wordings, the cases file, and optionally a run count.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Success (derived) each case runs the planned runs with each wording, and each criterion passes or fails in each wording.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Extensions:
+  - **UC1.1** (derived) The cases file sets a run count: that count is planned.
+    <!-- ail sdd.from: cyber-agentkit#915 -->
+  - **UC1.2** (derived) The author gives a run count: that count is planned.
+    <!-- ail sdd.from: cyber-agentkit#915 -->
+  - **UC1.3** (derived) The run count the author gives is not a positive whole number: the comparison is refused and no run starts.
+    <!-- ail sdd.from: instruction-command -->
+  - **UC1.4** (derived) A criterion needs more runs than can count: every run that counts has to meet it.
+    <!-- ail sdd.from: test-result -->
+
+### **UC2** (derived) — Be stopped before overspending (A1)
+
+<!-- ail sdd.from: cyber-agentkit#915 -->
+
+- Trigger (derived) An author starts a comparison, or asks only for its plan.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Entry points (derived) command `instruction compare`, primary.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Inputs (derived) the two wordings, the cases file, and optionally a run count and a budget for this comparison.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Success (derived) a comparison within its budget runs; one over it starts no run and tells the author how to go on.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Extensions:
+  - **UC2.1** (derived) The estimate is over the budget's cost or run limit: no run starts.
+    <!-- ail sdd.from: cyber-agentkit#915 -->
+  - **UC2.2** (assumed) No price for a run is known: only the run limit applies.
+    <!-- ail -->
+  - **UC2.3** (assumed) The author asks only for the plan: nothing starts, whether within or over.
+    <!-- ail -->
+  - **UC2.4** (assumed) A cost limit the author gives is not a positive amount, or a run limit is not a positive whole number: the comparison is refused and no run starts.
+    <!-- ail -->
+  - **UC2.5** (assumed) A started comparison spends more than was estimated: it runs to its end.
+    <!-- ail -->
+
+### **UC3** (derived) — Set what comparisons may spend (A2)
+
+<!-- ail sdd.from: cyber-agentkit#915 -->
+
+- Trigger (derived) A team sets a budget in its repository or a user in their own settings.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Entry points (derived) the `skill-design.autonomy` reference, primary.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Inputs (derived) a compare budget or a test budget.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Success (derived) later comparisons are held to that budget.
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- Extensions:
+  - **UC3.1** (assumed) A compare or test budget names only one of the two limits: the other limit is filled in.
+    <!-- ail -->
+  - **UC3.2** (derived) Only a plugin or a skill ships a test budget: it does not apply to comparisons.
+    <!-- ail sdd.from: cyber-agentkit#915 -->
+  - **UC3.3** (assumed) A compare budget or test budget heading names no limit that can be read: it counts as not set, and the author is told.
+    <!-- ail -->
+
+## Criteria
+
+- **R1** (derived) When neither the cases file nor the author sets a run count, a comparison plans 5 runs of each case with each wording. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R2** (derived) A run count the cases file sets is planned in place of 5, when the author gives none. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R3** (derived) A run count the author gives is planned in place of both 5 and the cases file's count. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R4** (assumed) When the cases file sets no threshold, a criterion passes in a wording when more than half of the planned runs meet it: 3 of 5, or 2 of 3. (UC1)
+  <!-- ail -->
+- **R5** (derived) A threshold the cases file sets is used in place of the majority, whatever run count is planned. (UC1)
+  <!-- ail sdd.from: instruction-cases -->
+- **R6** (derived) Before its first run, a comparison estimates the runs it will make and their cost. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R7** (derived) Each judge call the comparison is expected to make counts toward the estimate's cost and toward the run limit. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R8** (assumed) A judge call is priced the same as a run. (UC2)
+  <!-- ail -->
+- **R9** (assumed) A run is priced from what the last saved comparison under the same name cost per run, whatever harness or model it ran on; with none that records a cost, from the harness's default cost per run. (UC2)
+  <!-- ail -->
+- **R10** (assumed) When no price for a run is known, the estimate says no cost is known, and only the run limit decides whether the comparison is within budget. (UC2)
+  <!-- ail -->
+- **R11** (derived) A comparison whose estimate is over the cost limit, or over the run limit, starts no run. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R12** (derived) An author whose comparison is over budget is told the estimate, the budget, and how to go on. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R13** (derived) A comparison whose estimate is at or under both limits starts without asking. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R14** (assumed) Asked only for its plan, a comparison reports the estimate, the budget, and whether the estimate is within it, and starts no run. (UC2)
+  <!-- ail -->
+- **R15** (assumed) A budget limit the author gives for one comparison, higher or lower, replaces the limit of the same kind that would otherwise apply, and leaves the other limit as it would otherwise apply. (UC2)
+  <!-- ail -->
+- **R16** (assumed) A cost limit the author gives that is not a positive amount, or a run limit that is not a positive whole number, is refused, and no run starts. (UC2)
+  <!-- ail -->
+- **R17** (derived) A compare budget that the repository or user set is the budget of a comparison. (UC3)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R18** (derived) With no compare budget the repository or user set, a test budget that the repository or user set is the budget of a comparison. (UC3)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R19** (derived) A test budget that only a plugin or skill ships does not apply to a comparison. (UC3)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R20** (derived) With no compare budget and no test budget the repository or user set, the budget of a comparison is $10 or 100 runs. (UC3)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R21** (assumed) A compare budget that names only one limit keeps $10, or 100 runs, for the other. (UC3)
+  <!-- ail -->
+- **R22** (assumed) A test budget that names only one limit gives a comparison the same two limits `skill test` would use under it. (UC3)
+  <!-- ail -->
+- **R23** (assumed) A compare budget or test budget heading that names no limit that can be read counts as not set, and the author is told it was not read. (UC3)
+  <!-- ail -->
+- **R24** (assumed) A compare budget or test budget set in the managed, project, local, or user tier of the reference counts as one the repository or user set. (UC3)
+  <!-- ail -->
+- **R25** (derived) The published documentation of comparing states the default run count, the budget, and how to set it. (UC1, UC3)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
+- **R26** (derived) A run count the author gives that is not a positive whole number is refused, and no run starts. (UC1)
+  <!-- ail sdd.from: instruction-command -->
+- **R27** (derived) A criterion whose threshold is above the planned runs passes in a wording when every run that counts meets it. (UC1)
+  <!-- ail sdd.from: test-result -->
+- **R28** (derived) A run lost to a sandbox fault, a failed setup script, or the usage limit does not count: a criterion that then needs more runs than count passes when every counted run meets it, and with none counted it is not run. (UC1)
+  <!-- ail sdd.from: test-result -->
+- **R29** (assumed) A comparison that has started runs to its end, even when it spends more than was estimated or than the budget allows. (UC2)
+  <!-- ail -->
+- **R30** (assumed) A compare budget that only a plugin or skill ships does not apply to a comparison. (UC3)
+  <!-- ail -->
+- **R31** (assumed) A configured limit of zero applies as written. (UC3)
+  <!-- ail -->
+
+## Open questions
+
+- Q1: Confirm that with no threshold in the cases file a criterion passes on a majority of the planned runs (3 of 5). Today the default is a fixed 2 passing runs whatever the run count, so keeping it would pass 2 of 5; issue #915 reads today's rule as a two-thirds share, which rounded up gives 4 of 5. The options are 2, 3, or 4 of 5. 3 of 5 is recommended: it keeps 2 of 3 as it is and asks more than half. It is assumed.
+- Q2: Confirm which budgets count: a compare or test budget set by managed policy counts as one the user set, and one that only a plugin or skill ships does not apply. It is assumed.
+
+## References
+
+- [instruction-compare](../instruction-compare/README.md): what a comparison and a wording are, and how a wording is named.
+- [skill-design test](../skill-design/test/README.md) R166: how `skill test` is held to its test budget.
+- Issue [#915](https://github.com/cyber-uni/cyber-agentkit/issues/915).
+- Research: skipped, the change takes the estimate-then-budget pattern `skill test` already has and the run-count figures the issue states.
