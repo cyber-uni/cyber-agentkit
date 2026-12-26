@@ -32334,6 +32334,38 @@
 						}
 					]
 				},
+				"R244": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#929",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						}
+					]
+				},
+				"R245": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#929",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						}
+					]
+				},
 				"UC1": {
 					"references": [
 						{

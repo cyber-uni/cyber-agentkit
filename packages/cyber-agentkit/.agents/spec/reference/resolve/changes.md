@@ -1050,6 +1050,16 @@ Added the trust list, as the coordinator relayed that the Council approved locki
 
 Added after a review of the cyber-agentkit#929 change found a hole: same-named plugins from different marketplaces were not covered, so one could beat another's lock. The wording is an agent's, so the state is assumed.
 
+Revised after a review of the cyber-agentkit#929 change: two same-named plugins whose files read alike could name different check scripts. The wording is an agent's, so the state is assumed. Updated through the command: text.
+
 ## R243
 
 Added after a review of the cyber-agentkit#929 change found a hole: package sections were outside both the lock and the notice. The wording is an agent's, so the state is assumed.
+
+## R244
+
+Added after a review of the cyber-agentkit#929 change. The wording is an agent's, so the state is assumed.
+
+## R245
+
+Added after a review of the cyber-agentkit#929 change. The wording is an agent's, so the state is assumed.
