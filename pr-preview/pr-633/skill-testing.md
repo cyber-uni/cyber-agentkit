@@ -20,7 +20,7 @@ A skill's instructions make a model do something. A test asks two questions of t
   `## Done when` criteria?
 
 A model gives a different answer each time, so a case runs several times, 3 by default. A criterion passes when it
-passes in at least `threshold` of those runs, 2 of 3 by default.
+passes in at least `threshold` of those runs. With no `threshold` set, that is more than half of them: 2 of 3, or 3 of 5.
 
 ## Evals, checks, and ordinary tests
 
