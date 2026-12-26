@@ -80,7 +80,7 @@ function app({ name, version, root }: CliHost, format: 'toon' | 'text') {
 		.command(createAssetCommand({ plugin: { name, root } }))
 		.command(createProseUpdateCommand())
 		.command(createSkillCommand({ plugin: { name, root } }))
-		.command(createInstructionCommand({ plugin: { name, root } }))
+		.command(createInstructionCommand({ plugin: { name, root }, version }))
 		.command(createHarnessCommand())
 		.command(createDependencyCommand())
 }

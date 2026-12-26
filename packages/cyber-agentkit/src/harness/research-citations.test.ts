@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 
 const srcDir = join(import.meta.dirname, '..')
 // Topics whose harness facts the source may cite; a later topic adds to harness-detection.
-const evidencePaths = ['harness-detection', 'skill-resolution', 'worktree-management'].map((topic) =>
-	join(import.meta.dirname, '../../../../.research', topic, 'evidence.md'),
+const evidencePaths = ['harness-detection', 'session-start-hooks', 'skill-resolution', 'worktree-management'].map(
+	(topic) => join(import.meta.dirname, '../../../../.research', topic, 'evidence.md'),
 )
 
 async function sourceFiles(dir: string): Promise<string[]> {
