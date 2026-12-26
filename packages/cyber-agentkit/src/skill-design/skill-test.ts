@@ -155,8 +155,13 @@ export function testFingerprint(plan: TestPlan, skillFolder: string): string {
 	// Which cases reuse a baseline decides which runs are made; the result it is reused from does not (#551), since a
 	// run the stopped test finished may have rewritten that entry. Why a baseline runs again changes no run (#562).
 	// Grading saved baseline runs again makes no run either (#565).
-	const cases = rest.cases.map(({ baselineFrom, baselineRerun: _rerun, baselineRegrade, ...item }) =>
-		baselineFrom || baselineRegrade ? { ...item, reusesBaseline: true } : item,
+	// The saved runs a case keeps decide which runs are made (#923), by their count alone.
+	const cases = rest.cases.map(
+		({ baselineFrom, baselineRerun: _rerun, baselineRegrade, reused, runsRerun: _runs, ...item }) => ({
+			...item,
+			...(baselineFrom || baselineRegrade ? { reusesBaseline: true } : {}),
+			...(reused ? { reusesRuns: reused.runs } : {}),
+		}),
 	)
 	hash.update(JSON.stringify({ ...rest, cases }))
 	const walk = (folder: string): string[] =>
@@ -938,7 +943,7 @@ export type SavedResult = { result: TestResult; path: string }
 export type ResultLookupProblem = 'no-result' | 'result-missing' | 'result-unreadable' | 'case-not-in-result'
 
 /** A result file: `latest.json` or `<at>.json`, never a replies or runs file beside one. */
-function isSavedResultName(name: string): boolean {
+export function isSavedResultName(name: string): boolean {
 	return name.endsWith('.json') && !name.endsWith('.replies.json') && !name.endsWith('.runs.json')
 }
 

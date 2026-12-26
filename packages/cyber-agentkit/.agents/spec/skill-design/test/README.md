@@ -477,11 +477,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   criterion whose checks are all `judge`, with the current rubrics and judge, and lists each run whose verdict differs
   from the saved one. A criterion with another kind of check keeps its saved verdict.
   <!-- ail sdd.from: UC6.32 -->
-- **R200** (induced) A test takes a run count that replaces the skill's own for that test only. The threshold keeps its
-  share of the runs, rounded up. The cost estimate counts the chosen runs. The result and each expected entry it writes
-  say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another
-  count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
-  <!-- ail sdd.from: UC6.33 -->
+- **R200** (assumed) A test takes a run count that replaces the skill's own for that test only. A skill that keeps the default pass mark, one that sets no threshold or sets 2 of 3, passes on more than half of the runs, such as 3 of 5; any other mark of its own keeps its share of the runs, rounded up. The cost estimate counts the chosen runs. The result and each expected entry it writes say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
+  <!-- ail sdd.from: UC6.33, cyber-agentkit#923 -->
 - **R253** (approved) In a file that opts in, a declaration of a short key (instruction-model K18) is no input of any scope, whether it is in front matter or in the opt-in comment, whether or not the skill opts in, and whether the file is `SKILL.md`, a file it reaches, or a reference loaded by name. This holds wherever another criterion counts that file whole or counts its front matter. Adding, changing, or removing a declaration that no dependency uses leaves every case's result current, except that a declaration added to, or removed from, an opt-in comment that ends in a stray `;` may make the cases that read the file stale once. (UC6.25, UC6.34)
   <!-- ail from: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
@@ -557,6 +554,25 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: UC6.38, cyber-agentkit#869 -->
 - **R269** (assumed) A baseline recorded without the files its runs opened is reused only while the plugin as a whole is unchanged; otherwise it runs again. (UC6.38)
   <!-- ail sdd.from: UC6.38 -->
+
+**Added runs (UC6.33)**
+
+- **R270** (assumed) A test given a run count (R200) larger than the saved runs of an unchanged case keeps them and makes only the missing runs, with the skill and without it, and the verdict counts them all. The saved runs are those of the case's expected entry or of a saved result on this machine, whichever is newest. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R271** (assumed) Saved runs with the skill are reused only while the skill, the case, its checks, the model, the judge, and the harness are the same; when any of them changed, all of those runs are new. A new version of the harness is not a change. Runs without the skill keep the rule of R264. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R272** (assumed) Runs from a result or an expected entry that records nothing to compare those with, as one saved before runs could be added, are not reused. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R273** (assumed) Runs are added only when the author asks for more: a saved result or expected entry that has fewer runs than the current run count makes no case stale and starts no run. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R274** (assumed) A run count that is not larger than the saved runs of a case makes all of its runs with the skill afresh. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R275** (assumed) Added runs are made even when they can no longer change the verdict. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R276** (assumed) The estimate and the test budget (R166) count and price only the new runs, not the reused ones. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
+- **R277** (assumed) The result and the report say how many runs were reused, from which saved result or expected entry, and how many are new. (UC6.33)
+  <!-- ail sdd.from: cyber-agentkit#923 -->
 
 ## Open questions
 

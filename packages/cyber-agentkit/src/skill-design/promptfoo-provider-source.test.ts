@@ -245,7 +245,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: 'be59416793bd1de6ad13878e787b213eb64fb175c89eea23edc71a4c8f5fead2',
+			hash: 'a91a02e2a497c22d844d62d03bd33aa4865a9bbb82f3dd844c06f4b2bfc68bba',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -2085,6 +2085,44 @@ console.log(JSON.stringify(out))
 			'baseline:skipped',
 			'skill:ok',
 			'baseline:skipped',
+		])
+	})
+
+	it('makes each arm only in the runs it lacks when it keeps saved ones: the first __armRuns of it (#923)', () => {
+		const root = mkdtempSync(join(tmpdir(), 'provider-armruns-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(
+			join(root, 'node_modules', 'promptfoo', 'index.js'),
+			"exports.loadApiProvider = async () => ({ callApi: async () => ({ output: 'ok', metadata: {} }) })",
+		)
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const vars = { kind: 'outcome', rubrics: '{}', __armRuns: '{"skill":2}' }
+const out = []
+for (const repeatIndex of [0, 1, 2, 3, 4]) {
+  for (const arm of ['skill', 'baseline']) {
+    const provider = new Provider({ config: { sandbox: ${claudeBox}, arm, skillName: 'demo', isolation: ${isolation}, inner: {} } })
+    const response = await provider.callApi('hi', { test: { description: 'case-a' }, repeatIndex, vars })
+    out.push(arm + ':' + (response.metadata?.skipped ? 'skipped' : response.output))
+  }
+}
+console.log(JSON.stringify(out))
+`,
+		)
+		expect(JSON.parse(runDriver(root))).toEqual([
+			'skill:ok',
+			'baseline:ok',
+			'skill:ok',
+			'baseline:ok',
+			'skill:skipped',
+			'baseline:ok',
+			'skill:skipped',
+			'baseline:ok',
+			'skill:skipped',
+			'baseline:ok',
 		])
 	})
 })

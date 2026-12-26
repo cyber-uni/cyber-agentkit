@@ -6,6 +6,8 @@ The record of the statements of `spec.md`.
 
 From the issue (cyber-agentkit#915), an agent reading it: "It runs 3 times default"; "5 times per wording default".
 
+Revised for issue cyber-agentkit#923: the result counts reused runs with the new ones.
+
 ## K2
 
 From the issue (cyber-agentkit#915), an agent reading it: "Calls judge model count toward both."
@@ -69,6 +71,8 @@ From the issue (cyber-agentkit#915), an agent reading it: "team set tight `## te
 ## UC1
 
 From the issue (cyber-agentkit#915), an agent reading it: "An author compares two wordings and trust clear result".
+
+UC1 Success revised for issue cyber-agentkit#923: saved runs are reused, so not every planned run is made now.
 
 ## UC2
 
@@ -173,6 +177,10 @@ Assumed by the agent that asked for this spec; no Council words: "a run is price
 The cold spec judge found it unclear whether a comparison on another harness or model prices the run; the request says only the same name.
 
 The cold spec judge found two readings of which comparison and which runs price a run.
+
+Revised for issue cyber-agentkit#923: a comparison that reuses runs pays only for its new ones, so dividing its cost by every planned run would price a run too low. No Council words.
+
+Updated through the command: text.
 
 ## R10
 
@@ -462,6 +470,8 @@ From the issue (cyber-agentkit#915), done when: "The documentation says how to c
 
 The cold spec judge found it did not say which documentation.
 
+Revised for issue cyber-agentkit#923: "The documentation says to add the missing runs to an unclear 3-run round, in place of the advice to start a fresh 5-run round, and to fix the final count before running."
+
 ## R33
 
 From the code of the budget's resolution. The cold spec judge found project sections unstated. No Council words.
@@ -487,3 +497,31 @@ The edge for the criterion split out of R4; the same test decides both.
 ## R8.2
 
 The test of the price by judge model.
+
+## R35
+
+Issue cyber-agentkit#923: "Going from 3 to 5 runs makes 2 new runs per case" in `instruction compare`, and "The result counts all 5." No Council words.
+
+## R36
+
+Issue cyber-agentkit#923: "When any of those changed, all runs are new." The harness, leaving its version out, and a result that records nothing settle points the issue leaves open; no Council words.
+
+## R37
+
+Issue cyber-agentkit#923: "A comparison never adds runs to one wording only."
+
+## R38
+
+The behavior before cyber-agentkit#923, which asks only for reuse when the count grows. No Council words.
+
+## R39
+
+Settles the question cyber-agentkit#923 leaves to design, "whether to skip the added runs of a case whose verdict they cannot change". No Council words.
+
+## R40
+
+Issue cyber-agentkit#923: "the estimate of a comparison count and price only the new runs". Judge calls follow, as only new runs are judged. No Council words.
+
+## R41
+
+Issue cyber-agentkit#923: "The result and the report say how many runs were reused, from which result, and how many are new."

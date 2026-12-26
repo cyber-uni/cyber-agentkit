@@ -873,6 +873,8 @@ export default class SkillRun {
     if (vars.__arms && !JSON.parse(vars.__arms).includes(arm)) return { output: '', metadata: { arm, skipped: true } }
     // A case topping up a reused baseline makes only the baseline runs it lacks (#568): the first __baselineRuns runs.
     if (arm === 'baseline' && vars.__baselineRuns && (vars.__run ? Number(vars.__run) : (context.repeatIndex ?? vars.__repeatIndex ?? 0) + 1) > Number(vars.__baselineRuns)) return { output: '', metadata: { arm, skipped: true } }
+    // A case that keeps saved runs (#923) makes only the first runs it lacks, per arm, from __armRuns.
+    if (vars.__armRuns && (vars.__run ? Number(vars.__run) : (context.repeatIndex ?? vars.__repeatIndex ?? 0) + 1) > (JSON.parse(vars.__armRuns)[arm] ?? Infinity)) return { output: '', metadata: { arm, skipped: true } }
     // Once a run reached the usage limit, no run starts (R162).
     const limits = usageLimit(usageLimits, limitFile)
     const reached = limits.reached()

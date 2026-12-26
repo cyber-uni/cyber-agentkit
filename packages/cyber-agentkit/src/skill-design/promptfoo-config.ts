@@ -1,7 +1,7 @@
 import { armCaps, type CaseCost, runCostCap } from './run-cost.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { harnessDefault, type SkillTestHarness, subagentTool } from './skill-test-harness.js'
-import { baselineRunsLeft, caseArms, type TestPlan } from './test-plan.js'
+import { baselineRunsLeft, caseArms, type PlannedCase, skillRunsLeft, type TestPlan } from './test-plan.js'
 import type { SandboxSettings } from './test-sandbox.js'
 import { usageLimits } from './usage-limits.js'
 
@@ -52,6 +52,11 @@ export type ConfigOptions = {
 	arms?: { label: string; arm: string; instruction: string }[] | undefined
 	/** The file the first run that reaches the usage limit writes, so no later run starts (R162); absolute. */
 	limitFile?: string | undefined
+	/**
+	 * The runs each arm of a case makes, by arm, when it keeps saved ones (#923); `instruction compare` sets it, since
+	 * each wording may lack a different count.
+	 */
+	armRuns?: ((item: PlannedCase) => Record<string, number> | undefined) | undefined
 	/**
 	 * Only these runs, for a resume (R163): each is one run of a case, by its number, in the arms named (`skill`,
 	 * `baseline`). Each becomes a test of its own that runs once, and the provider skips the arms it does not name.
@@ -239,7 +244,9 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				return [{ ...test, vars: { ...test.vars, __run: String(slot.run), __arms: JSON.stringify(arms) } }]
 			})
 		: plan.cases.map((item) => {
-				const test = testOf(item)
+				const made = testOf(item)
+				const armRunsLeft = options.armRuns?.(item) ?? (item.reused ? { skill: skillRunsLeft(plan, item) } : undefined)
+				const test = armRunsLeft ? { ...made, vars: { ...made.vars, __armRuns: JSON.stringify(armRunsLeft) } } : made
 				if (!item.baselineFrom) return test
 				// A case that reuses its baseline runs its arm with the skill alone (#551), or, short of the plan's run
 				// count, its baseline only in the runs it lacks (#568).

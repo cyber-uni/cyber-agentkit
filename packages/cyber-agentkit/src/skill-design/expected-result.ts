@@ -3,6 +3,7 @@ import type { Attestation } from './attestation.js'
 import type { BaselineParts } from './baseline-reuse.js'
 import { readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
 import type { CaseCost } from './run-cost.js'
+import type { RunParts } from './run-reuse.js'
 import type {
 	Carried,
 	CaseCriterion,
@@ -36,6 +37,8 @@ export type ExpectedEntry = {
 	prompt?: string
 	expect?: 'fire' | 'skip'
 	fired?: number
+	/** For a trigger case with `beside` skills: the runs each one took. */
+	beside?: Record<string, number>
 	/** For an outcome case: each criterion it tests, as its runs decided it. */
 	criteria?: Record<string, CaseCriterion>
 	guard?: true
@@ -65,6 +68,8 @@ export type ExpectedEntry = {
 		basis?: 'edges'
 		/** The state marks of the text it covers when it was recorded (D14); left out when it had none. */
 		states?: Record<string, string>
+		/** What its runs with the skill depend on, each part hashed (#923), so a later test with more runs can keep them. */
+		run?: RunParts
 		/** A hash of the text outside its scope's inputs (R229), set with `basis` or when a file it reads declares a short key (R257). */
 		outside?: string
 		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
@@ -215,7 +220,7 @@ export function noWorseThanEntry(result: TestResult, id: string, stored: Expecte
 }
 
 /** One case's entry, from a run's result. */
-function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
+export function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const item = result.cases.find((c) => c.case === id)
 	if (!item) return undefined
 	const trigger = result.trigger.find((t) => t.case === id)
@@ -236,6 +241,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const baselineSkills = baselineKey ? result.inputs?.baselineSkills?.[id] : undefined
 	const covered = baselineKey ? result.inputs?.baselineFiles?.[id] : undefined
 	const baselineGrading = baselineKey ? result.inputs?.baselineGrading?.[id] : undefined
+	const run = result.inputs?.runRecords?.[id]
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
@@ -247,6 +253,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		...(item.ran !== undefined ? { ran: item.ran } : {}),
 		...(item.sandboxFailed ? { sandboxFailed: item.sandboxFailed } : {}),
 		...(trigger ? { prompt: trigger.prompt, expect: trigger.expect, fired: trigger.fired } : {}),
+		...(trigger?.beside ? { beside: trigger.beside } : {}),
 		...(item.criteria ? { criteria: item.criteria } : {}),
 		...(item.guard ? { guard: true as const } : {}),
 		...(item.baseline ? { baseline: item.baseline } : {}),
@@ -267,6 +274,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						...(basis ? { basis } : {}),
 						...(outside ? { outside } : {}),
 						...(states ? { states } : {}),
+						...(run ? { run } : {}),
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),

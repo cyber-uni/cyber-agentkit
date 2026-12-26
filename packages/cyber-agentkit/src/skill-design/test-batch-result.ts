@@ -19,6 +19,8 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		blocked: _blocked,
 		wroteOutside: _wroteOutside,
 		sandboxFailures: _sandboxFailures,
+		runsReused: _runsReused,
+		runsRerun: _runsRerun,
 		baselineReused: _baselineReused,
 		baselineRerun: _baselineRerun,
 		baselineRegraded: _baselineRegraded,
@@ -62,6 +64,8 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 	const blocked = joinBy(results, (item) => item.blocked)
 	const wroteOutside = joinBy(results, (item) => item.wroteOutside)
 	const sandboxFailures = joinBy(results, (item) => item.sandboxFailures)
+	const runsReused = joinBy(results, (item) => item.runsReused)
+	const runsRerun = joinBy(results, (item) => item.runsRerun)
 	const baselineReused = joinBy(results, (item) => item.baselineReused)
 	const baselineRerun = joinBy(results, (item) => item.baselineRerun)
 	const baselineRegraded = joinBy(results, (item) => item.baselineRegraded)
@@ -83,6 +87,8 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(blocked ? { blocked } : {}),
 		...(wroteOutside ? { wroteOutside } : {}),
 		...(sandboxFailures ? { sandboxFailures } : {}),
+		...(runsReused ? { runsReused } : {}),
+		...(runsRerun ? { runsRerun } : {}),
 		...(baselineReused ? { baselineReused } : {}),
 		...(baselineRerun ? { baselineRerun } : {}),
 		...(baselineRegraded ? { baselineRegraded } : {}),
@@ -206,6 +212,7 @@ function mergeInputs(results: TestResult[]): InputHashes | undefined {
 		scopes: record((item) => item.scopes) ?? {},
 		cases: record((item) => item.cases) ?? {},
 		caseRuns: record((item) => item.caseRuns),
+		runRecords: record((item) => item.runRecords),
 		scopeOf: record((item) => item.scopeOf),
 		inputs: record((item) => item.inputs),
 		bases: record((item) => item.bases),

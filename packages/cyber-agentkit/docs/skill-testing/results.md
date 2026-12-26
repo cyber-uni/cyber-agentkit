@@ -61,8 +61,9 @@ A change to built scripts, the harness, or the Verification implementation selec
 
 - `--case <id>` runs the named cases, repeatable. The result is marked partial and is compared with those entries only.
 - `--all` runs every case.
-- `--runs <n>` runs the chosen cases that many times, for one test. The threshold keeps its share, rounded up, so 2 of 3
-  becomes 4 of 5.
+- `--runs <n>` runs the chosen cases that many times, for one test. A skill that keeps the default pass mark, no
+  `threshold` or 2 of 3, passes on more than half of them, so 3 of 5. A stricter mark of its own keeps its share, rounded
+  up. A case with fewer saved runs keeps them, as [Adding runs](../runs/#adding-runs) says.
 
 `skill check` warns about every stale case without a run (VER-18), naming the scope and the input that changed. That is how a
 change shows its reach before a test starts.

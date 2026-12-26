@@ -1,6 +1,7 @@
 import { baselineRegradeLines, baselineRerunLines, regradeBaselines, rerunBaselines } from './baseline-reuse.js'
 import { type CaseCost, expectedRunCost } from './run-cost.js'
-import { armRuns, caseArms, type TestPlan } from './test-plan.js'
+import { runsRerunLines, runsReusedLines } from './run-reuse.js'
+import { armRuns, caseArms, skillRunsLeft, type TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import type { TestResult } from './test-result.js'
 
@@ -71,6 +72,10 @@ export type TestEstimate = {
 	within: boolean
 	/** The cases the plan leaves out without running, with the reason, so their runs are not counted (#555). */
 	skipped?: { case: string; reason: string }[]
+	/** The cases that keep saved runs, so only the rest are counted and priced (#923). */
+	runsReused?: { case: string; from: string; runs: number; added: number }[]
+	/** The cases asked for more runs than they have saved that run them all again, each with why (#923). */
+	runsRerun?: { case: string; reason: string }[]
 	/** The outcome cases whose recorded baseline the test runs again, each with why (#562). */
 	baselineRerun?: { case: string; reason: string }[]
 	/** The outcome cases whose saved baseline runs the test grades again instead of running them, each with why (#565). */
@@ -146,6 +151,20 @@ export function estimateTest(
 		...(basis === 'per-case' && unrecorded ? { unrecordedRuns: unrecorded } : {}),
 		...(lastSeen && Object.keys(lastSeen).length ? { last: lastSeen } : {}),
 		...(plan.notRun?.length ? { skipped: plan.notRun.map(({ case: id, reason }) => ({ case: id, reason })) } : {}),
+		...(plan.cases.some((item) => item.reused)
+			? {
+					runsReused: plan.cases.flatMap((item) =>
+						item.reused
+							? [{ case: item.id, from: item.reused.at, runs: item.reused.runs, added: skillRunsLeft(plan, item) }]
+							: [],
+					),
+				}
+			: {}),
+		...(plan.cases.some((item) => item.runsRerun)
+			? {
+					runsRerun: plan.cases.flatMap((item) => (item.runsRerun ? [{ case: item.id, reason: item.runsRerun }] : [])),
+				}
+			: {}),
 		...(rerunBaselines(plan).length ? { baselineRerun: rerunBaselines(plan) } : {}),
 		...(regradeBaselines(plan).length ? { baselineRegrade: regradeBaselines(plan) } : {}),
 		budget: { ...budget, from },
@@ -186,5 +205,8 @@ export function estimateText(estimate: TestEstimate): string {
 	const regrade = baselineRegradeLines(estimate.baselineRegrade ?? [])
 		.map((text) => `${text}\n`)
 		.join('')
-	return `${line}\n${estimate.line}\n${skipped}${rerun}${regrade}`
+	const runs = [...runsReusedLines(estimate.runsReused ?? []), ...runsRerunLines(estimate.runsRerun ?? [])]
+		.map((text) => `${text}\n`)
+		.join('')
+	return `${line}\n${estimate.line}\n${skipped}${runs}${rerun}${regrade}`
 }

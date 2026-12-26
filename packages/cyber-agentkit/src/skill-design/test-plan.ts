@@ -7,6 +7,7 @@ import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
 import { mapStubFiles, type Stub } from './stub-skill.js'
+import type { Failure } from './test-result.js'
 import { type EvalsFile, triggerCaseId } from './verification-checks.js'
 
 export const defaultRuns = 3
@@ -86,6 +87,10 @@ export type PlannedCase = {
 	 * this into `baselineFrom`, or into `baselineRerun` when they cannot be graded.
 	 */
 	baselineRegrade?: BaselineRegrade
+	/** The saved runs with the skill the case keeps, when the test asks for more runs than they were made with (#923). */
+	reused?: ReusedRuns
+	/** Why a case asked for more runs than it has saved runs them all again (#923). */
+	runsRerun?: string
 }
 
 /** The saved baseline runs of a case to grade again (#565), because only how some criteria are graded changed. */
@@ -104,6 +109,26 @@ export type BaselineRegrade = {
 	cost?: ArmCost
 	/** Why they are graded again, such as which criteria's checks changed. */
 	reason: string
+}
+
+/** The saved runs of a case that a test with more runs keeps, making only the rest (#923): with the skill, or one wording's. */
+export type ReusedRuns = {
+	/** When the result those runs come from was made. */
+	at: string
+	/** How many saved runs the counts are over. */
+	runs: number
+	/** The runs that went right, or in which every criterion the case tests passed. */
+	passed: number
+	/** For a trigger case: the runs in which the skill fired. */
+	fired?: number
+	/** For a trigger case with `beside` skills: the runs each one took. */
+	beside?: Record<string, number>
+	/** For an outcome case: each criterion's count. */
+	criteria: Record<string, { passed: number; ran: number }>
+	/** What the runs cost, kept so the case's recorded cost covers every run its counts are over. */
+	cost?: ArmCost
+	/** Each criterion's failed runs among them, when the source result lists them. */
+	failures?: Record<string, Failure[]>
 }
 
 /** The baseline runs of a case's expected entry, reused when its baseline key matches (#551). */
@@ -145,6 +170,8 @@ export type TestPlan = {
 	recordedJudge?: string
 	runs: number
 	threshold: number
+	/** Set when the evals name no pass mark of their own: no `threshold`, or 2 of 3 runs (#923). */
+	defaultMark?: true
 	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
 	configured?: { runs: number; threshold: number }
 	/** Seconds one run may take. */
@@ -188,13 +215,19 @@ export function caseArms(plan: TestPlan, item: PlannedCase): ('skill' | 'baselin
 
 /** How many runs a case of the plan makes in one arm: the plan's run count, or for the baseline those it has left (#568). */
 export function armRuns(plan: TestPlan, item: PlannedCase, arm: 'skill' | 'baseline'): number {
-	return arm === 'baseline' ? baselineRunsLeft(plan, item) : plan.runs
+	return arm === 'baseline' ? baselineRunsLeft(plan, item) : skillRunsLeft(plan, item)
+}
+
+/** How many runs with the skill a case makes: all, or only those its reused runs lack (#923). */
+export function skillRunsLeft(plan: TestPlan, item: PlannedCase): number {
+	return Math.max(0, plan.runs - (item.reused?.runs ?? 0))
 }
 
 /**
- * The plan with `runs` runs per case instead of the skill's own count (#536). The threshold keeps its share of the
- * runs, rounded up, so 2 of 3 becomes 4 of 6 and never less than the share the skill asks for; the configured runs and
- * threshold are kept for the record.
+ * The plan with `runs` runs per case instead of the skill's own count (#536). A skill that keeps the default pass mark
+ * passes on more than half of them, as `instruction compare` does, so 3 runs added to 5 decide as 5 from the start do
+ * (#923). A mark of its own keeps its share of the runs, rounded up, so never less than the skill asks for. The
+ * configured runs and threshold are kept for the record.
  */
 export function withRuns(plan: TestPlan, runs: number): TestPlan {
 	if (runs === plan.runs) return plan
@@ -202,7 +235,9 @@ export function withRuns(plan: TestPlan, runs: number): TestPlan {
 	return {
 		...plan,
 		runs,
-		threshold: Math.min(runs, Math.ceil((configured.threshold * runs) / configured.runs)),
+		threshold: plan.defaultMark
+			? Math.floor(runs / 2) + 1
+			: Math.min(runs, Math.ceil((configured.threshold * runs) / configured.runs)),
 		configured,
 	}
 }
@@ -443,6 +478,10 @@ export function planEvals(
 		plan: {
 			runs: evals.runs ?? defaultRuns,
 			threshold: evals.threshold ?? defaultThreshold,
+			...(evals.threshold === undefined ||
+			(evals.threshold === defaultThreshold && (evals.runs ?? defaultRuns) === defaultRuns)
+				? { defaultMark: true as const }
+				: {}),
 			timeout: evals.timeout ?? defaultTimeout,
 			concurrency,
 			// The judge is named only when a case it grades runs, so a result names the judge it used (#357).

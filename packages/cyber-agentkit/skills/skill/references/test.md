@@ -74,8 +74,10 @@ definition or scope inputs changed since their entry. Pass `--all` only when the
 tell the author no case changed. The estimate counts only the selected runs.
 
 To run chosen cases more times than the skill's own count, such as to check a case that passes only some runs, pass
-`--runs <n>` with `--case`. It changes nothing in the skill's evals. The threshold keeps its share of the runs, rounded
-up, so 2 of 3 becomes 4 of 5. The result's `runs` and `threshold` are the chosen ones and `configured` holds the skill's
+`--runs <n>` with `--case`. It changes nothing in the skill's evals. A skill that keeps the default pass mark passes on
+more than half of the runs, such as 3 of 5; a mark of its own keeps its share, rounded up. A case with fewer saved runs
+keeps them while nothing they rest on changed, and makes only the rest; say the `runs reused:` and `runs rerun:` lines.
+To firm up an unclear result, fix the final count before running. The result's `runs` and `threshold` are the chosen ones and `configured` holds the skill's
 own, so say which count a result rests on. The expected entries it writes carry `runCount`. `--estimate` counts the
 runs it chose. `--resume` takes no `--runs`; a resume runs with the count its test had.
 

@@ -482,6 +482,8 @@ Record before 2026-12-23: (induced, UC6.32)
 
 Record before 2026-12-23: (induced, UC6.33)
 
+Revised for issue cyber-agentkit#923: "`--runs 5` passes at 3 of 5. A skill that sets a stricter mark of its own keeps its share." The old wording gave 4 of 5 for the default mark. Reading a mark that is not stricter the same way as a stricter one comes from the brief for this issue. The state word was first changed by hand from the retired "induced" to "derived", which the commands could read. Now assumed: no Council words cover this wording.
+
 ## UC6.35
 
 From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "Any unmarked failure stops the test, whatever its category" and "A new --keep-going flag runs every round despite failures".
@@ -1057,3 +1059,35 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
+
+## R270
+
+Issue cyber-agentkit#923: "asking for more runs keeps the saved runs and makes only the missing ones". The source of the saved runs is from the brief for this issue; no Council words.
+
+## R271
+
+Issue cyber-agentkit#923: "When any of those changed, all runs are new." The harness, and leaving its version out, settle the issue's "whether a new version of the harness counts as a change"; no Council words.
+
+## R272
+
+Follows from cyber-agentkit#923, which allows reuse only when nothing that affects the result changed. No Council words.
+
+## R273
+
+Issue cyber-agentkit#923: "A low run count does not make a case stale. Extra runs are made only when someone asks for them."
+
+## R274
+
+The behavior before cyber-agentkit#923, which asks only for reuse when the count grows. No Council words.
+
+## R275
+
+Settles the question cyber-agentkit#923 leaves to design, "whether to skip the added runs of a case whose verdict they cannot change". No Council words.
+
+## R276
+
+Issue cyber-agentkit#923: "`skill test --estimate` and the estimate of a comparison count and price only the new runs."
+
+## R277
+
+Issue cyber-agentkit#923: "The result and the report say how many runs were reused, from which result, and how many are new."

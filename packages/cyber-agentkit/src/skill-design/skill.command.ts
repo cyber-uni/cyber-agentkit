@@ -41,6 +41,7 @@ import { type EvalReport, readEvalReport, reportMarkdown, resultScore, skillCrit
 import { readEvalSuite, triggerScope } from './eval-suite.js'
 import {
 	carryEntries,
+	type ExpectedEntry,
 	entryIsStale,
 	finishedCases,
 	noWorseThanEntry,
@@ -75,6 +76,7 @@ import { dependencySkillFolders, listPlugins, type PluginList } from './plugin-l
 import { siblingSkills } from './repeated-guidance-checks.js'
 import { runCheckScript } from './run-check-script.js'
 import { liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
+import { runRecords, runsRerunLines, runsReusedLines, savedRuns, withKeptEntries, withReusedRuns } from './run-reuse.js'
 import { type TriedSetup, trySetup } from './setup-try.js'
 import { aspectNames, loadAspect } from './skill-aspects.js'
 import { checkSkill } from './skill-check.js'
@@ -506,6 +508,8 @@ function testText(result: TestResult, folder?: string): string {
 	const lines = [
 		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}${modelNote(result)}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
+	// Saved runs a test with more runs kept, by the result they come from, and why others ran them all (#923).
+	lines.push(...runsReusedLines(result.runsReused ?? []), ...runsRerunLines(result.runsRerun ?? []))
 	// A reused baseline is named by the result its runs come from (#551), with how many runs it reused and added (#568).
 	for (const item of result.baselineReused ?? [])
 		lines.push(
@@ -568,7 +572,7 @@ function testText(result: TestResult, folder?: string): string {
 		)
 		for (const failure of item.failures ?? [])
 			lines.push(
-				`  ${failure.case} run ${failure.run}: ${failure.output.split('\n').slice(0, 3).join(' ').slice(0, 200)}`,
+				`  ${failure.case} run ${failure.run}${failure.from ? ` of the result of ${failure.from}` : ''}: ${failure.output.split('\n').slice(0, 3).join(' ').slice(0, 200)}`,
 			)
 	}
 	// Known failures stand apart from the passes and failures (#329); a mark the run passed asks to be cleared.
@@ -989,24 +993,54 @@ function testCommand({
 		// the runs did.
 		const sandbox = testSandbox(layers, args.sandbox)
 		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
-		const expectedFile = keyed
+		const recordable = inputs && backend === 'promptfoo'
+		const expectedRead = recordable
 			? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
 			: undefined
+		const skillName =
+			typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+		const resultFolderForHistory = resultsFolder(resultsBase(args.root, home), skillName)
+		// A test asked for more runs than a saved record holds keeps its runs and makes only the rest (#923). A resume
+		// keeps what the stopped test planned to keep.
+		const savedByCase =
+			recordable && !resume
+				? savedRuns(
+						planned.plan,
+						listSavedResults(resultFolderForHistory).flatMap(({ result: item }) =>
+							item.folder === undefined || item.folder === skill.folder ? [item] : [],
+						),
+						expectedRead,
+					)
+				: {}
+		const adding = Object.values(savedByCase).some((records) =>
+			records.some((item) => item.planned < planned.plan.runs && item.entry.hashes?.run),
+		)
 		// The key names the model each name stands for now (#567), so a new model behind an alias or `default` runs
-		// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked.
+		// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked,
+		// and when a test adds runs to saved ones (#923).
 		let models: Record<string, string> | undefined
-		const recordsBaseline = Object.values(expectedFile?.entries ?? {}).some((entry) => entry.hashes?.baseline)
-		if (keyed && !args['no-baseline'] && recordsBaseline) {
+		const recordsBaseline = Object.values(expectedRead?.entries ?? {}).some((entry) => entry.hashes?.baseline)
+		if ((keyed && !args['no-baseline'] && recordsBaseline) || adding) {
 			const names = [
 				...new Set([planned.plan.model, ...planned.plan.cases.map((item) => item.model)].flatMap((name) => name ?? [])),
 			]
 			const asked = await askModels(harness, names)
 			if ('problem' in asked)
 				process.stderr.write(
-					`warning: model-unresolved: could not ask ${harness.id} which model ${names.join(', ')} stands for (${asked.problem}); a baseline recorded on the model it ran on runs again\n`,
+					`warning: model-unresolved: could not ask ${harness.id} which model ${names.join(', ')} stands for (${asked.problem}); runs recorded on the model they ran on run again\n`,
 				)
 			else models = asked.models
 		}
+		const runContext = { harness: harness.id, sandbox, models, skillFolder: skill.folder, scripts: scriptsHash }
+		let kept: Record<string, ExpectedEntry> = {}
+		if (recordable && !resume) {
+			const added = withReusedRuns(planned.plan, runRecords(planned.plan, inputs, runContext), savedByCase)
+			planned.plan = added.plan
+			kept = added.entries
+		}
+		const expectedFile = keyed
+			? withKeptEntries(expectedRead, kept, readEvalSet(skill.folder, planned.plan.criteria))
+			: undefined
 		const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
 		const baselines =
 			inputs && keyed
@@ -1018,10 +1052,10 @@ function testCommand({
 						recordedOpenedPaths(expectedFile),
 					)
 				: undefined
-		// A resume plans each case's baseline as the stopped test did, not from the entries that test wrote since (#620).
+		// A resume plans each case's kept runs as the stopped test did, not from the entries that test wrote since (#620).
+		if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
 		if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
-		else if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
-		else if (baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
+		else if (!resume && baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
 		const reuse = reuseSnapshot(planned.plan)
 		const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
 		if (resume && resume.incomplete.fingerprint !== fingerprint) {
@@ -1030,8 +1064,6 @@ function testCommand({
 			)
 			throw CliError.reported(exitCodes.error)
 		}
-		const skillName =
-			typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
 		// With no budget option, the budget is the one `skill-design.autonomy` sets, resolved as `reference load`
 		// resolves it, so the skill reports the line as printed instead of reading the reference itself (#238).
 		const flagged = args['budget-cost'] !== undefined || args['budget-runs'] !== undefined
@@ -1041,7 +1073,6 @@ function testCommand({
 			runs: args['budget-runs'] ?? defaultTestBudget.runs,
 		}
 		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
-		const resultFolderForHistory = resultsFolder(resultsBase(args.root, home), skillName)
 		const lastSaved = lastResult(resultFolderForHistory, skill.folder)
 		const entryCosts = recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)))
 		const suite = readEvalSuite(skill.folder)
@@ -1315,6 +1346,17 @@ function testCommand({
 				`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
 			)
 		}
+		// What each case's runs with the skill rest on, so a later test with more runs can keep them (#923).
+		let ranRecords: ReturnType<typeof runRecords> | undefined
+		try {
+			ranRecords = recordable
+				? runRecords(planned.plan, inputs, { ...runContext, ranOn: ranModels(ran.result) })
+				: undefined
+		} catch (error) {
+			process.stderr.write(
+				`warning: run-records-failed: the result is saved without them, so no later test keeps its runs: ${error instanceof Error ? error.message : String(error)}\n`,
+			)
+		}
 		// The first batch's result is the whole test's so far; `drive` adds up the batches when more than one ran.
 		const batchRounds = batch?.number === 1 && withLaterRounds(ran.result, batch.later, !!args['keep-going'])
 		const recorded: TestResult = {
@@ -1325,6 +1367,7 @@ function testCommand({
 				? {
 						inputs: {
 							...inputs,
+							...(ranRecords && Object.keys(ranRecords).length ? { runRecords: ranRecords } : {}),
 							...(ranKeys && Object.keys(ranKeys.keys).length
 								? {
 										baselines: ranKeys.keys,
@@ -1597,7 +1640,7 @@ function testCommand({
 			},
 			runs: {
 				description:
-					"Run each case this many times, for this test only, instead of the skill's own count (`runs` in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with --case to run only them more times. The result and the expected entries it writes record the count, and --estimate counts the runs it plans. Takes no --resume; a resume runs with the count its test had.",
+					"Run each case this many times, for this test only, instead of the skill's own count (`runs` in evals/evals.yaml, 3 by default). A skill that keeps the default pass mark (no `threshold`, or 2 of 3) passes on more than half of the runs, so 3 of 5; a mark of its own keeps its share, rounded up. A case with fewer saved runs keeps them and makes only the missing ones while nothing they rest on changed. Name the cases with --case to run only them more times. The result and the expected entries it writes record the count, and --estimate counts the runs it plans. Takes no --resume; a resume runs with the count its test had.",
 				type: t.number().optional(),
 			},
 			estimate: {
@@ -1672,9 +1715,9 @@ function batchesText(planned: PlannedBatches): string {
 function reuseSnapshot(plan: TestPlan): Record<string, ReuseSnapshot> {
 	return Object.fromEntries(
 		plan.cases.flatMap((item) => {
-			const { baselineFrom, baselineRerun, baselineRegrade } = item
-			return baselineFrom || baselineRerun || baselineRegrade
-				? [[item.id, { baselineFrom, baselineRerun, baselineRegrade }]]
+			const { baselineFrom, baselineRerun, baselineRegrade, reused, runsRerun } = item
+			return baselineFrom || baselineRerun || baselineRegrade || reused || runsRerun
+				? [[item.id, { baselineFrom, baselineRerun, baselineRegrade, reused, runsRerun }]]
 				: []
 		}),
 	)
@@ -1693,6 +1736,8 @@ function withSnapshotBaselines(plan: TestPlan, snapshot: Record<string, ReuseSna
 				...(kept.baselineFrom ? { baselineFrom: kept.baselineFrom } : {}),
 				...(kept.baselineRerun ? { baselineRerun: kept.baselineRerun } : {}),
 				...(kept.baselineRegrade ? { baselineRegrade: kept.baselineRegrade } : {}),
+				...(kept.reused ? { reused: kept.reused } : {}),
+				...(kept.runsRerun ? { runsRerun: kept.runsRerun } : {}),
 			}
 		}),
 	}
