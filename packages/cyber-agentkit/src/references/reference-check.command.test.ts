@@ -239,7 +239,6 @@ describe('check --plugin (#455)', () => {
 				name: 'scaffold.recipe.lib',
 				loadedBy: 'scaffold',
 				failures: [{ check: 'order', message: 'section Recipe comes after Files' }],
-				warnings: [expect.objectContaining({ code: 'default-not-selected' })],
 			},
 		])
 	})

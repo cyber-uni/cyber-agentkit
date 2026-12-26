@@ -63,7 +63,8 @@ describe('referenceImplementations', () => {
 
 	it('leaves out every plugin holding a name no extends orders, until a customizer picks one (R87, UC15.3)', () => {
 		const plugins = [
-			layer('plugin', { 'scaffold.recipe.interface': recipeInterface, 'scaffold.recipe.lib': typescriptRecipe }, 'a'),
+			layer('plugin', { 'scaffold.recipe.interface': recipeInterface }, 'owner'),
+			layer('plugin', { 'scaffold.recipe.lib': typescriptRecipe }, 'a'),
 			layer('plugin', { 'scaffold.recipe.lib': typescriptRecipe }, 'b'),
 		]
 

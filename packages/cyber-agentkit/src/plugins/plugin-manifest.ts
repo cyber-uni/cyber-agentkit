@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { isRecord } from './json-file.js'
 
 /**
@@ -49,6 +49,17 @@ function firstManifest(root: string): Record<string, unknown> | undefined {
  */
 export function pluginManifestName(root: string): string | undefined {
 	return firstManifest(root)?.['name'] as string | undefined
+}
+
+/** The plugin root of a folder: the nearest folder at or above it that carries a plugin manifest. */
+export function pluginRootOf(folder: string): string | undefined {
+	let dir = resolve(folder)
+	for (;;) {
+		if (pluginManifestName(dir)) return dir
+		const parent = dirname(dir)
+		if (parent === dir) return undefined
+		dir = parent
+	}
 }
 
 /** The `version` in the plugin manifest `pluginManifestName` reads, when it gives one. */

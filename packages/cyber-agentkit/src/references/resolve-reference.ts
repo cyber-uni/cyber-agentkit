@@ -1,3 +1,4 @@
+import { dirname } from 'node:path'
 import { canonicalComposedText } from './canonical-composed-text.js'
 import {
 	type AliasIndex,
@@ -25,9 +26,10 @@ import {
 	stripMergeMarkers,
 } from './reference-document.js'
 import type { ReferenceFormat } from './reference-format.js'
-import { interfaceIdOf } from './reference-interface.js'
+import { interfaceIdOf, interfaceSuffix } from './reference-interface.js'
 import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers, type ReferenceTier } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
+import type { InterfaceHolding } from './reference-owner.js'
 import { heldPlugins } from './reference-package-plugins.js'
 import {
 	type ProjectSections,
@@ -365,7 +367,13 @@ export function resolveAdjusted(
 	const answering = answeringPlugins
 		? new Map([...holders].filter(([plugin]) => answeringPlugins.has(plugin)))
 		: holders
-	const decided = plan(ref, tiered, answering, lookup, defaultContribution, warn)
+	const skillLayer = layers.find(({ tier }) => tier === 'default')
+	const ownership = {
+		skillPlugin: skillLayer?.ownerPlugin,
+		skillFolder: skillLayer && display(dirname(skillLayer.dir)),
+		iface: interfaceHolding(ref.name, layers, { display, without }),
+	}
+	const decided = plan(ref, tiered, answering, lookup, defaultContribution, ownership, warn)
 	if ('status' in decided) {
 		if (decided.status === 'ambiguous') {
 			for (const { entry } of contributions) if (entry.outcome === '') entry.outcome = 'ambiguous'
@@ -479,6 +487,36 @@ export function resolveAdjusted(
 		metadata,
 		projectSections: sectionsOver('markdown').sections,
 	}
+}
+
+/**
+ * The interface a name implements and the plugins holding its document: `<name>.interface`, else the
+ * document of a `many` interface whose namespace holds the name.
+ */
+function interfaceHolding(
+	name: string,
+	layers: readonly ReferenceLayer[],
+	{ display, without }: { display: (path: string) => string; without: string | undefined },
+): InterfaceHolding | undefined {
+	const dot = name.lastIndexOf('.')
+	for (const id of dot === -1 ? [name] : [name, name.slice(0, dot)]) {
+		const holders = new Map<string, Contribution>()
+		for (const layer of layers) {
+			if (layer.tier !== 'plugin' || layer.skipped || holders.has(layer.plugin as string)) continue
+			const entry: ReferenceTraceLayer = { tier: 'plugin', path: layer.dir, outcome: 'missing' }
+			const read = readContribution(layer, `${id}${interfaceSuffix}`, entry, {
+				display,
+				without,
+				warnAt: () => () => {},
+			})
+			if (!read) continue
+			const declared = read.metadata['interface']
+			const many = (declared as { cardinality?: unknown } | undefined)?.cardinality === 'many'
+			if (id === name || many) holders.set(layer.plugin as string, read)
+		}
+		if (holders.size) return { id, holders }
+	}
+	return undefined
 }
 
 /**

@@ -32,6 +32,8 @@ export const checkWarningClass = {
 	'section-not-held': 'environment',
 	'default-not-selected': 'environment',
 	'plugin-not-selected': 'environment',
+	'plugin-changed': 'environment',
+	'reference-locked': 'environment',
 	'default-folder-missing': 'environment',
 	'default-in-tier': 'defect',
 	'file-ignored': 'defect',
