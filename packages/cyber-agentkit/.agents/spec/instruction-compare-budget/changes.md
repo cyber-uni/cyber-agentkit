@@ -2,10 +2,6 @@
 
 The record of the statements of `spec.md`.
 
-## Section: an author compares two wordings with enough runs to trust, without spending past a budget
-
-Created through the command (derived), from https://github.com/cyber-uni/cyber-agentkit/issues/915.
-
 ## K1
 
 From the issue (cyber-agentkit#915), an agent reading it: "It runs 3 times default"; "5 times per wording default".
@@ -166,6 +162,8 @@ Assumed by the agent that asked for this spec; no Council words: "a run is price
 
 The cold spec judge found it unclear whether a comparison on another harness or model prices the run; the request says only the same name.
 
+The cold spec judge found two readings of which comparison and which runs price a run.
+
 ## R10
 
 Assumed by the agent that asked for this spec; no Council words: "with no price known only the run limit applies".
@@ -242,11 +240,15 @@ The cold spec judge found the managed and local tiers not all placed.
 
 The cold spec judge found it not in line with R30.
 
+The cold spec judge found the tiers were not named as the reference spec names them.
+
 ## R25
 
 From the issue (cyber-agentkit#915), an agent reading it: done when: "documentation covers new default, budget, and setting".
 
 Updated through the command: text.
+
+The cold spec judge found "published documentation" too loose; issue #915 asks for the readme and the website.
 
 ## R26
 
@@ -264,6 +266,8 @@ The cold spec judge found the path uncovered; from the code that reads a compari
 
 Assumed by the writing agent; no Council words.
 
+The cold spec judge found the same of R29.
+
 ## R27
 
 From the code, which caps what a criterion needs at the runs that can count. The cold spec judge found the path uncovered.
@@ -276,6 +280,8 @@ From the same code. The cold spec judge found the path uncovered.
 
 Assumed by the writing agent; no Council words. The issue asks only for the estimate before the first run.
 
+The cold spec judge found "runs to its end" broken by the usage limit.
+
 ## R30
 
 Assumed by the writing agent; no Council words. The request excludes only a shipped test budget.
@@ -285,3 +291,183 @@ Revised: the cold spec judge found that a shipped compare budget would override 
 ## R31
 
 Assumed by the writing agent; no Council words. The cold spec judge found a zero limit undefined.
+
+## R1.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R2.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R3.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R4.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R5.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R6.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R6.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R7.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R7.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R8.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R9.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R9.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R10.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R11.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R11.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R12.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R12.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R13.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R13.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R14.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R15.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R16.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R17.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R17.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R18.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R19.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R19.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R20.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R21.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R22.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R23.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R23.2
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R24.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R26.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R27.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R28.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R29.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R30.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R31.1
+
+The edge the Write that implements issue cyber-agentkit#915 drew from how the code is split: planning the runs, estimating against the budget, and the command that joins them.
+
+## R25.1
+
+The edge for the documentation test of issue cyber-agentkit#915: the criterion is about published pages, so no piece is called and an integration test reads them.
+
+## R32
+
+From the issue (cyber-agentkit#915), done when: "The documentation says how to choose the run count". The cold spec judge found it had no criterion.
+
+The cold spec judge found it did not say which documentation.
+
+## R33
+
+From the code of the budget's resolution. The cold spec judge found project sections unstated. No Council words.
+
+The cold spec judge found it in conflict with the shipped-budget criteria and silent on folders below; its source is the budget module's code spec.
+
+## R33.1
+
+The edge for project sections, drawn from how the budget module resolves them.
+
+## R32.1
+
+The edge for the documentation test of the run-count guidance of issue cyber-agentkit#915: the criterion is about published pages, so an integration test reads them.

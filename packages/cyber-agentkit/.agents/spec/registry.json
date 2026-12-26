@@ -3706,6 +3706,423 @@
 			"statements": {},
 			"retired": []
 		},
+		".agents/spec/instruction-compare-budget/realization.md": {
+			"statements": {
+				"R1.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R2.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R3.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R4.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R5.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R6.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R6.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R6",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R6"
+							]
+						}
+					]
+				},
+				"R7.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R7.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R7",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R7"
+							]
+						}
+					]
+				},
+				"R8.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R9.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R9.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R9",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R9"
+							]
+						}
+					]
+				},
+				"R10.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R11.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R11",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R11"
+							]
+						}
+					]
+				},
+				"R12.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R12.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R12",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R12"
+							]
+						}
+					]
+				},
+				"R13.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R13.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R13",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R13"
+							]
+						}
+					]
+				},
+				"R14.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R14",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R14"
+							]
+						}
+					]
+				},
+				"R15.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R16.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R16",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R16"
+							]
+						}
+					]
+				},
+				"R17.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R17.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R17",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R17"
+							]
+						}
+					]
+				},
+				"R18.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R19.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R19.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R19",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R19"
+							]
+						}
+					]
+				},
+				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R21.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R22.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R23.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R23.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R23",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R23"
+							]
+						}
+					]
+				},
+				"R24.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R25.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R25",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R25"
+							]
+						}
+					]
+				},
+				"R26.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R26",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R26"
+							]
+						}
+					]
+				},
+				"R27.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R27",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R27"
+							]
+						}
+					]
+				},
+				"R28.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R28",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R28"
+							]
+						}
+					]
+				},
+				"R29.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R29",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R29"
+							]
+						}
+					]
+				},
+				"R30.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R31.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R32.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R32",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R32"
+							]
+						}
+					]
+				},
+				"R33.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		".agents/spec/instruction-compare-budget/spec.md": {
 			"statements": {
 				"A1": {
@@ -4025,6 +4442,24 @@
 				},
 				"R31": {
 					"references": []
+				},
+				"R32": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#915",
+							"resolved": []
+						}
+					]
+				},
+				"R33": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "compare-budget",
+							"resolved": []
+						}
+					]
 				},
 				"UC1": {
 					"references": [
@@ -39689,6 +40124,203 @@
 							"list": "sdd.from",
 							"item": "skill-assets",
 							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/instruction-design/compare-budget.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R7",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R7"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R9",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R9"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R10",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R10"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R13",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R13"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R17",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R17"
+							]
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R19",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R19"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R20",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R20"
+							]
+						}
+					]
+				},
+				"E8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R21",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R21"
+							]
+						}
+					]
+				},
+				"E9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R23",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R23"
+							]
+						}
+					]
+				},
+				"E10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R31",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R31"
+							]
+						}
+					]
+				},
+				"E11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R15",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R15"
+							]
+						}
+					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R12",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R12"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/instruction-design/instruction-cases.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R1",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R1"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R2",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R2"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R3",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R3"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R4",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R4"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-compare-budget#R5",
+							"resolved": [
+								".agents/spec/instruction-compare-budget/spec.md#R5"
+							]
 						}
 					]
 				}
