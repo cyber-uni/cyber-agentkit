@@ -94,6 +94,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Record before 2026-12-23: (assumed)
 
+Revised after a review of the cyber-agentkit#929 change found a hole: R242 adds a cause of ambiguous. The wording is an agent's, so the state is assumed. Updated through the command: text; added sdd.from cyber-agentkit#929.
+
 ## K7
 
 Record before 2026-12-23: (assumed)

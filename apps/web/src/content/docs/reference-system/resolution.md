@@ -137,10 +137,8 @@ How the stack is chosen:
 
 - The highest `extends` written in the managed, local, repo, or user tier builds the stack. A plugin or the default it leaves
   out is not used. A lower tier's `extends` that differs warns `extends-not-used`.
-- With no `extends` written in those tiers, the plugins' own `extends` order them, and the default sits lowest.
-- Plugins that nothing orders make the name `ambiguous`. The answer lists each `<plugin>/<name>`, and `default`, as
-  options. [Customizing a reference](/cyber-agentkit/reference-system/customizing/#when-two-plugins-hold-one-name) shows how
-  to settle it.
+- With no `extends` written in those tiers, the [plugins' own order](#who-wins-when-plugins-share-a-name) applies, and
+  the default sits lowest.
 - A plugin that holds the name, but that no repo, local, or user `extends` lists and no `declined` names, warns
   `plugin-not-selected`. A user-tier `extends` can pick only plugins the harness has enabled.
 - A step not installed, or not holding the name, is skipped with a warning. When every step is missing, the
@@ -179,10 +177,107 @@ skipped with `extends-step-not-allowed`.
 A qualified name, `<plugin>/<name>`, builds that plugin's own stack. A written `extends` is not used for it. Managed,
 local, repo, and user contributions still apply over it.
 
+## Who wins when plugins share a name
+
+One plugin **owns** each name, and the others change what the owner ships. The owner is:
+
+1. the plugin that ships the skill loading the name;
+2. for an implementation of an [interface](/cyber-agentkit/reference-system/interfaces/), the plugin that ships the
+   interface document. This applies when every plugin holding the name declares `implements`;
+3. with neither known, such as a name loaded by hand, the one plugin every other holder builds on.
+
+With no `extends` written in the managed, local, repo, or user tier:
+
+- A plugin whose own `extends` names no other plugin that holds the name applies right above the owner. An added plugin
+  therefore works as soon as it is installed.
+- An added plugin that implements an interface taking one implementation, with no `extends` and no `merge`, answers
+  alone in the owner's place.
+- Plugins that each name the one below form a chain, and the last applies on top.
+- Two plugins that build on the same version, with nothing ordering them, are a **fork**. The name is `ambiguous`, and
+  the answer lists each `<plugin>/<name>`, and `default`, as options.
+  [Customizing a reference](/cyber-agentkit/reference-system/customizing/#when-two-plugins-hold-one-name) shows how to
+  settle it.
+
+The length of a chain, the install order, and a plugin's name never decide.
+
+### The notice
+
+When a plugin changes a reference another plugin owns, the load says so in one line, whether or not that plugin wrote
+`extends`. A change is anything the load delivers differently: text or frontmatter, such as a `check-script`. A plugin
+also changes a name when it undoes another plugin's change, or its `extends` leaves part of the owner's text out. The
+line:
+
+```text
+warning: plugin-changed: the plugin house-style changes "release-checklist", which acme-release owns; keep the change with "reference customize release-checklist --extends acme-release house-style", or keep acme-release's version with "reference customize release-checklist --extends acme-release"
+```
+
+Either command saves your choice as a written `extends`, which silences the line. A plugin installed after the choice
+is announced with `plugin-not-selected`. A plugin's own copy over its own skill's default draws no warning, and neither
+does a copy that changes nothing.
+
+A plugin that adds nothing to what loads is left out, shown as `not used (adds nothing)`. So a value read relative to a
+file, such as `check-script`, never comes from a plugin that only repeats the owner's.
+
+A package plugin that a folder's `package.json` declares changes a name through its
+[project section](#project-sections). It draws `plugin-changed` too, which a written `extends` silences.
+
+The notice makes a change visible. It does not contain a hostile plugin: a plugin you enable can already run hooks.
+
+### Locking a reference
+
+The owner of a name can lock it with `locked: true` in the frontmatter of its plugin's file, its skill's default, or
+the interface document, which locks every implementation slot of that interface. For a data file, write the key in
+`<name>.meta.md`.
+
+```md
+---
+locked: true
+---
+
+## Safety
+
+Never push to the main branch.
+```
+
+Only the value `true` locks. Any other value, such as `"true"` in quotes or `yes`, locks nothing: the load and
+`reference check` report it as `reference-lock-invalid`.
+
+While no `extends` is written in the managed, local, repo, or user tier, a locked name loads the owner's version,
+whatever another plugin's `extends` or `merge` says. A package plugin adds no project section to a locked name, whatever
+is written. Each plugin held back is named:
+
+```text
+warning: reference-locked: acme-release locks "release-checklist", so the plugin house-style does not change it; use it with "reference customize release-checklist --extends acme-release house-style", or keep acme-release's version with "reference customize release-checklist --extends acme-release"
+```
+
+Only the owner's `locked` is read. Another plugin can neither set a lock nor lift one. A qualified name,
+`house-style/release-checklist`, asks for that plugin and is not held. `skill-design.test.sandbox` and its templates,
+which decide how `skill test` contains what it runs, ship locked. So does `skill-design.vet.trusted-sources`: a plugin's
+entry there is not trusted until you choose the plugin, while your own, your repository's, and a managed entry apply as
+before.
+
+A lock protects what must not change by installing a plugin. It is not a security boundary against a plugin you enable.
+
+### Two plugins of one name
+
+A plugin's name is unique only within a marketplace, so two plugins read here can share one. When they hold a name
+differently, one is read and the load warns `plugin-name-shared`:
+
+1. the one whose folder holds the skill loading the name;
+2. else the plugin running the command;
+3. else the first one read.
+
+In the third case, a name whose `check-script` would run also warns unless the two plugin folders hold the same
+files: what a script imports is not followed, so any difference, a link that leaves the folder, or a script outside it is
+reported. Code outside the plugin folder is not compared.
+
+With neither of the first two, and one of the two locking the name, the name is `ambiguous`. A plugin read twice with no
+difference, such as an installed copy beside the repository's own, draws nothing.
+
 ### Sibling plugins on one base: the diamond
 
 Two plugins can build on the same base, so the stack has a diamond: `house-a` and `house-b` each ship `commit.message`
-with `extends: [repobuddy]`, and `repobuddy` ships the base. Neither plugin names the other, so nothing orders them.
+with `extends: [repobuddy]`, and `repobuddy` ships the base. Neither plugin names the other, so they are a fork.
 The name is `ambiguous`, and nothing loads, not even the base:
 
 ```text
@@ -230,9 +325,10 @@ fixture and asserts each output above.
 A skill's default, `references/<name>.default.md`, is a contribution like any other. It joins the stack as `default`.
 
 - When no plugin holds the name, the default answers alone.
-- When a plugin holds the name too, the default sits at the bottom of the stack and the plugin applies over it. With no
-  `extends` naming either, the name still answers, with a `default-not-selected` warning that names
-  `reference customize`.
+- When a plugin holds the name too, the default sits at the bottom of the stack and the plugin applies over it. The
+  skill's own plugin does so silently. Another plugin draws [the notice](#the-notice).
+- A skill in no plugin, such as one installed as a folder alone, has no owning plugin. A plugin whose text differs from
+  its default then draws `default-not-selected`.
 - An `extends` that lists the plugins and leaves out `default` drops the default.
 
 A skill's default is usually a copy of its plugin's file. A plugin's author keeps the copies in step with
@@ -357,6 +453,7 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 | `merge` | the resolver | `patch`, `combine`, `replace`, or `remove` |
 | `extends` | the resolver | What the contribution builds on, bottom first |
 | `declined` | the resolver | Plugins a customizer left out on purpose, so they raise no `plugin-not-selected` |
+| `locked` | the resolver | `true` in the owner's file [locks the name](#locking-a-reference) |
 | `aliases` | the resolver | Older names, in a plugin's or a skill default's file only |
 | `interface` | `check`, `implementations` | The contract, in an interface document only |
 | `implements` | `check`, `implementations` | `<id>@<version>` of the interface it fills |

@@ -387,6 +387,9 @@ interface:
 				'alias-not-used',
 				'default-not-selected',
 				'plugin-not-selected',
+				'plugin-changed',
+				'reference-locked',
+				'plugin-name-shared',
 				'default-folder-missing',
 				'reference-stale',
 				'reference-renamed',
@@ -576,6 +579,7 @@ describe('a moved base (R86, UC6.9)', () => {
 
 		expect(entry).toMatchObject({ status: 'passed', failures: [] })
 		expect(entry?.warnings).toEqual([
+			expect.objectContaining({ code: 'plugin-changed' }),
 			{
 				code: 'base-moved',
 				message: expect.stringMatching(/^plugin b: it records plugin a at 1\.0\.0, and 2\.0\.0 is installed/),
@@ -585,7 +589,7 @@ describe('a moved base (R86, UC6.9)', () => {
 			checkReferences(layers)
 				.find(({ name }) => name === 'notes')
 				?.warnings.map(({ code }) => code),
-		).toEqual(['base-moved'])
+		).toEqual(['plugin-changed', 'base-moved'])
 	})
 
 	it('says nothing at load', () => {
@@ -599,7 +603,7 @@ describe('a moved base (R86, UC6.9)', () => {
 			layer('plugin', { 'scaffold.recipe.lib': delta }, 'b'),
 		]
 
-		expect(resolveReference('scaffold.recipe.lib', layers).warnings).toEqual([])
+		expect(resolveReference('scaffold.recipe.lib', layers).warnings.map(({ code }) => code)).toEqual(['plugin-changed'])
 	})
 })
 

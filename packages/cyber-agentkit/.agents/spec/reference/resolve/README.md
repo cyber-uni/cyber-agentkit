@@ -36,9 +36,8 @@ IDs are shared across the parent and its children.
     name asks for is not installed; or a `merge: remove` contribution leaves nothing, so a consumer tells a name turned
     off from one that does not exist. The message and the trace name that contribution; they are not a contract (R39).
     <!-- ail -->
-  - **UC1.2** (assumed) Its contributions cannot be put in one order: status `ambiguous`. The record carries the options. The message
-    and the trace name the contributions in conflict and the cause; they are not a contract (R39).
-    <!-- ail -->
+  - **UC1.2** (assumed) Its contributions cannot be put in one order (R8, R235), as when two plugins build on the same version and nothing orders them: status `ambiguous`. The record carries the options. The message and the trace name the contributions in conflict and the cause; they are not a contract (R39).
+    <!-- ail sdd.from: cyber-agentkit#929 -->
   - **UC1.5** (assumed) A contribution has malformed frontmatter, an unknown `merge`, or a bad `extends`: it still answers, with a
     warning and the documented default (R105, R7, R106). A `merge: remove` contribution with a body: the body is
     ignored, with a warning, and the remove still applies.
@@ -48,8 +47,8 @@ IDs are shared across the parent and its children.
     <!-- ail -->
   - **UC1.8** (assumed) The document fails its interface check: still answered, with a warning.
     <!-- ail -->
-  - **UC1.10** (assumed) A plugin's contribution answers over the default contribution, and no selection names it: as R56 says.
-    <!-- ail -->
+  - **UC1.10** (assumed) A plugin's contribution answers over the default contribution, and no selection names it: as R56 and R237 say.
+    <!-- ail sdd.from: cyber-agentkit#929 -->
   - **UC1.21** (assumed) A plugin holds the name, and the `repo`, `local`, or `user` `extends` that builds the stack neither places it nor declines it: as R113 says; the customizer adds it, or leaves it out, with Customize mode (UC9).
     <!-- ail -->
   - **UC1.13** (assumed) A section matches no section below, or a document repeats a heading: still answered, as R6 and R7 say.
@@ -274,8 +273,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R202** (induced) Composition carries each section's annotation comments and reads its merge
   marker as [annotations](../annotations/README.md) says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#746 -->
-- **R3** (induced) The stack applies bottom first in K17 order, each contribution over the result of everything below it with its own operation; the `user`, `repo`, and `local` contributions then apply over it in the order K23 gives, and the managed one over the result (K27), each with its own operation. With no `merge` written anywhere, every contribution patches. Load delivers the project sections in path order, so an inner folder's section follows an outer one's; which wins where they conflict is the agent's ordering rule (R90).
-  <!-- ail sdd.from: UC1 -->
+- **R3** (assumed) The stack applies bottom first in K17 order, each contribution over the result of everything below it with its own operation; the `user`, `repo`, and `local` contributions then apply over it in the order K23 gives, and the managed one over the result (K27), each with its own operation. With no `merge` written anywhere, every contribution patches, except as R236 says. Load delivers the project sections in path order, so an inner folder's section follows an outer one's; which wins where they conflict is the agent's ordering rule (R90).
+  <!-- ail sdd.from: UC1, cyber-agentkit#929 -->
 - **R100** (induced) When more than one of `local`, `repo`, and `user` holds a contribution, each applies, the `repo` one over the `user` one and the `local` one over both; a `replace` or `remove` in one makes those below it `shadowed`. Only the highest one's `extends` is used (R8).
   <!-- ail sdd.from: UC1, UC2 -->
 - **R99** (induced) Project sections follow the main document, each marked with its `folder` (R44), never composed into
@@ -332,15 +331,13 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Stack**
 
-- **R8** (induced) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively; a plugin both listed and brought in appears once, at its listed place. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
-  <!-- ail sdd.from: UC1, UC7 -->
+- **R8** (assumed) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively; a plugin both listed and brought in appears once, at its listed place. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` and the placement of R235 order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
+  <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929 -->
 - **R53** (induced) A plugin or `default` left out of the highest written `extends` is `not used` and does not make the
   name `ambiguous`. A lower contribution's `extends` that builds a different stack is `not used`, with a warning.
   <!-- ail sdd.from: UC1, UC7 -->
-- **R54** (induced) A cycle only plugins wrote makes the name `ambiguous`. A plugin listed at two separate places in a
-  written list makes it `ambiguous`. A repeat otherwise resolves silently to one place. A plugin listing itself has that
-  entry ignored, with a warning.
-  <!-- ail sdd.from: UC1, UC7 -->
+- **R54** (assumed) A cycle only plugins wrote makes the name `ambiguous`, except where a lock holds those plugins back (R240). A plugin listed at two separate places in a written list makes it `ambiguous`. A repeat otherwise resolves silently to one place. A plugin listing itself has that entry ignored, with a warning.
+  <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929 -->
 - **R55** (induced) A step not installed, or not holding the name, is skipped with what only it brings in, with a
   warning, and the rest of the stack stands. When every step is missing, the `extends` counts as not written, with a
   warning, and the stack falls through. A `default` step with nothing there is skipped without a warning.
@@ -349,10 +346,8 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC1 -->
 - **R106** (induced) A malformed `extends` counts as not written, with a warning.
   <!-- ail sdd.from: UC7 -->
-- **R56** (induced) A plugin's contribution answering over the loading skill's default, when no written `extends` names
-  the plugin or the default, still answers, with a warning naming the plugin and how to pick. A plugin whose own
-  `extends` names `default` has placed the default itself, so the warning does not fire for it.
-  <!-- ail sdd.from: UC1 -->
+- **R56** (assumed) A plugin's contribution answering over the default of a loading skill that is in no plugin, when its text or composed front matter differs from that default and no written `extends` names the plugin or the default, still answers, with a `default-not-selected` warning naming the plugin and how to pick. A plugin whose own `extends` names `default` has placed the default itself, so the warning does not fire for it. In a skill that a plugin ships, R237 says what is warned.
+  <!-- ail sdd.from: UC1, cyber-agentkit#929 -->
 
 **Reporting**
 
@@ -500,6 +495,30 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: cyber-agentkit#805 -->
 - **R233** (directed) A `local` contribution never sets how `skill test` contains the commands it runs: the test passes over a `skill-design.test.sandbox` or a sandbox template there, and says so. Every other reference is read from the tier.
   <!-- ail sdd.decided-by: cyber-agentkit#805; sdd.serves: UC1 -->
+- **R234** (assumed) The **owner** of a name is the plugin whose skill loads it, when that plugin holds the name; a loading skill's plugin that holds only the skill default also owns it. For an implementation, meaning every plugin holding the name declares `implements`, the owner is instead the single plugin holding the interface document `<name>.interface`, or, for `<id>.<key>`, the document of that `many` interface. When none of these tells an owner, as in a load by hand of a name with no interface, the plugin every other holder builds on stands as owner; with no such plugin, the name has no owner it can tell. R242 says which of two plugins that share a name is taken. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R235** (assumed) With no written `extends` in the managed, `local`, `repo`, or `user` tiers, a plugin other than the owner (R234) whose own `extends` brings in no other plugin holding the name (none written, only `default`, or only plugins that are missing) sits right above the owner's version, unless the owner itself builds on it. The stack is in one order only when exactly one plugin on top reaches every other holder; otherwise, as when two plugins build on the same version and nothing orders them, the name is `ambiguous`. The length of a chain, the install order, and a plugin's name never decide. A name with no owner it can tell gets no such placement. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R236** (assumed) A plugin other than the owner whose contribution has no `extends` and no `merge`, and implements a `one` interface (its `implements` id equals the name), has `replace` as its own `merge`: it answers alone. A step's `merge` in a written `extends` still wins (UC7). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R237** (assumed) A plugin other than the owner (R234) changes the owner's version when what load delivers differs, in text or composed front matter (K49): its own step changes what is below it, or the answer without that plugin differs, so undoing another plugin's change, or leaving part of the owner's text out through a step's keys, counts. Then, whether or not it wrote `extends`, the name still loads, with a `plugin-changed` warning: one line that names both plugins and gives a `reference customize <name> --extends ...` command for keeping each. A plugin whose presence changes nothing that load delivers draws none. The owner's own contribution over its own skill's default draws no warning. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R238** (assumed) A written `extends` in the managed, `local`, `repo`, or `user` tiers silences the `plugin-changed` warning (R237). A plugin installed after a `local`, `repo`, or `user` choice is still announced, as R113 says. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R239** (assumed) An owner locks a name with `locked: true` in the front matter (for a data file, in its `<name>.meta.md`) of its plugin contribution, its skill default, or its interface document. `locked` in any other plugin's file is ignored, and nothing a plugin other than the owner writes lifts a lock. `locked` is no part of the composed front matter (K49). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R240** (assumed) While a name is locked (R239) and no managed, `local`, `repo`, or `user` `extends` is written, the only plugin version that loads is the owner's, with what its own `extends` brings in; each other plugin holding the name is held back with a `reference-locked` warning that names it and the command that chooses it. This holds even when other plugins' `extends` form a cycle (R54). Contributions of the `user`, `repo`, `local`, and managed tiers still apply over it. A written `extends` is the user's choice and overrides the lock. A qualified `<plugin>/<name>` asks for that plugin, so the lock does not hold it. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R241** (assumed) The package's sandbox references, `skill-design.test.sandbox`, `skill-design.test.sandbox.claude-code`, and `skill-design.test.sandbox.folder-only`, and its trust list, `skill-design.vet.trusted-sources`, are locked (R239). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R242** (assumed) Plugin names are unique only within a marketplace. When two plugins read share a name and hold a name differently, in text, front matter, `merge`, `extends`, lock (R239), or the content of the script their `check-script` names, the owner among them is the one in the loading skill's plugin folder, else the running plugin, else the first read; the other is not read, and a `plugin-name-shared` warning says so. So the loading skill's locked default holds against a same-named plugin from another folder. When nothing tells which of them is the owner and one locks the name, the name is `ambiguous`. When no same-named plugin is told as the owner, a lock in any of their interface documents counts. Identical copies are read as one, with no warning, except as follows. When neither the loading skill's folder nor the running plugin tells the owner, and the answering document sets `check-script`, copies count as identical only when both plugin folders hold identical files, `.git` aside; else the other is also reported with `plugin-name-shared`, and the name is `ambiguous` if either locks it. Imports of a script are not followed. A link leaving the folder, a folder that cannot be compared, or a script outside it counts as different. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R243** (assumed) A package plugin's project section (R115) is held back, with a `reference-locked` warning, while the name is locked (R239) and the package plugin is not the owner, whatever any `extends` says. For a name not locked, a section of a package plugin that is not the owner draws a `plugin-changed` warning (R237), unless a managed, `local`, `repo`, or `user` `extends` is written. (UC1, UC21)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R244** (assumed) With no written `extends` in the managed, `local`, `repo`, or `user` tiers, a plugin other than the owner (R234), and outside what the owner builds on, that adds nothing to what load delivers, text and composed front matter alike, is left out of the stack and traced `not used (adds nothing)`. So a value read relative to the file that gives it, such as an aspect's `check-script`, never comes from a plugin that only repeats the owner's. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
+- **R245** (assumed) Only `locked: true` locks (R239). A `locked` value that is not a boolean, in a plugin's contribution, a skill default, an interface document, or a data file's `<name>.meta.md`, locks nothing and warns `reference-lock-invalid`, which is a defect in `reference check` (R116). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
 
 ## Open questions
 

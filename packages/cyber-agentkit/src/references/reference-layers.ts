@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve } from 'node:path'
 import type { HarnessId } from '../harness/harness-id.js'
 import type { Platform } from '../harness/platform.js'
 import { declaredDependencies, packageDir } from '../plugins/package-dependencies.js'
-import { pluginManifestName, pluginVersion } from '../plugins/plugin-manifest.js'
+import { pluginManifestName, pluginRootOf, pluginVersion } from '../plugins/plugin-manifest.js'
 import { harnessSkillFolders, pluginSkillFolders } from '../skills/harness-skill-folders.js'
 import { type FoundSkill, skillName, skillsIn } from '../skills/skill-folder.js'
 import { gitCommonDir } from '../worktrees/git-common-dir.js'
@@ -40,6 +40,10 @@ export type ReferenceLayer = {
 	plugin?: string | undefined
 	/** The default tier: the skill's `SKILL.md` `name`. */
 	skill?: string | undefined
+	/** The default tier: the plugin that ships the skill, which owns what the skill loads; absent for a standalone skill. */
+	ownerPlugin?: string | undefined
+	/** The default tier: the root folder of that plugin, which tells it from another of its name. */
+	ownerRoot?: string | undefined
 	/** The plugin tier: how the plugin came to be read. */
 	origin?: PluginOrigin | undefined
 	/** The plugin tier: the installed version, from the install record, else the plugin manifest, else `package.json`. */
@@ -296,7 +300,14 @@ export function defaultLayer(folder: string): ReferenceLayer {
 			},
 		}
 	}
-	return { tier: 'default', dir, skill: skillName(folder) ?? basename(folder) }
+	const root = pluginRootOf(folder)
+	const ownerPlugin = root === undefined ? undefined : pluginManifestName(root)
+	return {
+		tier: 'default',
+		dir,
+		skill: skillName(folder) ?? basename(folder),
+		...(ownerPlugin === undefined ? {} : { ownerPlugin, ownerRoot: root }),
+	}
 }
 
 export async function referenceLayers({

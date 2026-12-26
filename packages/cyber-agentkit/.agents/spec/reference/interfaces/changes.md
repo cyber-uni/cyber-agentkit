@@ -74,9 +74,17 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Revised from cyber-agentkit#929: the notice is given whether or not the plugin wrote `extends`. The wording is an agent's, so the state is assumed. Updated through the command: text; added sdd.from cyber-agentkit#929.
+
+Revised after the cold spec judge: a locked name holds the plugin back. Updated through the command: text.
+
 ## UC15.2
 
 Record before 2026-12-23: (assumed)
+
+Revised from cyber-agentkit#929: "An added plugin implements an interface taking one implementation answers alone in the owner's place, with a notice." The wording is an agent's, so the state is assumed. Updated through the command: text; added sdd.from cyber-agentkit#929.
+
+Revised after the cold spec judge: a locked name holds the added plugin back. Updated through the command: text.
 
 ## UC15.3
 
@@ -151,6 +159,10 @@ Record before 2026-12-23: (induced, UC6, E60)
 Record before 2026-12-23: (induced, UC15, E37)
 
 For cyber-agentkit#867: UC9 is the write spec's use case, mentioned here and not cited by this statement, so it is now written as code. The words are unchanged. Updated through the command: text.
+
+Revised from cyber-agentkit#929: an added implementation with no `merge` also replaces, and its warning is the change notice. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
+
+Revised after the cold spec judge: a locked name holds the plugin back. Updated through the command: text.
 
 ## R112
 

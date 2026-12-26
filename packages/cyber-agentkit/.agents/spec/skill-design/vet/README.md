@@ -4,6 +4,7 @@ status: draft
 metadata:
   ail: "1.0"
   ail.imports.skill-vet: ../../../../skills/skill/references/vet.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # skill-design/vet — a maintainer knows whether a third-party skill is safe to install, before installing it
@@ -107,6 +108,8 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   any path in the owner's repositories unless it pins one. A block that comes from the source being untrusted says so
   in the report.
   <!-- ail sdd.from: UC26.4 -->
+- **R150** (assumed) `vet` reads the trust list as the `skill` skill owns it, even when no skill folder is named, so the lock of the list holds (resolve R240): a plugin's entry is not trusted until a written `extends` chooses the plugin. Managed, `repo`, `user`, and `--trust` entries still apply. (UC27)
+  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC27 -->
 
 ## Open questions
 

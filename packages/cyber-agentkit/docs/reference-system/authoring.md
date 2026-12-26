@@ -81,8 +81,9 @@ avoid two plugins shipping one name by accident, prefix a name with something yo
 - for a capability reference, the system: `asana.capabilities`, with no plugin prefix;
 - for a blueprint, `<id>.<system>`, or `<id>.<system>.<solution>` when one system has more than one solution.
 
-A repository's or a user's own reference needs no prefix. Two plugins that ship the same name make the name
-ambiguous until a customizer orders them.
+A repository's or a user's own reference needs no prefix. A plugin that ships a name another plugin owns
+[applies above the owner's version](/cyber-agentkit/reference-system/resolution/#who-wins-when-plugins-share-a-name),
+and two such plugins that nothing orders make the name ambiguous until a customizer orders them.
 
 ### Building on another plugin's reference
 
@@ -90,6 +91,13 @@ A plugin that changes how another plugin's reference reads, such as a house styl
 plugin in `extends`, and holds only the sections it changes. `create` records the other plugin's version in `sources`,
 so `check` warns `base-moved` when that plugin moves on. Never give such a file `merge: replace`; `create` refuses it
 with `extends-replace`.
+
+### Locking what others must not change
+
+Put `locked: true` in the frontmatter of a reference your plugin owns when installing another plugin must not change
+it, such as one that decides what an agent may run. A user can still choose that plugin.
+[Locking a reference](/cyber-agentkit/reference-system/resolution/#locking-a-reference) gives the rule.
+Write the bare value `true`: any other locks nothing, and `reference check` reports it.
 
 ## An interface
 

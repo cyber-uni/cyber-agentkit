@@ -1,3 +1,4 @@
+import { dirname, sep } from 'node:path'
 import { canonicalComposedText } from './canonical-composed-text.js'
 import {
 	type AliasIndex,
@@ -25,9 +26,10 @@ import {
 	stripMergeMarkers,
 } from './reference-document.js'
 import type { ReferenceFormat } from './reference-format.js'
-import { interfaceIdOf } from './reference-interface.js'
+import { interfaceIdOf, interfaceSuffix } from './reference-interface.js'
 import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers, type ReferenceTier } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
+import { type InterfaceHolding, isSkillsOwn, onePerPlugin } from './reference-owner.js'
 import { heldPlugins } from './reference-package-plugins.js'
 import {
 	type ProjectSections,
@@ -37,7 +39,16 @@ import {
 } from './reference-project-sections.js'
 import { renameTable } from './reference-renames.js'
 import { checkGenerated, type ReferenceTraceSource, sourceCatalog, staleMessage } from './reference-sources.js'
-import { entryLabel, type Lookup, namesDefault, type Plan, pickValues, plan, readDeclined } from './reference-stack.js'
+import {
+	entryLabel,
+	type Lookup,
+	namesDefault,
+	ownershipOf,
+	type Plan,
+	pickValues,
+	plan,
+	readDeclined,
+} from './reference-stack.js'
 
 export { candidateFiles, contributionLabel, layerNames } from './reference-contribution.js'
 export type { ReferenceName } from './reference-name.js'
@@ -289,14 +300,21 @@ export function resolveAdjusted(
 
 	warnMisplacedAliases(contributions, warnAt)
 
-	const holders = new Map<string, Contribution>()
-	for (const contribution of contributions.filter(({ layer }) => layer.tier === 'plugin')) {
-		const plugin = contribution.layer.plugin as string
-		const first = holders.get(plugin)
-		if (first) contribution.entry.outcome = `not read (plugin ${plugin} answers from ${display(first.path)})`
-		else holders.set(plugin, contribution)
-	}
 	const defaultContribution = contributions.find(({ layer }) => layer.tier === 'default')
+	const skillLayer = layers.find(({ tier }) => tier === 'default')
+	const skillRoot = skillLayer?.ownerRoot
+	const { holders, shared, ambiguous } = onePerPlugin(
+		ref.name,
+		contributions.filter(({ layer }) => layer.tier === 'plugin'),
+		layers,
+		{ skillPlugin: skillLayer?.ownerPlugin, skillRoot },
+		defaultContribution,
+		display,
+	)
+	for (const message of shared) warn('plugin-name-shared', message)
+	// The layers a second lookup of a plugin reads first: the skill's own plugin, then the running one.
+	const trust = (layer: ReferenceLayer) => (isSkillsOwn(layer, skillRoot) ? 0 : layer.origin === 'host' ? 1 : 2)
+	const preferred = [...layers].sort((a, b) => trust(a) - trust(b))
 	const tiered = contributions.filter(({ layer }) => layer.tier !== 'plugin' && layer.tier !== 'default')
 	const readable = new Set(layers.flatMap(({ plugin, skipped }) => (plugin && !skipped ? [plugin] : [])))
 	// A step that names another reference reads that plugin's file for it, once, from the plugin tier alone.
@@ -319,7 +337,7 @@ export function resolveAdjusted(
 		const key = `${target}/${name}`
 		if (!foreign.has(key)) {
 			let read: Contribution | undefined
-			for (const layer of layers) {
+			for (const layer of preferred) {
 				if (layer.tier !== 'plugin' || layer.plugin !== target || layer.skipped) continue
 				const entry: ReferenceTraceLayer = { tier: 'plugin', plugin: target, path: layer.dir, outcome: 'missing', name }
 				read = readContribution(layer, name, entry, { display, without, warnAt })
@@ -336,9 +354,70 @@ export function resolveAdjusted(
 		...[...holders.keys()].map((plugin) => `${plugin}/${ref.name}`),
 		...(defaultContribution ? ['default'] : []),
 	]
+	if (ambiguous && asked.plugin === undefined) {
+		for (const { entry } of contributions) if (entry.outcome === '') entry.outcome = 'ambiguous'
+		return {
+			...result,
+			status: 'ambiguous',
+			code: 'reference-ambiguous',
+			message: ambiguous,
+			cause: 'unordered',
+			options: options(),
+		}
+	}
 
 	if (interfaceIdOf(ref.name) !== undefined) {
 		return resolveInterface(ref, contributions, holders, defaultContribution, result, warn, options)
+	}
+
+	const ownership = {
+		skillPlugin: skillLayer?.ownerPlugin,
+		skillFolder: skillLayer && display(dirname(skillLayer.dir)),
+		ifaces: interfaceHoldings(ref.name, preferred, { display, without, trusted: (layer) => trust(layer) < 2 }),
+	}
+	// Only `true` locks, so any other value is reported: its author may believe the name is locked.
+	const locking = [...contributions, ...ownership.ifaces.flatMap(({ holders: held }) => [...held.values()])]
+	for (const { metadata, path } of locking) {
+		const locked = metadata['locked']
+		if (locked === undefined || typeof locked === 'boolean') continue
+		warn(
+			'reference-lock-invalid',
+			`"locked" in ${display(path)} is ${JSON.stringify(locked)}, which locks nothing; only "locked: true" does`,
+		)
+	}
+	// A package plugin reaches a folder only through its project section, which a lock holds too.
+	const ownedSections = (found: ProjectSections): ProjectSections => {
+		const added = found.sections.filter(({ plugin }) => plugin !== undefined)
+		if (!added.length) return found
+		const { owner, locked } = ownershipOf(holders, lookup, defaultContribution, ownership, ref.name)
+		if (owner === undefined && !locked) return found
+		const who = owner ?? (skillLayer?.skill as string)
+		const others = added.filter(
+			({ plugin, path }) => plugin !== owner || (skillRoot !== undefined && !path.startsWith(`${skillRoot}${sep}`)),
+		)
+		if (!others.length) return found
+		const chosen = tiered.some(({ steps }) => steps)
+		for (const { plugin, folder } of others) {
+			if (locked) {
+				warn(
+					'reference-locked',
+					`${who} locks "${ref.name}", so the plugin ${plugin}, which ${folder}/package.json declares, adds no project section to it`,
+				)
+			} else if (!chosen) {
+				warn(
+					'plugin-changed',
+					`the plugin ${plugin} changes "${ref.name}" in ${folder}, which ${who} owns; it comes from ${folder}/package.json, so remove it there to keep ${who}'s version`,
+				)
+			}
+		}
+		if (!locked) return found
+		const held = new Set(others.map(({ path }) => path))
+		return {
+			sections: found.sections.filter(({ path }) => !held.has(path)),
+			trace: found.trace.map((row) =>
+				held.has(row.path) ? { ...row, outcome: `not used (${who} locks the name)` } : row,
+			),
+		}
 	}
 
 	// `where` reads only the layers below a file, which no project section is part of.
@@ -358,14 +437,15 @@ export function resolveAdjusted(
 			older,
 			held: heldPlugins(layersOf(source)),
 		})
-		trace.projectSections = found.trace
-		return found
+		const kept = ownedSections(found)
+		trace.projectSections = kept.trace
+		return kept
 	}
 
 	const answering = answeringPlugins
 		? new Map([...holders].filter(([plugin]) => answeringPlugins.has(plugin)))
 		: holders
-	const decided = plan(ref, tiered, answering, lookup, defaultContribution, warn)
+	const decided = plan(ref, tiered, answering, lookup, defaultContribution, ownership, warn)
 	if ('status' in decided) {
 		if (decided.status === 'ambiguous') {
 			for (const { entry } of contributions) if (entry.outcome === '') entry.outcome = 'ambiguous'
@@ -398,11 +478,14 @@ export function resolveAdjusted(
 		contribution.entry.outcome =
 			ref.plugin !== undefined
 				? 'not used (qualified name)'
-				: replaced
-					? `not used (${replaced.step}'s extends replaced by ${decided.replacedBy})`
-					: 'not used (not in extends)'
+				: decided.idle?.includes(target)
+					? 'not used (adds nothing)'
+					: replaced
+						? `not used (${replaced.step}'s extends replaced by ${decided.replacedBy})`
+						: 'not used (not in extends)'
 	}
-	if (ref.plugin === undefined) warnUndecided(ref.name, decided, answering, inStack, warnAt)
+	if (ref.plugin === undefined)
+		warnUndecided(ref.name, decided, answering, new Set([...inStack, ...(decided.idle ?? [])]), warnAt)
 
 	const order: OrderedContribution[] = [
 		...decided.entries,
@@ -479,6 +562,49 @@ export function resolveAdjusted(
 		metadata,
 		projectSections: sectionsOver('markdown').sections,
 	}
+}
+
+/**
+ * The interfaces a name may implement, each with the plugins holding its document: `<name>.interface`,
+ * and the document of a `many` interface whose namespace holds the name.
+ */
+function interfaceHoldings(
+	name: string,
+	layers: readonly ReferenceLayer[],
+	{
+		display,
+		without,
+		trusted,
+	}: {
+		display: (path: string) => string
+		without: string | undefined
+		trusted: (layer: ReferenceLayer) => boolean
+	},
+): InterfaceHolding[] {
+	const found: InterfaceHolding[] = []
+	const dot = name.lastIndexOf('.')
+	for (const id of dot === -1 ? [name] : [name, name.slice(0, dot)]) {
+		const holders = new Map<string, Contribution>()
+		for (const layer of layers) {
+			if (layer.tier !== 'plugin' || layer.skipped) continue
+			// Two plugins of one name: the trusted one, read first, keeps its document; else a lock on either counts.
+			const held = holders.get(layer.plugin as string)
+			if (held && (held.metadata['locked'] === true || trusted(held.layer))) continue
+			const entry: ReferenceTraceLayer = { tier: 'plugin', path: layer.dir, outcome: 'missing' }
+			const read = readContribution(layer, `${id}${interfaceSuffix}`, entry, {
+				display,
+				without,
+				warnAt: () => () => {},
+			})
+			if (!read) continue
+			const declared = read.metadata['interface']
+			const many = (declared as { cardinality?: unknown } | undefined)?.cardinality === 'many'
+			if ((id === name || many) && (!held || read.metadata['locked'] === true))
+				holders.set(layer.plugin as string, read)
+		}
+		if (holders.size) found.push({ id, holders })
+	}
+	return found
 }
 
 /**

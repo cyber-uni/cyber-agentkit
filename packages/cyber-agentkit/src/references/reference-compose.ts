@@ -162,7 +162,7 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 }
 
 /** Keys that say how a contribution applies, how it was generated, or what a reader of the file should do (`notice`), not what it holds: `metadata` leaves them out (UC8). */
-export const recordKeys = ['merge', 'extends', 'sources', 'request', 'notice'] as const
+export const recordKeys = ['merge', 'extends', 'sources', 'request', 'notice', 'locked'] as const
 
 const isMap = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value)

@@ -52,7 +52,23 @@ export const referenceCodes = {
 	'section-not-held': { kind: 'warning', when: 'a `sections` entry the plugin does not hold (R52)' },
 	'default-not-selected': {
 		kind: 'warning',
-		when: 'a plugin answering over the default with no `extends` naming either, and no own `extends` of the plugin naming `default` (R56)',
+		when: "a plugin answering over a standalone skill's default with no `extends` naming either, and no own `extends` of the plugin naming `default` (R56)",
+	},
+	'plugin-changed': {
+		kind: 'warning',
+		when: 'a plugin changing a reference another plugin owns, with no written `extends` choosing it',
+	},
+	'plugin-name-shared': {
+		kind: 'warning',
+		when: 'two plugins of one name holding a reference differently, of which one is read',
+	},
+	'reference-lock-invalid': {
+		kind: 'warning',
+		when: 'a `locked` value other than `true` or `false`, which locks nothing',
+	},
+	'reference-locked': {
+		kind: 'warning',
+		when: 'a plugin held back from a reference its owner locks, with no written `extends` choosing it',
 	},
 	'plugin-not-selected': {
 		kind: 'warning',

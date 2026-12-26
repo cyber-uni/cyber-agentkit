@@ -154,7 +154,9 @@ describe('package plugins (R115, UC21)', () => {
 
 		expect(await load(['tracker'], { root, format: 'json' })).toBe(0)
 		expect((loadJson().projectSections ?? []).map(({ folder }) => folder)).toEqual(['packages/billing'])
-		expect(loadJson().warnings).toBeUndefined()
+		// Only jira, whose section the billing package takes, is named.
+		expect(loadJson().warnings?.map(({ code }) => code)).toEqual(['plugin-changed'])
+		expect(JSON.stringify(loadJson().warnings)).not.toContain('plugin data')
 	})
 
 	it("leaves out the keys a plugin's file carries for the stack, without a warning (UC21.5)", async () => {

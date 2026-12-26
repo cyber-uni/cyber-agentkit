@@ -669,13 +669,13 @@ describe('a plugin the written extends neither places nor declines (R113)', () =
 		expect(resolved.warnings).toEqual([])
 	})
 
-	it('raises no warning with no written extends, where the plugins order themselves', () => {
+	it('raises no plugin-not-selected with no written extends, where the plugins order themselves', () => {
 		const resolved = resolve([
 			plugin('a', { [`${name}.md`]: base }),
 			plugin('b', { [`${name}.md`]: doc('extends: [a]', '## Create\n\nb\n') }),
 		])
 
-		expect(resolved.warnings).toEqual([])
+		expect(codes(resolved)).toEqual(['plugin-changed'])
 	})
 
 	it('raises no warning for a qualified name', () => {

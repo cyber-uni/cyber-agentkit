@@ -185,8 +185,10 @@ An agent follows the section while its work is in that folder, and the section w
 
 ## When two plugins hold one name
 
-Add a second dependency, `house-style`, that also ships `release-checklist`. Nothing says which builds on which, so the
-name is ambiguous:
+Add a second dependency, `house-style`, that also ships `release-checklist`. When one of the two
+[owns the name](/cyber-agentkit/reference-system/resolution/#who-wins-when-plugins-share-a-name), the other applies
+above it and the load says so. When nothing says which of the two owns it, as with a name loaded by hand, and neither
+builds on the other, the name is ambiguous:
 
 ```text
 <reference name="release-checklist" status="ambiguous" code="reference-ambiguous">the plugins acme-release, house-style hold it, and no extends orders them; options: acme-release/release-checklist, house-style/release-checklist</reference>

@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { holds, linkLocation, within } from '../assets/link-location.js'
 import { gitFolder, intoToolFolder, isHome } from '../assets/project-location.js'
-import { pluginManifestName } from '../plugins/plugin-manifest.js'
+import { pluginRootOf } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern, withoutMark } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
@@ -141,16 +141,7 @@ export function isCurrentCopy(folder: string, file: string, pluginRoot: string):
 	return readFileSync(join(folder, file), 'utf8') === bundledCopy(readFileSync(canonical, 'utf8'), copy.name)
 }
 
-/** The plugin root of a folder: the nearest folder at or above it that carries a plugin manifest. */
-export function pluginRootOf(folder: string): string | undefined {
-	let dir = resolve(folder)
-	for (;;) {
-		if (pluginManifestName(dir)) return dir
-		const parent = dirname(dir)
-		if (parent === dir) return undefined
-		dir = parent
-	}
-}
+export { pluginRootOf }
 
 export type BundleOptions = {
 	/** The folder that loads references and holds their copies under `references/`. */
