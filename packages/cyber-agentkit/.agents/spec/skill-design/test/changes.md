@@ -1091,3 +1091,27 @@ Issue cyber-agentkit#923: "`skill test --estimate` and the estimate of a compari
 ## R277
 
 Issue cyber-agentkit#923: "The result and the report say how many runs were reused, from which result, and how many are new."
+
+## R278
+
+Issue cyber-agentkit#925: "When a run stops early, the output says why, how many cases did not run, and what to add". The wording is an agent's; no Council words approve it.
+
+## R279
+
+Issue cyber-agentkit#925: "A run with `--keep-going`, or one that reached every round, does not." The wording is an agent's; no Council words approve it.
+
+## R280
+
+Issue cyber-agentkit#925: "A run of `--batches all` that stops on a failed case prints the hint too." The wording is an agent's; no Council words approve it.
+
+## R281
+
+Issue cyber-agentkit#925: "When a run stops early, the output says why, how many cases did not run, and what to add" The wording is an agent's; no Council words approve it.
+
+## R282
+
+Issue cyber-agentkit#925: "When a run stops early, the output says why, how many cases did not run, and what to add" The wording is an agent's; no Council words approve it.
+
+## R283
+
+Issue cyber-agentkit#925: "The help text of the three options says how they differ, and `--batches` points to `--keep-going`" The wording is an agent's; no Council words approve it.
