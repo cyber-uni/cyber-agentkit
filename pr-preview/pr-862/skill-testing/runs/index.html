@@ -175,7 +175,9 @@ in shared text shows here first.</li>
 as expected. The report names what failed, how many rounds ran (<code dir="auto">rounds</code>: <code dir="auto">ran</code> and <code dir="auto">of</code>), and the cases it did not
 reach (<code dir="auto">notReached</code>). Fix the failure, then run the same command again: it starts with the case that failed. A known
 failure stays out of the pass rate, stops nothing, and exits 0. A mark the runs have outgrown still exits 1 (<code dir="auto">fixed?</code>).</p>
-<p><code dir="auto">--keep-going</code> runs every round despite failures, for when you want the whole picture at once. The budget still applies.
+<p>When a failure leaves cases not run, the report’s <code dir="auto">hint</code> says how many and what to add. <code dir="auto">--keep-going</code> runs every round
+despite failures, for when you want the whole picture at once. In a test split into batches, add <code dir="auto">--batches all</code> too.
+The budget still applies.
 <code dir="auto">--estimate</code> says how many rounds the runs it prices take, before any failure stops them.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="batches">Batches</h3><a class="sl-anchor-link" href="#batches"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Batches”</span></a></div>
 <p>A test that is over the budget is split into batches, each within it. <code dir="auto">--batch-cost</code> and <code dir="auto">--batch-runs</code> set another
