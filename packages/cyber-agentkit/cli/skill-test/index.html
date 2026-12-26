@@ -165,7 +165,7 @@
 <td><code dir="auto">--all</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>Run every case, not only the stale ones. Without it or –case, a case whose expected entry is current with its definition and its scope’s inputs does not run.</td>
+<td>Which cases run: every case, including those already current, not only the stale ones. Without it or –case, a case whose expected entry is current with its definition and its scope’s inputs does not run. It does not change where the test stops after a failure (–keep-going).</td>
 </tr>
 <tr>
 <td><code dir="auto">--trust-scripts</code></td>
@@ -207,13 +207,13 @@
 <td><code dir="auto">--keep-going</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>Run every round even after one with a failed case, to see every failure at once. The command still exits 1, and the budget still applies.</td>
+<td>What happens after a failure: the run carries on through every round, to see every failure at once, instead of stopping after the first round with a failed case. In a test split into batches, add –batches all to run every batch too. The command still exits 1, and the budget still applies.</td>
 </tr>
 <tr>
 <td><code dir="auto">--batches</code></td>
 <td>string</td>
 <td>no</td>
-<td>With <code dir="auto">all</code>, run every selected case, sampling none: every batch of a test split into batches, one after another, stopping at the usage limit or a failed case, and leave the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.</td>
+<td>How much of a split test runs: with <code dir="auto">all</code>, run every selected case, sampling none: every batch of a test split into batches, one after another. It still stops at the usage limit or a failed case (add –keep-going to run on after a failure), and leaves the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.</td>
 </tr>
 <tr>
 <td><code dir="auto">--runs</code></td>

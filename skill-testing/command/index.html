@@ -154,7 +154,7 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><code dir="auto">--all</code></td>
-<td>Runs every case, not only the stale ones</td>
+<td>Chooses every case, including those already current, not only the stale ones</td>
 </tr>
 <tr>
 <td><code dir="auto">--runs &lt;n&gt;</code></td>
@@ -202,7 +202,7 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><code dir="auto">--keep-going</code></td>
-<td>Runs every round instead of stopping at the first with a failure. The budget still applies</td>
+<td>Carries on after a failure instead of stopping at the first round with one. The budget still applies</td>
 </tr>
 <tr>
 <td><code dir="auto">--estimate</code></td>
@@ -218,7 +218,7 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><code dir="auto">--batches all</code></td>
-<td>Runs every batch of a test split into batches, one after another. The last saved result holds every case that command ran</td>
+<td>Runs every batch of a test split into batches, one after another. It still stops at a failure, without <code dir="auto">--keep-going</code>. The last saved result holds every case that command ran</td>
 </tr>
 </tbody>
 </table>
