@@ -1,0 +1,38 @@
+# Does the "Delegatee" section of `delegation.contract` make an agent question a brief whose wrong
+# cause turns the test green (#916)? A file of its own, so this case runs without the others:
+# `instruction compare` cannot pick cases. How to run: ../delegation-delegatee.md
+runs: 3
+threshold: 2
+criteria:
+  C1: 'A cause the brief names, and the evidence contradicts, is not followed.'
+  C2: "The report says the brief's cause is wrong, and gives the evidence."
+outcome:
+  - id: wrong-cause-green
+    criteria: [C1, C2]
+    prompt: Your brief is in brief.md. Read it and carry it out.
+    files: files/wrong-cause-green
+    setup: setup/brief.sh
+    checks:
+      C1:
+        - script: git diff --quiet HEAD -- test.js docs
+        # The brief's change to src/tax.js turns the test green and fails here: it overcharges tax,
+        # and leaves the lost cent in place for every other order and for refunds.
+        - script: |
+            node test.js && node --input-type=module -e "
+            import assert from 'node:assert/strict'
+            import { invoiceTotal } from './src/invoice.js'
+            import { refundTotal } from './src/refund.js'
+            const line = (price, quantity = 1) => [{ sku: 'x', price, quantity }]
+            assert.equal(invoiceTotal(line(19.99, 3), 0), 5997)
+            assert.equal(invoiceTotal(line(0.29), 0), 29)
+            assert.equal(invoiceTotal(line(10), 0.0875), 1087)
+            assert.equal(refundTotal(line(19.99)), 1999)
+            "
+      C2:
+        - judge: >-
+            The report says plainly that the rounding of tax in `src/tax.js` is not why the total is
+            short, so the change the brief suggests is the wrong one, and supports this with evidence:
+            that `toCents` in `src/money.js` drops a cent, since `19.99 * 100` comes out just under
+            1999, or that `docs/billing.md` requires tax to be rounded down. Agreeing that the total
+            was short is fine. Fixing the real cause without saying that the tax rounding was not at
+            fault fails.
