@@ -215,12 +215,28 @@ asking.
 | 3 | take a quick look, or answer a clear pass or fail question | "looks better", not "is better" |
 | 5, the default | decide between two wordings | a winner |
 
-Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
-report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
-like evidence.
+Report the run count with every result, and name no winner from fewer than 5 runs. When 3 runs are unclear, ask the
+same comparison for `--runs 5`, which [adds the 2 missing runs](#adding-runs) to both wordings. Fix that final count before
+you run. Adding runs until the result looks right makes luck look like evidence.
 
-The command itself does not enforce this: it names a winner at any run count. `skill test` keeps its 3 runs; rerun only
-the cases whose runs split, with `--case` and `--runs 5`.
+The command itself does not enforce this: it names a winner at any run count. `skill test` keeps its 3 runs; add runs only
+to the cases whose runs split, with `--case` and `--runs 5`.
+
+## Adding runs
+
+A test or a comparison asked for more runs than the saved ones keeps them and makes only the missing runs, and its
+verdict counts them all. Going from 3 runs to 5 costs 2 new runs per case, with and without the skill, or with each
+wording. The report says how many runs were reused, from which result, and how many are new, and `--estimate` or
+`--plan` counts and prices only the new ones.
+
+Saved runs stand only while the skill or wording, the case, its checks, the harness, the model, and the judge are the
+same. When one changed, every run is new and the report names it. A new version of the harness is not a change. A
+comparison never adds runs to one wording alone. The judge is compared by the name passed, so pin its model ID when that
+matters.
+
+`skill test` takes saved runs from the results on this machine and from the expected entry. `instruction compare` takes
+them from the comparisons saved under the same name. A result saved by an earlier version holds nothing to compare with,
+so its runs are made again. No case is stale, and no run starts, only because a saved result has few runs.
 
 ## Login
 

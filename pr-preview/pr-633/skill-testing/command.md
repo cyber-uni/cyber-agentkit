@@ -38,7 +38,7 @@ The pages of this section explain them by task:
 | --- | --- |
 | `--case <id>` | Runs only the named cases. Repeatable |
 | `--all` | Runs every case, not only the stale ones |
-| `--runs <n>` | Runs each chosen case that many times for this test |
+| `--runs <n>` | Runs each chosen case that many times for this test, [keeping the saved runs](../runs/#adding-runs) |
 | `--model <tier or ID>` | Chooses the model each run uses |
 | `--judge <tier or ID>`, `--no-judge` | Chooses the judge, or runs without one |
 | `--baseline <folder>`, `--no-baseline` | Compares with another version of the skill, or skips the baseline |
