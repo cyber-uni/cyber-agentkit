@@ -170,6 +170,47 @@ A batch is made of whole cases: the runs of a case, and its baseline runs, are n
 bigger than the ceiling is a batch of its own. `--estimate` lists the batches and prices the prefix this command would
 run. `--resume` is needed only for a batch the usage limit cut off partway.
 
+## Comparing two wordings
+
+`instruction compare <A> <B>` has its own run count and budget. It runs each case 5 times with each wording, unless the
+cases file sets `runs` or you pass `--runs`. With no `threshold` in the cases file, a criterion passes in a wording when
+more than half of the runs meet it, such as 3 of 5.
+
+Before the first run it estimates the runs, the calls to the judge model, and the cost. Judge calls count as runs, and
+each is priced as a run. A run is priced from the last saved comparison of the same name, or else from the harness's
+default. Within the budget, the comparison starts. Over it, no run starts, and the command says the estimate, the
+budget, and how to go on. `--plan` shows the same without starting.
+
+The budget is $10 or 100 runs for one comparison, whichever comes first. To change it for a repository, add this to
+`.agents/references/skill-design.autonomy.md`, or for yourself alone to the same path under `~/`:
+
+```markdown
+## compare budget
+
+$20 or 200 runs
+```
+
+With no `compare budget`, a `test budget` that you or the repository set applies to comparisons too. A `test budget` that
+only a plugin or a skill ships does not. `--budget-cost` and `--budget-runs` each change one limit for one comparison:
+
+```sh
+npx -y cyber-agentkit instruction compare AGENTS.md#commits drafts/commits.md --budget-runs 200
+```
+
+### How many runs
+
+Choose the run count before you run, by what the comparison has to show:
+
+| Runs per case | Use it to | What the result supports |
+| --- | --- | --- |
+| 1 | check that a new or changed case works | nothing about which wording is better |
+| 3 | take a quick look, or answer a clear pass or fail question | "looks better", not "is better" |
+| 5, the default | decide between two wordings | a winner |
+
+Name no winner from fewer than 5 runs. When 3 runs are unclear, start a fresh 5-run comparison of both wordings and
+report both, instead of running only the losing wording again. Adding runs until the result looks right makes luck look
+like evidence.
+
 ## Login
 
 Before the first run, the test asks Claude Code whether a run is logged in, which spends nothing. When it is not, the

@@ -72,7 +72,13 @@ export function readCases(path: string, display: string = path): CasesRead {
 	return { cases: value as InstructionCasesFile, path }
 }
 
-/** The plan for a cases file: its outcome cases, each criterion it lists, `runs` overridden when the author named one. */
+/** How many runs of each case a comparison makes with each wording, unless the cases file or the author sets a count. */
+export const defaultCompareRuns = 5
+
+/**
+ * The plan for a cases file: its outcome cases and each criterion it lists. The runs are the author's `runs`, else the
+ * cases file's, else 5; the threshold is the cases file's, else more than half of those runs.
+ */
 export function planCases(
 	read: { cases: InstructionCasesFile; path: string },
 	options: { judge?: string | undefined; runs?: number | undefined; threads?: number | undefined; display: string },
@@ -86,6 +92,8 @@ export function planCases(
 		judge: options.judge,
 		threads: options.threads,
 	})
-	if ('problem' in planned || options.runs === undefined) return planned
-	return { ...planned, plan: { ...planned.plan, runs: options.runs } }
+	if ('problem' in planned) return planned
+	const runs = options.runs ?? evals.runs ?? defaultCompareRuns
+	const threshold = evals.threshold ?? Math.floor(runs / 2) + 1
+	return { ...planned, plan: { ...planned.plan, runs, threshold } }
 }

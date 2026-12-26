@@ -34,6 +34,23 @@ A wording is a file, or one section of a file named as `<file>#<id>` (in a file 
 `.agents/instruction-design/cases/<name>.yaml`, or the file `--cases` names; with none, the skill drafts them for
 approval. Installed as a Claude Code plugin, it is `/cyber-agentkit:instruction` (pnpm install: `pnpm-cyber-agentkit-instruction`).
 
+A comparison runs each case 5 times with each wording, unless the cases file or `--runs` sets another count. Before the
+first run it estimates the runs, judge calls, and cost, and starts nothing when that is over the budget: $10 or 100
+runs, judge calls counted as runs. To change the budget, put it under a `## compare budget` heading in
+`.agents/references/skill-design.autonomy.md`, or for yourself alone in `~/.agents/references/skill-design.autonomy.md`:
+
+```markdown
+## compare budget
+
+$20 or 200 runs
+```
+
+Without that heading, a `## test budget` the repository or user set applies to comparisons too. `--budget-cost` and
+`--budget-runs` change a limit for one comparison.
+
+Choose the run count before running: 1 to check that a case works, 3 for a quick look, 5 to decide between the
+wordings. Name no winner from fewer than 5 runs, and when 3 are unclear, start a fresh 5-run comparison of both.
+
 It ships in the `cyber-agentkit` plugin:
 
 ```text

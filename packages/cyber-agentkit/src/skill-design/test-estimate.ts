@@ -16,19 +16,38 @@ export type TestBudget = { cost: number; runs: number }
 export type BudgetSource = 'flags' | 'reference' | 'default'
 
 /**
- * The budget under a `## test budget` heading, written as `$<cost> or <runs> runs`. Either half alone keeps the
- * shipped default for the other; no heading, or neither half, is no budget.
+ * The text under a `## <heading>` heading of a reference, up to the next heading at its level or above; `undefined`
+ * when there is no such heading.
  */
-export function parseTestBudget(content: string | undefined): TestBudget | undefined {
-	const section = /^##[ \t]+test budget[ \t]*$([\s\S]*?)(?=^#{1,2}[ \t]|(?![\s\S]))/im.exec(content ?? '')?.[1]
+export function budgetSection(content: string | undefined, heading: string): string | undefined {
+	return new RegExp(`^##[ \\t]+${heading}[ \\t]*$([\\s\\S]*?)(?=^#{1,2}[ \\t]|(?![\\s\\S]))`, 'im').exec(
+		content ?? '',
+	)?.[1]
+}
+
+/**
+ * The budget under a `## <heading>` heading, written as `$<cost> or <runs> runs`. Either half alone takes the other from
+ * `defaults`; no heading, or neither half, is no budget.
+ */
+export function parseBudget(
+	content: string | undefined,
+	heading: string,
+	defaults: TestBudget,
+): TestBudget | undefined {
+	const section = budgetSection(content, heading)
 	if (section === undefined) return undefined
 	const cost = /\$[ \t]*(\d+(?:\.\d+)?)/.exec(section)?.[1]
 	const runs = /(\d+)[ \t]+runs?\b/i.exec(section)?.[1]
 	if (cost === undefined && runs === undefined) return undefined
 	return {
-		cost: cost === undefined ? defaultTestBudget.cost : Number(cost),
-		runs: runs === undefined ? defaultTestBudget.runs : Number(runs),
+		cost: cost === undefined ? defaults.cost : Number(cost),
+		runs: runs === undefined ? defaults.runs : Number(runs),
 	}
+}
+
+/** The budget under `## test budget`, either half alone keeping the shipped default for the other. */
+export function parseTestBudget(content: string | undefined): TestBudget | undefined {
+	return parseBudget(content, 'test budget', defaultTestBudget)
 }
 
 export type TestEstimate = {
