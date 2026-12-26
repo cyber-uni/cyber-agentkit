@@ -44,8 +44,9 @@ The two wordings are:
 
 ## Run
 
-The runs call a model and cost money, so agree a budget first. One run per case (6 runs and their
-judge calls) cost $0.63 to $0.93 on `claude-sonnet-5-6`; the cost grows with `--runs`.
+The runs call a model and cost money, so agree a budget first. The 6 agent runs of one run per case
+cost $0.63 to $0.93 on `claude-sonnet-5-6`, and the cost grows with `--runs`. The cost a comparison
+saves leaves out the judge calls, so the money spent is more than that.
 
 The runs need `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY` in the
 environment: with Claude Code 2.1.358, a run does not see the `claude` login of your own session.
