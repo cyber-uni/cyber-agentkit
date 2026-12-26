@@ -35,7 +35,7 @@ With this capability a statement can be sealed in any state, and the check repor
 - **N3** (assumed) Changing what a section's seal covers, or which sections can be sealed.
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **N4** (accepted) Renewing a seal when a command rewrites the words it covers, as `rename` does to a mention: this capability leaves `rename` as it is, and [cyber-agentkit#933](https://github.com/cyber-uni/cyber-agentkit/issues/933) covers it.
-  <!-- ail sdd.from: cyber-agentkit#931, cyber-agentkit#933; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931, cyber-agentkit#933; sdd.decided-by: Council 2026-12-26 -->
 
 ## Actors
 
@@ -84,19 +84,19 @@ With this capability a statement can be sealed in any state, and the check repor
 ## Criteria
 
 - **R1** (accepted) A statement can be sealed whatever its state, one with no state included, with the key `seal` that a section uses. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R2** (assumed) For a statement that carries a seal, the [model](../README.md) holds the seal and the fingerprint of the text it covers now; for any other entry it holds no fingerprint. Where the seal is written is held as [source-ranges](../source-ranges/spec.md) R2 says. (UC1, UC2)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R3** (accepted) A statement's fingerprint covers its own state word and its words: all of its text that R4 does not leave out, punctuation, Markdown marks, and the lines of a nested part with no bold ID included. So changing, adding, or removing any of these breaks its seal, and so does changing the line breaks of a fenced code block inside it. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R4** (accepted) A statement's fingerprint does not cover its bold ID, its list marker, comments on lines of their own (one that holds `from` included), blank lines, the spacing within or at the ends of a line, where its lines break outside a fenced code block, or a nested entry with its own bold ID, so changing only these, such as wrapping its lines anew, keeps its seal; renaming or moving the statement keeps it when its words are not rewritten. A comment written within one of its lines is part of its words and is covered, as in a section's seal. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R5** (assumed) Sealing a statement shows the text the seal covers and the seal it would take and writes nothing, until the caller confirms the write; the write adds or renews the seal, sets `from` when the caller gives it, and leaves all other text as written. The library call returns the new text and writes no file. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R6** (assumed) Nothing is sealed or written when the file does not opt in, when the address names nothing or more than one thing, when it names a section that is not settled, when `seal` is held more than once, when `from` is held more than once and the caller gives a `from`, or when the given `from` cannot be recorded, such as a blank one, and the answer tells these apart. Sealing with no `from` given does not look at a repeated `from`. (UC1.1, UC1.2, UC1.3)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R7** (accepted) On a statement in a settled state, a seal says the owner confirmed the text, and sealing it asks for that confirmation. On any other state, or none, a seal records only the text as last written: no message or output says the owner confirmed it, or asks for the owner's confirmation. (UC1, UC2)
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R8** (assumed) A section is sealed only when its state is settled, and its seal covers its heading's title and its text with no bold ID, without state marks and hidden comments, as [D14](../../../../../../docs/agent-instruction-language.md#d14-a-statement-says-how-settled-it-is) says. (UC1.2)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 
