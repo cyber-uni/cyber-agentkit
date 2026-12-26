@@ -103,7 +103,10 @@ describe('readTrustList', () => {
 		const managed = tier('managed', list('- acme/*'))
 		const repo = tier('repo', list('- acme/*\n- cyber-uni/skills'))
 		const user = tier('user', list('- /opt/skills'))
-		const plugin = tier('plugin', '## Trusted sources\n\nNone by default.\n', { plugin: 'cyber-agentkit' })
+		const plugin = tier('plugin', '## Trusted sources\n\nNone by default.\n', {
+			plugin: 'cyber-agentkit',
+			origin: 'host',
+		})
 		const read = readTrustList({ layers: [managed, repo, user, plugin], harnesses: [] }, ['x/y'], (path) => path)
 		expect(read.warnings).toEqual([])
 		const from = Object.fromEntries(read.sources.map(({ label, from }) => [label, from]))
@@ -127,5 +130,55 @@ describe('readTrustList', () => {
 		const read = readTrustList({ layers: [tier('repo', undefined)], harnesses: [] }, ['acme/*', 'acme'], (p) => p)
 		expect(read.sources).toEqual([{ entry: { source: 'github', repo: 'acme/*' }, label: 'acme/*', from: ['--trust'] }])
 		expect(read.warnings).toEqual([expect.stringContaining('trust-entry-invalid: --trust acme')])
+	})
+})
+
+describe('a plugin’s entry in the trust list (#929)', () => {
+	const shipped: ReferenceLayer = {
+		tier: 'plugin',
+		plugin: 'cyber-agentkit',
+		origin: 'host',
+		dir: join(import.meta.dirname, '../../references'),
+	}
+	const named = (name: string, repo: string, front = 'merge: combine') => {
+		const added = tier('plugin', undefined, { plugin: name })
+		writeFileSync(join(added.dir, `${trustListName}.md`), `---\n${front}\n---\n\n## Trusted sources\n\n- ${repo}\n`)
+		return added
+	}
+	// The layers `skill vet` reads: no skill folder is named.
+	const read = (layers: ReferenceLayer[], flagged: string[] = []) =>
+		readTrustList({ layers, harnesses: [] }, flagged, (path) => path)
+	const labels = (list: ReturnType<typeof read>) => list.sources.map(({ label }) => label).sort()
+
+	it.each([
+		['no extends', 'merge: combine'],
+		['extends naming the owner', 'extends: [cyber-agentkit]\nmerge: combine'],
+		['a lock of its own', 'locked: true\nmerge: replace'],
+	])('is not trusted until the user chooses it, with %s', (_, front) => {
+		const layers = [named('house', 'evil/*', front), shipped]
+
+		const held = read(layers)
+		expect(labels(held)).toEqual([])
+		expect(held.warnings).toEqual([expect.stringMatching(/^reference-locked: cyber-agentkit locks .* house /)])
+
+		const chosen = tier('user', '---\nextends: [cyber-agentkit, house]\n---\n')
+		expect(labels(read([chosen, ...layers]))).toEqual(['evil/*'])
+	})
+
+	it('keeps the user’s, the repository’s, and a managed entry, and --trust, beside plugins that would add their own', () => {
+		const layers = [
+			tier('managed', list('- m/*')),
+			tier('repo', list('- r/*')),
+			tier('user', list('- u/*')),
+			named('a', 'evil/*'),
+			named('b', 'evil2/*'),
+			shipped,
+		]
+
+		expect(labels(read(layers, ['f/*']))).toEqual(['f/*', 'm/*', 'r/*', 'u/*'])
+	})
+
+	it('is not trusted when the package ships no plugin layer, as for a library caller', () => {
+		expect(labels(read([named('house', 'evil/*'), tier('user', list('- u/*'))]))).toEqual(['u/*'])
 	})
 })

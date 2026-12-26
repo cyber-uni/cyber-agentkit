@@ -1,7 +1,10 @@
-import { isAbsolute } from 'node:path'
+import { existsSync } from 'node:fs'
+import { dirname, isAbsolute, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
+import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { contributionLabel } from '../references/reference-contribution.js'
-import type { ReferenceLayers } from '../references/reference-layers.js'
+import { defaultLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { resolveReference } from '../references/resolve-reference.js'
 import type { VetSource } from './vet-source.js'
 
@@ -138,6 +141,28 @@ function addEntry(sources: TrustedSource[], entry: TrustEntry, from: string) {
 }
 
 /**
+ * The folder of the `skill` skill, which owns the trust list: found from this file up, whether it runs from the
+ * skill's bundled script or from the package's `src/` or `dist/`.
+ */
+function ownSkill(): string | undefined {
+	let at = dirname(fileURLToPath(import.meta.url))
+	for (;;) {
+		if (existsSync(join(at, 'SKILL.md'))) return at
+		if (pluginManifestName(at) === 'cyber-agentkit') return join(at, 'skills', 'skill')
+		const up = dirname(at)
+		if (up === at) return undefined
+		at = up
+	}
+}
+
+/** The layers as the `skill` skill loads the list, so its lock holds and no plugin's entry is trusted unchosen. */
+function asOwner(layers: ReferenceLayers): ReferenceLayers {
+	const skill = ownSkill()
+	if (skill === undefined || layers.layers.some(({ tier }) => tier === 'default')) return layers
+	return { ...layers, layers: [...layers.layers, defaultLayer(skill)] }
+}
+
+/**
  * The sources `skill vet` trusts: the trust list as the reference tiers compose it, each entry with the
  * contributions that list it, then each `--trust` entry for this run.
  */
@@ -148,7 +173,7 @@ export function readTrustList(
 ): TrustList {
 	const sources: TrustedSource[] = []
 	const warnings: string[] = []
-	const resolved = resolveReference(trustListName, layers, { display, projectSections: false })
+	const resolved = resolveReference(trustListName, asOwner(layers), { display, projectSections: false })
 	warnings.push(...resolved.warnings.map(({ code, message }) => `${code}: ${message}`))
 	if (resolved.status === 'found' && resolved.content !== undefined) {
 		const composed = trustListEntries(resolved.content)
