@@ -138,6 +138,8 @@ From the issue (cyber-agentkit#915), an agent reading it: the same line; the ord
 
 The issue only proposes it: "proposal 3 5, majority now"; open for the Council (Q1).
 
+Split at the coordinator's request, so the 3-of-5 default stands alone. No Council words for this part.
+
 ## R5
 
 From the code, where a run count replaces only the run count; also asked by the requesting agent.
@@ -471,3 +473,11 @@ The edge for project sections, drawn from how the budget module resolves them.
 ## R32.1
 
 The edge for the documentation test of the run-count guidance of issue cyber-agentkit#915: the criterion is about published pages, so an integration test reads them.
+
+## R34
+
+Split out of R4. The issue proposes it. The coordinator relayed a Council "ok" to "3 of 5 as the default for instruction compare?" (mails 1798274828953-464fe6 and 1798277987876-0b4913); not recorded as accepted by a subagent: it waits for the session that records the Council's words.
+
+## R34.1
+
+The edge for the criterion split out of R4; the same test decides both.

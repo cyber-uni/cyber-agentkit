@@ -4119,6 +4119,15 @@
 							"resolved": []
 						}
 					]
+				},
+				"R34.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-cases",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -4457,6 +4466,15 @@
 						{
 							"list": "sdd.from",
 							"item": "compare-budget",
+							"resolved": []
+						}
+					]
+				},
+				"R34": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#915",
 							"resolved": []
 						}
 					]

@@ -143,7 +143,7 @@ Each actor's goal is a goal above.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R3** (assumed) A run count the author gives is planned in place of both 5 and the cases file's count. (UC1)
   <!-- ail sdd.from: cyber-agentkit#915 -->
-- **R4** (assumed) When the cases file sets no threshold, a criterion passes in a wording when more than half of the planned runs meet it: 3 of 5, or 2 of 3. (UC1)
+- **R4** (assumed) When the cases file sets no threshold and the planned runs are not 5, a criterion passes in a wording when more than half of the planned runs meet it, such as 2 of 3. (UC1)
   <!-- ail -->
 - **R5** (assumed) A threshold the cases file sets is used in place of the majority, whatever run count is planned. (UC1)
   <!-- ail sdd.from: instruction-cases -->
@@ -203,10 +203,12 @@ Each actor's goal is a goal above.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R33** (assumed) A budget that a project section the repository wrote sets counts for a comparison run in that section's folder or below it, the deepest section first, ahead of the main document's budget of the same kind. (UC3)
   <!-- ail sdd.from: compare-budget; sdd.why: as a project section counts for work in its folder -->
+- **R34** (assumed) When the cases file sets no threshold and 5 runs are planned, a criterion passes in a wording when at least 3 of them meet it. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#915 -->
 
 ## Open questions
 
-- Q1: Confirm that with no threshold in the cases file a criterion passes on a majority of the planned runs (3 of 5). Today the default is a fixed 2 passing runs whatever the run count, so keeping it would pass 2 of 5; issue #915 reads today's rule as a two-thirds share, which rounded up gives 4 of 5. The options are 2, 3, or 4 of 5. 3 of 5 is recommended: it keeps 2 of 3 as it is and asks more than half. It is assumed.
+- Q1: Confirm that with no threshold in the cases file a criterion passes on a majority of the planned runs (3 of 5). Today the default is a fixed 2 passing runs whatever the run count, so keeping it would pass 2 of 5; issue #915 reads today's rule as a two-thirds share, which rounded up gives 4 of 5. The options are 2, 3, or 4 of 5. 3 of 5 is recommended: it keeps 2 of 3 as it is and asks more than half. The 3-of-5 default is R34, and the majority at other run counts is R4. It is assumed.
 - Q2: Confirm which budgets count: a compare or test budget set by managed policy counts as one the user set, and one that only a plugin or skill ships does not apply. It is assumed.
 
 ## References

@@ -5,7 +5,7 @@
 | R1 | holds | edge R1.1 holds; tests instruction-cases.test.ts E1, instruction-compare-budget.command.test.ts E1 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R1@a3ae6a30760c; .agents/spec/instruction-compare-budget/realization.md#R1@b01b33a3d551 |
 | R2 | holds | edge R2.1 holds; tests instruction-cases.test.ts E2, instruction-compare-budget.command.test.ts E2 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R2@5d52fc4c8ac7; .agents/spec/instruction-compare-budget/realization.md#R2@1f1bbba8d9d4 |
 | R3 | holds | edge R3.1 holds; tests instruction-cases.test.ts E3, instruction-compare-budget.command.test.ts E3 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R3@a853ae5796c5; .agents/spec/instruction-compare-budget/realization.md#R3@cff3805e0d3e |
-| R4 | holds | edge R4.1 holds; tests instruction-cases.test.ts E4 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R4@5c4728d3c0e6; .agents/spec/instruction-compare-budget/realization.md#R4@24950869fd16 |
+| R4 | holds | edge R4.1 holds; tests instruction-cases.test.ts E4 pass | 2026-12-26 | 993792ea5 |  | .agents/spec/instruction-compare-budget/spec.md#R4@bf9c07431a24; .agents/spec/instruction-compare-budget/realization.md#R4@24950869fd16 |
 | R5 | holds | edge R5.1 holds; tests instruction-cases.test.ts E5 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R5@42494f34e15b; .agents/spec/instruction-compare-budget/realization.md#R5@568b1b84c7ef |
 | R6 | holds | edges R6.1, R6.2 hold; tests compare-budget.test.ts E1, instruction-compare-budget.command.test.ts R14 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R6@90cea872f980; .agents/spec/instruction-compare-budget/realization.md#R6@df391fdc7b44 |
 | R7 | holds | edges R7.1, R7.2 hold; tests compare-budget.test.ts E1, instruction-compare-budget.command.test.ts R7 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R7@5958d107d788; .agents/spec/instruction-compare-budget/realization.md#R7@19ddddb29920 |
@@ -35,9 +35,10 @@
 | R31 | holds | edge R31.1 holds; tests compare-budget.test.ts E10 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R31@d397573c1229; .agents/spec/instruction-compare-budget/realization.md#R31@73715269f67f |
 | R32 | holds | edge R32.1 holds; tests instruction-compare-budget.command.test.ts R32 pass | 2026-12-26 | 5f887c0a6 |  | .agents/spec/instruction-compare-budget/spec.md#R32@78262b87792d; .agents/spec/instruction-compare-budget/realization.md#R32@69192535b0f6 |
 | R33 | holds | edge R33.1 holds; tests compare-budget.test.ts E5 pass | 2026-12-26 | 9fd69d6ee |  | .agents/spec/instruction-compare-budget/spec.md#R33@2b04f7ea2fbb; .agents/spec/instruction-compare-budget/realization.md#R33@2e289a22b174 |
+| R34 | holds | edge R34.1 holds; tests instruction-cases.test.ts E4 pass | 2026-12-26 | 993792ea5 |  | .agents/spec/instruction-compare-budget/spec.md#R34@cea7e5b0fa36; .agents/spec/instruction-compare-budget/realization.md#R34@a89cb3d26f26 |
 
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| spec.md | all | claude-opus-5-6 | 2026-12-26 | 9fd69d6ee | statements:spec.md@521486f1fe59 |
+| spec.md | all | claude-opus-5-6 | 2026-12-26 | 993792ea5 | statements:spec.md@12eff3d07954 |

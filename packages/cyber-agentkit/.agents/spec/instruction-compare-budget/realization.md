@@ -190,3 +190,8 @@ metadata:
 
 - **R33.1** (assumed) command -> budget: [budget intent](../../../src/instruction-design/compare-budget.spec.md#intent). Tests: vitest tests `src/instruction-design/compare-budget.test.ts#E5`.
   <!-- ail sdd.from: compare-budget -->
+
+## R34
+
+- **R34.1** (assumed) command -> planner: [planning intent](../../../src/instruction-design/instruction-cases.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-cases.test.ts#E4`.
+  <!-- ail sdd.from: instruction-cases -->
