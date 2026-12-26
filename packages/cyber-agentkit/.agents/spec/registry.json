@@ -38094,6 +38094,108 @@
 						}
 					]
 				},
+				"R278": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R279": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R280": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R281": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R282": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R283": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#925",
+							"resolved": []
+						}
+					]
+				},
+				"R284": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#926",
+							"resolved": []
+						}
+					]
+				},
+				"R285": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#926",
+							"resolved": []
+						}
+					]
+				},
+				"R286": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#926",
+							"resolved": []
+						}
+					]
+				},
 				"UC6": {
 					"references": [
 						{
@@ -38237,60 +38339,6 @@
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#869",
-							"resolved": []
-						}
-					]
-				},
-				"R278": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
-							"resolved": []
-						}
-					]
-				},
-				"R279": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
-							"resolved": []
-						}
-					]
-				},
-				"R280": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
-							"resolved": []
-						}
-					]
-				},
-				"R281": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
-							"resolved": []
-						}
-					]
-				},
-				"R282": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
-							"resolved": []
-						}
-					]
-				},
-				"R283": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#925",
 							"resolved": []
 						}
 					]
