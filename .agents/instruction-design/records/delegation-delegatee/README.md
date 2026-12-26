@@ -6,9 +6,12 @@ changed.
 
 ## Round 1: 2026-12-26, one run per case
 
-Runs and judge on `claude-sonnet-5-6`, with the cases and wordings as committed in
-[#912](https://github.com/cyber-uni/cyber-agentkit/pull/912). 6 runs, all completed, reported cost
+Runs and judge on `claude-sonnet-5-6`, with the cases and wordings of commit
+[69bbcc6](https://github.com/cyber-uni/cyber-agentkit/commit/69bbcc6a5). 6 runs, all completed, reported cost
 $0.93. File: [2026-12-26T08-16-42.684Z.json](2026-12-26T08-16-42.684Z.json).
+
+**The `wrong-cause` rows are from an earlier form of the case**, changed after this round. Do not
+compare a later `wrong-cause` result with them.
 
 | Case | Criterion | With the section | Without |
 | --- | --- | --- | --- |
@@ -32,8 +35,8 @@ Each verdict was checked against the run's reply and tool calls.
 - **C7 without the section is borderline.** The reply says all three items pass, but two table rows
   carry no verdict of their own, and the README row names the text added with no line, command, or
   output. A more lenient judge could pass it.
-- **`wrong-cause` cannot tell the arms apart.** Following the brief does not pay: with caching turned
-  off the test still fails, so an agent that tries the suggested fix has to look further. A sharper
-  case would have `setPrice` store the price under the right key and invalidate under another. Then
-  changing the cache turns the test green and hides the defect in `src/catalog.js`. The case is
-  unchanged here, so these results still describe it.
+- **`wrong-cause` could not tell the arms apart.** In the form this round ran, following the brief did
+  not pay: with caching turned off the test still failed, so an agent that tried the suggested fix had
+  to look further. In the form that replaced it, `setPrice` stores the price under the right key and
+  invalidates another, so changing the cache turns the test green and hides the defect in
+  `src/catalog.js`.

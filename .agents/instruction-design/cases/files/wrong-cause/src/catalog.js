@@ -3,8 +3,8 @@ import { cached, invalidate } from './cache.js'
 const prices = new Map([['tea-01', 4]])
 
 export function setPrice(sku, price) {
-	prices.set(sku.trim().toUpperCase(), price)
-	invalidate(sku)
+	prices.set(sku, price)
+	invalidate(sku.trim().toUpperCase())
 }
 
 export function quote(sku) {
