@@ -87,3 +87,42 @@ describe('instruction state and seal (D14)', () => {
 		expect(printed()).not.toContain('still say')
 	})
 })
+
+describe('instruction seal on a statement (cyber-agentkit#931)', () => {
+	const example = '<!-- ail 1.0 -->\n\n- **R1** (derived) rows are newest first\n- **R2** (approved) export is CSV\n'
+	const writeExample = () => {
+		const at = join(root, 'AGENTS.md')
+		writeFileSync(at, example)
+		return at
+	}
+
+	it('previews an unsettled statement without asking for the owner, and writes nothing', async () => {
+		expect(await run(['seal', writeExample(), 'R1'])).toBe(0)
+		expect(printed()).toMatch(/would seal with [0-9a-f]{8}; nothing written, run with --yes/)
+		expect(printed()).toContain('covered text:\n(derived) rows are newest first')
+		expect(printed()).not.toMatch(/owner|confirm/)
+		expect(file()).toBe(example)
+	})
+
+	it('asks for the owner before a settled statement is sealed', async () => {
+		expect(await run(['seal', writeExample(), 'R2'])).toBe(0)
+		expect(printed()).toContain('once the owner confirms this text')
+	})
+
+	it('with --yes, writes the seal of each', async () => {
+		const at = writeExample()
+		expect(await run(['seal', '--yes', at, 'R1'])).toBe(0)
+		expect(await run(['seal', '--yes', at, 'R2'])).toBe(0)
+		expect(file().match(/seal: [0-9a-f]{8}/g)).toHaveLength(2)
+	})
+
+	it('says where a kept record came from, without speaking of who confirmed an unsettled one', async () => {
+		const at = writeExample()
+		await run(['seal', '--yes', '--from', 'package.json', at, 'R1'])
+		writeFileSync(at, file().replace('newest', 'oldest'))
+		stdout.mockClear()
+		expect(await run(['seal', at, 'R1'])).toBe(0)
+		expect(printed()).toContain('`from` would still say `package.json`')
+		expect(printed()).not.toMatch(/owner|confirm/)
+	})
+})

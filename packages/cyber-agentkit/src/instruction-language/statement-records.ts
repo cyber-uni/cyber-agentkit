@@ -5,7 +5,7 @@ import type { InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { normalizedText } from './source-text.js'
-import type { StatementState } from './states.js'
+import { fingerprint, type StatementState } from './states.js'
 
 /** What is recorded about the state of a section or a statement. */
 export type InstructionStatement =
@@ -90,25 +90,87 @@ export function sealInstructionSection(text: string, path: string, address: stri
 	const seal = section?.covered
 	const covered = read.layout.covered.get(found.index)
 	if (section === undefined || seal === undefined || covered === undefined) return { status: 'not-settled' }
+	return writeSeal(text, path, address, from, {
+		seal,
+		covered,
+		recorded: section.from,
+		renewed: section.seal !== undefined && section.seal !== seal,
+	})
+}
+
+/** What sealing a statement answers. */
+export type InstructionStatementSeal =
+	| Exclude<InstructionSeal, { status: 'not-settled' | 'rewritten' | 'unchanged' }>
+	/** The address names a section, which `sealInstructionSection` seals. */
+	| { status: 'not-a-statement' }
+	| (Extract<InstructionSeal, { status: 'rewritten' | 'unchanged' }> & {
+			/** The statement's state; the seal says the owner confirmed the text only when it is a settled one. */
+			state?: StatementState
+	  })
+
+/**
+ * The text of a file with the `seal` of a statement, a list item or a paragraph with a bold ID, whatever its state: the
+ * fingerprint of its state and words now. With `from`, its `from` is set in the same text. On a settled state, writing or
+ * renewing a seal says the owner confirmed that text, so only write the answer on their word. On any other state the seal
+ * records the text as last written and confirms nothing.
+ */
+export function sealInstructionStatement(
+	text: string,
+	path: string,
+	address: string,
+	from?: string,
+): InstructionStatementSeal {
+	const read = readInstructionLayout(normalizedText(text), path)
+	if (read === undefined) return whyNoModel(text, path)
+	const found = findDeclaration(read.model, address)
+	if (found.status !== 'found') return found
+	const entry = found.kind === 'entry' ? read.model.entries?.[found.index] : undefined
+	const covered = entry === undefined ? undefined : read.layout.coveredStatements.get(found.index)
+	if (entry === undefined || covered === undefined) return { status: 'not-a-statement' }
+	const seal = fingerprint(covered)
+	const answer = writeSeal(text, path, address, from, {
+		seal,
+		covered,
+		recorded: entry.from,
+		renewed: entry.seal !== undefined && entry.seal !== seal,
+	})
+	if (answer.status !== 'rewritten' && answer.status !== 'unchanged')
+		return answer as Exclude<InstructionStatementSeal, { status: 'rewritten' | 'unchanged' }>
+	return { ...answer, ...(entry.state === undefined ? {} : { state: entry.state }) }
+}
+
+/** Writes `from`, when given, and then `seal` on the declaration the address names. */
+function writeSeal(
+	text: string,
+	path: string,
+	address: string,
+	from: string | undefined,
+	{
+		seal,
+		covered,
+		recorded,
+		renewed,
+	}: { seal: string; covered: string; recorded: string | undefined; renewed: boolean },
+): InstructionSeal {
 	let next = text
 	if (from !== undefined) {
 		const items = splitCommas(from)
 			.map((item) => item.text.trim())
 			.filter(Boolean)
 		if (items.length === 0) return { status: 'invalid-value' }
-		const recorded = annotateInstructionId(next, path, address, 'from', items)
-		if (recorded.status !== 'rewritten' && recorded.status !== 'unchanged') return recorded as InstructionSeal
-		next = recorded.text
+		const written = annotateInstructionId(next, path, address, 'from', items)
+		if (written.status !== 'rewritten' && written.status !== 'unchanged') return written as InstructionSeal
+		next = written.text
 	}
 	const sealed = annotateInstructionId(next, path, address, 'seal', [seal])
 	if (sealed.status !== 'rewritten' && sealed.status !== 'unchanged') return sealed as InstructionSeal
-	const now = from === undefined ? section.from : from.trim()
+	const now = from === undefined ? recorded : from.trim()
 	return {
 		status: sealed.text === text ? 'unchanged' : 'rewritten',
 		text: sealed.text,
 		covered,
 		seal,
 		...(now === undefined ? {} : { from: now }),
-		...(from === undefined && section.seal !== undefined && section.seal !== seal ? { oldFrom: true as const } : {}),
+		...(from === undefined && renewed ? { oldFrom: true as const } : {}),
 	}
 }

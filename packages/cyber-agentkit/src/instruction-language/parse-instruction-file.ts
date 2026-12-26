@@ -92,6 +92,8 @@ export type InstructionLayout = {
 	declared: readonly WrittenDeclaration[]
 	/** The text a `seal` covers, by the index of each section with a settled state (design D14). */
 	covered: ReadonlyMap<number, string>
+	/** The text a statement's `seal` covers, by the index of each entry with an id. */
+	coveredStatements: ReadonlyMap<number, string>
 }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
@@ -99,6 +101,7 @@ export type InstructionLayout = {
 /** What `plugin` holds: the plugin's name, `:`, and its own name for the section, a path when the section sits in another of its. */
 const claimPattern = new RegExp(`^(${namespacePattern}):((?:${addressSegment}/)*${addressSegment})$`, 'u')
 
+const leadingLabelPattern = /^\*\*[A-Z]{1,3}\d+(?:\.\d+)*\*\*/
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const blankOrComment = (lines: string[], from: number, to: number) =>
@@ -374,6 +377,8 @@ function readInstruction(
 			Object.assign(entries[entry] as InstructionEntry, { from: annotation.items.join(', '), fromRanges: ranges })
 		else if (annotation.key === 'from' && section !== undefined)
 			Object.assign(sections[section] as InstructionSection, { from: annotation.items.join(', '), fromRanges: ranges })
+		else if (annotation.key === 'seal' && entry !== undefined && (entries[entry] as InstructionEntry).id !== undefined)
+			Object.assign(entries[entry] as InstructionEntry, { seal: annotation.items.join(', '), sealRanges: ranges })
 		else if (annotation.key === 'seal' && entry === undefined && section !== undefined)
 			Object.assign(sections[section] as InstructionSection, { seal: annotation.items.join(', '), sealRanges: ranges })
 		else if (annotation.key === 'plugin' && entry === undefined && section !== undefined)
@@ -505,6 +510,7 @@ function readInstruction(
 
 	// What each annotation comment annotates, for the layout a rewrite reads (instruction-format R1, R7).
 	const coveredTexts = new Map<number, string>()
+	const statementTexts = new Map<number, string>()
 	const targets = new Map<Comment, InstructionLayoutTarget>()
 	const firstHeading = headings[0]?.line ?? lines.length
 	// What each comment reads to, and whether it is the file annotation: a comment before the first heading, other than
@@ -803,11 +809,52 @@ function readInstruction(
 					line,
 				})
 		})
-		for (const entry of entries) {
-			if (entry.id === undefined) continue
+		entries.forEach((entry, index) => {
+			if (entry.id === undefined) return
 			const name = `\`${entry.id}\``
 			if (entry.state === undefined && stated(entry.section)) missing(name, entry.section, entry.line)
 			records(entry, name, entry.section, entry.line)
+			const text = statementText(entry)
+			statementTexts.set(index, text)
+			if (entry.seal === undefined) return
+			entry.covered = fingerprint(text)
+			if (entry.seal === entry.covered) return
+			// The state it was sealed in is not recorded, so the message claims nothing about it.
+			const next =
+				entry.state !== undefined && settledStates.includes(entry.state)
+					? `it is \`${entry.state}\` now, so the owner confirms it before it is sealed again`
+					: 'the seal records what was last written, so write it again once the change is checked'
+			problems.push({
+				code: 'broken-seal',
+				message: `the state or the words of ${name} changed since its seal was written: ${next}, with \`instruction seal\``,
+				...(entry.section === undefined ? {} : { section: entry.section }),
+				line: entry.line,
+			})
+		})
+
+		/**
+		 * What a statement's seal covers: its state and words, without its list marker and bold ID, so that a renumbered id
+		 * keeps the seal, without comments and blank lines, and without a nested statement, which stands for itself.
+		 */
+		function statementText(entry: InstructionEntry): string {
+			const first = entry.range.startLine - 1
+			const skipped = new Set<number>()
+			const skip = (from: number, to: number) => {
+				for (let line = from; line <= to; line++) skipped.add(line)
+			}
+			for (const comment of comments) skip(comment.start, comment.end)
+			for (const other of entries)
+				if (other.id !== undefined && other !== entry && other.range.startLine > entry.range.startLine)
+					skip(other.range.startLine - 1, other.range.endLine - 1)
+			return lines
+				.slice(first, entry.range.endLine)
+				.flatMap((text, at) => {
+					if (skipped.has(first + at)) return []
+					const own = at === 0 ? textAt(first, entry.kind).replace(leadingLabelPattern, '') : text
+					return [own.trim().replace(/\s+/g, ' ')]
+				})
+				.filter((text) => text !== '')
+				.join('\n')
 		}
 
 		/**
@@ -1052,6 +1099,7 @@ function readInstruction(
 		headings: headings.map(({ line, last }) => ({ line, last })),
 		declared,
 		covered: coveredTexts,
+		coveredStatements: statementTexts,
 		comments: comments.map((comment) => {
 			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)

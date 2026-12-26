@@ -157,8 +157,8 @@ function recorded(model: InstructionModel, { kind, index }: DeclarationIndex, ke
 	const one = kind === 'section' ? model.sections[index] : model.entries?.[index]
 	if (one === undefined) return []
 	if (key === 'from' && one.from !== undefined) return splitCommas(one.from).map(({ text }) => text.trim())
+	if (key === 'seal' && one.seal !== undefined) return [one.seal]
 	const section = kind === 'section' ? model.sections[index] : undefined
-	if (key === 'seal' && section?.seal !== undefined) return [section.seal]
 	if (key === 'plugin' && section?.namespace !== undefined) return [section.idPath as string]
 	return []
 }
