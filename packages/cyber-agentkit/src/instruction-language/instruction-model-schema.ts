@@ -10,11 +10,24 @@ const range = {
 	additionalProperties: true,
 } as const
 
+const keyRanges = {
+	type: 'object',
+	required: ['range', 'valueRange', 'itemRanges'],
+	properties: { range, valueRange: range, itemRanges: { type: 'array', items: range } },
+	additionalProperties: true,
+} as const
+
 /** An edge, and what a mention shares with one. */
 const edge = {
 	type: 'object',
 	required: ['target', 'path', 'status', 'line'],
 	properties: {
+		kind: { type: 'string', description: 'Known values: edge, mention.' },
+		range: {
+			...range,
+			description:
+				"Where the target is written; for a member of a group, its address or the range that takes it in. Absent only where the file's text does not write it.",
+		},
 		section: { type: 'integer', minimum: 0 },
 		entry: {
 			type: 'integer',
@@ -131,6 +144,9 @@ export const instructionModelSchema = {
 						description: 'Where the state word sits, without its parentheses; present with `state`.',
 					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
+					fromRanges: { ...keyRanges, description: 'Where `from` is written; present with `from`.' },
+					sealRanges: { ...keyRanges, description: 'Where `seal` is written; present with `seal`.' },
+					pluginRanges: { ...keyRanges, description: 'Where `plugin` is written; present with `namespace`.' },
 					idPath: {
 						type: 'string',
 						description:
@@ -149,7 +165,7 @@ export const instructionModelSchema = {
 			type: 'array',
 			description:
 				'The mentions in the text, such as `[#R4]`: each names a declaration as an edge does, and is not a dependency.',
-			items: { ...edge, required: [...edge.required, 'range'], properties: { ...edge.properties, range } },
+			items: { ...edge, required: [...edge.required, 'range'] },
 		},
 		declarations: {
 			type: 'array',
@@ -183,13 +199,17 @@ export const instructionModelSchema = {
 		},
 		keys: {
 			type: 'array',
-			description: 'The annotation keys (`key: value` parts) the reader does not act on, such as `toc` or `sdd.state`.',
+			description:
+				"The annotation keys (`key: value` parts) the reader does not act on, such as `toc` or `sdd.state`, and a tool's own `metadata.<tool>.<key>` front matter keys.",
 			items: {
 				type: 'object',
 				required: ['key', 'values', 'line'],
 				properties: {
 					key: { type: 'string' },
 					values: { type: 'array', items: { type: 'string' } },
+					range: { ...range, description: "From the key's name to the end of its value." },
+					valueRange: { ...range, description: 'The value as written, commas included.' },
+					itemRanges: { type: 'array', items: range, description: 'Where each of `values` is written.' },
 					section: { type: 'integer', minimum: 0 },
 					entry: {
 						type: 'integer',
@@ -239,6 +259,7 @@ export const instructionModelSchema = {
 						description: 'Where the state word sits, without its parentheses; present with `state`.',
 					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
+					fromRanges: { ...keyRanges, description: 'Where `from` is written; present with `from`.' },
 					section: { type: 'integer', minimum: 0 },
 					line: { type: 'integer', minimum: 1 },
 					range,

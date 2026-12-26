@@ -56,7 +56,7 @@ export function dependentsAcross<File extends InstructionFileText>(
 			.map(({ edge, cite, idPath }) => ({
 				target: edge.target,
 				line: edge.line,
-				...('range' in edge ? { mention: true as const } : {}),
+				...(edge.kind === 'mention' ? { mention: true as const } : {}),
 				...(cite === undefined ? {} : { key: cite.key }),
 				...(traced === undefined || idPath === traced ? {} : { through: true as const }),
 				...(file === undefined ? {} : { file: file.path }),
