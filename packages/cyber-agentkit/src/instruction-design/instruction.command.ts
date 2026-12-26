@@ -171,8 +171,7 @@ function compareCommand({
 				type: t.number().optional(),
 			},
 			'budget-runs': {
-				description:
-					'The most agent runs this comparison may make, in place of the run limit of its budget.',
+				description: 'The most agent runs this comparison may make, in place of the run limit of its budget.',
 				type: t.number().optional(),
 			},
 			name: {

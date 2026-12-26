@@ -101,13 +101,20 @@ describe('estimating a comparison', () => {
 	})
 
 	it("E14: keeps the judge model ratios to the rates a run's cost cap is held to", () => {
-		const rate = (family: string) =>
-			Number(new RegExp(`family: /${family}/i?, input: (\\d+)`).exec(promptfooProviderSource)?.[1])
+		const rows = [...promptfooProviderSource.matchAll(/\{ family: \/([^/]+)\/i?, input: (\d+), output: (\d+) \}/g)].map(
+			([, family, input, output]) => ({ family, input: Number(input), output: Number(output) }),
+		)
+		// A family added to the table needs its ratio here.
+		expect(rows.map((row) => row.family)).toEqual(['haiku', 'sonnet', '.'])
 		const price = (judge: string) => estimate({ ...plan(1, 100, 1), judge }, { cost: 1, totalRuns: 100 }).cost ?? 0
 		// 200 runs at $0.01, then 200 judge calls.
 		const each = (judge: string) => (price(judge) - 2) / 200
-		expect(each('haiku') / each('sonnet')).toBeCloseTo(rate('haiku') / rate('sonnet'))
-		expect(each('opus') / each('sonnet')).toBeCloseTo(rate('.') / rate('sonnet'))
+		const sonnet = rows.find((row) => row.family === 'sonnet') as (typeof rows)[number]
+		for (const row of rows) {
+			const ratio = each(row.family === '.' ? 'opus' : (row.family as string)) / each('sonnet')
+			expect(ratio).toBeCloseTo(row.input / sonnet.input)
+			expect(ratio).toBeCloseTo(row.output / sonnet.output)
+		}
 	})
 
 	it('E3: says no cost is known when no price is, and lets the run limit alone decide', () => {
