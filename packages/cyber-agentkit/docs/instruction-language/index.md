@@ -54,7 +54,8 @@ When a reference breaks, a command says so, and a command rewords a heading alon
 ## What it leaves alone
 
 - **Files that don't opt in.** They are plain Markdown, and `instruction check` passes them.
-- **Your wording.** No command judges a paragraph. The checks cover ids and references only.
+- **Your wording.** `instruction check` does not judge what a paragraph says. It checks structure, such as ids,
+  references, and states.
 - **Other tools' comments.** AIL reads only comments that start with the word `ail`. A comment such as
   `<!-- toc: false -->` is never read as AIL.
 - **The host's format.** An opted-in `SKILL.md` is still valid under the Agent Skills specification.

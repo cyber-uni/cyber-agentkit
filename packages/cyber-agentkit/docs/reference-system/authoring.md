@@ -149,6 +149,8 @@ merge: replace
 **Unsupported.** Replace this line with the section, or say in one sentence why it is not supported.
 ```
 
+The command also prints the file's path, and writes a `notice` line in the frontmatter. Both are left out here.
+
 Replace each stub with the section, or keep a mark with one sentence: `**Unsupported.**`, or `**Partial.**` for a
 section honored only in part. A required section cannot stay unsupported. Then run `reference check <name>`.
 
@@ -270,9 +272,6 @@ A skill names a reference, and a reference can name another. Each link costs the
   ([anthropics/claude-code#55592](https://github.com/anthropics/claude-code/issues/55592)) spawned about a hundred
   subagents in minutes. A skill that can invoke another skill that leads back to it needs a
   termination guard, such as a depth limit.
-
-The research behind this, with its evidence and confidence, is in
-[circular-spec-references](https://github.com/cyber-uni/cyber-agentkit/blob/main/.research/circular-spec-references/conclusion.md).
 
 ## Make it discoverable
 

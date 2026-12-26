@@ -10,7 +10,7 @@ each one work the same way across harnesses:
   run it headless.
 - **Plugin dependencies.** Check which plugins another plugin needs against what the harness has,
   from the library or with `cyber-agentkit dependency doctor`.
-- **Reference documents.** Resolve the named Markdown documents an agent reads on demand.
+- **Reference documents.** Resolve the named documents an agent reads on demand.
 - **Worktrees.** Lease git worktrees to concurrent agent sessions.
 - **Skill and instruction tooling.** Check, test, and examine agent skills, compare two wordings of
   an AGENTS.md section, and update prose a tool wrote without losing the owner's edits.
@@ -20,15 +20,16 @@ It depends on no other agent tool, so any of them can build on it. It ships as t
 
 The [documentation site](https://cyber-uni.github.io/cyber-agentkit/) covers installing the plugin, every
 [command](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/), and every
-[skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/). This readme documents each library function.
+[skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/). This readme documents most library functions.
 
-**Status: pre-release.** Every fact this library encodes rests on
-[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection).
+**Status: released.** A breaking change to the library's API ships in a new major version. The agent
+instruction language and the `instruction` commands are experimental, and may change in a minor
+release. Every fact this library encodes rests on a vendor source.
 
 ## Detect the harness
 
 It detects Claude Code, Cursor, Codex, GitHub Copilot CLI, OpenCode, Kilo Code, Gemini CLI, Qwen
-Code, GitHub Copilot in VS Code, Cline, Crush, OpenHands, and the Auggie CLI.
+Code, GitHub Copilot in VS Code, Cline, Crush, OpenHands, the Auggie CLI, and Grok Build.
 
 ```ts
 import { detectHarness } from 'cyber-agentkit'
@@ -110,7 +111,7 @@ const result = await enabledPlugins('claude-code')
 | Claude Code | managed `managed-settings.json`, `.claude/settings.local.json`, `.claude/settings.json`, `<config dir>/settings.json` |
 | Codex | `<config dir>/config.toml` |
 | GitHub Copilot CLI | managed `managed-settings.json`, `.github/copilot/settings.local.json`, `.github/copilot/settings.json`, `<config dir>/settings.json` |
-| Cursor, OpenCode, Kilo Code, Gemini CLI, Qwen Code, Copilot in VS Code, Cline, Crush, OpenHands, Auggie CLI | none: `supported` is `false` |
+| Cursor, OpenCode, Kilo Code, Gemini CLI, Qwen Code, Copilot in VS Code, Cline, Crush, OpenHands, Auggie CLI, Grok Build | none: `supported` is `false` |
 
 Only plugins with an explicit entry are reported. A plugin with no entry falls back to a default
 this package does not know. When `unread` is not empty, MDM or server-managed policy can still
@@ -142,7 +143,7 @@ const folders = installed.plugins.filter((p) => enabled.has(p.id)).map((p) => p.
 | Claude Code | `<config dir>/plugins/installed_plugins.json` | `installPath`; one entry per scope a plugin is installed at |
 | Codex | `<config dir>/plugins/cache/<marketplace>/<plugin>/` | `local` if present, else the highest version, as Codex picks it |
 | GitHub Copilot CLI | `<config dir>/config.json` `installedPlugins` | `cache_path`; a direct install's `id` is its bare name |
-| Cursor, OpenCode, Kilo Code, Gemini CLI, Qwen Code, Copilot in VS Code, Cline, Crush, OpenHands, Auggie CLI | none: `supported` is `false` | — |
+| Cursor, OpenCode, Kilo Code, Gemini CLI, Qwen Code, Copilot in VS Code, Cline, Crush, OpenHands, Auggie CLI, Grok Build | none: `supported` is `false` | — |
 
 `unresolved` lists Codex plugins whose cache mixes semver and non-semver version folders, where the
 folder Codex picks depends on its sort. Copilot CLI loads plugins from a marketplace added by local
@@ -243,10 +244,10 @@ headlessInvocation('vscode-copilot').supported // false: no headless mode
 headlessInvocation('opencode').supported // 'unknown': a one-shot mode exists, but its flags are not verified
 ```
 
-Claude Code, Codex, Copilot CLI, Cursor, Gemini CLI, and Qwen Code are covered. `permission:
+Claude Code, Codex, Copilot CLI, Cursor, Gemini CLI, Qwen Code, and Grok Build are covered. `permission:
 'unattended'` lets the run edit files and run commands without asking, so use it only in a
-throwaway checkout. Exit codes are a weak signal: Claude Code documents only zero and non-zero, and
-a run stopped by a turn or budget cap is told apart by the `result` message's `subtype`.
+throwaway checkout. Exit codes are a weak signal: Claude Code documents zero for success, non-zero for a
+failure, and 143 for SIGTERM, and a run stopped by a turn or budget cap is told apart by the `result` message's `subtype`.
 
 For Claude Code and Codex, `isolation` also says where a run keeps its config, skills, plugins, and
 login, so a run can be cut off from the user's own setup:
@@ -261,7 +262,7 @@ const { isolation } = headlessInvocation('codex') as HeadlessMode
 
 ## Reference documents
 
-A reference is a named Markdown document an agent reads on demand, such as a checklist or a set of
+A reference is a named document, usually Markdown, that an agent reads on demand, such as a checklist or a set of
 weights a skill applies. A plugin ships a contribution, a skill ships its default at
 `<skill>/references/<name>.default.md`, and anyone can add their own without editing the plugin: a
 repository in `.agents/references/<name>.md`, a person in `~/.agents/references/<name>.md`,
@@ -352,8 +353,8 @@ same `path` for the `asset` commands.
 ## The agent plugin
 
 The package is also an agent plugin, `cyber-agentkit`, for Claude Code, Cursor, Codex, and GitHub
-Copilot CLI. It ships the `reference`, `asset`, `skill`, `skillify`, `instruction`,
-`prose-update`, and `dependency` skills. In Claude Code:
+Copilot CLI. It ships the `reference`, `asset`, `skill`, `skillify`, `instruction`, `enhance`,
+`prose-update`, `dependency`, `dogfood`, and `init-cyber-agentkit` skills. In Claude Code:
 
 ```text
 /plugin marketplace add cyber-uni/marketplace

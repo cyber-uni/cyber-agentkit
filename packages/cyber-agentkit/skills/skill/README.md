@@ -23,8 +23,8 @@ promptfoo, beside a run without the skill. Type `/skill` to run it yourself. Ins
 
 ## Research
 
-Skipped: written before the research step. Its prior art, the skill-authoring tools compared when the aspects were
-designed, is the [skill-design-interface research](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/skill-design-interface).
+Skipped: written before the research step. Its prior art is the skill-authoring tools compared when the aspects
+were designed.
 The research step itself is [issue #221](https://github.com/cyber-uni/cyber-agentkit/issues/221).
 
 ## How it runs

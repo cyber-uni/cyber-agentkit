@@ -4,9 +4,8 @@ description: How cyber-agentkit identifies which AI agent harness is running and
 ---
 
 `detectHarness()` reads environment variables that each harness sets on the processes it spawns.
-Every rule rests on a vendor source recorded in
-[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection),
-and every piece of evidence it returns names the research claim behind it.
+Every rule rests on a vendor source,
+and each piece of evidence it returns names the research claim behind it.
 
 ## What each harness sets
 
@@ -153,7 +152,7 @@ The same research backs the harness queries:
   cached version is active.
 - `skillInvocation()` returns what a user types to run a plugin skill, or `undefined` where the
   model loads skills itself: Gemini CLI, Qwen Code, Crush, and OpenHands. It
-  also returns `undefined` for the Auggie CLI, where the typed form of a plugin skill is not
+  also returns `undefined` for the Auggie CLI and Grok Build, where the typed form of a plugin skill is not
   confirmed.
 - `skillsDirectories()` returns the project and user directories a harness reads skills from, or
-  `undefined` where they are not confirmed: Qwen Code, Crush, and OpenHands.
+  `undefined` where they are not confirmed: Qwen Code, Crush, OpenHands, and Grok Build.
