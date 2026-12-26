@@ -64,8 +64,9 @@ it. Each run makes model calls.</p>
 <li>A fresh copy of the case’s files, committed in a git repository with a throwaway identity, so a skill or a <code dir="auto">script</code>
 check can use git. The installed skill is left out of <code dir="auto">git status</code>.</li>
 <li>No user configuration, memory, or user-level skills. Only the skill under test is installed.</li>
-<li>Web tools off. A run stops at 20 turns, or when its cost passes a cap of $0.50. A case’s <code dir="auto">turnCap</code> and <code dir="auto">costCap</code>
-raise those for that case.</li>
+<li>Web tools off. A run stops at 20 turns, or when its cost passes a cap: twice what the case’s dearest run cost last
+time, and never under $0.50. A case with no recorded cost gets $0.50. A case’s <code dir="auto">turnCap</code> and <code dir="auto">costCap</code> replace those
+for that case.</li>
 <li>A time limit of <code dir="auto">timeout</code> seconds, 300 by default. A run that passes it is killed, with the shells and commands it
 started, and counts as not run.</li>
 <li>One shell command stops after 30 seconds unless the model asks for longer, and after 2 minutes at most. A skill under
@@ -131,7 +132,8 @@ the author asks, and its result stands beside the default tier’s.</p>
 cost, and its definition declares no containment, so only Codex’s own <code dir="auto">workspace-write</code> sandbox applies. The test
 warns about it.</li>
 <li><code dir="auto">--backend plugin-eval</code> runs the cases on Claude Code’s own <code dir="auto">claude plugin eval</code> instead of promptfoo. It has no
-custom-code graders, so a criterion with a <code dir="auto">script</code> check is reported as not tested. It runs every case on one plugin
+custom-code or tool-call graders, so a criterion with a <code dir="auto">script</code>, tool-call, or skill-call check is reported as not
+tested. It runs every case on one plugin
 copy, so a case with stubs is not run (<code dir="auto">stubs-unsupported:</code>) unless you pass <code dir="auto">--sequential</code>. A plugin that declares
 <code dir="auto">dependencies</code> stops it with <code dir="auto">error: dependency-unsupported:</code>. A case with <code dir="auto">beside</code> is not run either
 (<code dir="auto">beside-unsupported:</code>); run it on promptfoo.</li>
@@ -155,7 +157,7 @@ that saved entries for the cases it finished: it plans each case’s baseline as
 load-bearing case (the only scheduled case for a criterion) comes before one that repeats coverage, then a stable
 history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
 of that order. <code dir="auto">--estimate</code> prices that prefix.</p>
-<p>Cases of the heaviest weight always all run, unless a failure stops the test. Lighter cases that do not fit the budget
+<p>Cases of the heaviest weight are never sampled. Without <code dir="auto">--batches all</code>, lighter cases that do not fit the budget
 run every load-bearing case, then the prefix of the rest that the budget left can pay for. That sample is the prefix of
 their own order, not a random sample. The result is partial, and those cases are not written as the expected result. A
 budget that covers all the lighter cases runs them all.</p>

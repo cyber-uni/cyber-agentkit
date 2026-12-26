@@ -38,7 +38,8 @@ triggers, what it does, and what it reports.
 
 ## Against a run without the skill
 
-Every outcome case runs twice over, once with the skill and once without it. The run without it is the **baseline**.
+Every outcome case is compared with runs without the skill. Those runs are the **baseline**. A later test reuses them
+while nothing they depend on has changed.
 A criterion that the baseline passes as often as the skill does shows nothing the skill adds, so the test warns about
 it. [Results](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#what-a-result-holds) says what the warning is called and
 [When a case fails](https://cyber-uni.github.io/cyber-agentkit/skill-testing/failures/#a-case-that-passes-without-the-skill) what to do about it.
