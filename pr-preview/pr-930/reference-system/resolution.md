@@ -214,6 +214,9 @@ Either command saves your choice as a written `extends`, which silences the line
 is announced with `plugin-not-selected`. A plugin's own copy over its own skill's default draws no warning, and neither
 does a copy that changes nothing.
 
+A plugin that adds nothing to what loads is left out, shown as `not used (adds nothing)`. So a value read relative to a
+file, such as `check-script`, never comes from a plugin that only repeats the owner's.
+
 A package plugin that a folder's `package.json` declares changes a name through its
 [project section](#project-sections). It draws `plugin-changed` too, which a written `extends` silences.
 
@@ -234,6 +237,9 @@ locked: true
 
 Never push to the main branch.
 ```
+
+Only the value `true` locks. Any other value, such as `"true"` in quotes or `yes`, locks nothing: the load and
+`reference check` report it as `reference-lock-invalid`.
 
 While no `extends` is written in the managed, local, repo, or user tier, a locked name loads the owner's version,
 whatever another plugin's `extends` or `merge` says. A package plugin adds no project section to a locked name, whatever

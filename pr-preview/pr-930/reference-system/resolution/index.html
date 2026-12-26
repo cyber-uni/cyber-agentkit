@@ -258,6 +258,8 @@ line:</p>
 <p>Either command saves your choice as a written <code dir="auto">extends</code>, which silences the line. A plugin installed after the choice
 is announced with <code dir="auto">plugin-not-selected</code>. A plugin’s own copy over its own skill’s default draws no warning, and neither
 does a copy that changes nothing.</p>
+<p>A plugin that adds nothing to what loads is left out, shown as <code dir="auto">not used (adds nothing)</code>. So a value read relative to a
+file, such as <code dir="auto">check-script</code>, never comes from a plugin that only repeats the owner’s.</p>
 <p>A package plugin that a folder’s <code dir="auto">package.json</code> declares changes a name through its
 <a href="#project-sections">project section</a>. It draws <code dir="auto">plugin-changed</code> too, which a written <code dir="auto">extends</code> silences.</p>
 <p>The notice makes a change visible. It does not contain a hostile plugin: a plugin you enable can already run hooks.</p>
@@ -268,6 +270,8 @@ the interface document, which locks every implementation slot of that interface.
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="md"><code><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">---</span></div></div><div class="ec-line"><div class="code"><span style="--0:#7FDBCA;--1:#111111">locked</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span></div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">---</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#82B1FF;--1:#3B61B0">## Safety</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#D6DEEB;--1:#403F53">Never push to the main branch.</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="---locked: true---## SafetyNever push to the main branch."><div></div></button></div></figure></div>
+<p>Only the value <code dir="auto">true</code> locks. Any other value, such as <code dir="auto">"true"</code> in quotes or <code dir="auto">yes</code>, locks nothing: the load and
+<code dir="auto">reference check</code> report it as <code dir="auto">reference-lock-invalid</code>.</p>
 <p>While no <code dir="auto">extends</code> is written in the managed, local, repo, or user tier, a locked name loads the owner’s version,
 whatever another plugin’s <code dir="auto">extends</code> or <code dir="auto">merge</code> says. A package plugin adds no project section to a locked name, whatever
 is written. Each plugin held back is named:</p>

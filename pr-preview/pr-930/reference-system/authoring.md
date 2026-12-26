@@ -96,6 +96,7 @@ with `extends-replace`.
 Put `locked: true` in the frontmatter of a reference your plugin owns when installing another plugin must not change
 it, such as one that decides what an agent may run. A user can still choose that plugin.
 [Locking a reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#locking-a-reference) gives the rule.
+Write the bare value `true`: any other locks nothing, and `reference check` reports it.
 
 ## An interface
 
