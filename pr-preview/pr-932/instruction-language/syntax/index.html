@@ -248,7 +248,7 @@ it. <code dir="auto">instruction seal</code> shows that text and writes nothing 
 it and when. Write it on the owner’s answer only.</li>
 <li>A rule with a bold ID can hold a <code dir="auto">seal</code> of its own, in any state. It covers the state and the words, so changing
 either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
-so renumbering a rule keeps the seal. On a settled state it says the owner confirmed the text. On any other state it
+so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
 records the text as it was last written, and confirms nothing. A section’s seal does not cover its state.</li>
 <li><code dir="auto">instruction state</code> prints a state and where it came from. It only reads.</li>
 </ul>
