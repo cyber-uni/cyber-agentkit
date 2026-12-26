@@ -24,8 +24,7 @@ The [documentation site](https://cyber-uni.github.io/cyber-agentkit/) covers ins
 
 **Status: released.** A breaking change to the library's API ships in a new major version. The agent
 instruction language and the `instruction` commands are experimental, and may change in a minor
-release. Every fact this library encodes rests on
-[`.research/harness-detection`](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/harness-detection).
+release. Every fact this library encodes rests on a vendor source.
 
 ## Detect the harness
 

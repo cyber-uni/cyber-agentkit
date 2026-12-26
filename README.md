@@ -121,12 +121,10 @@ The [package readme](packages/cyber-agentkit/readme.md) documents most library f
 
 ## Research first
 
-Every harness fact the library encodes rests on a claim in
-[`.research/harness-detection`](.research/harness-detection), recorded with a source URL and a
+Every harness fact the library encodes rests on a vendor source, recorded with its URL and a
 confidence rating. Results carry the IDs of the claims behind them. The library does not detect a
 harness it has not verified: Goose, Antigravity, Rovo Dev, Kiro, Amp, Factory Droid, Devin Desktop,
-and Warp are left out because none has a verified signal. See
-[`.research/README.md`](.research/README.md) for how topics are organized.
+and Warp are left out because none has a verified signal.
 
 ## Layout
 

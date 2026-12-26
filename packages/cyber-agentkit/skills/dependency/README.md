@@ -27,11 +27,8 @@ It ships in the `cyber-agentkit` plugin:
 
 ## Research
 
-Full, done for the command this skill runs: the harness facts in
-[plugin-dependencies-and-overrides](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/plugin-dependencies-and-overrides)
-and the prior art in
-[plugin-dependency-prior-art](https://github.com/cyber-uni/cyber-agentkit/tree/main/.research/plugin-dependency-prior-art).
-No agent-plugin doctor for dependencies was found there; `flutter doctor` and `brew doctor` set the report's shape. Of
+Full, done for the command this skill runs: the harness facts and the prior art. No agent-plugin doctor for
+dependencies was found in the prior art; `flutter doctor` and `brew doctor` set the report's shape. Of
 the skills installed here, `universal-plugin:doctor-universal-plugin` checks a plugin's manifests, not whether its
 dependencies are installed, and `cyber-agentkit:skill`'s `doctor` checks a skill's references, so this skill is still
 needed. The research changed nothing in the Intent.
