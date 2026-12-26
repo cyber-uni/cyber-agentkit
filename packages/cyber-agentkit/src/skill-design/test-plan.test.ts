@@ -362,12 +362,24 @@ describe('withRuns (#536)', () => {
 
 	it('keeps the share of runs the threshold asks for, rounded up, and records what was configured', () => {
 		const plan = withRuns(planned(), 5)
-		expect(plan).toMatchObject({ runs: 5, threshold: 4, configured: { runs: 3, threshold: 2 } })
+		expect(plan).toMatchObject({ runs: 5, threshold: 3, configured: { runs: 3, threshold: 2 } })
 		expect(withRuns(withRuns(planned(), 5), 6)).toMatchObject({
 			runs: 6,
 			threshold: 4,
 			configured: { runs: 3, threshold: 2 },
 		})
+	})
+
+	it('passes a skill that keeps the default mark on more than half of the runs, and keeps a stricter share (#923)', () => {
+		const withMark = (lines: string) => {
+			const result = planTest(goodSkill({ 'evals/evals.yaml': `${lines}${goodEvals}` }), {})
+			if ('problem' in result) throw new Error(result.problem)
+			return withRuns(result.plan, 5)
+		}
+		expect(withMark('')).toMatchObject({ threshold: 3 })
+		expect(withMark('runs: 3\nthreshold: 2\n')).toMatchObject({ threshold: 3 })
+		expect(withMark('threshold: 3\n')).toMatchObject({ threshold: 5 })
+		expect(withMark('runs: 4\nthreshold: 3\n')).toMatchObject({ threshold: 4 })
 	})
 
 	it('never asks for more passes than runs, and leaves the plan alone at the same count', () => {

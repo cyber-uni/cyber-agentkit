@@ -4,6 +4,7 @@ import type { BaselineParts } from './baseline-reuse.js'
 import { bareName } from './beside-skills.js'
 import type { AgreementSet } from './judge-agreement.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
+import type { RunParts } from './run-reuse.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
 import { armRuns, baselineRunsLeft, caseArms, type PlannedCase, type TestPlan } from './test-plan.js'
@@ -43,7 +44,8 @@ export type TriggerResult = {
 	 */
 	beside?: Record<string, number>
 }
-export type Failure = { case: string; run: number; output: string }
+/** `from` is set on a failed run a test with more runs kept from a saved result (#923): that result's `at`. */
+export type Failure = { case: string; run: number; output: string; from?: string }
 export type CriterionResult = {
 	id: string
 	status: Status
@@ -107,6 +109,8 @@ export type CaseStatus = {
 	 * how many runs it reused, and how many it `added` to reach the plan's run count (#568), left out when none.
 	 */
 	baselineReused?: { at: string; runs: number; added?: number }
+	/** Set when the case kept saved runs with the skill and made only the rest (#923): the result, and both counts. */
+	runsReused?: { at: string; runs: number; added: number }
 	/** How many baseline runs its baseline counts are over (#568), left out when it has none. */
 	baselineRuns?: number
 	/** In an expected result only: when the case's entry was recorded (R181). */
@@ -225,7 +229,10 @@ export type Incomplete = {
 }
 
 /** What a plan decided about a case's saved baseline runs: the fields of a planned case that say so (#620). */
-export type ReuseSnapshot = Pick<PlannedCase, 'baselineFrom' | 'baselineRerun' | 'baselineRegrade'>
+export type ReuseSnapshot = Pick<
+	PlannedCase,
+	'baselineFrom' | 'baselineRerun' | 'baselineRegrade' | 'reused' | 'runsRerun'
+>
 
 /** The options of a test that a resume of it runs with again (R163). */
 export type ResumeOptions = {
@@ -264,6 +271,11 @@ export type InputHashes = {
 	 * files, setup, and stubs. A baseline key takes it, so an edit to a check or a rubric does not void the baseline.
 	 */
 	caseRuns?: Record<string, string>
+	/**
+	 * What each case's runs with the skill depend on, each part hashed, by case ID (#923): a later test with more runs
+	 * keeps the saved ones only while every part is the same.
+	 */
+	runRecords?: Record<string, RunParts>
 	/** The scope of each case, by case ID. */
 	scopeOf?: Record<string, string>
 	/** Each scope's inputs, each by name to its hash, so a report names the one that changed (R177). */
@@ -365,6 +377,13 @@ export type TestResult = {
 	 * result those runs come from. Left out when none did.
 	 */
 	baselineReused?: { case: string; from: string; runs: number; added?: number }[]
+	/**
+	 * The cases that kept saved runs with the skill and made only the rest (#923), each with the `at` of the result they
+	 * come from. Left out when none did.
+	 */
+	runsReused?: { case: string; from: string; runs: number; added: number }[]
+	/** The cases asked for more runs than they have saved that ran them all again (#923), each with why. */
+	runsRerun?: { case: string; reason: string }[]
 	/**
 	 * The cases whose expected entry held baseline runs that this test ran again instead of reusing (#562), each with
 	 * why, such as the parts of its baseline key that changed. Left out when none did.
@@ -789,19 +808,20 @@ export function readPromptfooOutput(
 		.filter((item) => item.kind === 'trigger')
 		.map((item) => {
 			const runs = byCase(item.id, main).filter(ok)
-			const fired = runs.filter((row) => row.response?.metadata?.fired).length
-			const right = item.expect === 'fire' ? fired : runs.length - fired
-			const status = statusOf(right, runs.length, item.id)
+			const fired = (item.reused?.fired ?? 0) + runs.filter((row) => row.response?.metadata?.fired).length
+			const ran = (item.reused?.runs ?? 0) + runs.length
+			const right = item.expect === 'fire' ? fired : ran - fired
+			const status = statusOf(right, ran, item.id)
 			return {
 				case: item.id,
 				prompt: item.prompt,
 				expect: item.expect as 'fire' | 'skip',
 				fired,
-				ran: runs.length,
-				...(item.beside ? { beside: tookBy(item.beside, runs) } : {}),
+				ran,
+				...(item.beside ? { beside: tookBy(item.beside, runs, item.reused?.beside) } : {}),
 				status:
 					typeof item.fails === 'string'
-						? judgeMark(status, { case: item.id, reason: item.fails }, right, runs.length)
+						? judgeMark(status, { case: item.id, reason: item.fails }, right, ran)
 						: status,
 			}
 		})
@@ -823,21 +843,23 @@ export function readPromptfooOutput(
 		const statuses: Status[] = []
 		for (const item of covering) {
 			const runs = byCase(item.id, main).filter(ok)
-			let casePassed = 0
-			const caseFailures: Failure[] = []
+			const kept = item.reused?.criteria[id]
+			const caseRan = (kept?.ran ?? 0) + runs.length
+			let casePassed = kept?.passed ?? 0
+			const caseFailures: Failure[] = [...(item.reused?.failures?.[id] ?? [])]
 			for (const row of runs) {
 				const decided = criterionPassed(row, id)
 				if (decided.pass) casePassed++
 				else caseFailures.push({ case: item.id, run: (row.repeatIndex ?? 0) + 1, output: decided.output })
 			}
 			passed += casePassed
-			ran += runs.length
+			ran += caseRan
 			const mark = markOf(item, id)
-			const caseStatus = statusOf(casePassed, runs.length, item.id)
+			const caseStatus = statusOf(casePassed, caseRan, item.id)
 			const judged =
 				mark === undefined
 					? caseStatus
-					: judgeMark(caseStatus, { case: item.id, criterion: id, reason: mark }, casePassed, runs.length)
+					: judgeMark(caseStatus, { case: item.id, criterion: id, reason: mark }, casePassed, caseRan)
 			// A known failure's runs are named by its mark, not listed as failures (#329).
 			if (judged !== 'known-failure') failures.push(...caseFailures)
 			statuses.push(judged)
@@ -876,7 +898,9 @@ export function readPromptfooOutput(
 		const guard = item.guard ? { guard: true as const } : {}
 		if (!ids.length) return { case: item.id, status: 'not-tested', ...guard }
 		const runs = byCase(item.id, main).filter(ok)
-		if (!runs.length) return { case: item.id, status: 'not-run', ...sandboxFailed(item.id), ...guard }
+		const keptRuns = item.reused
+		const total = (keptRuns?.runs ?? 0) + runs.length
+		if (!total) return { case: item.id, status: 'not-run', ...sandboxFailed(item.id), ...guard }
 		const reused = baselineRan ? item.baselineFrom : undefined
 		// A reused baseline short of the plan's run count adds the runs that topped it up (#568).
 		const baseRuns = baselineRan ? madeBaseline(item).filter(ok) : undefined
@@ -890,11 +914,11 @@ export function readPromptfooOutput(
 			})
 		const perCriterion: Record<string, CaseCriterion> = {}
 		const each = ids.map((id) => {
-			const passed = runs.filter((row) => criterionPassed(row, id).pass).length
-			const decided = statusOf(passed, runs.length, item.id)
+			const passed = (keptRuns?.criteria[id]?.passed ?? 0) + runs.filter((row) => criterionPassed(row, id).pass).length
+			const decided = statusOf(passed, total, item.id)
 			const status = decided === 'fail' && markOf(item, id) !== undefined ? 'known-failure' : decided
 			const baseline = baselineOf(id)
-			perCriterion[id] = { status, passed, ran: runs.length, ...(baseline ? { baseline: { ...baseline } } : {}) }
+			perCriterion[id] = { status, passed, ran: total, ...(baseline ? { baseline: { ...baseline } } : {}) }
 			return status
 		})
 		const allPassed = (row: Row) => ids.every((id) => criterionPassed(row, id).pass)
@@ -906,14 +930,15 @@ export function readPromptfooOutput(
 		return {
 			case: item.id,
 			status: each.includes('fail') ? 'fail' : each.includes('known-failure') ? 'known-failure' : 'pass',
-			passed: runs.filter(allPassed).length,
-			ran: runs.length,
+			passed: (keptRuns?.passed ?? 0) + runs.filter(allPassed).length,
+			ran: total,
 			...sandboxFailed(item.id),
 			...guard,
 			...(guardBaseline ? { baseline: guardBaseline } : {}),
 			criteria: perCriterion,
 			...(baseRuns ? { baselineRuns: (reused?.runs ?? 0) + baseRuns.length } : {}),
 			...(reused ? { baselineReused: { at: reused.at, runs: reused.runs, ...(added ? { added } : {}) } } : {}),
+			...(keptRuns ? { runsReused: { at: keptRuns.at, runs: keptRuns.runs, added: runs.length } } : {}),
 		}
 	}
 	const ownModel = new Map(
@@ -928,6 +953,7 @@ export function readPromptfooOutput(
 		...trigger.map((item) =>
 			item.ran
 				? {
+						...keptTrigger(plan, item, byCase(item.case, main).filter(ok).length),
 						case: item.case,
 						status: item.status,
 						passed: triggerRight(item),
@@ -943,10 +969,10 @@ export function readPromptfooOutput(
 		.map((item) => {
 			const mine = (label: string) =>
 				rows.filter((row) => row.testCase?.description === item.case && row.provider?.label === label)
-			const skill = armCost(mine(main).map(usageOf))
+			const planned = plan.cases.find((c) => c.id === item.case)
+			const skill = addArmCost(planned?.reused?.cost, armCost(mine(main).map(usageOf)))
 			// A reused baseline keeps the cost it was recorded at, so a later estimate and cost cap grow from it (#551).
 			// The runs that topped it up add their cost to it (#568).
-			const planned = plan.cases.find((c) => c.id === item.case)
 			const reusedCost = baselineRan ? planned?.baselineFrom?.cost : undefined
 			const made = planned?.baselineFrom && !baselineRunsLeft(plan, planned) ? [] : mine(other)
 			const baseline = addArmCost(reusedCost, armCost(made.map(usageOf)))
@@ -959,6 +985,14 @@ export function readPromptfooOutput(
 		baselineRan && meta.baseline === 'without the skill'
 			? baselinePasses(cases, plan.criteria, plan.threshold, plan.runs)
 			: []
+	const runsReused = cases.flatMap((item) =>
+		item.runsReused
+			? [{ case: item.case, from: item.runsReused.at, runs: item.runsReused.runs, added: item.runsReused.added }]
+			: [],
+	)
+	const runsRerun = plan.cases.flatMap((item) =>
+		item.runsRerun && cases.some((c) => c.case === item.id) ? [{ case: item.id, reason: item.runsRerun }] : [],
+	)
 	const reusedBaselines = baselineRan
 		? cases.flatMap((item) =>
 				item.baselineReused
@@ -1042,6 +1076,8 @@ export function readPromptfooOutput(
 		...(plan.configured ? { configured: plan.configured } : {}),
 		baseline: meta.baseline,
 		...(plan.noBaseline ? { noBaseline: true as const } : {}),
+		...(runsReused.length ? { runsReused } : {}),
+		...(runsRerun.length ? { runsRerun } : {}),
 		...(reusedBaselines.length ? { baselineReused: reusedBaselines } : {}),
 		...(rerunBaselines.length ? { baselineRerun: rerunBaselines } : {}),
 		...(regradedBaselines.length ? { baselineRegraded: regradedBaselines } : {}),
@@ -1135,12 +1171,20 @@ export function readReplies(
 }
 
 /** The runs each `beside` skill took (#803): those whose first skill call named it, with or without a plugin prefix. */
-function tookBy(beside: { name: string }[], runs: Row[]): Record<string, number> {
+function tookBy(beside: { name: string }[], runs: Row[], kept: Record<string, number> = {}): Record<string, number> {
 	const first = runs.map((row) => {
 		const call = (row.response?.metadata?.skillCalls ?? []).flatMap(skillCallName)[0]
 		return call === undefined ? undefined : bareName(call.trim())
 	})
-	return Object.fromEntries(beside.map(({ name }) => [name, first.filter((call) => call === bareName(name)).length]))
+	return Object.fromEntries(
+		beside.map(({ name }) => [name, (kept[name] ?? 0) + first.filter((call) => call === bareName(name)).length]),
+	)
+}
+
+/** What a trigger case's status says about the saved runs it kept (#923), when it kept any. */
+function keptTrigger(plan: TestPlan, item: { case: string }, added: number) {
+	const kept = plan.cases.find((planned) => planned.id === item.case)?.reused
+	return kept ? { runsReused: { at: kept.at, runs: kept.runs, added } } : {}
 }
 
 /** How many of a trigger case's runs went the way it expects. */

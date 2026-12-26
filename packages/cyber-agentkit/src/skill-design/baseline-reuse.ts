@@ -189,7 +189,11 @@ export type BaselineContext = {
  * The model a case's baseline key names (#567): the model ID its runs ran on, or the harness says its name stands for,
  * so a new model behind an alias or `default` changes the key; the name passed when the harness reports none.
  */
-export function keyedModel(item: PlannedCase, plan: TestPlan, context: BaselineContext): string | null {
+export function keyedModel(
+	item: PlannedCase,
+	plan: TestPlan,
+	context: Pick<BaselineContext, 'models' | 'ranOn'>,
+): string | null {
 	const name = item.model ?? plan.model ?? null
 	return context.ranOn?.[item.id] ?? (name !== null ? context.models?.[name] : undefined) ?? name
 }

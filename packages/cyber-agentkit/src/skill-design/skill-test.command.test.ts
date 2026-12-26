@@ -553,6 +553,7 @@ describe('skill test', () => {
 				hashes: {
 					...hashes,
 					baseline: first.hashes.baseline,
+					run: first.hashes.run,
 					baselineParts: first.hashes.baselineParts,
 					baselineGrading: first.hashes.baselineGrading,
 				},
@@ -1301,7 +1302,7 @@ describe('skill test progress (UC6)', () => {
 			await test(skill.folder, fakeRun(seen, true, 5), root, '--runs', '5')
 			expect((seen.config?.['evaluateOptions'] as { repeat: number } | undefined)?.repeat).toBe(5)
 			const result = JSON.parse(printed())
-			expect(result).toMatchObject({ runs: 5, threshold: 4, configured: { runs: 3, threshold: 2 } })
+			expect(result).toMatchObject({ runs: 5, threshold: 3, configured: { runs: 3, threshold: 2 } })
 			const expected = JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')) as {
 				runs: number
 				entries: Record<string, { runCount?: { runs: number } }>
@@ -2899,7 +2900,13 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		JSON.parse(
 			readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json'), 'utf8'),
 		) as TestResult
-	type Seen = { config?: Record<string, unknown>; baselineRuns: number }
+	type Seen = {
+		config?: Record<string, unknown>
+		baselineRuns: number
+		skillRuns?: number
+		/** Whether the outcome case's run with the skill at `index` of this test passes; every one does by default. */
+		skillPass?: (index: number) => boolean
+	}
 	/**
 	 * A fake promptfoo that runs only the providers its config lists, as often as it repeats, and skips the arms a test's
 	 * `__arms` leaves out and the baseline runs past its `__baselineRuns` (#568), as the provider does. The skill passes
@@ -2922,7 +2929,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
 			const tests = parsed['tests'] as {
 				description: string
-				vars: { kind: string; rubrics: string; __arms?: string; __baselineRuns?: string }
+				vars: { kind: string; rubrics: string; __arms?: string; __baselineRuns?: string; __armRuns?: string }
 			}[]
 			const repeat = (parsed['evaluateOptions'] as { repeat?: number } | undefined)?.repeat ?? 3
 			const results = tests.flatMap((test) =>
@@ -2931,10 +2938,13 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 						const arm = label === 'with-skill' ? 'skill' : 'baseline'
 						const arms = test.vars.__arms ? (JSON.parse(test.vars.__arms) as string[]) : undefined
 						const past =
-							arm === 'baseline' && !!test.vars.__baselineRuns && repeatIndex >= Number(test.vars.__baselineRuns)
+							(arm === 'baseline' && !!test.vars.__baselineRuns && repeatIndex >= Number(test.vars.__baselineRuns)) ||
+							(!!test.vars.__armRuns &&
+								repeatIndex >= (JSON.parse(test.vars.__armRuns)[arm] ?? Number.POSITIVE_INFINITY))
 						const skipped = (test.vars.kind === 'trigger' && arm !== 'skill') || (arms && !arms.includes(arm)) || past
 						if (!skipped && arm === 'baseline') seen.baselineRuns++
-						const pass = arm === 'skill' || baselinePasses
+						if (!skipped && arm === 'skill') seen.skillRuns = (seen.skillRuns ?? 0) + 1
+						const pass = arm === 'skill' ? (seen.skillPass?.(repeatIndex) ?? true) : baselinePasses
 						const ids = Object.keys(JSON.parse(test.vars.rubrics))
 						return {
 							provider: { label },
@@ -3229,10 +3239,10 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		await test(skill.folder, armRun(first), root)
 		expect(first.baselineRuns).toBe(3)
 		const at = expectedOf(skill).entries['two-prs'].at
-		// --estimate counts the 2 baseline runs the case lacks, not 5: 40 runs at 5 a case and arm, less 3
+		// --estimate counts only the runs each case lacks (#923): 2 per case with the skill, and 2 baseline runs
 		stdout.mockClear()
 		await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--all', '--runs', '5', '--estimate', ...whole)
-		expect(JSON.parse(printed())).toMatchObject({ runs: 37 })
+		expect(JSON.parse(printed())).toMatchObject({ runs: 16 })
 		// the 2 new baseline runs pass; the 3 reused did not
 		const five: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(five, true), root, '--all', '--runs', '5', '--accept', ...whole)
@@ -3255,6 +3265,192 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			ran: 5,
 		})
 		expect(back).not.toHaveProperty('baselinePasses')
+	})
+
+	describe('adding runs to saved ones (#923)', () => {
+		const casesRun = 7
+		const twoPrsOf = (root: string) => latestOf(root).cases.find((item) => item.case === 'two-prs')
+		/** A repository whose first test saved 3 runs of every case; `two-prs` passed `passing` of them with the skill. */
+		const saved = async (passing = 2, ...extra: string[]) => savedOf(goodSkill(), passing, ...extra)
+		const savedOf = async (skill: ReturnType<typeof goodSkill>, passing: number, ...extra: string[]) => {
+			const root = gitRepo()
+			await test(skill.folder, armRun({ baselineRuns: 0, skillPass: (index) => index < passing }), root, ...extra)
+			return { skill, root }
+		}
+		const toFive = async (
+			{ skill, root }: { skill: { folder: string }; root: string },
+			seen: Seen,
+			...extra: string[]
+		) => {
+			stdout.mockClear()
+			await test(skill.folder, armRun(seen), root, '--all', '--runs', '5', ...whole, ...extra)
+		}
+
+		it('makes 2 new runs per case going from 3 to 5, with and without the skill, and counts all 5', async () => {
+			const at = await saved()
+			const first = latestOf(at.root).at
+			const seen: Seen = { baselineRuns: 0, skillPass: (index) => index === 0 }
+			await toFive(at, seen)
+			expect(seen.skillRuns).toBe(2 * casesRun)
+			expect(seen.baselineRuns).toBe(2)
+			expect(twoPrsVars(seen)?.['__armRuns']).toBe('{"skill":2}')
+			const latest = latestOf(at.root)
+			// 2 of the 3 saved runs and 1 of the 2 new pass: 3 of 5, more than half, as 5 from the start would decide
+			expect(latest).toMatchObject({ runs: 5, threshold: 3, totalRuns: 2 * casesRun + 2 })
+			expect(twoPrsOf(at.root)).toMatchObject({ status: 'pass', passed: 3, ran: 5 })
+			expect(twoPrsOf(at.root)?.criteria?.['C1']).toMatchObject({ passed: 3, ran: 5 })
+			expect(latest.trigger[0]).toMatchObject({ fired: 5, ran: 5, status: 'pass' })
+			expect(latest.runsReused).toContainEqual({ case: 'two-prs', from: first, runs: 3, added: 2 })
+			expect(latest.runsReused).toHaveLength(casesRun)
+		})
+
+		it('fails a case whose saved and new runs together pass too few', async () => {
+			const at = await saved(2)
+			await toFive(at, { baselineRuns: 0, skillPass: () => false })
+			expect(twoPrsOf(at.root)).toMatchObject({ status: 'fail', passed: 2, ran: 5 })
+		})
+
+		it('keeps runs of a result no entry was written from, and adds to them again', async () => {
+			const at = await saved(1, '--keep-going')
+			expect(expectedOf(at.skill).entries).not.toHaveProperty('two-prs')
+			const seen: Seen = { baselineRuns: 0 }
+			await toFive(at, seen, '--case', 'trigger-1')
+			const two: Seen = { baselineRuns: 0 }
+			stdout.mockClear()
+			await test(at.skill.folder, armRun(two), at.root, '--case', 'two-prs', '--runs', '5')
+			expect(two).toMatchObject({ skillRuns: 2, baselineRuns: 2 })
+			expect(twoPrsOf(at.root)).toMatchObject({ status: 'pass', passed: 3, ran: 5 })
+			const seven: Seen = { baselineRuns: 0 }
+			await test(at.skill.folder, armRun(seven), at.root, '--case', 'two-prs', '--runs', '7')
+			expect(seven).toMatchObject({ skillRuns: 2, baselineRuns: 2 })
+			expect(twoPrsOf(at.root)).toMatchObject({ passed: 5, ran: 7, runsReused: { runs: 5, added: 2 } })
+		})
+
+		it('counts and prices only the new runs with --estimate, and says what it keeps', async () => {
+			const at = await saved()
+			stdout.mockClear()
+			await test(at.skill.folder, armRun({ baselineRuns: 0 }), at.root, '--all', '--runs', '5', '--estimate', ...whole)
+			const estimate = JSON.parse(printed())
+			expect(estimate.runs).toBe(2 * casesRun + 2)
+			expect(estimate.runsReused).toContainEqual(expect.objectContaining({ case: 'two-prs', runs: 3, added: 2 }))
+			// no fake run cost anything, so each planned run takes the default price
+			expect(estimate.estimate).toBeCloseTo((2 * casesRun + 2) * 0.18, 2)
+		})
+
+		const edit = (path: string, change: (text: string) => string) =>
+			writeFileSync(path, change(readFileSync(path, 'utf8')))
+		const evals = (folder: string) => join(folder, 'evals', 'evals.yaml')
+		it.each([
+			[
+				'skill',
+				(folder: string) => edit(join(folder, 'SKILL.md'), (text) => `${text}\nKeep each line short.\n`),
+				[],
+				'skill',
+			],
+			[
+				'case',
+				(folder: string) => writeFileSync(join(folder, 'evals', 'files', 'two-prs', 'prs.json'), '[1]'),
+				[],
+				'case',
+			],
+			[
+				'checks',
+				(folder: string) => edit(evals(folder), (text) => text.replace('"## Release notes"', '"## Notes"')),
+				[],
+				'checks',
+			],
+			['model', () => {}, ['--model', 'haiku'], 'model'],
+			['judge', () => {}, ['--judge', 'opus'], 'judge'],
+		])('runs all of them again when the %s changed', async (_what, change, extra, part) => {
+			// only a case a judge grades depends on the judge
+			const judged = goodEvals.replace('C2:\n', 'C2:\n    - judge: It lists no merge commit.\n')
+			const at = await savedOf(goodSkill({ 'evals/evals.yaml': judged }), 2)
+			change(at.skill.folder)
+			const seen: Seen = { baselineRuns: 0 }
+			await toFive(at, seen, ...extra)
+			// a model change reaches all 7 cases; any other here reaches two-prs alone, so the 6 trigger cases, which read
+			// only the description, still make 2 new runs each
+			expect(seen.skillRuns).toBe(part === 'model' ? 5 * casesRun : 5 + 2 * 6)
+			expect(twoPrsOf(at.root)).toMatchObject({ ran: 5 })
+			expect(twoPrsOf(at.root)).not.toHaveProperty('runsReused')
+			expect(latestOf(at.root).runsRerun?.find((item) => item.case === 'two-prs')?.reason).toContain(part)
+		})
+
+		it('keeps no runs of a saved result that records nothing to compare with', async () => {
+			const at = await saved()
+			const results = join(at.root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json')
+			const latest = JSON.parse(readFileSync(results, 'utf8'))
+			delete latest.inputs.runRecords
+			writeFileSync(results, JSON.stringify(latest))
+			const file = expectedOf(at.skill)
+			for (const entry of Object.values(file.entries) as { hashes: { run?: unknown } }[]) delete entry.hashes.run
+			writeFileSync(join(at.skill.folder, 'evals', 'expected.json'), JSON.stringify(file))
+			const seen: Seen = { baselineRuns: 0 }
+			await toFive(at, seen)
+			expect(seen.skillRuns).toBe(5 * casesRun)
+		})
+
+		it('makes no run and stales no case for a saved result with fewer runs than the current count', async () => {
+			const at = await saved(3, '--runs', '1')
+			const seen: Seen = { baselineRuns: 0 }
+			await test(at.skill.folder, armRun(seen), at.root)
+			expect(seen.skillRuns).toBeUndefined()
+		})
+
+		it('keeps the saved runs through a resume after the usage limit', async () => {
+			const at = await saved()
+			const limit = "You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+			const inner = armRun({ baselineRuns: 0 })
+			// the usage limit ends the second new run of each case and arm
+			const limited: PromptfooRun = async (folder, config, out) => {
+				const ran = await inner(folder, config, out)
+				if (!('output' in ran)) return ran
+				for (const row of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+					if (row['repeatIndex'] === 1 && !row['response'].metadata.skipped) {
+						row['response'].error = `limit reached: ${limit}`
+						row['response'].metadata.limitReached = { text: limit, started: false }
+					}
+				return ran
+			}
+			await test(at.skill.folder, limited, at.root, '--all', '--runs', '5', ...whole)
+			const resumed: { description: string; vars: Record<string, string> }[] = []
+			const finish: PromptfooRun = async (folder, config) => {
+				const tests = parse(readFileSync(join(folder, config), 'utf8'))['tests'] as typeof resumed
+				resumed.push(...tests)
+				const results = tests.flatMap((item) =>
+					(JSON.parse(item.vars['__arms'] ?? '[]') as string[]).map((arm) => {
+						const ids = Object.keys(JSON.parse(item.vars['rubrics'] ?? '{}'))
+						return {
+							provider: { label: arm === 'skill' ? 'with-skill' : 'baseline' },
+							testCase: { description: item.description, vars: item.vars },
+							repeatIndex: 0,
+							response: {
+								output: 'x',
+								metadata: {
+									fired: !/commit|review|summarize/i.test(item.vars['prompt'] ?? ''),
+									checks: Object.fromEntries(ids.map((id) => [id, { pass: true }])),
+								},
+							},
+							gradingResult: { componentResults: ids.map((metric) => ({ pass: true, assertion: { metric } })) },
+						}
+					}),
+				)
+				return { output: { results: { results } } }
+			}
+			await test(at.skill.folder, finish, at.root, '--resume')
+			// two-prs lacks its second new run; the trigger cases of the round never started lack both new runs, no more
+			expect(resumed.filter((item) => item.description === 'two-prs').map((item) => item.vars['__run'])).toEqual(['2'])
+			expect(resumed).toHaveLength(1 + 2 * (casesRun - 1))
+			expect(latestOf(at.root)).not.toHaveProperty('incomplete')
+			expect(twoPrsOf(at.root)).toMatchObject({ passed: 4, ran: 5, runsReused: { runs: 3, added: 2 } })
+		})
+
+		it('runs afresh at a count no larger than the saved one', async () => {
+			const at = await saved()
+			const seen: Seen = { baselineRuns: 0 }
+			await test(at.skill.folder, armRun(seen), at.root, '--all')
+			expect(seen.skillRuns).toBe(3 * casesRun)
+		})
 	})
 
 	it('names the part of the key that changed when a recorded baseline runs again, in --estimate and the report (#562)', async () => {
