@@ -191,16 +191,16 @@ skill’s source folder in the repository.</li>
 <p>Pass at most one of these options. None of them writes to a managed folder or to an installed copy of a plugin
 or skill. <code dir="auto">--dry-run</code> prints what a write would do. A write that a contribution above would hide still happens, with
 a <code dir="auto">reference-hidden</code> warning. A write never takes a qualified name.</p>
-<p><code dir="auto">--root</code> sets the repository root on every subcommand except <code dir="auto">advise</code>, <code dir="auto">defaults</code>, and <code dir="auto">registry</code>. By default it is
+<p><code dir="auto">--root</code> sets the repository root on every subcommand except <code dir="auto">advise</code>, <code dir="auto">defaults</code>, <code dir="auto">register</code>, and <code dir="auto">registry</code>. By default it is
 the nearest folder that holds <code dir="auto">.git</code>, starting at the working folder and moving up. A root that does not exist fails with <code dir="auto">root-missing</code>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="output">Output</h2><a class="sl-anchor-link" href="#output"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Output”</span></a></div>
 <p>Output is agent-first: a command prints only the fields that answer it. The global <code dir="auto">--format</code> is <code dir="auto">toon</code> (the
-default), <code dir="auto">json</code>, or <code dir="auto">text</code>. <code dir="auto">load</code>, <code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code> print text unless <code dir="auto">--format</code> says otherwise.</p>
+default), <code dir="auto">json</code>, or <code dir="auto">text</code>. <code dir="auto">load</code>, <code dir="auto">excerpt</code>, <code dir="auto">docs</code>, <code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code> print text unless <code dir="auto">--format</code> says otherwise.</p>
 <ul>
 <li><code dir="auto">load</code> prints one found name’s document alone. Several names print as <code dir="auto">&lt;reference name="..."&gt;</code> blocks in the order
 asked. A name not found prints <code dir="auto">&lt;reference name="..." status="..." code="..."&gt;message&lt;/reference&gt;</code> in its place.</li>
-<li><code dir="auto">load --format json</code> gives each found name’s content as a string. A name not found, one with warnings, or one with
-project sections is a record. <code dir="auto">--metadata</code> makes every entry a record with its <code dir="auto">status</code> and <code dir="auto">metadata</code>.</li>
+<li><code dir="auto">load --format json</code> gives each found name’s content as a string. A name not found, one that is not Markdown, one with
+warnings, or one with project sections is a record. With <code dir="auto">--trace</code>, every entry is a record. <code dir="auto">--metadata</code> makes every entry a record with its <code dir="auto">status</code> and <code dir="auto">metadata</code>.</li>
 <li><code dir="auto">--trace</code> adds the trace. In text it prints on stderr. <a href="/cyber-agentkit/reference-system/customizing/#see-why-a-name-resolved-as-it-did">Customizing a reference</a>
 shows how to read it.</li>
 </ul>
@@ -228,6 +228,10 @@ stderr. The value holds <code dir="auto">error</code>, a stable <code dir="auto"
 <tr>
 <td>2</td>
 <td>A usage error, such as a missing name or two scope flags at once</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code dir="auto">registry show</code> found no entry with that name (<code dir="auto">registry-entry-not-found</code>)</td>
 </tr>
 </tbody>
 </table>
