@@ -1,7 +1,8 @@
-import type { InstructionDeclaration } from './instruction-model.js'
+/** Whether a declaration says that a file imports what it names, or also implements it. */
+export type DeclarationKind = 'import' | 'implements'
 
 /** The declaration a key writes, `imports.<key>` or `implements.<key>`, or `undefined` when it is another key. */
-export function declarationOf(key: string): { kind: InstructionDeclaration['kind']; key: string } | undefined {
+export function declarationOf(key: string): { kind: DeclarationKind; key: string } | undefined {
 	const match = /^(imports|implements)\.(.*)$/s.exec(key)
 	if (match === null) return undefined
 	return { kind: match[1] === 'imports' ? 'import' : 'implements', key: match[2] as string }
