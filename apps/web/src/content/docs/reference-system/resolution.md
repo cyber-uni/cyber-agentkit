@@ -203,15 +203,20 @@ The length of a chain, the install order, and a plugin's name never decide.
 ### The notice
 
 When a plugin changes a reference another plugin owns, the load says so in one line, whether or not that plugin wrote
-`extends`:
+`extends`. A change is anything the load delivers differently: text or frontmatter, such as a `check-script`. A plugin
+also changes a name when it undoes another plugin's change, or its `extends` leaves part of the owner's text out. The
+line:
 
 ```text
 warning: plugin-changed: the plugin house-style changes "release-checklist", which acme-release owns; keep the change with "reference customize release-checklist --extends acme-release house-style", or keep acme-release's version with "reference customize release-checklist --extends acme-release"
 ```
 
 Either command saves your choice as a written `extends`, which silences the line. A plugin installed after the choice
-is announced with `plugin-not-selected`. A plugin's own copy over its own skill's default is not a change, and draws no
-warning.
+is announced with `plugin-not-selected`. A plugin's own copy over its own skill's default draws no warning, and neither
+does a copy that changes nothing.
+
+A package plugin that a folder's `package.json` declares changes a name through its
+[project section](#project-sections). It draws `plugin-changed` too, which a written `extends` silences.
 
 The notice makes a change visible. It does not contain a hostile plugin: a plugin you enable can already run hooks.
 
@@ -232,7 +237,8 @@ Never push to the main branch.
 ```
 
 While no `extends` is written in the managed, local, repo, or user tier, a locked name loads the owner's version,
-whatever another plugin's `extends` or `merge` says. Each plugin held back is named:
+whatever another plugin's `extends` or `merge` says. A package plugin adds no project section to a locked name, whatever
+is written. Each plugin held back is named:
 
 ```text
 warning: reference-locked: acme-release locks "release-checklist", so the plugin house-style does not change it; use it with "reference customize release-checklist --extends acme-release house-style", or keep acme-release's version with "reference customize release-checklist --extends acme-release"
@@ -240,9 +246,23 @@ warning: reference-locked: acme-release locks "release-checklist", so the plugin
 
 Only the owner's `locked` is read. Another plugin can neither set a lock nor lift one. A qualified name,
 `house-style/release-checklist`, asks for that plugin and is not held. `skill-design.test.sandbox` and its templates,
-which decide how `skill test` contains what it runs, ship locked.
+which decide how `skill test` contains what it runs, ship locked. So does `skill-design.vet.trusted-sources`: a plugin's
+entry there is not trusted until you choose the plugin, while your own, your repository's, and a managed entry apply as
+before.
 
 A lock protects what must not change by installing a plugin. It is not a security boundary against a plugin you enable.
+
+### Two plugins of one name
+
+A plugin's name is unique only within a marketplace, so two plugins read here can share one. When they hold a name
+differently, one is read and the load warns `plugin-name-shared`:
+
+1. the one whose folder holds the skill loading the name;
+2. else the plugin running the command;
+3. else the first one read.
+
+With neither of the first two, and one of the two locking the name, the name is `ambiguous`. A plugin read twice with no
+difference, such as an installed copy beside the repository's own, draws nothing.
 
 ### Sibling plugins on one base: the diamond
 
