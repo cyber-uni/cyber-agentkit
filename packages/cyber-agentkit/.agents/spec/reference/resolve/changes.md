@@ -324,6 +324,8 @@ Record before 2026-12-23: (induced, UC1, UC7)
 
 Record before 2026-12-23: (induced, UC1, UC7)
 
+Revised after a review of the cyber-agentkit#929 change found a hole: a lock holds whatever cycle other plugins write. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
+
 ## R55
 
 Record before 2026-12-23: (induced, UC1)
@@ -343,6 +345,8 @@ Record before 2026-12-23: (induced, UC7)
 Record before 2026-12-23: (induced, UC1)
 
 Revised from cyber-agentkit#929: "A plugin's own version above the default of its own skill gives no warning." and another plugin's change is told by R237. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
+
+Revised after a review of the cyber-agentkit#929 change found a hole: a front matter change is a change too. The wording is an agent's, so the state is assumed. Updated through the command: text.
 
 ## R9
 
@@ -1000,6 +1004,8 @@ Added from cyber-agentkit#929, which says: "The owner is the plugin that ships t
 
 Revised after the cold spec judge: the two owner rules could name different plugins; the implementation rule now comes first. Updated through the command: text.
 
+Revised after a review of the cyber-agentkit#929 change found a hole: same-named plugins need a rule for the owner. The wording is an agent's, so the state is assumed. Updated through the command: text.
+
 ## R235
 
 Added from cyber-agentkit#929, which says: "An added plugin with no `extends` applies right above the owner's version." The issue is approved; this wording is an agent's, so the state is assumed.
@@ -1013,6 +1019,8 @@ Revised after the cold spec judge: a written step's merge and the replace defaul
 ## R237
 
 Added from cyber-agentkit#929, which says: "When a plugin changes a reference another plugin owns, the load says so in one line that names both, and gives the command for keeping either version. It does so whether or not the plugin wrote `extends`." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Revised after a review of the cyber-agentkit#929 change found a hole: comparing a plugin's text alone missed front matter changes, undone changes, and text left out through step keys. The wording is an agent's, so the state is assumed. Updated through the command: text.
 
 ## R238
 
@@ -1030,6 +1038,18 @@ Added from cyber-agentkit#929, which says: "No other plugin changes it until the
 
 Revised after the cold spec judge: the lock holds back plugins only, not the tiers above, nor what the owner's extends names. Updated through the command: text.
 
+Revised after a review of the cyber-agentkit#929 change found a hole: a cycle among other plugins could make a locked name ambiguous. The wording is an agent's, so the state is assumed. Updated through the command: text.
+
 ## R241
 
 Added from cyber-agentkit#929, which says: "The sandbox settings of `skill test` are locked from the start." The issue is approved; this wording is an agent's, so the state is assumed.
+
+Added the trust list, as the coordinator relayed that the Council approved locking it. The wording is an agent's, so the state is assumed. Updated through the command: text.
+
+## R242
+
+Added after a review of the cyber-agentkit#929 change found a hole: same-named plugins from different marketplaces were not covered, so one could beat another's lock. The wording is an agent's, so the state is assumed.
+
+## R243
+
+Added after a review of the cyber-agentkit#929 change found a hole: package sections were outside both the lock and the notice. The wording is an agent's, so the state is assumed.

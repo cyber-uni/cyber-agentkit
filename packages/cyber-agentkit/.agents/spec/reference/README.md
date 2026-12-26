@@ -57,10 +57,8 @@ Shared terms: [glossary](../glossary.md).
   <!-- ail -->
 - **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one applies over the main document and over each project section (K27). `replace` puts mine in place of everything below. `patch` (the default) keeps what is below and puts my text in place of the text it matches by heading path, keeping the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's own top heading level, so `# Review` and `## Review` match. A `remove` in `repo`, `local`, or `user` turns the main document off when no contribution above it has a body; project sections still answer.
   <!-- ail -->
-- **K6** (assumed) **status of a name**: `found`, `missing`, `ambiguous`, or `invalid`. A name is `ambiguous` when its plugins cannot
-  be put in one order and no selection settles it, when two plugins hold an interface document of it or the same
-  key of a `many` interface, or when two names list it as an alias.
-  <!-- ail -->
+- **K6** (assumed) **status of a name**: `found`, `missing`, `ambiguous`, or `invalid`. A name is `ambiguous` when its plugins cannot be put in one order and no selection settles it, when two plugins hold an interface document of it or the same key of a `many` interface, or when two names list it as an alias, or when plugins sharing a plugin name leave its owner untold and one locks it (resolve R242).
+  <!-- ail sdd.from: cyber-agentkit#929 -->
 - **K7** (assumed) **outcome of a layer** (in the trace): `used`, `shadowed`, `ambiguous`, `missing`, `stale` (K26), or `not read` or
   `not used` with a reason. A layer is `shadowed` when a `replace` or `remove` above it drops it.
   <!-- ail -->
