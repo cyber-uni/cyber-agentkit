@@ -6,7 +6,7 @@ metadata:
 
 # instruction-seal
 
-(assumed) a tool that writes statements for an owner learns whether one was edited since it was sealed
+A tool that writes statements for an owner learns whether one was edited since it was sealed.
 <!-- ail sdd.from: https://github.com/cyber-uni/cyber-agentkit/issues/931 -->
 
 The terms of the parent project spec, [instruction-model — an opted-in agent instruction file is read into a model of its sections, ids, and dependency edges](../README.md), hold here.
