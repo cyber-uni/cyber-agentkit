@@ -62,6 +62,10 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'two plugins of one name holding a reference differently, of which one is read',
 	},
+	'reference-lock-invalid': {
+		kind: 'warning',
+		when: 'a `locked` value other than `true` or `false`, which locks nothing',
+	},
 	'reference-locked': {
 		kind: 'warning',
 		when: 'a plugin held back from a reference its owner locks, with no written `extends` choosing it',

@@ -375,6 +375,16 @@ export function resolveAdjusted(
 		skillFolder: skillLayer && display(dirname(skillLayer.dir)),
 		ifaces: interfaceHoldings(ref.name, preferred, { display, without, trusted: (layer) => trust(layer) < 2 }),
 	}
+	// Only `true` locks, so any other value is reported: its author may believe the name is locked.
+	const locking = [...contributions, ...ownership.ifaces.flatMap(({ holders: held }) => [...held.values()])]
+	for (const { metadata, path } of locking) {
+		const locked = metadata['locked']
+		if (locked === undefined || typeof locked === 'boolean') continue
+		warn(
+			'reference-lock-invalid',
+			`"locked" in ${display(path)} is ${JSON.stringify(locked)}, which locks nothing; only "locked: true" does`,
+		)
+	}
 	// A package plugin reaches a folder only through its project section, which a lock holds too.
 	const ownedSections = (found: ProjectSections): ProjectSections => {
 		const added = found.sections.filter(({ plugin }) => plugin !== undefined)
@@ -468,11 +478,14 @@ export function resolveAdjusted(
 		contribution.entry.outcome =
 			ref.plugin !== undefined
 				? 'not used (qualified name)'
-				: replaced
-					? `not used (${replaced.step}'s extends replaced by ${decided.replacedBy})`
-					: 'not used (not in extends)'
+				: decided.idle?.includes(target)
+					? 'not used (adds nothing)'
+					: replaced
+						? `not used (${replaced.step}'s extends replaced by ${decided.replacedBy})`
+						: 'not used (not in extends)'
 	}
-	if (ref.plugin === undefined) warnUndecided(ref.name, decided, answering, inStack, warnAt)
+	if (ref.plugin === undefined)
+		warnUndecided(ref.name, decided, answering, new Set([...inStack, ...(decided.idle ?? [])]), warnAt)
 
 	const order: OrderedContribution[] = [
 		...decided.entries,

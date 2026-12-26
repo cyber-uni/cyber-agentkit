@@ -269,6 +269,8 @@ export type Plan = {
 	replacedBy: string
 	/** The managed, `local`, `repo`, or `user` contribution whose written `extends` built the stack. */
 	builder?: Contribution
+	/** Plugins left out because they add nothing. */
+	idle?: readonly string[]
 }
 
 export type Failure = { status: 'missing' | 'ambiguous'; message: string; cause?: AmbiguousCause }
@@ -479,7 +481,32 @@ function planFromPlugins(
 	}
 	const own = top === undefined ? undefined : holders.get(top)?.steps?.length
 	const builtBy = own ? `plugin ${top}'s extends` : placedByOwnership ? 'ownership' : 'none'
-	return { entries, builtBy, replaced: [], replacedBy: '' }
+	const { kept, idle } = dropIdle(entries, holders, owner, written.get(owner as string), name)
+	return { entries: kept, builtBy, replaced: [], replacedBy: '', idle }
+}
+
+/**
+ * Leaves out each plugin that adds nothing to what load delivers, the top one first, so it is never the
+ * file a relative value such as `check-script` is read from. The owner and what it builds on stay.
+ */
+function dropIdle(
+	entries: readonly StackEntry[],
+	holders: ReadonlyMap<string, Contribution>,
+	owner: string | undefined,
+	ownersOwn: ReadonlySet<string> | undefined,
+	name: string,
+): { kept: StackEntry[]; idle: string[] } {
+	let kept = [...entries]
+	const idle: string[] = []
+	for (const entry of [...entries].reverse()) {
+		const { target } = entry
+		if (entry.name !== name || target === owner || ownersOwn?.has(target) || !holders.has(target)) continue
+		const rest = kept.filter((other) => other !== entry)
+		if (!rest.length || composedOutcome(rest) !== composedOutcome(kept)) continue
+		kept = rest
+		idle.push(target)
+	}
+	return { kept, idle }
 }
 
 const namesDefaultStep = (step: ExtendsStep) => namesDefault([step])

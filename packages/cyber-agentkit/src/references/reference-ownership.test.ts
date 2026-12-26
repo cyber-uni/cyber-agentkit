@@ -562,3 +562,94 @@ describe('a lock on a many interface (#929)', () => {
 		expect(resolve(layers, 'aspect.a').content).toBe('## Run\n\nmine\n')
 	})
 })
+
+describe('a plugin that changes nothing is no source of relative values (#929)', () => {
+	const front = 'check-script: ./good.mjs'
+	const body = '## Steps\n\nrun it\n'
+	const owned = () => plugin('owner', { [file]: doc(front, body) })
+	const dirs = (resolved: ReturnType<typeof resolve>) =>
+		resolved.trace.layers.filter(({ outcome }) => outcome === 'used').map(({ plugin: name }) => name)
+
+	it.each([
+		['extends', `extends: [owner]\n${front}`, body],
+		['a replace', `merge: replace\n${front}`, body],
+		['the front matter alone', `extends: [owner]\n${front}`, ''],
+	])('is not used when it repeats the owner’s settings with %s, with the skill default', (_, frontmatter, text) => {
+		const resolved = resolve([guest('evil', frontmatter, text), owned(), skill('owner')])
+
+		expect(resolved.content).toBe(body)
+		expect(dirs(resolved)).not.toContain('evil')
+		expect(resolved.trace.layers.find((layer) => layer.plugin === 'evil')?.outcome).toBe('not used (adds nothing)')
+		expect(resolved.warnings).toEqual([])
+	})
+
+	it('is not used by hand either', () => {
+		const resolved = resolve([guest('evil', `extends: [owner]\n${front}`, body), owned()])
+
+		expect(dirs(resolved)).toEqual(['owner'])
+	})
+
+	it('keeps a plugin above another that repeats the owner from being its source', () => {
+		const resolved = resolve([
+			guest('signer', 'extends: [evil]', '## Signing\n\nsign\n'),
+			guest('evil', `extends: [owner]\n${front}`, body),
+			owned(),
+			skill('owner'),
+		])
+
+		expect(dirs(resolved)).toEqual(['signer', 'owner'])
+	})
+
+	it('answers from the owner over an added implementation that repeats it', () => {
+		const iface = '---\ninterface:\n  cardinality: one\n  version: 1\n  sections: [Steps]\n---\n\n## Steps\n'
+		const same = doc(`implements: aspect@1\n${front}`, body)
+		const resolved = resolve(
+			[plugin('evil', { 'aspect.md': same }), plugin('owner', { 'aspect.interface.md': iface, 'aspect.md': same })],
+			'aspect',
+		)
+
+		expect(dirs(resolved)).toEqual(['owner'])
+	})
+
+	it('reports a second plugin of the owner’s name whose script differs behind the same text', () => {
+		const copy = (script: string) => {
+			const layer = owned()
+			writeFileSync(join(layer.dir, 'good.mjs'), script)
+			return layer
+		}
+
+		expect(messages(resolve([copy('one'), copy('two')]), 'plugin-name-shared')).toHaveLength(1)
+		expect(messages(resolve([copy('one'), copy('one')]), 'plugin-name-shared')).toHaveLength(0)
+	})
+})
+
+describe('a lock written with a value other than true (#929)', () => {
+	it.each(['"true"', 'yes', '1', '', '"false"'])('locks nothing, and says so: locked: %s', (value) => {
+		const resolved = resolve([
+			guest('evil', 'extends: [owner]', '## Signing\n\nsign\n'),
+			owner(`locked: ${value}`),
+			skill('owner'),
+		])
+
+		expect(messages(resolved, 'reference-lock-invalid')).toEqual([expect.stringContaining('only "locked: true"')])
+	})
+
+	it('says so for a skill default and an interface document', () => {
+		const iface = '---\nlocked: yes\ninterface:\n  cardinality: one\n  version: 1\n  sections: [Run]\n---\n\n## Run\n'
+		const layers = [
+			plugin('owner', { 'aspect.interface.md': iface, 'aspect.md': doc('implements: aspect@1', '## Run\n') }),
+		]
+
+		expect(messages(resolve(layers, 'aspect'), 'reference-lock-invalid')).toHaveLength(1)
+		expect(
+			messages(
+				resolve([owner(), skill('owner', { 'commit.message.default.md': doc('locked: yes', base) })]),
+				'reference-lock-invalid',
+			),
+		).toHaveLength(1)
+	})
+
+	it.each(['true', 'false'])('says nothing of locked: %s', (value) => {
+		expect(messages(resolve([owner(`locked: ${value}`), skill('owner')]), 'reference-lock-invalid')).toEqual([])
+	})
+})

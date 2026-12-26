@@ -1,5 +1,5 @@
-import { realpathSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { composedMetadata, composeOrder, type OrderedContribution } from './reference-compose.js'
 import type { Contribution } from './reference-contribution.js'
 import { renderComposed } from './reference-document.js'
@@ -133,6 +133,17 @@ export type NameHolders = {
 	ambiguous?: string
 }
 
+/** The text of the script a contribution names, which its front matter alone does not show. */
+function scriptOf({ metadata, path }: Contribution): string | undefined {
+	const script = metadata['check-script']
+	if (typeof script !== 'string') return undefined
+	try {
+		return readFileSync(resolve(dirname(path), script.trim()), 'utf8')
+	} catch {
+		return undefined
+	}
+}
+
 /**
  * Plugin names are unique only within a marketplace, so two plugins read here may share one. The plugin
  * that ships the loading skill is told by its folder, else the running plugin answers, else the first
@@ -154,7 +165,13 @@ export function onePerPlugin(
 	}
 	const locks = (contribution: Contribution | undefined) => contribution?.metadata['locked'] === true
 	const says = (contribution: Contribution) =>
-		stable([composedOutcome([alone(contribution)]), locks(contribution), contribution.merge, contribution.steps])
+		stable([
+			composedOutcome([alone(contribution)]),
+			locks(contribution),
+			contribution.merge,
+			contribution.steps,
+			scriptOf(contribution),
+		])
 	for (const [plugin, all] of byPlugin) {
 		const skills = plugin === skillPlugin
 		const told =
