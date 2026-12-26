@@ -272,9 +272,6 @@ A skill names a reference, and a reference can name another. Each link costs the
   subagents in minutes. A skill that can invoke another skill that leads back to it needs a
   termination guard, such as a depth limit.
 
-The research behind this, with its evidence and confidence, is in
-[circular-spec-references](https://github.com/cyber-uni/cyber-agentkit/blob/main/.research/circular-spec-references/conclusion.md).
-
 ## Make it discoverable
 
 Registering an interface, or a system's capability reference, lists it in the public
