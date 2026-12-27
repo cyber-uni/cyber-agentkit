@@ -23,4 +23,4 @@ cyber-agentkit reference defaults <arguments> [options]
 | `--plugin` | string | no | The plugin's folder, when the folder has no plugin manifest at or above it. |
 | `--check` | boolean | no | Write nothing; fail when any copy is out of date. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

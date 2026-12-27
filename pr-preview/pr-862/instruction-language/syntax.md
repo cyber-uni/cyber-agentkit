@@ -32,8 +32,8 @@ the formal grammar and the reason for each decision.
 | --- | --- | --- |
 | Before the first heading | The file, when it has no front matter | The version, `depends` |
 | Under a heading, blank lines allowed | The section | `depends`, `plugin`, `seal`, `from` |
-| On the line right after a paragraph | The paragraph | `depends`, `from` |
-| Indented, at the end of a list item | The list item | `depends`, `from` |
+| On the line right after a paragraph | The paragraph | `depends`, `from`, `seal` |
+| Indented, at the end of a list item | The list item | `depends`, `from`, `seal` |
 
 Other comments may sit between a heading and its `ail` comment. The first line that is neither blank nor a comment ends
 the group. Give each file, section, list item, and paragraph one `ail` comment: a second one is read, with a warning,
@@ -46,7 +46,7 @@ and `format` merges them. Another tool's keys may sit in a comment of their own.
 | `depends` | One or more targets |
 | `plugin` | A plugin's claim, `<plugin>:<name>`, on a section of an `AGENTS.md` or `CLAUDE.md` |
 | `from` | Who or what a [state](#states) came from |
-| `seal` | A fingerprint of the text a settled state covers |
+| `seal` | A fingerprint of the text a settled state covers, or of one statement's state and words |
 | `<tool>.<key>`, such as `sdd.state` | Another tool's data. AIL keeps it and doesn't read it |
 
 Any other key without a `.` belongs to AIL, so the check warns about it. A tool that stores its own data puts its name
@@ -98,6 +98,10 @@ Keep every test small.
 - A `seal` records the text a settled section covers. When that text changes, the check fails until the owner confirms
   it. `instruction seal` shows that text and writes nothing until you add `--yes`; add `--from` to record who confirmed
   it and when. Write it on the owner's answer only.
+- A rule with a bold ID can hold a `seal` of its own, in any state. It covers the state and the words, so changing
+  either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
+  so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
+  records the text as it was last written, and confirms nothing. A section's seal does not cover its state.
 - `instruction state` prints a state and where it came from. It only reads.
 
 ## Targets
@@ -133,4 +137,4 @@ const model = parseInstructionFile(text, 'AGENTS.md')
 
 `parseInstructionFile` returns the sections, entries, dependencies, and mentions, with their positions. It returns
 `undefined` for a file that doesn't opt in. `parseInstructionTree` returns the syntax tree, for a tool that rewrites
-files. The [library page](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) describes both.
+files. The [library page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/library/) describes both.

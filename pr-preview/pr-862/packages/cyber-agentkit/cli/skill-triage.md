@@ -24,4 +24,4 @@ cyber-agentkit skill triage <arguments> [options]
 | `--result` | string | no | Read this saved result file instead of searching. A path, or a file name in the skill's results folder. |
 | `--root` | string | no | The repository root the result is saved under. Defaults to the nearest folder holding `.git`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

@@ -106,7 +106,7 @@ Cases and criteria the skill's author marked as known to fail, with the reason. 
 | --- | --- | --- | --- |
 | `trigger-8` | — | No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest). | fixed? the mark is out of date |
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

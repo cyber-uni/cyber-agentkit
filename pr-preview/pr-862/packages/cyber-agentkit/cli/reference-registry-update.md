@@ -33,4 +33,4 @@ cyber-agentkit reference registry update <arguments> [options]
 | `--remove-tag` | string[] | no | A tag to take out. Repeatable, or comma-separated. |
 | `--file` | string | no | A prepared entry that replaces the whole entry. The options above are not applied to it. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

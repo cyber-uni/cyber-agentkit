@@ -23,4 +23,4 @@ cyber-agentkit skill doctor [arguments] [options]
 | `--root` | string | no | The repository root whose references answer. Defaults to the nearest folder at or above the current directory holding `.git`. |
 | `--all-harnesses` | boolean | no | Check against every harness detected on this machine or declared, not only the one running now: the running harness, any other whose environment signals are set, each whose command is on PATH (`claude`, `codex`, `copilot`, `cursor-agent`, `gemini`, `qwen`), and each the repo or the user declares with `harness add`. Reports per harness. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

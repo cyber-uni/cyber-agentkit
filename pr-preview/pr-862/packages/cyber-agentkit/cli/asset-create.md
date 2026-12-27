@@ -28,4 +28,4 @@ cyber-agentkit asset create <arguments> [options]
 | `--copy` | string | no | Copy the asset of this source: a plugin's name, `default` (the skill's own file), `project`, or `user`. `managed` is refused. |
 | `--scope` | string | no | With --copy, where the copy goes: project (default), `.agents/assets/`, or user, `~/.agents/assets/`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

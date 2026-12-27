@@ -22,4 +22,4 @@ cyber-agentkit instruction tree <arguments> [options]
 | --- | --- | --- | --- |
 | `--full` | boolean | no | Include the syntax tree, not only the node counts. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

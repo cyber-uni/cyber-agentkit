@@ -57,7 +57,7 @@ Note that Tone and Structure sections often _read_ like policy ("cap lists at fi
 
 A persona is usually **not** pure Tone or Structure. Its Domain, Decisions, and Boundaries sections change what the agent concludes, not just how it sounds or how it's laid out — those are Reference and Policy. Only the delivery layer — Tone and Structure — is what a caller can delegate.
 
-Any purpose here can also carry a different value depending on who consumes it — the axis is called Target, and it's independent of Purpose. See [Target](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-target/) for the full set of consumers and a worked example of combining purposes.
+Any purpose here can also carry a different value depending on who consumes it — the axis is called Target, and it's independent of Purpose. See [Target](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/instruction-target/) for the full set of consumers and a worked example of combining purposes.
 
 ## Example is a delivery mode, not a purpose
 
@@ -71,9 +71,9 @@ Strip the loading behavior from commit discipline and its body reads like any go
 
 ## Related
 
-- [Target](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-target/) — who consumes any purpose's output: the user, a subagent, a peer agent, or an artifact
-- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — the per-artifact Selection / Visibility / Effect axes
-- [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — artifacts that are almost entirely Policy
-- [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — where Tone and Structure separate from expertise
-- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — the clearest Menu example
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — which file kinds carry these
+- [Target](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/instruction-target/) — who consumes any purpose's output: the user, a subagent, a peer agent, or an artifact
+- [Skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/skills/overview/) — the per-artifact Selection / Visibility / Effect axes
+- [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/skills/governances/) — artifacts that are almost entirely Policy
+- [Persona](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/skills/persona/) — where Tone and Structure separate from expertise
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/skills/router-skill/) — the clearest Menu example
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/agent-configuration/overview/) — which file kinds carry these

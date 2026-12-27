@@ -31,4 +31,4 @@ cyber-agentkit reference registry add <arguments> [options]
 | `--as` | string | no | Open this route without asking: `pull-request` (or `pr`) or `issue`. Forces the route over the default. |
 | `--yes` | boolean | no | Confirm opening the default route. Without it, or `--as`, the command only shows what it would open. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

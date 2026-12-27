@@ -36,7 +36,7 @@ cyber-agentkit reference customize <arguments> [options]
 | `--dry-run` | boolean | no | Print the target path and the exact content, and write nothing. |
 | `--trace` | boolean | no | After the write, add the trace, in which the written file applies. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).
 
 ## Examples
 

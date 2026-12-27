@@ -17,4 +17,4 @@ cyber-agentkit instruction history check <options>
 | `--base` | string | yes | The baseline: a git ref, such as `origin/main`. Sections are compared as they stood at the merge base of HEAD and the ref (the ref itself when they share none), so a branch is not charged for changes the ref gained since it was cut. |
 | `--root` | string | no | The plugin root, the folder that holds its manifest. Defaults to the working folder. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

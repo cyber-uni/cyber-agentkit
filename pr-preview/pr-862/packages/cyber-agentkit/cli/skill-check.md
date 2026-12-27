@@ -24,4 +24,4 @@ cyber-agentkit skill check [arguments] [options]
 | `--root` | string | no | The repository root whose references choose each aspect. Defaults to the nearest folder at or above the current directory holding `.git`. |
 | `--fail-on` | string | no | Which failures exit 1: `critical` (the default), which reports warnings and exits 0 on them, or `any`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

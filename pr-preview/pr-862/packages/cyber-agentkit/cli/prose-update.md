@@ -14,5 +14,5 @@ cyber-agentkit prose-update <command>
 
 | Command | What it does |
 | --- | --- |
-| [`classify`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/prose-update-classify/) | Compare found prose with an offered wording and the retired wordings: the outcome for each part and the merged text, with no judgment involved. |
-| [`retire`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/prose-update-retire/) | Print the history text with the outgoing wording added as its newest entry. Writes no file: the caller saves the answer. |
+| [`classify`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/prose-update-classify/) | Compare found prose with an offered wording and the retired wordings: the outcome for each part and the merged text, with no judgment involved. |
+| [`retire`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/prose-update-retire/) | Print the history text with the outgoing wording added as its newest entry. Writes no file: the caller saves the answer. |

@@ -17,4 +17,4 @@ cyber-agentkit skill case remove <arguments>
 | `folder` | string | yes | The skill folder, holding its SKILL.md. |
 | `case` | string | yes | The outcome case's ID. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

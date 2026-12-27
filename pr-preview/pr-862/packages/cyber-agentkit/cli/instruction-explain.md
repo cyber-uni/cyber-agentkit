@@ -23,4 +23,4 @@ cyber-agentkit instruction explain <arguments> [options]
 | `--section` | string | no | Explain one section: an address as `instruction find` takes it, an id, an id path, or its trailing part. With `--case`, say whether the case reads it. |
 | `--case` | string | no | An eval case of the skill the file belongs to, or of a skill that holds that skill: print everything the case's scope reads, as `skill test` hashes it, each input marked [whole] when read whole and [root only] when read at its root only (the text before its first ## heading and the text no ## or deeper section with an id owns; `--section` tells whether a section is read), then the case's own definition: its entry, rubrics, files folder, setup script, and stubs. When the file's own skill has no such case, or its evals cannot be read, a case of a skill that holds it answers. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

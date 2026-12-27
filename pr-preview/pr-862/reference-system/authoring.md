@@ -81,7 +81,7 @@ avoid two plugins shipping one name by accident, prefix a name with something yo
 - for a blueprint, `<id>.<system>`, or `<id>.<system>.<solution>` when one system has more than one solution.
 
 A repository's or a user's own reference needs no prefix. A plugin that ships a name another plugin owns
-[applies above the owner's version](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#who-wins-when-plugins-share-a-name),
+[applies above the owner's version](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#who-wins-when-plugins-share-a-name),
 and two such plugins that nothing orders make the name ambiguous until a customizer orders them.
 
 ### Building on another plugin's reference
@@ -95,7 +95,7 @@ with `extends-replace`.
 
 Put `locked: true` in the frontmatter of a reference your plugin owns when installing another plugin must not change
 it, such as one that decides what an agent may run. A user can still choose that plugin.
-[Locking a reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#locking-a-reference) gives the rule.
+[Locking a reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#locking-a-reference) gives the rule.
 Write the bare value `true`: any other locks nothing, and `reference check` reports it.
 
 ## An interface
@@ -125,7 +125,7 @@ npx -y cyber-agentkit reference create bug-rank.interface --plugin plugins/acme-
 ```
 
 Choose `one` when there is a single slot a team swaps, and `many` when a consumer lists several and picks.
-[Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/#declaring-an-interface) gives every key.
+[Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/interfaces/#declaring-an-interface) gives every key.
 Renaming or removing a section raises the version.
 
 ## An implementation
@@ -174,17 +174,17 @@ help:
 `--implements` with `--in <folder>` writes a project section instead, with neither `implements` nor `merge`.
 
 For a capability reference or a blueprint, see
-[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/reference-system/capabilities/).
+[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/).
 
 ## A skill's default copy
 
 Ship a default copy of each reference your skill loads in the skill's `references/` folder, so the skill still works
-when installed without its plugin. [Kinds of reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/kinds/#a-skills-bundled-defaults)
+when installed without its plugin. [Kinds of reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/kinds/#a-skills-bundled-defaults)
 gives the file names.
 
 When the skill's plugin holds the canonical file, let `reference defaults <skill folder>` write the copies, and run
 `reference defaults <skill folder> --check` in CI. A skill with no plugin writes its own with
-`create <name> --default <skill folder>`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
+`create <name> --default <skill folder>`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
 says how a default joins the stack.
 
 Every reference file carries a `notice` in its frontmatter, which `create`, `customize`, and `defaults` write:
@@ -211,7 +211,7 @@ Load the implementations of the `bug-rank` interface with the `reference` skill 
 
 Name the package as well as the skill, so an agent that does not have the skill can tell the user what to install.
 Write the skill's name in words: each harness types skills differently. A skill written for one harness may add that
-harness's typed form; the [`reference` skill page](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/) lists
+harness's typed form; the [`reference` skill page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/skills/reference/) lists
 each one.
 
 Declare the same names in the skill's frontmatter, under the `metadata` map the
@@ -259,7 +259,7 @@ the `reference` skill, and describe the fallback without a link to each file, su
 - When a plain reference becomes the document of a `many` interface, list its old name in the interface document's
   `aliases`. For a `one` interface, add the rename to `references/_renames.yaml` instead.
 
-[Aliases and renames](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#aliases-and-renames) says what each does at load.
+[Aliases and renames](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#aliases-and-renames) says what each does at load.
 
 ## Keep each document readable on its own
 
@@ -283,8 +283,8 @@ A skill names a reference, and a reference can name another. Each link costs the
 ## Make it discoverable
 
 Registering an interface, or a system's capability reference, lists it in the public
-[interface registry](https://cyber-uni.github.io/cyber-agentkit/interface-registry/) or
-[capability registry](https://cyber-uni.github.io/cyber-agentkit/capability-registry/). It is optional: loading never reads the registry.
+[interface registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/interface-registry/) or
+[capability registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/capability-registry/). It is optional: loading never reads the registry.
 
 ```sh
 npx -y cyber-agentkit reference registry add bug-rank --plugin acme-bugs --description "How a team ranks a new bug."
@@ -292,7 +292,7 @@ npx -y cyber-agentkit reference registry add asana.capabilities --plugin cyber-a
   --blueprint project-tracker.blueprints.asana.sections
 ```
 
-Before you write one, look: `registry search <text>` and `registry show <name>` read the [registry](https://cyber-uni.github.io/cyber-agentkit/registry/) without registering anything. `registry update` and `registry remove` change an entry the same way `add` records one. `add` looks the id up in the live registry first, so it needs network access. When the registry already has the id, it
+Before you write one, look: `registry search <text>` and `registry show <name>` read the [registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry/) without registering anything. `registry update` and `registry remove` change an entry the same way `add` records one. `add` looks the id up in the live registry first, so it needs network access. When the registry already has the id, it
 stops and points at the entry, which you extend with a pull request. When it has a similar id, it shows why and stops
 until you pass `--seen <id>` for each.
 

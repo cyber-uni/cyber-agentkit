@@ -28,7 +28,7 @@ name tells you how the `reference` command reads it.
 Two things have no file of their own:
 
 - **Aliases.** A plugin's or a skill default's file lists its older names in frontmatter `aliases`.
-  [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#aliases-and-renames) says what they do.
+  [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#aliases-and-renames) says what they do.
 - **Selections.** A contribution with `extends` and no body picks what a name builds on and changes nothing else. It
   is an ordinary `<name>.md` (or `<name>.meta.md` for a data reference).
 
@@ -52,7 +52,7 @@ Revert the tag.
 ```
 
 Sections matter. A contribution above this file changes it section by section, matched by heading, so each heading is
-a place another tier can change. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/) gives the rules.
+a place another tier can change. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/) gives the rules.
 
 ## Data references
 
@@ -65,7 +65,7 @@ A data file has no frontmatter, so a data reference's `description`, `tags`, `al
 
 A data reference is not composed section by section. The highest tier holding the name answers with its file as
 written. The one exception is a YAML or JSON file that writes `extends`: it merges over the file below it, key by key.
-[Data references](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#data-references) under How a name resolves gives the rules.
+[Data references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#data-references) under How a name resolves gives the rules.
 
 ## Interfaces and implementations
 
@@ -79,7 +79,7 @@ The cardinality decides the implementation's name:
   and picks.
 
 The interface id is the namespace, so an implementation takes no plugin prefix.
-[Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers both in full.
+[Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/interfaces/) covers both in full.
 
 ## A skill's bundled defaults
 
@@ -104,14 +104,14 @@ The `.default` form is the one name the resolver reads as a skill's copy. That i
 `<id>.interface.default.md`, not `<id>.interface.md`: a copy under the plain name would never be read, and the skill
 would quietly depend on whatever the installed plugin brings.
 
-[How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy) says how a
+[How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#a-skills-default-and-the-plugins-copy) says how a
 default joins the stack and how `reference defaults` keeps it in step with the plugin.
 
 ## Contracts
 
 A contract is one exact text two parties share, such as a skill that delegates work and the agent it delegates to.
 Its frontmatter `contract:` block names its id, its version, and its parties, each a top-level section. Unlike an
-interface, its version names the text itself. [Contracts](https://cyber-uni.github.io/cyber-agentkit/reference-system/contracts/) covers it.
+interface, its version names the text itself. [Contracts](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/contracts/) covers it.
 
 ## Capability references and blueprints
 
@@ -124,7 +124,7 @@ solution only when one system has more than one way to fulfill the interface. Fo
 `project-tracker.blueprints.asana` and `project-tracker.blueprints.asana.custom-field` both build on
 `asana.capabilities`.
 
-[Capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/reference-system/capabilities/) explains both.
+[Capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/) explains both.
 
 ## Project sections
 

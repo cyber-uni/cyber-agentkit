@@ -32,4 +32,4 @@ cyber-agentkit instruction compare <arguments> [options]
 | `--judge` | string | no | The model that decides `judge` rubrics. Without it, those criteria are not tested. |
 | `--root` | string | no | The repository root cases and results are found under. Defaults to the nearest folder holding `.git`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

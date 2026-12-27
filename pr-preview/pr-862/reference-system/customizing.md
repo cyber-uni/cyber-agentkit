@@ -23,7 +23,7 @@ Run the tests, then tag the commit.
 Revert the tag.
 ```
 
-Paths in the output are shortened to `<root>`. The [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/)
+Paths in the output are shortened to `<root>`. The [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/skills/reference/)
 runs these commands for you: ask it to change a reference, and it shows each file and its path before it writes.
 
 ## Find where a change goes
@@ -185,7 +185,7 @@ An agent follows the section while its work is in that folder, and the section w
 ## When two plugins hold one name
 
 Add a second dependency, `house-style`, that also ships `release-checklist`. When one of the two
-[owns the name](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#who-wins-when-plugins-share-a-name), the other applies
+[owns the name](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#who-wins-when-plugins-share-a-name), the other applies
 above it and the load says so. When nothing says which of the two owns it, as with a name loaded by hand, and neither
 builds on the other, the name is ambiguous:
 
@@ -214,7 +214,7 @@ Revert the tag, then post in #releases.
 Now `house-style` patches `acme-release`, and the repository patches both. A step can also carry an operation, such as
 `house-style:combine`, or be `default` for the loading skill's default. `--extends none` removes the picks, and
 `--extends-file <file>` reads the whole list from YAML when a step needs more keys. `--scope user` or `--scope local`
-writes the pick for you only. [What a contribution builds on](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#what-a-contribution-builds-on-extends)
+writes the pick for you only. [What a contribution builds on](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#what-a-contribution-builds-on-extends)
 gives every rule.
 
 ## See why a name resolved as it did

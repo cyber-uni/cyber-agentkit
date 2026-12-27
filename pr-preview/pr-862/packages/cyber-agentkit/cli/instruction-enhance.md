@@ -28,4 +28,4 @@ cyber-agentkit instruction enhance <arguments> [options]
 | `--confirm` | string[] | no | `<file>=<key>`: the owner confirms that the section matching a plugin section by heading only is the plugin's, so it is given its id with `--adopt <file>`. Repeat it. |
 | `--resolve` | string[] | no | `<key>=<file>`: write that file's text as the body of the section the owner chose about. Repeat it. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).

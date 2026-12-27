@@ -24,7 +24,7 @@ cyber-agentkit reference implementations <arguments> [options]
 | `--accept` | string | no | Versions the consumer knows, comma-separated, such as 1,2. Defaults to the interface's `versions`. |
 | `--trace` | boolean | no | Add each one's name, tier, and version, the interface's cardinality and accepted versions, and the ones left out with why. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).
 
 ## Examples
 

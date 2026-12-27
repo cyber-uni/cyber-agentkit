@@ -25,7 +25,7 @@ cyber-agentkit reference where <arguments> [options]
 | `--in` | string | no | A folder strictly below the root: also give its project section's file. |
 | `--trace` | boolean | no | Add every layer checked, with its outcome. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/).
 
 ## Examples
 
