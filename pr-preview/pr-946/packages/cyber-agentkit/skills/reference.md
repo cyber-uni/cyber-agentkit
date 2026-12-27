@@ -102,18 +102,18 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-22 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-22 to 2026-12-27: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.8 of 8 weight.
+**Score** 1. Coverage 8 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
 | acceptance | 5 | 17 of 17 | 17 of 17 |
-| trigger | 3 | 14 of 14 | 14 of 15 |
+| trigger | 3 | 15 of 15 | 15 of 15 |
 
 The cases ran on `mid`.
 
-The run cost $11.69 for 141 runs, with the skill and without.
+The run cost $11.93 for 145 runs, with the skill and without.
 
 cost: with the skill $0.089, 82.0k tokens, 26 s per passing run (6 of 6 passed); without it $0.14, 214.9k tokens, 61 s per passing run (6 of 6 passed)
 
@@ -132,6 +132,7 @@ Whether the skill loads for each prompt, or stays out of it.
 | Make the repo's commit.message reference say we write in the present tense. | fire | 3 of 3 | pass |
 | Why does the style reference come from my user folder and not the repo one? | fire | 3 of 3 | pass |
 | Before I write a capability reference for Linear, is one already in the registry? | fire | 3 of 3 | pass |
+| Our repo needs a different rollback. Override that section of the release-checklist guide the plugin ships, just for this repo. | fire | 3 of 3 | pass |
 | Write a skill that drafts release notes from merged pull requests. | stay out | 0 of 3 | pass |
 | Add a rule to AGENTS.md that this repo uses pnpm. | stay out | 0 of 3 | pass |
 | My release-notes skill doesn't trigger when I ask for a changelog. Fix it. | stay out | 0 of 3 | pass |
@@ -188,7 +189,6 @@ The last 16 accepted results, oldest first.
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-12-04 | 15 of 15 | 10 of 15 | $6.31 for 90 runs |
-| 2026-12-04 | 27 of 27 | 19 of 27 | $6.31 for 90 runs |
 | 2026-12-04 | 24 of 24 | 13 of 24 | $6.31 for 90 runs |
 | 2026-12-04 | 15 of 15 | 10 of 15 | $6.31 for 90 runs |
 | 2026-12-04 | 9 of 9 | 3 of 9 | $6.31 for 90 runs |
@@ -202,7 +202,8 @@ The last 16 accepted results, oldest first.
 | 2026-12-22 | 9 of 9 | 3 of 9 | $10.56 for 128 runs |
 | 2026-12-22 | 9 of 9 | 4 of 9 | $10.56 for 128 runs |
 | 2026-12-22 | 27 of 27 | 19 of 27 | $10.74 for 128 runs |
-| 2026-12-25 | 87 of 87 | 53 of 87 | $11.69 for 141 runs |
+| 2026-12-25 | 27 of 27 | 19 of 27 | $11.69 for 141 runs |
+| 2026-12-27 | 87 of 87 | 53 of 87 | $11.93 for 145 runs |
 
 Cases whose pass rate moved: `create-blueprint` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 
