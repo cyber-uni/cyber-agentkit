@@ -150,6 +150,12 @@ on the files that refer to this one afterward.
 A symlink and the file it points to count as one file. A reference that reaches the file through a symlink is updated,
 with its path as written, and the symlink stays.
 
+## Seals after a change
+
+`rename`, `move`, `split`, and `merge` rewrite mentions, and a mention can sit in sealed text. When a seal was valid before the command and only the rewriting changed its words, the command writes the seal again and names it. A `rename` of a sealed section's own heading, and a `move` that changes the heading level of a sealed section, do the same.
+
+A seal that was already broken stays broken, so a change you made by hand still shows. A seal also breaks when a command adds words to the text it covers, or takes words out, such as a `split` of a sealed section, or a `move` of a plain subsection out of one: what was sealed changed. `delete` rewrites no mention, so it renews no seal.
+
 ## Ids cited in `from` and other keys
 
 A comment can name an id outside `depends` and mentions, such as `<!-- ail from: #R4 -->`, or a tool's own key such as `sdd.from`. `trace`, `rename`, `delete`, `move`, `split`, and `merge` follow ids in `from` always, and in each key you name with `--cites`. Repeat it for more keys:
