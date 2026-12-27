@@ -1,3 +1,5 @@
+import { normalizeInstructionText } from 'cyber-agentkit/instruction-language'
+
 /** A position as LSP counts it: a 0-based line and a UTF-16 offset in it. */
 export type Position = { line: number; character: number }
 
@@ -8,7 +10,7 @@ export type Position = { line: number; character: number }
  */
 export function sourceText(text: string) {
 	const mark = text.startsWith('\uFEFF') ? 1 : 0
-	const source = text.slice(mark).replace(/\r\n?/g, '\n')
+	const source = normalizeInstructionText(text)
 	const lines = source.split('\n')
 	const starts: number[] = []
 	let at = 0
