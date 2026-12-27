@@ -1675,3 +1675,5 @@ No entry was written for this use case before 2026-12-24, and no earlier record 
 ## UC9
 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4a5f7ab25 (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
+
+The Council, 2026-12-26, to the report that older statements still describe paragraphs as before design D15: "update teh older statements too." The Trigger names a paragraph with a bold leading label beside a list item with one, as K12 and R44 say.

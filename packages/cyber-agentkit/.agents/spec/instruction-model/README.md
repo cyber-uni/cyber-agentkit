@@ -286,7 +286,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 <!-- ail sdd.from: parse-instruction-file -->
 
-- **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation, or whose list item has a bold leading label (K12), or asks for the entry an address names.
+- **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation or a bold leading label (K12), or asks for the entry an address names.
 - **Entry points:** library call, primary. The command that reports problems is [instruction-check](../instruction-check/README.md) UC1.
 - **Inputs:** the instruction file, and for a lookup the entry address (K13).
 - **Success:** the model holds the entry with its id, its section, its edges, and its source range, and the address `#<section path>/<entry id>` names it; a lookup returns the entry's source range and text, as for a section.

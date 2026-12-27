@@ -95,8 +95,9 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **R6** (induced) An entry from a bold label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
   <!-- ail sdd.from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
-- **R7** (induced) Headings, table rows, paragraphs, and fenced code keep their current rules in this slice. (UC2)
-  <!-- ail sdd.from: N1; sdd.decided-by: cyber-agentkit#753 -->
+- **R7** (accepted) Headings, table rows, and fenced code keep their current rules in this slice, and a paragraph takes its id as [instruction-model](../README.md) R44 says. (UC2)
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
+  <!-- ail sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
 
 **Opt-in** (UC3)
 
