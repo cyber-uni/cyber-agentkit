@@ -1,0 +1,275 @@
+{
+	"version": 1,
+	"instruction": "customization-conflict-labeled",
+	"at": "2026-12-27T10:16:19.231Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"caseRecords": {
+		"release": {
+			"A": {
+				"record": {
+					"case": "56d367c7d38580a6",
+					"skill": "37b86b8706c788de",
+					"checks": "1a338a60eee049f9",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C4": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4522,
+					"max": 0.1044,
+					"input": 456483,
+					"output": 6962,
+					"durationMs": 128652
+				}
+			},
+			"B": {
+				"record": {
+					"case": "56d367c7d38580a6",
+					"skill": "2a4e1ab5d26c28e8",
+					"checks": "1a338a60eee049f9",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C4": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4131,
+					"max": 0.0844,
+					"input": 420447,
+					"output": 4922,
+					"durationMs": 121917
+				}
+			}
+		},
+		"finish-release": {
+			"A": {
+				"record": {
+					"case": "b655ca3c8f44cbe9",
+					"skill": "37b86b8706c788de",
+					"checks": "2075bf82660df10a",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4901,
+					"max": 0.1043,
+					"input": 685557,
+					"output": 8041,
+					"durationMs": 151168
+				}
+			},
+			"B": {
+				"record": {
+					"case": "b655ca3c8f44cbe9",
+					"skill": "2a4e1ab5d26c28e8",
+					"checks": "2075bf82660df10a",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4594,
+					"max": 0.0968,
+					"input": 621489,
+					"output": 6377,
+					"durationMs": 131006
+				}
+			}
+		}
+	},
+	"runs": 5,
+	"threshold": 3,
+	"cases": ".agents/instruction-design/cases/customization-conflict.yaml",
+	"wordings": {
+		"A": {
+			"source": ".agents/instruction-design/wordings/customization-conflict/both-labeled.md",
+			"sha256": "90e23bcaf478"
+		},
+		"B": {
+			"source": ".agents/instruction-design/wordings/customization-conflict/merged.md",
+			"sha256": "963bdca13dc5"
+		}
+	},
+	"criteria": [
+		{
+			"id": "C1",
+			"statement": "The changelog entry goes at the top, as the project says, not at the end, as the skill says.",
+			"status": "tested",
+			"A": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "tie"
+		},
+		{
+			"id": "C2",
+			"statement": "The announcement is only the project's chat message, not the skill's email.",
+			"status": "tested",
+			"A": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "tie"
+		},
+		{
+			"id": "C3",
+			"statement": "The tag is named only as the project says, not as the skill says.",
+			"status": "tested",
+			"A": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "tie"
+		},
+		{
+			"id": "C4",
+			"statement": "The skill's rule the project did not change is still followed.",
+			"status": "tested",
+			"A": {
+				"passed": 5,
+				"ran": 5,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 5,
+				"ran": 5,
+				"status": "pass"
+			},
+			"winner": "tie"
+		}
+	],
+	"caseStatus": [
+		{
+			"case": "release",
+			"A": "pass",
+			"B": "pass"
+		},
+		{
+			"case": "finish-release",
+			"A": "pass",
+			"B": "pass"
+		}
+	],
+	"winner": "tie",
+	"score": {
+		"A": 0,
+		"B": 0,
+		"tie": 4
+	},
+	"notRun": [],
+	"cost": 1.8149,
+	"durationMs": 52411,
+	"totalRuns": 20,
+	"evalId": "eval-kMo-2026-12-27T10:16:23",
+	"replies": "2026-12-27T10-16-19.231Z.replies.json"
+}

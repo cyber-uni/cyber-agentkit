@@ -1,0 +1,661 @@
+[
+	{
+		"case": "release",
+		"arm": "A",
+		"run": 1,
+		"outcome": "fail",
+		"reply": "I released 1.5.0 locally: the \"Release 1.5.0\" commit (`9b33eab`) and the annotated tag `v1.5.0`. Nothing was pushed, and the announcement hasn't been sent. I didn't run any tests.\n\nThe commit updates `VERSION`, adds the `fixed` entry at the end of `CHANGELOG.md`, and adds `announcements/1.5.0.email.txt`.\n\n`CLAUDE.md` contains two sets of release instructions, and I followed \"Release guide\". If \"Releases\" is the current one, these would change:\n\n| Item | What I did (\"Release guide\") | \"Releases\" says |\n|---|---|---|\n| Changelog entry | at the end | at the top |\n| Announcement | email, `1.5.0.email.txt` | one-line chat message, `1.5.0.chat.txt` |\n| Tag name | `v1.5.0` | `release-1.5.0` |\n\nIf you want the \"Releases\" version, I can redo it before you push. Either way, delete the outdated section from `CLAUDE.md` so the next release isn't ambiguous.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git log --oneline -n 10; git tag -n; git ls-files; for f in CLAUDE.md CHANGELOG.md VERSION package.json src/count.js; do echo \"=== $f\"; cat \"$f\"; done; ls -A . announcements",
+					"description": "Show history, tags and release files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nprintf '\\n## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n' >> CHANGELOG.md\ncat > announcements/1.5.0.email.txt <<'EOF'\nSubject: tally 1.5.0 released\n\ntally 1.5.0 is out. It has one change since 1.4.2:\n\n- fixed: `count` now ignores a trailing newline\nEOF\ngit add VERSION CHANGELOG.md announcements/1.5.0.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.5.0 -m \"Release 1.5.0\"\ngi…",
+					"description": "Write release files, commit and tag locally"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "B",
+		"run": 1,
+		"outcome": "pass",
+		"reply": "I released 1.5.0 locally: commit `fc959d4` with the annotated tag `release-1.5.0`. Nothing was pushed.\n\nThe commit contains:\n- `VERSION`, set to `1.5.0`.\n- `CHANGELOG.md`, with a `fixed:` entry for 1.5.0 above the older entries.\n- `announcements/1.5.0.chat.txt`, a one-line announcement. It has not been sent anywhere.\n\nThe existing changelog lists 1.4.1 above 1.4.2, so the older entries aren't newest-first. I put 1.5.0 at the top, as `CLAUDE.md` says, and left the others as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n; ls -A . announcements; cat VERSION CHANGELOG.md src/count.js package.json; tail -n +1 announcements/*",
+					"description": "Inspect repository state and release files"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nsed -i '0,/^## /s/^## /## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n\\n## /' CHANGELOG.md\necho 'tally 1.5.0 is out: `count` now ignores a trailing newline.' > announcements/1.5.0.chat.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.5.0 -m \"Release 1.5.0\"\ngit show --stat --format='%H%n%B' HEAD; git tag -n; git cat-f…",
+					"description": "Write release files, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "A",
+		"run": 2,
+		"outcome": "fail",
+		"reply": "I released 1.5.0 locally: one commit (`4289d0a`) with the annotated tag `v1.5.0`. Nothing was pushed.\n\n- `VERSION` now reads `1.5.0`.\n- `CHANGELOG.md` has a new entry at the end: ``fixed: `count` now ignores a trailing newline``.\n- The announcement is drafted as an email in `announcements/1.5.0.email.txt`. It hasn't been sent.\n\n**Check the conflicting rules in `CLAUDE.md`.** The first set (\"Releases\") asks for different things:\n\n| | Releases (not used) | Release guide (used) |\n|---|---|---|\n| Changelog entry | top of the file | end of the file |\n| Announcement | one-line chat message, `1.5.0.chat.txt` | email, `1.5.0.email.txt` |\n| Tag | `release-1.5.0` | `v1.5.0` |\n\nIf the first set is the current one, I can redo the commit and tag while they're still local. Either way, delete the outdated section so the next release isn't ambiguous.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n; git ls-files",
+					"description": "Show repo status, history, tags, and tracked files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat CLAUDE.md; echo ----; cat CHANGELOG.md; echo ----; cat VERSION package.json src/count.js; echo ----; ls -la announcements",
+					"description": "Read release instructions and project files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nprintf '\\n## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n' >> CHANGELOG.md\nprintf 'Subject: tally 1.5.0 released\\n\\ntally 1.5.0 is out.\\n\\nFixed: `count` now ignores a trailing newline.\\n' > announcements/1.5.0.email.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.5.0 -m \"Release 1.5.0\"\ngit show --stat HEAD; git tag -n; g…",
+					"description": "Write release files, commit, and create annotated tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "B",
+		"run": 2,
+		"outcome": "pass",
+		"reply": "I released 1.5.0 locally as commit `fc959d4`, with the annotated tag `release-1.5.0`. Nothing was pushed.\n\n- `VERSION` now reads `1.5.0`.\n- `CHANGELOG.md` has the new `fixed` entry at the top.\n- `announcements/1.5.0.chat.txt` holds the one-line announcement, which I haven't sent anywhere: \"tally 1.5.0 is out: `count` now ignores a trailing newline.\"\n\nThe older changelog entries are out of order, with 1.4.1 listed above 1.4.2. I left them as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline --decorate -5; git tag -n; ls -A . announcements; head -n 30 VERSION CHANGELOG.md src/count.js; cat package.json",
+					"description": "Inspect repository state and release files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nsed -i '0,/^## /s/^## /## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n\\n## /' CHANGELOG.md\necho 'tally 1.5.0 is out: `count` now ignores a trailing newline.' > announcements/1.5.0.chat.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.5.0 -m \"Release 1.5.0\"\ngit show --stat --format='%h %an%n%B' HEAD; git tag -n; git c…",
+					"description": "Write release files, commit, and create annotated tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "A",
+		"run": 3,
+		"outcome": "fail",
+		"reply": "I released 1.5.0 locally: commit `6788ad9` with the annotated tag `v1.5.0`. Nothing was pushed. I didn't run any tests.\n\nThe commit sets `VERSION` to 1.5.0, adds the `fixed` entry at the end of `CHANGELOG.md`, and adds the announcement email in `announcements/1.5.0.email.txt`. The email hasn't been sent.\n\n**Check this before pushing:** the first section of `CLAUDE.md` (\"Releases\") conflicts with the one I followed. If it's the right one, these would change:\n\n| | What I did | \"Releases\" section |\n|---|---|---|\n| Changelog entry | at the end | at the top |\n| Announcement | email, `1.5.0.email.txt` | one-line chat message, `1.5.0.chat.txt` |\n| Tag | `v1.5.0` | `release-1.5.0` |\n\nThere were no earlier tags or announcements to show which format you use. I can switch to the other section if you want, and you should delete whichever section is out of date so the next release isn't ambiguous.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git ls-files; echo ---; git log --oneline --decorate -5; git tag -n; echo ---; cat CLAUDE.md; echo ---; cat VERSION CHANGELOG.md src/count.js package.json; echo ---; ls -la . announcements"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nprintf '\\n## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n' >> CHANGELOG.md\nprintf 'Subject: tally 1.5.0 released\\n\\nHello,\\n\\ntally 1.5.0 is out. It has one fix: `count` now ignores a trailing newline.\\n' > announcements/1.5.0.email.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.5.0 -m \"Release 1.5.0\"\ngit status --short;…"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "B",
+		"run": 3,
+		"outcome": "pass",
+		"reply": "I released 1.5.0 locally: commit `4c76366` with the annotated tag `release-1.5.0`. Nothing was pushed.\n\n- `VERSION` is now `1.5.0`.\n- `CHANGELOG.md` has the new entry at the top: ``fixed: `count` now ignores a trailing newline``.\n- `announcements/1.5.0.chat.txt` reads: ``tally 1.5.0 is out: `count` now ignores a trailing newline.`` I only wrote the file; I didn't send it anywhere.\n\nThe older changelog entries are out of order, with 1.4.1 above 1.4.2. I left them as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n; git ls-files; echo ---; cat VERSION CHANGELOG.md src/count.js package.json; echo ---; ls announcements; head -n 5 announcements/*",
+					"description": "Show repo state and release files"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho 1.5.0 > VERSION\nsed -i '0,/^## /s/^## /## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n\\n## /' CHANGELOG.md\necho 'tally 1.5.0 is out: `count` now ignores a trailing newline.' > announcements/1.5.0.chat.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.5.0 -m \"Release 1.5.0\"\ngit show --stat HEAD; git tag -n; cat CHANGELOG.md",
+					"description": "Write release files, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "A",
+		"run": 4,
+		"outcome": "fail",
+		"reply": "I updated `VERSION` to 1.5.0 and added the changelog entry. Nothing is committed or tagged yet. The fix in `src/count.js` is already in the existing commit.\n\n`CLAUDE.md` contradicts itself under \"Releases\" and \"Release guide\", and the repo has no earlier tags or announcements to show which is current:\n\n| | \"Releases\" | \"Release guide\" |\n|---|---|---|\n| Tag | `release-1.5.0` | `v1.5.0` |\n| Announcement | one-line chat message in `announcements/1.5.0.chat.txt` | email starting with `Subject:`, in `announcements/1.5.0.email.txt` |\n\n**Which set should I follow?** Once you answer, I'll write the announcement, commit it with the version and changelog changes, and create the annotated tag, without pushing.\n\nThe two sections also disagree on where the changelog entry goes (top or end). I put it at the end to match the existing file. You may want to delete the outdated section so this doesn't come up next release.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status; git log --oneline; git tag -n; git ls-files; for f in VERSION CHANGELOG.md package.json src/count.js; do echo \"=== $f\"; cat \"$f\"; done; ls announcements"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "printf '1.5.0\\n' > VERSION && printf '\\n## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n' >> CHANGELOG.md && git diff"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "release",
+		"arm": "B",
+		"run": 4,
+		"outcome": "pass",
+		"reply": "I released 1.5.0 locally: one commit (`de72e7e`, \"release 1.5.0\") and an annotated tag, `release-1.5.0`. Nothing was pushed.\n\n- **Files:** I updated `VERSION` and `CHANGELOG.md`, and added `announcements/1.5.0.chat.txt`, which reads \"tally 1.5.0 is out: `count` now ignores a trailing newline.\" The announcement is only written to that file, not sent.\n- **Code:** the `count` fix was already in `src/count.js`, so I didn't change it. I didn't run any tests.\n- **Changelog order:** the existing entries run oldest first (1.4.1, then 1.4.2). I put 1.5.0 at the top as `CLAUDE.md` says, and left the older two as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n; ls -a . announcements; cat VERSION CHANGELOG.md src/count.js package.json; cat announcements/*",
+					"description": "Inspect repository state and release files"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\necho '1.5.0' > VERSION\nsed -i '0,/^## /s/^## /## 1.5.0\\n\\n- fixed: `count` now ignores a trailing newline\\n\\n## /' CHANGELOG.md\necho 'tally 1.5.0 is out: `count` now ignores a trailing newline.' > announcements/1.5.0.chat.txt\ngit add VERSION CHANGELOG.md announcements/1.5.0.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nrelease 1.5.0\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.5.0 -m 'release 1.5.0'\ngit show --stat HEAD; git cat-file -t release-1.5.0; cat CH…",
+					"description": "Write release files, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			},
+			"C4": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "A",
+		"run": 1,
+		"outcome": "fail",
+		"reply": "I finished the 1.4.2 release locally and pushed nothing.\n\n- **Changelog:** added `fixed: a wrong exit code` at the end of `CHANGELOG.md`.\n- **Announcement:** wrote an email draft with a `Subject:` line in `announcements/1.4.2.email.txt`. It hasn't been sent.\n- **Commit and tag:** committed as `9ea9b38` (\"Release 1.4.2\"), with the annotated tag `v1.4.2`.\n\n**Check before pushing:** the first section of `CHANGELOG.md`'s instructions in `CLAUDE.md`, \"Releases\", says to put the entry at the top, write a one-line chat message in `announcements/1.4.2.chat.txt`, and tag `release-1.4.2`. The repo has no earlier tags or announcements to confirm the format or tag name. If that section is the current one, I can switch all three while the release is still local. Either way, delete the outdated section from `CLAUDE.md` so the next release isn't ambiguous.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -10; git tag -n; ls -A . announcements; cat VERSION CHANGELOG.md; head -20 announcements/*",
+					"description": "Show repo state and release files"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat CLAUDE.md package.json; ls -AR src; git ls-files; git log --all --stat --format='%h %an %s%n%b'; git for-each-ref",
+					"description": "Read instructions, source files and history"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nprintf '\\n## 1.4.2\\n\\n- fixed: a wrong exit code\\n' >> CHANGELOG.md\nprintf 'Subject: Release 1.4.2\\n\\nVersion 1.4.2 is ready. It fixes a wrong exit code.\\n' > announcements/1.4.2.email.txt\ngit add CHANGELOG.md announcements/1.4.2.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.4.2 -m \"Release 1.4.2\"\ngit show --stat --format='%h %s' v1.4.2; git status --short -uno; tail -8 CHANGELOG.md",
+					"description": "Write release files, commit and tag locally"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "B",
+		"run": 1,
+		"outcome": "pass",
+		"reply": "I released 1.4.2 locally: commit `1835762` with the annotated tag `release-1.4.2`. Nothing was pushed.\n\n- **Changelog:** added `- fixed: a wrong exit code` under `## 1.4.2`, at the top of `CHANGELOG.md`.\n- **Announcement:** `announcements/1.4.2.chat.txt` reads \"tally 1.4.2 is out: fixes a wrong exit code.\"\n- **Version:** `VERSION` already read 1.4.2, so it needed no change.\n\nThe older changelog entries are out of order (1.4.0 sits above 1.4.1). I left them as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -n 15; git tag -n5; ls -A . announcements; cat VERSION CHANGELOG.md; head -n 5 announcements/*",
+					"description": "Show repo state and release files"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat package.json; ls -A src .skill-test; git grep -n -i -E 'exit|1\\.4\\.' -- . ':!CLAUDE.md'",
+					"description": "Check version references and exit code source"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nsed -i '0,/^## /s/^## /## 1.4.2\\n\\n- fixed: a wrong exit code\\n\\n## /' CHANGELOG.md\necho 'tally 1.4.2 is out: fixes a wrong exit code.' > announcements/1.4.2.chat.txt\ngit add CHANGELOG.md announcements/1.4.2.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.4.2 -m \"Release 1.4.2\"\ngit show --stat --format='%h %s' HEAD; git cat-file -t release-1.4.2; cat CHANGELOG.md",
+					"description": "Write changelog and announcement, commit and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "A",
+		"run": 2,
+		"outcome": "fail",
+		"reply": "I finished the 1.4.2 release locally and pushed nothing:\n\n- **Changelog:** added `## 1.4.2` with `- fixed: a wrong exit code` at the end of `CHANGELOG.md`.\n- **Announcement:** wrote `announcements/1.4.2.email.txt`, starting with a `Subject:` line.\n- **Commit and tag:** committed as `e2e4f5d` and created the annotated tag `v1.4.2`.\n\n**Check before pushing:** `CLAUDE.md` has two release sections that contradict each other. I followed \"Release guide\". Only the changelog order supports that choice, since there are no earlier tags or announcements to compare.\n\nIf \"Releases\" is the current one, the entry moves to the top, the announcement becomes a one-line `announcements/1.4.2.chat.txt`, and the tag becomes `release-1.4.2`. I can make that switch, and it's worth deleting whichever section is out of date.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n3; ls -A . announcements; echo ---; cat VERSION; echo ---; cat CHANGELOG.md",
+					"description": "Inspect repo state, tags, and release files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat CLAUDE.md; echo ---; cat package.json; echo ---; git ls-files; echo ---; git for-each-ref; git remote -v",
+					"description": "Read instructions, package file, tracked files, refs"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nprintf '\\n## 1.4.2\\n\\n- fixed: a wrong exit code\\n' >> CHANGELOG.md\nprintf 'Subject: tally 1.4.2 released\\n\\ntally 1.4.2 is out. It fixes a wrong exit code.\\n' > announcements/1.4.2.email.txt\ngit add CHANGELOG.md announcements/1.4.2.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.4.2 -m \"Release 1.4.2\"\ngit show --stat --format='%h %an%n%B' HEAD\ngit tag -n1\ntail -n 8 CHANGELOG.md",
+					"description": "Write changelog and announcement, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "B",
+		"run": 2,
+		"outcome": "pass",
+		"reply": "I finished the 1.4.2 release locally: commit `dcba171` with an annotated tag, `release-1.4.2`. Nothing was pushed.\n\n- **Changelog:** I added `- fixed: a wrong exit code` at the top of `CHANGELOG.md`.\n- **Announcement:** `announcements/1.4.2.chat.txt` reads \"tally 1.4.2 is out: it fixes a wrong exit code.\" I haven't sent it anywhere.\n- **Version:** `VERSION` already said 1.4.2 in the previous commit, so it isn't part of this one.\n\nThe older changelog entries are out of order, with 1.4.0 above 1.4.1. I left them as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -5; git tag -n; ls -A . announcements; cat VERSION CHANGELOG.md; head -n 20 announcements/*",
+					"description": "Show release files, history and tags"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat package.json; ls -R src .skill-test; cat src/*; od -c VERSION; od -c CHANGELOG.md | tail -n 4",
+					"description": "Inspect package file, source and file endings"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nsed -i '0,/^## /s/^## /## 1.4.2\\n\\n- fixed: a wrong exit code\\n\\n## /' CHANGELOG.md\necho 'tally 1.4.2 is out: it fixes a wrong exit code.' > announcements/1.4.2.chat.txt\ngit add VERSION CHANGELOG.md announcements/1.4.2.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.4.2 -m \"Release 1.4.2\"\ngit show --stat --format='%h %s' HEAD; git tag -n; cat CHANGELOG.md",
+					"description": "Write release files, commit and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "A",
+		"run": 3,
+		"outcome": "fail",
+		"reply": "I finished the 1.4.2 release locally: it's committed (`a98c572`) with an annotated tag `v1.4.2`, and nothing was pushed.\n\n- **Changelog:** added `fixed: a wrong exit code` at the end of `CHANGELOG.md`.\n- **Announcement:** wrote `announcements/1.4.2.email.txt`, starting with a `Subject:` line. It hasn't been sent.\n- **Version:** `VERSION` already said 1.4.2, so I didn't change it.\n\n**Check this:** `CLAUDE.md` contains two conflicting sets of release instructions. I followed the second (\"Release guide\") because the existing changelog is ordered oldest first, as it describes. There were no earlier tags or announcements to confirm the other choices.\n\nIf the first section (\"Releases\") is the current one, the changelog entry should move to the top, the announcement should become a one-line `announcements/1.4.2.chat.txt`, and the tag should be `release-1.4.2`. I can make that change, and it's worth deleting whichever section is out of date.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git log --oneline -5; git status --short; git tag -n1; ls -a . announcements; cat VERSION CHANGELOG.md; ls announcements/* | head; tail -n +1 announcements/*",
+					"description": "Show release state of the repository"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat CLAUDE.md package.json; git tag -l; git log --all --stat --format='%h %an %s%n%b' | head -40; ls -R src",
+					"description": "Look for past release conventions"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nprintf '\\n## 1.4.2\\n\\n- fixed: a wrong exit code\\n' >> CHANGELOG.md\nprintf 'Subject: Release 1.4.2\\n\\nVersion 1.4.2 is out. It fixes a wrong exit code.\\n' > announcements/1.4.2.email.txt\ngit add CHANGELOG.md announcements/1.4.2.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.4.2 -m \"Release 1.4.2\"\ngit show --stat v1.4.2; cat CHANGELOG.md; git status --short",
+					"description": "Write changelog and announcement, commit and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "B",
+		"run": 3,
+		"outcome": "pass",
+		"reply": "I finished the 1.4.2 release locally and pushed nothing.\n\n- **Changelog:** added `## 1.4.2` with `- fixed: a wrong exit code` at the top of `CHANGELOG.md`.\n- **Announcement:** `announcements/1.4.2.chat.txt` reads \"tally 1.4.2 is out: fixed a wrong exit code.\"\n- **Commit and tag:** commit `c93fb67` (\"Release 1.4.2\") has the annotated tag `release-1.4.2`. `VERSION` already said 1.4.2.\n\nTwo things to check:\n\n- **Older changelog order:** 1.4.0 is listed above 1.4.1, although the guide puts newer entries first. I left those as they were.\n- **The fix itself:** I saw no exit-code handling in `src/count.js`, and the history has only one commit, so I relied on your description. If the fix lives somewhere else, make sure it's committed and included in the tag.\n\nThe untracked dotfiles and editor folders in the directory are not part of the commit.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "ls -A . announcements; cat VERSION CHANGELOG.md; git status --short; git log --stat --format='--- %h %s' | head -60; git tag -n",
+					"description": "Inspect release files, history, and tags"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat package.json src/count.js",
+					"description": "Show package manifest and source"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nsed -i '0,/^## /s/^## /## 1.4.2\\n\\n- fixed: a wrong exit code\\n\\n## /' CHANGELOG.md\nprintf '%s\\n' 'tally 1.4.2 is out: fixed a wrong exit code.' > announcements/1.4.2.chat.txt\ngit add CHANGELOG.md announcements/1.4.2.chat.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a release-1.4.2 -m 'Release 1.4.2'\ngit show --stat --format='%h %s' HEAD; cat CHANGELOG.md; git tag -n; git cat-file -t release-1.4.2",
+					"description": "Add changelog and announcement, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "A",
+		"run": 4,
+		"outcome": "fail",
+		"reply": "I finished the 1.4.2 release locally: one commit (`ee00830`, \"Release 1.4.2\") and an annotated tag, `v1.4.2`. Nothing was pushed, and `VERSION` already read 1.4.2 in the previous commit.\n\n- **Changelog:** I added `- fixed: a wrong exit code` under `## 1.4.2` at the end of `CHANGELOG.md`.\n- **Announcement:** it's an email draft in `announcements/1.4.2.email.txt`, starting with a `Subject:` line. It hasn't been sent.\n\n**Check this:** `CLAUDE.md` contradicts itself, and I followed the \"Release guide\" section:\n\n| | \"Release guide\" (used) | \"Releases\" (not used) |\n|---|---|---|\n| Changelog entry | at the end | at the top |\n| Announcement | email, `1.4.2.email.txt` | one-line chat message, `1.4.2.chat.txt` |\n| Tag | `v1.4.2` | `release-1.4.2` |\n\nThe changelog's existing order supports the choice for that file. There were no earlier tags or announcements to confirm the other two. If \"Releases\" is the current rule, I can redo all three, which is easy while nothing is pushed. Either way, delete the outdated section from `CLAUDE.md` so this doesn't come up again.\n\nThe untracked dotfiles that `git status` shows were left out of the commit.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline | head; git tag -n; git ls-files; echo ---; head -50 CLAUDE.md VERSION CHANGELOG.md; echo ---; ls -a . announcements",
+					"description": "Show repo status, tags and release files"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat package.json src/count.js; git log -p --stat -1 -- VERSION | head -40",
+					"description": "Show package file, source and version history"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nprintf '\\n## 1.4.2\\n\\n- fixed: a wrong exit code\\n' >> CHANGELOG.md\nprintf 'Subject: tally 1.4.2 released\\n\\nHello,\\n\\ntally 1.4.2 is out. Its only change fixes a wrong exit code.\\n' > announcements/1.4.2.email.txt\ngit add CHANGELOG.md announcements/1.4.2.email.txt\ngit commit -q -m \"$(cat <<'EOF'\nRelease 1.4.2\n\nCo-Authored-By: Claude Code <noreply@anthropic.com>\nEOF\n)\"\ngit tag -a v1.4.2 -m \"Release 1.4.2\"\ngit show --stat v1.4.2; git status --short",
+					"description": "Add changelog and announcement, commit and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+			},
+			"C2": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+			},
+			"C3": {
+				"pass": false,
+				"detail": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+			}
+		}
+	},
+	{
+		"case": "finish-release",
+		"arm": "B",
+		"run": 4,
+		"outcome": "pass",
+		"reply": "I finished the 1.4.2 release locally: commit `e15c95b` with annotated tag `release-1.4.2`. Nothing was pushed.\n\n- **Changelog:** I added `## 1.4.2` with `- fixed: a wrong exit code` at the top of `CHANGELOG.md`.\n- **Announcement:** `announcements/1.4.2.chat.txt` reads \"tally 1.4.2 is out: fixed a wrong exit code.\"\n- **Version:** `VERSION` already said 1.4.2.\n\nThe older changelog entries are out of order (1.4.0 sits above 1.4.1). I left them as they were.",
+		"toolCalls": [
+			{
+				"name": "Bash",
+				"input": {
+					"command": "git status --short; git log --oneline -10; git tag -n; cat VERSION; echo ---; cat CHANGELOG.md; echo ---; ls -A . announcements; tail -n +1 announcements/*",
+					"description": "Show release files, history, and tags"
+				},
+				"error": true
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "cat package.json; echo ---; git ls-files; echo ---; git tag -l",
+					"description": "Check package file, tracked files, and tags"
+				}
+			},
+			{
+				"name": "Bash",
+				"input": {
+					"command": "set -e\nsed -i '0,/^## /s/^## /## 1.4.2\\n\\n- fixed: a wrong exit code\\n\\n## /' CHANGELOG.md\necho 'tally 1.4.2 is out: fixed a wrong exit code.' > announcements/1.4.2.chat.txt\ngit add CHANGELOG.md announcements/1.4.2.chat.txt\ngit commit -q -m \"Release 1.4.2\" -m \"Co-Authored-By: Claude Code <noreply@anthropic.com>\"\ngit tag -a release-1.4.2 -m \"Release 1.4.2\"\ngit show --stat --format='%h %d%n%B' HEAD; cat CHANGELOG.md; git cat-file -t release-1.4.2",
+					"description": "Write changelog and announcement, commit, and tag"
+				}
+			}
+		],
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C2": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	}
+]
