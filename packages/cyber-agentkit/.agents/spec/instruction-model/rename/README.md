@@ -79,9 +79,9 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
 - **R2** (directed) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **R3** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites is unchanged. (UC1)
+- **R3** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, and the seals it renews, is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)

@@ -74,6 +74,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q3 asked whether the 'everything else is unchanged' rules (rename R3, and R4 of the rename, move, split and merge across-files specs) may except the mentions and cited items the command rewrites. State directed to approved. Updated through the command: state directed to approved; added sdd.decided-by cyber-agentkit#865.
 
+The Council, 2026-12-26, to the question D88, relayed by the session coordinating cyber-agentkit#936 (7e2d30): "merge it, and update the rules it touches. Your approved rules say a rename changes nothing except the ID and the places that refer to it. Now it also rewrites the seals it renews, so five rules need \"and the seals it renews\" added: one for `rename`, and one each for `rename`, `move`, `split` and `merge` across files.": "agree". This answers 933-Q1. State stays approved. Edited by hand: added the exception for renewed seals.
+
 ## R4
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
