@@ -2,7 +2,7 @@
 
 > A contract is one exact text two parties share, named by its version. How to declare one, quote it in a brief, guard its version, and check a report against it.
 
-A **contract** is a reference that two parties share word for word, such as a skill that hands work to another agent
+A **contract** is a document that two parties share word for word, such as a skill that hands work to another agent
 and the agent that does it. Its version names one exact text. When either party quotes the version, the other knows
 which text it answered to.
 
@@ -23,19 +23,6 @@ contract:
   parties: [Delegator, Delegatee]
 ---
 
-## Migrate a `contract:` field you already use
-
-`contract:` is reserved for this block. A reference named `<id>.contract` whose `contract:` is anything but a mapping,
-such as `contract: 1`, fails `reference check` with "`contract:` is not a mapping". A reference with any other name is
-not checked as a contract, so it keeps passing.
-
-To migrate:
-
-1. Rename the old field to a name of your own, such as `scaffold-contract: 1`, in the reference and in every skill,
-   recipe, or script that reads it.
-2. Add the `contract:` block with an `id` that matches the file name, a `version`, and the `parties`.
-3. Run `reference check`.
-
 ## Delegator
 
 How to write the brief, and when to reject a report.
@@ -47,6 +34,19 @@ How to treat the brief, and what the report holds.
 
 Each party is a top-level section of the body, in the order the block lists them. The version lives only in the
 block: the body carries no `Version:` line of its own.
+
+### Migrate a `contract:` field you already use
+
+`contract:` is reserved for this block. A file named `<id>.contract` whose `contract:` is anything but a mapping,
+such as `contract: 1`, fails `reference check` with "`contract:` is not a mapping". A guide with any other name is
+not checked as a contract, so it keeps passing.
+
+To migrate:
+
+1. Rename the old field to a name of your own, such as `scaffold-contract: 1`, in the guide and in every skill,
+   recipe, or script that reads it.
+2. Add the `contract:` block with an `id` that matches the file name, a `version`, and the `parties`.
+3. Run `reference check`.
 
 ## Quote it in a brief
 
