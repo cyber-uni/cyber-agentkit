@@ -172,7 +172,8 @@ const model = parseInstructionFile(text, 'skills/my-skill/SKILL.md')
 The model also says where its parts are written, so a tool can point at one without reading the file again. Every
 position is an `InstructionRange`: `start` and `end` are character offsets (UTF-16 code units, from 0, `end` exclusive),
 and `startLine` and `endLine` are line numbers from 1. Both count over the text with `\n` line breaks and no byte order
-mark, so before you cut a file with a range, turn each `\r\n` and lone `\r` into `\n` and drop the mark.
+mark, so before you cut a file with a range, pass the text through `normalizeInstructionText(text)`, which turns each
+`\r\n` and lone `\r` into `\n` and drops the mark.
 
 - A key in `keys` has `range` (the key with its value), `valueRange` (the value as written, commas included), and
   `itemRanges` (one for each of `values`).
@@ -383,6 +384,35 @@ the same file (a symlink) are written once. `cyber-agentkit instruction enhance
 `--adopt` opts that file in and gives an id to each section recognised by its text. The `enhance` skill runs it as a
 dialogue, one section at a time. It always passes the global agent instructions file it has loaded, applies the plugin's
 coverage test before it offers a section the owner may already cover, and applies a present section's staleness test.
+
+### Annotation comments on their own
+
+A tool that reads or writes one annotation comment, without a file, imports these from
+`cyber-agentkit/instruction-language`:
+
+```ts
+import { readAnnotationComment, writeAnnotationComment } from 'cyber-agentkit/instruction-language'
+
+const read = readAnnotationComment('<!-- ail from: interview; sdd.from: #R2 -->')
+// read?.keys[1] is { key: 'sdd.from', values: ['#R2'], range, valueRange, itemRanges }
+const written = writeAnnotationComment({ keys: [{ key: 'sdd.from', values: ['#R2', '#R3'] }] })
+// { status: 'written', text: '<!-- ail sdd.from: #R2, #R3 -->' }
+```
+
+`readAnnotationComment(comment)` answers the `version` and `versionRange` when written, each key with its `values`,
+`range`, `valueRange`, and `itemRanges`, and `unread`, each part it could not read with its `range`. It answers a tagged
+comment that holds nothing, or only unreadable parts, and `undefined` for a string that is not one tagged comment.
+Positions count from the start of the string you give it, not from the start of a file: add where the comment starts.
+Lines are split at `\n`, so normalize the file first.
+
+`writeAnnotationComment({ version?, keys })` writes the version and then the keys in the order given, and answers the
+text only when reading it back gives the same version, keys, and values. Otherwise it writes nothing and answers
+`invalid-version`, `invalid-key` or `invalid-value` with the `key`, or `unread` when the input carries unread parts,
+which writing would lose. A value that holds `-->` or `--!>`, a line break, a `;`, a comma outside braces, or space at either end
+is refused. It writes one comment; `annotateInstructionId` sets a key in a file.
+
+`statementStates` lists every state. `settledStates` lists the ones only the owner changes (`approved`, `decided`,
+`accepted`), and `sourcedStates` the ones that need a source in `from` (`derived`, `borrowed`).
 
 ## Full signatures
 
