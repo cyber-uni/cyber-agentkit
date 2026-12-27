@@ -317,6 +317,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with <code dir="auto">repeated-declaration</code>. When the
 rename is refused, no named file is rewritten.
+When the answer holds <code dir="auto">resealed</code>, the change rewrote words that a valid seal covers and wrote that seal again: each item
+is <code dir="auto">{ path, address, line }</code>. The <code dir="auto">move</code>, <code dir="auto">split</code>, and <code dir="auto">merge</code> functions answer it too. A seal that was already broken is
+left as written.
 <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
 <p><code dir="auto">annotateInstructionId(text, path, address, key, items)</code> sets one key of a declaration’s annotation, such as <code dir="auto">sdd.state</code> or
 <code dir="auto">depends</code>, to <code dir="auto">items</code>, or removes the key when <code dir="auto">items</code> is empty. It adds an annotation when the declaration has none, and
@@ -431,7 +434,7 @@ Lines are split at <code dir="auto">\n</code>, so normalize the file first.</p>
 <p><code dir="auto">writeAnnotationComment({ version?, keys })</code> writes the version and then the keys in the order given, and answers the
 text only when reading it back gives the same version, keys, and values. Otherwise it writes nothing and answers
 <code dir="auto">invalid-version</code>, <code dir="auto">invalid-key</code> or <code dir="auto">invalid-value</code> with the <code dir="auto">key</code>, or <code dir="auto">unread</code> when the input carries unread parts,
-which writing would lose. A value that holds <code dir="auto">--&gt;</code>, a line break, a <code dir="auto">;</code>, a comma outside braces, or space at either end
+which writing would lose. A value that holds <code dir="auto">--&gt;</code> or <code dir="auto">--!&gt;</code>, a line break, a <code dir="auto">;</code>, a comma outside braces, or space at either end
 is refused. It writes one comment; <code dir="auto">annotateInstructionId</code> sets a key in a file.</p>
 <p><code dir="auto">statementStates</code> lists every state. <code dir="auto">settledStates</code> lists the ones only the owner changes (<code dir="auto">approved</code>, <code dir="auto">decided</code>,
 <code dir="auto">accepted</code>), and <code dir="auto">sourcedStates</code> the ones that need a source in <code dir="auto">from</code> (<code dir="auto">derived</code>, <code dir="auto">borrowed</code>).</p>

@@ -250,6 +250,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
 rename is refused, no named file is rewritten.
+When the answer holds `resealed`, the change rewrote words that a valid seal covers and wrote that seal again: each item
+is `{ path, address, line }`. The `move`, `split`, and `merge` functions answer it too. A seal that was already broken is
+left as written.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
 `annotateInstructionId(text, path, address, key, items)` sets one key of a declaration's annotation, such as `sdd.state` or
@@ -405,7 +408,7 @@ Lines are split at `\n`, so normalize the file first.
 `writeAnnotationComment({ version?, keys })` writes the version and then the keys in the order given, and answers the
 text only when reading it back gives the same version, keys, and values. Otherwise it writes nothing and answers
 `invalid-version`, `invalid-key` or `invalid-value` with the `key`, or `unread` when the input carries unread parts,
-which writing would lose. A value that holds `-->`, a line break, a `;`, a comma outside braces, or space at either end
+which writing would lose. A value that holds `-->` or `--!>`, a line break, a `;`, a comma outside braces, or space at either end
 is refused. It writes one comment; `annotateInstructionId` sets a key in a file.
 
 `statementStates` lists every state. `settledStates` lists the ones only the owner changes (`approved`, `decided`,
