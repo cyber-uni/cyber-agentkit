@@ -38,10 +38,10 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- **K1** (induced) **failing problem**: a problem that breaks an id, an edge, a mention, or a short key (instruction-model K17), or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, and R43 are the kinds.
-  <!-- ail sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
-- **K2** (induced) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, and R44 are the kinds.
-  <!-- ail sdd.from: R26; sdd.why: the parser's extra-id and trailing-text problems; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8} -->
+- **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, and R48 are the kinds.
+  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
+- **K2** (assumed) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, R44, and R47 are the kinds.
+  <!-- ail sdd.from: R26, cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8}; sdd.why: the parser's extra-id and trailing-text problems -->
 - **K3** (induced) **informational**: a warning that notes what the tool did and asks nothing of the author. There is one: a trailing managed region left out of the last section's range (instruction-model R40). It is reported among the warnings and fails nothing.
   <!-- ail sdd.from: instruction-model#R40; sdd.why: the check marks only the excluded-region problem informational; sdd.decided-by: cyber-agentkit#696 -->
 
@@ -222,6 +222,14 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: UC2.4, R7, R22; sdd.why: “Q18: O37.” (“add only the missing criteria for K1, K2, and UC2.4”); sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, Council 2026-12-22 {Q13, O10} -->
 - **R28** (directed) A failing problem (K1) in the file does not stop the find command: for an address that names one section or entry, it prints that section's or entry's text and ends as it does for a file with no problem. For a duplicate id, that is the first section or entry that declares it (instruction-model R19, R66). (UC2.8)
   <!-- ail sdd.decided-by: cyber-agentkit#738 {Q27, O61} -->
+- **R45** (assumed) The check fails an opted-in file with a statement whose seal no longer matches the text it covers ([instruction-model/seal](../instruction-model/seal/spec.md) R3), whatever its state, so a statement sealed as unsettled and then marked settled fails. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#931 -->
+- **R46** (assumed) A statement with a settled state and no seal gets no warning for the missing seal. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#931 -->
+- **R47** (assumed) A `seal` on an entry that declares no bold ID is not read, and the check warns that it has no effect, as R13 says. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#931 -->
+- **R48** (assumed) The check fails an opted-in file with a statement that holds two seals that disagree, as it does for a section. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#931 -->
 
 ## Open questions
 

@@ -29,7 +29,12 @@ import {
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
-import { findStatementState, sealInstructionSection } from '../instruction-language/statement-records.js'
+import {
+	findStatementState,
+	sealInstructionSection,
+	sealInstructionStatement,
+} from '../instruction-language/statement-records.js'
+import { settledStates } from '../instruction-language/states.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -1537,15 +1542,16 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'seal',
 		description:
-			"Seal a section whose state is `approved`, `decided`, or `accepted`: the `seal` is the fingerprint of the text the state covers now, which `check` compares. Without `--yes`, prints the text the state covers and what would be written, and writes nothing. With `--yes`, writes the file in place. Writing or renewing a seal says the owner confirmed that text, so an agent passes `--yes` only on their answer. `--from` sets the section's `from` in the same write.",
+			"Seal a section whose state is `approved`, `decided`, or `accepted`, or a statement (a list item or paragraph with a bold ID) in any state: the `seal` is the fingerprint of the text covered now, which `check` compares. A statement's seal covers its state too. Without `--yes`, prints the covered text and what would be written, and writes nothing. With `--yes`, writes the file in place. On a settled state, writing or renewing a seal says the owner confirmed that text, so an agent passes `--yes` only on their answer; on any other state it records the text as last written and confirms nothing. `--from` sets `from` in the same write.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
-			{ name: 'id', description: 'The address of the section.', type: t.string() },
+			{ name: 'id', description: 'The address of the section or the statement.', type: t.string() },
 		],
 		options: {
 			yes: { description: 'Write the seal. Without it, the file is unchanged.', type: t.boolean().optional() },
 			from: {
-				description: "Who confirmed the text and when, to set as the section's `from` in the same write.",
+				description:
+					'Who confirmed the text and when, or for an unsettled statement where it came from, to set as `from` in the same write.',
 				type: t.string().optional(),
 			},
 		},
@@ -1558,22 +1564,36 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				command: "cyber-agentkit instruction seal --yes --from 'Ada 2026-12-24' AGENTS.md testing",
 				description: 'Seal it, and record who confirmed the text',
 			},
+			{
+				command: 'cyber-agentkit instruction seal --yes AGENTS.md R1',
+				description: 'Seal the statement R1, to see a later change to its state or words',
+			},
 		],
 		run(this: { format: Format }, args: { file: string; id: string; yes?: boolean | undefined; from?: string }) {
 			const { text, path } = readInstructionFile(args.file)
-			const sealed = sealInstructionSection(text, path, args.id, args.from)
+			const bySection = sealInstructionSection(text, path, args.id, args.from)
+			const byStatement =
+				bySection.status === 'not-settled' ? sealInstructionStatement(text, path, args.id, args.from) : undefined
+			const sealed = byStatement === undefined || byStatement.status === 'not-a-statement' ? bySection : byStatement
+			// Only a settled state makes a seal the owner's confirmation; a section is sealed in no other.
+			const confirms =
+				!(sealed === byStatement && 'seal' in byStatement) ||
+				(byStatement.state !== undefined && settledStates.includes(byStatement.state))
 			refuseRepeated(sealed)
 			if (sealed.status === 'not-opted-in')
 				return fail('not-opted-in', `${args.file} does not opt in to the instruction language, so it has no states`)
 			if (sealed.status === 'not-found')
-				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
 			if (sealed.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
-					`the address ${args.id} matches more than one section of ${args.file}: ${sealed.paths.join(', ')}; use a longer id path${namespaceHint(sealed.paths)}`,
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${sealed.paths.join(', ')}; use a longer id path${namespaceHint(sealed.paths)}`,
 				)
 			if (sealed.status === 'not-settled')
-				return fail('not-settled', `${args.id} is no section with the state approved, decided, or accepted`)
+				return fail(
+					'not-settled',
+					`${args.id} is no section with the state approved, decided, or accepted, and no statement with a bold ID`,
+				)
 			if (sealed.status === 'repeated-key')
 				return fail('repeated-key', `${args.id} has seal or from more than once; keep one of them first`)
 			if (sealed.status === 'invalid-value') return fail('invalid-value', '`--from` cannot be written as given')
@@ -1584,12 +1604,12 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const status = sealed.status === 'unchanged' ? 'unchanged' : write ? 'written' : 'proposed'
 			const { seal, covered, from = null } = sealed
 			const stale = sealed.oldFrom
-				? `\`from\` ${write ? 'still says' : 'would still say'} ${from === null ? 'nothing' : `\`${from}\``}, the record of the old text: give \`--from\` to say who confirmed this one`
+				? `\`from\` ${write ? 'still says' : 'would still say'} ${from === null ? 'nothing' : `\`${from}\``}, the record of the old text: give \`--from\` to say ${confirms ? 'who confirmed this one' : 'where this one came from'}`
 				: undefined
 			const said = {
 				unchanged: `already sealed with ${seal}`,
 				written: `sealed with ${seal}`,
-				proposed: `would seal with ${seal}; nothing written, run with --yes once the owner confirms this text`,
+				proposed: `would seal with ${seal}; nothing written, run with --yes ${confirms ? 'once the owner confirms this text' : 'to write it'}`,
 			}[status]
 			const lines = [
 				`${args.file}: ${args.id}: ${said}`,

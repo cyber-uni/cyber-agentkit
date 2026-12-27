@@ -97,8 +97,8 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 | --- | --- | --- |
 | Before the first heading, in a file without frontmatter | The file | the version, `depends`, `imports.<key>`, `implements.<key>` |
 | In the run of comments under a heading | That section | `depends`, `plugin`, `seal`, `from` |
-| On the line right after a paragraph | That paragraph, an entry | `depends`, `from` |
-| On its own indented line at the end of a list item | That list item, an entry | `depends`, `from` |
+| On the line right after a paragraph | That paragraph, an entry | `depends`, `from`, `seal` |
+| On its own indented line at the end of a list item | That list item, an entry | `depends`, `from`, `seal` |
 
 A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version, `ail.depends` for the file's edges, and `ail.imports.<key>` and `ail.implements.<key>` for its [short keys](#short-keys) (see [Opt-in](#opt-in)).
 
@@ -334,7 +334,7 @@ The operations this needs:
 
 - **Format:** render a file in canonical form: where the tagged comments go, and the whitespace around them. A criterion item is left as written, since the language does not define criteria. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
 - **Rename:** change a heading's text or a bold ID and update every edge that targets it, in this file and in others.
-- **Record a state:** look up where a state came from, and seal a section whose state is settled.
+- **Record a state:** look up where a state came from, and seal a section whose state is settled, or a statement in any state.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
 - **Opt in:** add the declaration to an existing file and suggest `depends` from the links each section already has.
 
@@ -679,6 +679,7 @@ A **statement** is what an entry says: a rule or a fact. The entry is the piece 
 
 - **`from`** says who or what the state came from, such as `from: owner 2026-12-23`, a path, or a URL. The check fails for a derived or borrowed state without one, and warns for an approved, decided, or accepted one without it. A command looks it up by the id. It makes a false claim visible, not impossible: no text file can prove that a person agreed.
 - **`seal`** holds a fingerprint of the text that a section's settled state covers: the heading's title and the text without a bold ID, leaving out marks and hidden comments. When that text changes or grows, the check fails until the owner confirms it again, or the new text gets its own ID and state. Without it, text added under an approved heading would claim an approval nobody gave. It applies to approved, decided, and accepted. An agent never renews a seal without the owner's answer.
+- **A statement's `seal`** ([cyber-agentkit#931](https://github.com/cyber-uni/cyber-agentkit/issues/931)) sits in the statement's own comment, in any state. It covers the state and the words, and leaves out the list marker, the bold ID, comments, and a nested statement with its own ID. The state is covered so that a seal written on an unsettled statement fails once the state is changed to a settled one. On a settled state it says the owner confirmed the text; on any other it records the text as last written, and an agent may renew it.
 
 **The explaining line.** The skill `init-cyber-agentkit`, which sets up a repository, adds one visible line to its always-loaded instructions that says how marks apply and gives their order. It shows the line first, and uses the always-loaded file the repository already has. It calls `instruction init` to opt that file in, which stays the command for one file. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
 

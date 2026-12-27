@@ -25,6 +25,7 @@ Syntax (opt-in forms, annotation grammar, key names) is the design's: [agent ins
 | --- | --- | --- |
 | [imports](imports/spec.md) |  | An opted-in file can give a file, a reference, or a URL a short key, and use the key wherever a target is written. |
 | [source-ranges](source-ranges/spec.md) |  | A tool goes from what the model holds to the text of the file that wrote it, without searching the file again. |
+| [seal](seal/spec.md) |  | a tool that writes statements for an owner learns whether one was edited since it was sealed |
 
 ## What
 
@@ -81,9 +82,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K11** (approved) **record key**: one of the seven front matter keys the reference system writes or reads about a reference file itself and not as the file's own front matter: `merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`. This is the one list; every rule below that says a file has front matter means front matter holding a key that is not a record key.
   <!-- ail from: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
   <!-- ail sdd.decided-by: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
-- **K12** (approved) **entry**: an annotated paragraph or list item of a section, one that carries an annotation (K3), or a list item that declares an id through a bold leading label ([labels](labels/README.md) K1). A paragraph takes its id from its annotation, a list item only from its label, and both take their edges from the annotation, under the keys of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar). "Entry" means this everywhere, in prose and in code: the model field is `entries`, of type `InstructionEntry`. Being a criterion marker does not make a list item an entry (N1).
-  <!-- ail from: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
-  <!-- ail sdd.from: labels#R1, labels#R2; sdd.decided-by: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
+- **K12** (accepted) **entry**: an annotated paragraph or list item of a section, one that carries an annotation (K3), or a paragraph or list item that declares an id through a bold leading label (for a list item [labels](labels/README.md) K1, for a paragraph [D15](../../../../../docs/agent-instruction-language.md#d15-every-id-is-visible)). A paragraph and a list item each take their id only from that label, at their start, and both take their edges from the annotation, under the keys of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar). "Entry" means this everywhere, in prose and in code: the model field is `entries`, of type `InstructionEntry`. Being a criterion marker does not make a list item an entry (N1).
+  <!-- ail from: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77}, Council 2026-12-26 on cyber-agentkit#931 -->
+  <!-- ail sdd.from: labels#R1, labels#R2; sdd.decided-by: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77}, Council 2026-12-26 -->
 - **K13** (approved) **entry address**: the id path of the entry's section (K8) followed by the entry's id, joined as an address of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) joins them; like a section address (K9) it may be shortened to a trailing part. An entry in a section with no id takes the id path of the nearest enclosing section that has one, or the file root (R49). An entry id may contain a dot and takes no namespace (K10), and follows the grammar of R59. For example, `#a/UC7.1`.
   <!-- ail from: cyber-agentkit#726 {Q43, Q59, O114}, cyber-agentkit#738 {Q23, O53, Q30, O66}, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q57, O109} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q43, Q59, O114}, cyber-agentkit#738 {Q23, O53, Q30, O66}, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q57, O109} -->
@@ -285,7 +286,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 <!-- ail sdd.from: parse-instruction-file -->
 
-- **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation, or whose list item has a bold leading label (K12), or asks for the entry an address names.
+- **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation or a bold leading label (K12), or asks for the entry an address names.
 - **Entry points:** library call, primary. The command that reports problems is [instruction-check](../instruction-check/README.md) UC1.
 - **Inputs:** the instruction file, and for a lookup the entry address (K13).
 - **Success:** the model holds the entry with its id, its section, its edges, and its source range, and the address `#<section path>/<entry id>` names it; a lookup returns the entry's source range and text, as for a section.
@@ -435,8 +436,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q39, O58}, cyber-agentkit#660 {Q70, O143}, cyber-agentkit#731 {Q4, O8} -->
 - **R43** (induced) A tagged comment that follows none of these describes nothing: it is skipped from the model, since it describes no heading or entry, and the file still parses; `instruction check` reports it (instruction-check R21). This holds as well in a file that opts in through front matter (R33), for a tagged comment before the first heading: it follows no heading, so it describes nothing, is skipped from the model, and is reported by the check. (UC9.4)
   <!-- ail sdd.from: R41; sdd.why: a tagged comment is ours, and dropping it unseen hides a misplaced `depends`; sdd.decided-by: cyber-agentkit#726 {Q39, O58} -->
-- **R44** (directed) An entry takes its edges from the edge key of its annotation. A paragraph takes its id from the id key of its annotation, and a list item takes its id from its bold leading label only ([labels](labels/README.md) R1, R2). The model holds the entry with its id, its section, and its edges. (UC9)
-  <!-- ail sdd.from: K12; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
+- **R44** (accepted) An entry takes its edges from the edge key of its annotation. A paragraph takes its id only from a bold ID at its start ([D15](../../../../../docs/agent-instruction-language.md#d15-every-id-is-visible)), and a list item takes its id from its bold leading label only ([labels](labels/README.md) R1, R2). The model holds the entry with its id, its section, and its edges. (UC9)
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
+  <!-- ail sdd.from: K12; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77}, Council 2026-12-26 -->
 - **R46** (induced) An entry id equal to the id of a section nested under the same parent is reported in the model as a duplicate. (UC9.2)
   <!-- ail sdd.from: R5; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#726 {Q47, O77} -->
 - **R47** (approved) An entry id takes no namespace: the namespace goes only on the first id of an id path, as K10 says. An entry id with a namespace is not a valid id and is reported as one. (UC9)

@@ -44,7 +44,7 @@ For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #7
 
 ## R7
 
-For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`. The Council, 2026-12-26, to the report that older statements still describe paragraphs as before design D15: "update teh older statements too." A paragraph takes its id from a bold ID at its start, so this statement no longer says paragraphs keep their current rules.
 
 ## N2
 

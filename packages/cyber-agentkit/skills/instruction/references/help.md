@@ -18,7 +18,7 @@ Show this list, then ask which command the user wants. Run no script and change 
 | `split <file> <address> --at <heading> --next-id <id>` | splits a section at a heading inside it | `/instruction split AGENTS.md commits --at Messages --next-id messages` |
 | `merge <file> <keep> <from>` | merges two sections of the same parent | `/instruction merge AGENTS.md commits messages` |
 | `state <file> <address>` | says the state of a section or a rule, and who it came from | `/instruction state AGENTS.md R2` |
-| `seal <file> <address>` | writes or renews the seal of a text the owner confirmed | `/instruction seal AGENTS.md commits` |
+| `seal <file> <address>` | seals a section or a rule, so a later edit is seen | `/instruction seal AGENTS.md commits` |
 | `history retire <id> --reason <text>` | records a shipped section's wording before it is reworded | `/instruction history retire delegation --reason shorter` |
 | `history check --base <ref>` | fails when a changed wording was not retired | `/instruction history check --base origin/main` |
 | `explain <file>` | says what a section depends on, and why an eval case went stale | `/instruction explain AGENTS.md` |

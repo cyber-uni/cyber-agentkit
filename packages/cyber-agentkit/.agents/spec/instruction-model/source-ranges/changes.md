@@ -28,6 +28,10 @@ Added from issue cyber-agentkit#903, part 2 "Say where things are in the model",
 
 The cold spec judge (claude-haiku-5-5, first round) found the text not self-contained or carrying rationale. Restated without pointing at R1, and says which comment counts.
 
+For cyber-agentkit#931: an entry can now carry a seal, so its source range is held as `from`s is. Proposed by the implementer.
+
+For cyber-agentkit#931, on the spec judge's finding: `seal` is held only on a statement.
+
 ## R3
 
 Added from issue cyber-agentkit#903, part 2 "Say where things are in the model", which the Council has not approved, so the statement is assumed. Words: "`depends` edge gets range target."

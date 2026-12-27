@@ -63,7 +63,12 @@ function shape(model: InstructionModel | undefined): string {
 			.filter((one) => one.code !== 'multiple-comments')
 			.map((one) => JSON.stringify(one))
 			.sort()
-	return JSON.stringify(plain)
+	// The order the reader set the fields in follows the order a comment writes its keys, which format changes.
+	return JSON.stringify(plain, (_, value) =>
+		value && typeof value === 'object' && !Array.isArray(value)
+			? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+			: value,
+	)
 }
 
 /** The same key, or a version, in two annotations of one element: format would merge them, so it refuses (K2). */

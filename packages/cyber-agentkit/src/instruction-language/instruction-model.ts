@@ -96,6 +96,15 @@ export type InstructionEntry = {
 	from?: string
 	/** Where the `from` the model holds is written; present with `from`. */
 	fromRanges?: InstructionKeyRanges
+	/**
+	 * The fingerprint a statement was sealed with (the key `seal`); only an entry with an id holds one. On a settled state it
+	 * says the owner confirmed the text; on any other it records the text as last written, and confirms nothing.
+	 */
+	seal?: string
+	/** Where the `seal` the model holds is written; present with `seal`. */
+	sealRanges?: InstructionKeyRanges
+	/** The fingerprint of its state and words now; only an entry that holds a `seal` has one. */
+	covered?: string
 	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */
 	section?: number
 	/** The 1-based line its text starts on. */
@@ -218,7 +227,7 @@ export type InstructionProblemCode =
 	| 'missing-source'
 	/** A warning: an approved, decided, or accepted state with no `from`. */
 	| 'unrecorded-source'
-	/** An error: the text a settled state covers no longer matches its seal. */
+	/** An error: the text a seal covers, a settled section's or a statement's, no longer matches it. */
 	| 'broken-seal'
 	/** A warning: a section with a settled state and no seal, so a change to its text goes unseen. */
 	| 'unsealed-section'

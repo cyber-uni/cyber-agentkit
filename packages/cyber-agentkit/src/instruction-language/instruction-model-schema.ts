@@ -260,6 +260,16 @@ export const instructionModelSchema = {
 					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					fromRanges: { ...keyRanges, description: 'Where `from` is written; present with `from`.' },
+					seal: {
+						type: 'string',
+						description:
+							'The fingerprint a statement was sealed with (the key `seal`). On a settled state it says the owner confirmed the text; on any other it records the text as last written. Only an entry with an id holds one.',
+					},
+					sealRanges: { ...keyRanges, description: 'Where `seal` is written; present with `seal`.' },
+					covered: {
+						type: 'string',
+						description: 'The fingerprint of its state and words now; only an entry that holds a `seal` has one.',
+					},
 					section: { type: 'integer', minimum: 0 },
 					line: { type: 'integer', minimum: 1 },
 					range,
