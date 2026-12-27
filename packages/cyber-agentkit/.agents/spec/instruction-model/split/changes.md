@@ -165,3 +165,15 @@ Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F4. Updated through the command: text.
 
 The source path now resolves from the spec file, as the check reads it; the file cited is the same. Updated through the command: added sdd.from split-instruction-section; removed sdd.from src/instruction-language/split-instruction-section.ts; imports entry split-instruction-section.
+
+## R17
+
+Placed from cyber-agentkit#933: "Any other command that rewrites mentions behaves the same, or its documentation says why not." This departs from R3 of instruction-rename, and from R4 of the rename, move, split, and merge across-files specs, which say every other character is unchanged. Open question 933-Q1: "May R3 of instruction-rename, and the R4 of the rename, move, split and merge across-files specs, also except the seals the command renews?"
+
+## R18
+
+Placed from cyber-agentkit#933: "A seal that was already broken before the rename stays broken, so a hand edit is never hidden."
+
+## R19
+
+Placed from cyber-agentkit#933: "The output names each seal it renewed."

@@ -152,6 +152,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
 - **R23** (assumed) When a removal would take one of a managed region's two marker comments (instruction-model R40) and leave the other, nothing is removed, with the same answer as in R21. A marker comment with no partner makes no region and refuses nothing. (UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
+- **R24** (assumed) A delete renews no seal: the seal of a section it takes words out of or adds words to is left broken, because what was sealed changed. (UC1, UC3)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

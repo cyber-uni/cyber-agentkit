@@ -9,6 +9,7 @@ import {
 	type InstructionUnlocatedEdge,
 	parseInstructionTree,
 } from './parse-instruction-tree.js'
+import { type InstructionResealed, renewSeals, resealedIn, type SealPairs } from './renew-seals.js'
 import { matchAddress } from './section-address.js'
 import { asWritten, normalizedText, replaceSpans, type Span } from './source-text.js'
 
@@ -201,6 +202,11 @@ export type InstructionChange<File, Refusal> = {
 	bare?: BareItem
 	/** Changes the declarations in the home file, whose uses are rewritten. Finds each by its place, not its address. */
 	edit: (source: string) => string | Refusal
+	/**
+	 * The declarations whose words the edit itself changes without changing what they say, so that their valid seals are
+	 * written again across the edit, as for the mentions rewritten before it.
+	 */
+	resealEdit?: (before: InstructionModel, after: InstructionModel) => SealPairs
 }
 
 /**
@@ -212,14 +218,21 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 	text: string,
 	home: InstructionHome,
 	others: readonly File[],
-	{ address, idPath, once = false, bare = 'moved', edit }: InstructionChange<File, Refusal>,
-): { status: 'rewritten'; text: string; others: InstructionFileText[] } | InstructionChangeRefusal | Refusal {
+	{ address, idPath, once = false, bare = 'moved', edit, resealEdit }: InstructionChange<File, Refusal>,
+):
+	| { status: 'rewritten'; text: string; others: InstructionFileText[]; resealed?: InstructionResealed[] }
+	| InstructionChangeRefusal
+	| Refusal {
 	const source = normalizedText(text)
 	const own: UseChange = { address: (use) => address(use), idPath: (use) => idPath(use), once, bare }
 	const rewritten = rewriteUses(source, home.path, home, own)
 	if ('status' in rewritten) return rewritten
-	const next = edit(rewritten.text)
-	if (typeof next !== 'string') return next
+	const mentioned = renewSeals(source, rewritten.text, home.path)
+	const edited = edit(mentioned.text)
+	if (typeof edited !== 'string') return edited
+	const moved =
+		resealEdit === undefined ? { text: edited, seals: [] } : renewSeals(mentioned.text, edited, home.path, resealEdit)
+	const next = moved.text
 	const after = parseInstructionFile(next, home.path)
 	if (after === undefined) return { status: 'invalid-id' }
 	for (const status of ['duplicate-id', 'invalid-id'] as const) {
@@ -236,24 +249,32 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 	)
 	if (wrong !== undefined) return wrong
 	const changed: InstructionFileText[] = []
+	const resealed = resealedIn(next, home.path, [...mentioned.seals, ...moved.seals])
 	for (const file of otherFiles(home, others)) {
 		const before = normalizedText(file.text)
 		const change: UseChange = { address: (use) => address(use, file), idPath: (use) => idPath(use, file), once, bare }
 		const written = rewriteUses(before, file.path, home, change)
 		if ('status' in written) return written
-		const [was, now] = [before, written.text].map((one) => parseInstructionFile(one, file.path) as InstructionModel)
+		const renewed = renewSeals(before, written.text, file.path)
+		const [was, now] = [before, renewed.text].map((one) => parseInstructionFile(one, file.path) as InstructionModel)
 		const broken = wrongUse(
 			{ text: before, model: was as InstructionModel },
-			{ text: written.text, model: now as InstructionModel },
+			{ text: renewed.text, model: now as InstructionModel },
 			home,
 			after,
 			change.idPath,
 			written.removed,
 		)
 		if (broken !== undefined) return broken
-		if (written.text !== before) changed.push({ path: file.path, text: asWritten(file.text, written.text) })
+		if (renewed.text !== before) changed.push({ path: file.path, text: asWritten(file.text, renewed.text) })
+		resealed.push(...resealedIn(renewed.text, file.path, renewed.seals))
 	}
-	return { status: 'rewritten', text: asWritten(text, next), others: changed }
+	return {
+		status: 'rewritten',
+		text: asWritten(text, next),
+		others: changed,
+		...(resealed.length === 0 ? {} : { resealed }),
+	}
 }
 
 /** The first use in one file, but for the ones taken out, that does not name, after a change, the declaration it named before. */

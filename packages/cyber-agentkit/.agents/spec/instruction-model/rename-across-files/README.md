@@ -89,9 +89,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the renamed file and whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
-- **R4** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites is unchanged, in the renamed file and in each named other file. (UC1)
+- **R4** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, and the seals it renews, is unchanged, in the renamed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
@@ -129,6 +129,10 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R16** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than it names now, refuses the rename with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
   <!-- ail -->
+- **R17** (assumed) Seals in each named other file are renewed, or left broken, as those of the renamed file are ([rename](../rename/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R18** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction rename` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

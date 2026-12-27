@@ -112,6 +112,12 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R13** (assumed) A cited item is rewritten as an edge is. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The move is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than it names now, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
+- **R14** (assumed) When the move changes words that a valid seal covers, by rewriting a mention or by changing a heading level inside the moved section, it writes that seal again for the new words. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R15** (assumed) A seal that was broken before the move is left as written. So is the seal of a section the move takes words out of or adds words to: what was sealed changed, and it is left broken. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R16** (assumed) The answer names each seal the move renewed, by file, address, and line. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

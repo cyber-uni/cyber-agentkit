@@ -53,6 +53,7 @@ const layers = {
 		'migrate-id-keys',
 		'move-instruction-section',
 		'rename-instruction-id',
+		'renew-seals',
 		'rewrite-uses',
 		'shift-headings',
 		'split-instruction-section',

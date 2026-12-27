@@ -94,6 +94,8 @@ export type InstructionLayout = {
 	covered: ReadonlyMap<number, string>
 	/** The text a statement's `seal` covers, by the index of each entry with an id. */
 	coveredStatements: ReadonlyMap<number, string>
+	/** Where each `seal` of a declaration is written; one declaration may hold it in more than one comment. */
+	seals: readonly { kind: 'section' | 'entry'; index: number; range: InstructionRange }[]
 }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
@@ -333,6 +335,7 @@ function readInstruction(
 	const alwaysLoaded = () => /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
 	/** Where an annotation sits: a section's heading, an entry (a paragraph or list item), or the whole file. */
 	type Target = { section?: number; entry?: number }
+	const seals: InstructionLayout['seals'][number][] = []
 	// Where the text writes each key of an annotation comment.
 	const written = new Map<AnnotationKey, InstructionKeyRanges>()
 	const locate = (comment: Comment, annotation: Annotation) => {
@@ -359,6 +362,12 @@ function readInstruction(
 			})
 		}
 		const ranges = written.get(annotation) as InstructionKeyRanges
+		if (annotation.key === 'seal' && (entry ?? section) !== undefined)
+			seals.push({
+				kind: entry === undefined ? 'section' : 'entry',
+				index: (entry ?? section) as number,
+				range: ranges.valueRange,
+			})
 		if (annotation.key === 'depends')
 			addEdges(
 				annotation.items,
@@ -1115,6 +1124,7 @@ function readInstruction(
 		declared,
 		covered: coveredTexts,
 		coveredStatements: statementTexts,
+		seals,
 		comments: comments.map((comment) => {
 			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)

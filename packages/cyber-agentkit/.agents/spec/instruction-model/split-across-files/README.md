@@ -95,9 +95,9 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the split file and whose address named the original section names the part the author chose after the rewrite. The rewritten edge is written as the chosen part's full id path. (UC1)
   <!-- ail sdd.from: split#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (approved) Every character outside the split headings' ids, those edges, and the mentions and cited items the split rewrites is unchanged, in the split file and in each named other file. Those aside, the wording of every heading and of every section body is unchanged. (UC1)
+- **R4** (approved) Every character outside the split headings' ids, those edges, and the mentions and cited items the split rewrites, and the seals it renews, is unchanged, in the split file and in each named other file. Those aside, the wording of every heading and of every section body is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point. (UC1.2)
@@ -151,6 +151,10 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail -->
 - **R23** (induced) The caller names the chosen part of a cited use in a named other file by that file and, within it, as [split](../split/README.md) R16 says. (UC1)
   <!-- ail sdd.from: split-instruction-section -->
+- **R24** (assumed) Seals in each named other file are renewed, or left broken, as those of the split file are ([split](../split/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R25** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction split` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

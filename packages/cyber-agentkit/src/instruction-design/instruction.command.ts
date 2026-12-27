@@ -22,6 +22,7 @@ import {
 	parseInstructionTree,
 } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
+import type { InstructionResealed } from '../instruction-language/renew-seals.js'
 import {
 	findRepeatedDeclaration,
 	type InstructionRepeatedDeclaration,
@@ -876,7 +877,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename what a section or an entry is named by in an opted-in agent instruction file, and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. For a section named by its heading anchor, give the new heading text, which the heading takes, or a bold ID such as `S1`, which is put in front of the text. For a bold ID, give the new bold ID. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
+			'Rename what a section or an entry is named by in an opted-in agent instruction file, and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. For a section named by its heading anchor, give the new heading text, which the heading takes, or a bold ID such as `S1`, which is put in front of the text. For a bold ID, give the new bold ID. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does. A seal that was valid and whose words the command rewrites is written again, and named; a broken one stays broken.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -939,10 +940,12 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					nextId: args.nextId,
 					status: 'rewritten',
 					others: renamed.others.map((other) => other.path),
+					...resealedField(renamed),
 				},
 				{
 					render: {
-						text: () => `${args.file}: renamed ${args.id} to ${args.nextId}${rewrittenLines(renamed.others)}\n`,
+						text: () =>
+							`${args.file}: renamed ${args.id} to ${args.nextId}${rewrittenLines(renamed.others)}${resealedLines(renamed)}\n`,
 					},
 				},
 			)
@@ -1159,7 +1162,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'move',
 		description:
-			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does. A seal that was valid and whose words the command rewrites is written again, and named; a broken one stays broken.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1233,10 +1236,12 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					to: args.to ?? null,
 					status: 'rewritten',
 					others: moved.others.map((other) => other.path),
+					...resealedField(moved),
 				},
 				{
 					render: {
-						text: () => `${args.file}: moved ${args.id} to ${dest}${rewrittenLines(moved.others)}\n`,
+						text: () =>
+							`${args.file}: moved ${args.id} to ${dest}${rewrittenLines(moved.others)}${resealedLines(moved)}\n`,
 					},
 				},
 			)
@@ -1248,7 +1253,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'split',
 		description:
-			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, follows as a mention does, and one that names the original section needs `--edge` too.",
+			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, follows as a mention does, and one that names the original section needs `--edge` too. A seal that was valid and whose words the command rewrites is written again, and named; a broken one stays broken.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1384,11 +1389,12 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					nextId: args['next-id'],
 					status: 'rewritten',
 					others: split.others.map((other) => other.path),
+					...resealedField(split),
 				},
 				{
 					render: {
 						text: () =>
-							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${rewrittenLines(split.others)}\n`,
+							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${rewrittenLines(split.others)}${resealedLines(split)}\n`,
 					},
 				},
 			)
@@ -1400,7 +1406,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'merge',
 		description:
-			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does.',
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed. An item of the key `from`, or of a key named with `--cites`, that names a declaration follows as a mention does. A seal that was valid and whose words the command rewrites is written again, and named; a broken one stays broken.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1480,10 +1486,12 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					from: args.from,
 					status: 'rewritten',
 					others: merged.others.map((other) => other.path),
+					...resealedField(merged),
 				},
 				{
 					render: {
-						text: () => `${args.file}: merged ${args.from} into ${args.keep}${rewrittenLines(merged.others)}\n`,
+						text: () =>
+							`${args.file}: merged ${args.from} into ${args.keep}${rewrittenLines(merged.others)}${resealedLines(merged)}\n`,
 					},
 				},
 			)
@@ -1834,6 +1842,16 @@ function writeChange(
 		})),
 	])
 	if (unwritable !== undefined) fail('file-unwritable', unwritable)
+}
+
+/** The seals a change wrote again, as a field of its result, left out when there are none. */
+function resealedField({ resealed }: { resealed?: InstructionResealed[] }) {
+	return resealed === undefined ? {} : { resealed }
+}
+
+/** A line for each seal a change wrote again. */
+function resealedLines({ resealed = [] }: { resealed?: InstructionResealed[] }): string {
+	return resealed.map(({ path, address, line }) => `\n${path}: renewed the seal of ${address} (line ${line})`).join('')
 }
 
 /** A line for each other file a change rewrote. */

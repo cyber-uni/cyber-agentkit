@@ -4,6 +4,7 @@ import { type InstructionRealPath, instructionHome, repeatedAmong } from './inst
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import type { InstructionResealed } from './renew-seals.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
@@ -13,7 +14,7 @@ import type { InstructionTraceFile } from './trace-instruction-id.js'
 /** What merging two sections in one opted-in file answers (instruction-merge R1 to R7). */
 export type InstructionMerge =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-merge' }
 	| { status: 'invalid-level' }
@@ -28,7 +29,7 @@ export type InstructionMergeFile = {
 /** What merging two sections across named files answers (instruction-merge-across-files R1 to R14). */
 export type InstructionMergeAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string; others: InstructionMergeFile[] }
+	| { status: 'rewritten'; text: string; others: InstructionMergeFile[]; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-merge' }
 	| { status: 'invalid-level' }

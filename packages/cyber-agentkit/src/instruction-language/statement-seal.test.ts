@@ -187,12 +187,12 @@ describe('a statement seal through a rewrite (cyber-agentkit#931)', () => {
 		expect(codes(moved.text)).not.toContain('broken-seal')
 	})
 
-	it('reports a seal when a rename rewrites a mention in the statement', () => {
+	it('writes the seal again when a rename rewrites a mention in the statement', () => {
 		const citing = sealed(file('- **R1** (assumed) a', '- **R2** (assumed) Follow [#R1].'), 'R2').text
 		const renamed = renameInstructionId(citing, path, 'R1', 'R7')
 		if (renamed.status !== 'rewritten') throw new Error(renamed.status)
 		expect(renamed.text).toContain('[#R7]')
-		expect(codes(renamed.text)).toContain('broken-seal')
+		expect(codes(renamed.text)).not.toContain('broken-seal')
 	})
 
 	it('keeps the seal with a renamed id', () => {

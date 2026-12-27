@@ -131,3 +131,15 @@ Assumed 2026-12-24: a design choice of the agent implementing cyber-agentkit#750
 2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P11. Updated through the command: text.
 
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F1. Updated through the command: text.
+
+## R13
+
+Placed from cyber-agentkit#933: "Any other command that rewrites mentions behaves the same, or its documentation says why not." This departs from R3 of instruction-rename, and from R4 of the rename, move, split, and merge across-files specs, which say every other character is unchanged. Open question 933-Q1: "May R3 of instruction-rename, and the R4 of the rename, move, split and merge across-files specs, also except the seals the command renews?"
+
+## R14
+
+Placed from cyber-agentkit#933: "A seal that was already broken before the rename stays broken, so a hand edit is never hidden."
+
+## R15
+
+Placed from cyber-agentkit#933: "The output names each seal it renewed."

@@ -120,3 +120,32 @@ describe('instruction rename', () => {
 		expect(read(also)).toContain('depends: AGENTS.md#N1')
 	})
 })
+
+describe('instruction rename over a seal (cyber-agentkit#933)', () => {
+	const sealed = async () => {
+		const file = write(
+			'AGENTS.md',
+			'<!-- ail 1.0 -->\n\n- **R1** rows are newest first\n\n- **R2** sort as [#R1] says\n',
+		)
+		expect(await run(['seal', file, 'R2', '--yes'])).toBe(0)
+		stdout.mockClear()
+		return file
+	}
+
+	it('keeps the seal valid and names it', async () => {
+		const file = await sealed()
+
+		expect(await run(['rename', file, 'R1', 'R9'])).toBe(0)
+		expect(printed()).toMatch(/AGENTS\.md: renewed the seal of R2 \(line \d+\)/)
+		stdout.mockClear()
+		expect(await run(['check', file])).toBe(0)
+		expect(printed()).not.toContain('broken-seal')
+	})
+
+	it('names no seal when it renews none', async () => {
+		const file = write('AGENTS.md', optedIn)
+
+		expect(await run(['rename', file, 'N1', 'N2'])).toBe(0)
+		expect(printed()).not.toContain('seal')
+	})
+})

@@ -92,9 +92,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the merged file and whose address named the dropped section names the kept section after the rewrite. An edge whose address named a declaration under the dropped section names that declaration at its new id path under the kept section. Each rewritten edge is written as that full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (approved) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites is unchanged, in the merged file and in each named other file. Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
+- **R4** (approved) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites, and the seals it renews, is unchanged, in the merged file and in each named other file. Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -136,6 +136,10 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail -->
 - **R18** (assumed) A cited use of the dropped section names the kept section, and one of a declaration under it names that declaration at its new id path. (UC1)
   <!-- ail -->
+- **R19** (assumed) Seals in each named other file are renewed, or left broken, as those of the merged file are ([merge](../merge/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R20** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction merge` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

@@ -2,6 +2,7 @@ import { type InstructionUse, under } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionResealed, sealsWithin } from './renew-seals.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, withoutOthers } from './rewrite-uses.js'
 import { matchAddress, matchSection } from './section-address.js'
@@ -12,7 +13,7 @@ import type { InstructionTraceFile } from './trace-instruction-id.js'
 /** What moving a section in one opted-in file answers (instruction-move R1 to R7). */
 export type InstructionMove =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-destination' }
 	| { status: 'invalid-level' }
@@ -27,7 +28,7 @@ export type InstructionMoveFile = {
 /** What moving a section across named files answers (instruction-move-across-files R1 to R13). */
 export type InstructionMoveAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string; others: InstructionMoveFile[] }
+	| { status: 'rewritten'; text: string; others: InstructionMoveFile[]; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-destination' }
 	| { status: 'invalid-level' }
@@ -74,6 +75,7 @@ export function moveInstructionSectionAcross(
 		address: (use) => followed(use, plan.from, plan.to),
 		idPath: (use) => followed(use, plan.from, plan.to) ?? use.idPath,
 		once: true,
+		resealEdit: (before, after) => sealsWithin(before, plan.section, after, plan.to),
 		edit: (rewritten) => placeSection(rewritten, path, plan.section, plan.parent),
 	})
 }
