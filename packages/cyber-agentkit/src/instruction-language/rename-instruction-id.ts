@@ -4,6 +4,7 @@ import { type InstructionUse, under, writtenAt } from './find-uses.js'
 import { isIdentifier } from './identifier.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { everySeal, type InstructionResealed } from './renew-seals.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, withoutOthers } from './rewrite-uses.js'
 import { addressSegment, headingAnchor, splitNamespace } from './section-address.js'
@@ -15,7 +16,7 @@ const claimNamePattern = new RegExp(`^${addressSegment}$`, 'u')
 /** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
 export type InstructionRename =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 
@@ -28,7 +29,7 @@ export type InstructionRenameFile = {
 /** What renaming an address across named files answers (instruction-rename-across-files R1 to R12). */
 export type InstructionRenameAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
+	| { status: 'rewritten'; text: string; others: InstructionRenameFile[]; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 
@@ -76,6 +77,7 @@ export function renameInstructionIdAcross(
 		return { status: 'duplicate-id' }
 	return changeDeclarations(text, home, others, {
 		bare: 'renamed',
+		resealEdit: everySeal,
 		address: (use) => renamedAddress(use, found.idPath, nextSegment),
 		idPath: (use) =>
 			under(use.idPath, found.idPath) ? `${nextPath}${use.idPath.slice(found.idPath.length)}` : use.idPath,

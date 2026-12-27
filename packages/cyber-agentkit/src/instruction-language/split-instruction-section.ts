@@ -3,6 +3,7 @@ import { isIdentifier } from './identifier.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
+import type { InstructionResealed } from './renew-seals.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, movedPaths, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
@@ -13,7 +14,7 @@ import { dependentsAcross, type InstructionTraceDependent } from './trace-instru
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */
 export type InstructionSplit =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
 	/** `uses` is each edge and mention of the split section that `edges` gives no part. */
@@ -47,7 +48,7 @@ export type InstructionSplitFile = {
 /** What splitting a section across named files answers (instruction-split-across-files R1 to R15). */
 export type InstructionSplitAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
+	| { status: 'rewritten'; text: string; others: InstructionSplitFile[]; resealed?: InstructionResealed[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
 	/** `uses` is each edge and mention of the split section that `edges` gives no part. */
