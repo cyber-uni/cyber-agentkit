@@ -10,7 +10,7 @@ each one work the same way across harnesses:
   run it headless.
 - **Plugin dependencies.** Check which plugins another plugin needs against what the harness has,
   from the library or with `cyber-agentkit dependency doctor`.
-- **Reference documents.** Resolve the named documents an agent reads on demand.
+- **Customization.** Load the guides an agent reads by name, which users and repositories can customize.
 - **Worktrees.** Lease git worktrees to concurrent agent sessions.
 - **Skill and instruction tooling.** Check, test, and examine agent skills, compare two wordings of
   an AGENTS.md section, and update prose a tool wrote without losing the owner's edits.
@@ -202,7 +202,7 @@ in the result, and 1 with `harness-not-detected` when no single harness is detec
 (or the older `extensions["org.cyberuni.universal-plugin"]`) in the root `plugin.json`, then from
 `.claude-plugin/plugin.json`. `declaredPluginDependencies(manifest)` parses a manifest you already
 hold. The how-to for a person or agent, `plugin-dependencies`, ships as a
-[reference](#reference-documents).
+[guide](#customization).
 
 ## Skill directories
 
@@ -260,9 +260,9 @@ const { isolation } = headlessInvocation('codex') as HeadlessMode
 
 `skill test` builds each run's environment from it.
 
-## Reference documents
+## Customization
 
-A reference is a named document, usually Markdown, that an agent reads on demand, such as a checklist or a set of
+A guide is a named Markdown document that an agent reads on demand, such as a checklist or a set of
 weights a skill applies. A plugin ships a contribution, a skill ships its default at
 `<skill>/references/<name>.default.md`, and anyone can add their own without editing the plugin: a
 repository in `.agents/references/<name>.md`, a person in `~/.agents/references/<name>.md`,
@@ -289,9 +289,9 @@ as `{ code, message }`, and `trace` says how the document was built.
 
 A contribution comes from one of six tiers, highest first: managed, local, repo, user, plugin, and default.
 Each applies over the tiers below it as its frontmatter `merge` says: `patch` (the default),
-`combine`, `replace`, or `remove`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/)
-gives the folders of each tier, how contributions compose, project sections, and references that are
-not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers interface
+`combine`, `replace`, or `remove`. [How extend and override work](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/)
+gives the folders of each tier, how contributions compose, project sections, and data files, which
+are not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers interface
 documents and their implementations. [Contracts](https://cyber-uni.github.io/cyber-agentkit/reference-system/contracts/)
 covers a contract, one exact text two parties share: `reference excerpt` quotes it for a brief, and
 `reference check-report` checks a report against it.

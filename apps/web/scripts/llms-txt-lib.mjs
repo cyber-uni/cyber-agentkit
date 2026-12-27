@@ -10,7 +10,7 @@ export const SECTIONS = [
 	{ dir: '', title: 'Start here' },
 	{ dir: 'packages', title: 'The cyber-agentkit package' },
 	{ dir: 'instruction-language', title: 'Instruction language (AIL)' },
-	{ dir: 'reference-system', title: 'Reference system' },
+	{ dir: 'reference-system', title: 'Customization' },
 	{ dir: 'skill-testing', title: 'Skill testing' },
 	{ dir: 'agent-configuration', title: 'Agent configuration' },
 	{ dir: 'concepts', title: 'Concepts' },
@@ -29,7 +29,7 @@ export const GENERATED = [
 
 // Pages with no Markdown source an agent can read: interactive MDX. Each maps to the plain data behind it.
 export const INTERACTIVE = {
-	registry: { data: 'registry.json', note: 'every registered interface and capability reference, as JSON' },
+	registry: { data: 'registry.json', note: 'every registered interface and capability guide, as JSON' },
 	// The two filtered views of the registry page carry the same data; llms.txt lists the data once.
 	'interface-registry': null,
 	'capability-registry': null,

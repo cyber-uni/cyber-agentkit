@@ -14,7 +14,7 @@
 export const PAGE_MAP = [
 	// Renamed to the name the `skill` skill uses.
 	{ from: 'agent-configuration/skills/direct-skill', to: 'agent-configuration/skills/name-only-skill' },
-	// The reference concept pages moved into the Reference system section.
+	// The reference concept pages moved into the Customization section.
 	{ from: 'concepts/reference-documents', to: 'reference-system/resolution' },
 	{ from: 'concepts/reference-interfaces', to: 'reference-system/interfaces' },
 	{ from: 'concepts/reference-file-naming', to: 'reference-system/kinds' },

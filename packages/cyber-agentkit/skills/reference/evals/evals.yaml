@@ -22,6 +22,10 @@ trigger:
       prompt: 'Before I write a capability reference for Linear, is one already in the registry?',
       expect: fire,
     }
+  - id: override-a-guide-section
+    prompt: Our repo needs a different rollback. Override that section of the
+      release-checklist guide the plugin ships, just for this repo.
+    expect: fire
   - {
       id: write-a-skill-that-drafts,
       prompt: 'Write a skill that drafts release notes from merged pull requests.',

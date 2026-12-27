@@ -6,10 +6,7 @@ const page = (id, extra = {}) => ({ id, title: `T ${id}`, description: `D ${id}.
 
 test('lists each page under its section with an absolute .md link', () => {
 	const text = renderLlmsTxt([page('reference-system/kinds'), page('reference-system')], 'INTRO')
-	assert.match(
-		text,
-		/## Reference system\n\n- \[T reference-system\]\(.*reference-system\.md\): D reference-system\.\n/,
-	)
+	assert.match(text, /## Customization\n\n- \[T reference-system\]\(.*reference-system\.md\): D reference-system\.\n/)
 	assert.ok(text.includes(`${ORIGIN}reference-system/kinds.md`))
 })
 

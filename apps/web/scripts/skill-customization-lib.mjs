@@ -113,7 +113,7 @@ export function customizationSection({ loads, interfaces }) {
 		`npx -y cyber-agentkit reference customize ${example} --base`,
 		'```',
 		'',
-		`\`where\` names the repo and user files a change goes in. \`customize --base\` prints what a new body builds on; add \`--scope user\` to change it only for you. [Customizing a reference](${customizing}) covers the rest.`,
+		`\`where\` names the repo and user files a change goes in. \`customize --base\` prints what a new body builds on; add \`--scope user\` to change it only for you. [Customizing a guide](${customizing}) covers the rest.`,
 		'',
 	)
 	return out

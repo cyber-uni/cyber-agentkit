@@ -1,9 +1,9 @@
 ---
-title: Customizing a reference
-description: Worked examples of changing a shipped reference for yourself, for a repository, and for one folder, settling a name two plugins hold, and seeing why a name resolved as it did with load --trace.
+title: Customizing a guide
+description: Worked examples of changing a shipped guide for yourself, for a repository, and for one folder, settling a name two plugins hold, and seeing why a name resolved as it did with load --trace.
 ---
 
-You never edit a file a plugin ships. You write a file above it that holds only what you change. The plugin's file
+You never edit a guide a plugin ships. You extend it: you write a file above it that holds only what you change. The plugin's file
 keeps its other sections and keeps getting its author's updates.
 
 The examples on this page run in a repository that has the plugin `acme-release` as a dependency. The plugin ships
@@ -25,7 +25,7 @@ Revert the tag.
 ```
 
 Paths in the output are shortened to `<root>`. The [`reference` skill](/cyber-agentkit/packages/cyber-agentkit/skills/reference/)
-runs these commands for you: ask it to change a reference, and it shows each file and its path before it writes.
+runs these commands for you: ask it to change a guide, and it shows each file and its path before it writes.
 
 ## Find where a change goes
 
@@ -50,7 +50,7 @@ hint: acme-release is read-only; a customization goes in one of the files.
 Add `--in <folder>` for a folder's project section, and `--default <skill folder>` when a skill loads the name with a
 default.
 
-It lists only files that loading reads. For a reference that is a JSON, YAML, TOML, or text file, it gives a file of the
+It lists only files that loading reads. For a name held by a JSON, YAML, TOML, or text file, it gives a file of the
 same kind. A place where no file would be read is under `omitted`, with the reason.
 
 ## For a repository: change one section
@@ -133,7 +133,7 @@ The file goes in the git folder of the clone, such as `.git/cyber-agentkit/refer
 It applies over the repository's file. Outside a git repository there is no local tier: loading passes over it, and
 `--scope local` fails with `local-outside-repository`.
 
-One reference is never read from this tier: `skill-design.test.sandbox`, and its templates, which decide how `skill test`
+One guide is never read from this tier: `skill-design.test.sandbox`, and its templates, which decide how `skill test`
 contains the commands it runs. An agent may be able to write in the git folder, and git would not show you the change.
 `skill test` warns with `sandbox-not-chosen` when it finds one there. Choose the sandbox with `--sandbox`, or in the
 repository's or your own user tier.
@@ -320,7 +320,7 @@ only when detection names exactly one harness.
 
 ## Example: how `/skill` builds a skill's code
 
-`/skill` loads the reference `skill.build` when it creates or updates a skill that ships code, and before `test` and
+`/skill` loads the guide `skill.build` when it creates or updates a skill that ships code, and before `test` and
 `check` run that code. Its default is generic on purpose. It tells the agent to work out the project's toolchain from
 the repository (manifests, lockfiles, build files, CI configuration), to use the project's own build, and to skip the
 step when the code runs as written. It names no command such as `pnpm build`, so a Python repository is built as

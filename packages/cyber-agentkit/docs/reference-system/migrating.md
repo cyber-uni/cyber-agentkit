@@ -1,6 +1,6 @@
 ---
 title: Migrating from version 1
-description: The reference file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
+description: The guide file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
 ---
 
 Version 2.0 of cyber-agentkit retired some forms version 1 wrote. A file still in one loads as 2.0 reads it, with a
@@ -31,7 +31,7 @@ that says what to do. These are:
 - a selection in a project folder
 - a qualified-name override that sits in a project folder, names a plugin that is not installed, or sits beside a
   file that already answers the name
-- a rename of a reference kept as a folder, when the new name is a folder that already holds files, or is a file
+- a rename of a guide kept as a folder, when the new name is a folder that already holds files, or is a file
 
 It never changes a managed file or an installed plugin or skill.
 
