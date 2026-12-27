@@ -15,11 +15,40 @@ jobs:
       os: '["ubuntu-latest"]'
       playwright-browsers: ''
 
+  # Blocks a tarball with files that must not ship, or with an unexpected new runtime dependency.
+  publish-gate:
+    needs: code
+    uses: repobuddy/.github/.github/workflows/pnpm-publish-gate.yml@v2
+    permissions:
+      contents: read
+    with:
+      # The gate's built-in first-party list lacks these.
+      allowed-new-dependencies: |
+        @cyber-civitas/*
+        @cyber-uni/*
+        @spikyuni/*
+        cyber-agentkit
+        cyber-asana
+        cyber-figma
+        cyber-mux
+        cyber-sdd
+        cyber-truss
+        cyberfleet
+        cyberlegion
+        cynapse
+        research-workbench
+        universal-plugin
+
   # npm trusted publishing names this file, release.yml. Keep the filename.
   release:
-    needs: code
-    uses: cyber-uni/.github/.github/workflows/pnpm-release.yml@v1
+    needs: [code, publish-gate]
+    uses: repobuddy/.github/.github/workflows/pnpm-release-changeset-oidc.yml@v2
     permissions:
       contents: write
       pull-requests: write
       id-token: write
+      # Approves the held checks of the Version Packages pull request.
+      actions: write
+    with:
+      node-version: lts/*
+      skip-playwright: true
