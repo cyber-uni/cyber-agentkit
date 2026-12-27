@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Agent plugin | The `cyber-agentkit` plugin, which ships the `asset`, `dependency`, `dogfood`, `enhance`, `init-cyber-agentkit`, `instruction`, `prose-update`, `reference`, `skill`, and `skillify` skills. | [Skills](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/) |
 | Command line | The `cyber-agentkit` command, which runs the `reference`, `asset`, `prose-update`, `skill`, `instruction`, `harness`, and `dependency` commands. | [CLI](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) |
-| Library | Functions that detect the running harness, query what it holds, check a plugin's dependencies, resolve reference documents, and lease git worktrees. | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
+| Library | Functions that detect the running harness, query what it holds, check a plugin's dependencies, load guides that users and repositories can customize, and lease git worktrees. | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
 
 The plugin declares four harnesses in its `plugin.json`: Claude Code, Cursor, Codex, and GitHub
 Copilot CLI. The library detects fourteen; see [harness detection](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection/)
