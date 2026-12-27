@@ -6,8 +6,8 @@ metadata:
 
 # annotation-comment
 
-(assumed) A tool reads and safely writes an annotation comment with the library's own exports
-<!-- ail -->
+A tool reads and safely writes an annotation comment with the library's own exports.
+<!-- ail sdd.from: cyber-agentkit#903 -->
 
 The terms of the parent project spec, [instruction-model — an opted-in agent instruction file is read into a model of its sections, ids, and dependency edges](../README.md), hold here.
 
