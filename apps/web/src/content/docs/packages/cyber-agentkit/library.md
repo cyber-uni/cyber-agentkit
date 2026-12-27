@@ -411,7 +411,7 @@ Lines are split at `\n`, so normalize the file first.
 `writeAnnotationComment({ version?, keys })` writes the version and then the keys in the order given, and answers the
 text only when reading it back gives the same version, keys, and values. Otherwise it writes nothing and answers
 `invalid-version`, `invalid-key` or `invalid-value` with the `key`, or `unread` when the input carries unread parts,
-which writing would lose. A value that holds `-->`, a line break, a `;`, a comma outside braces, or space at either end
+which writing would lose. A value that holds `-->` or `--!>`, a line break, a `;`, a comma outside braces, or space at either end
 is refused. It writes one comment; `annotateInstructionId` sets a key in a file.
 
 `statementStates` lists every state. `settledStates` lists the ones only the owner changes (`approved`, `decided`,

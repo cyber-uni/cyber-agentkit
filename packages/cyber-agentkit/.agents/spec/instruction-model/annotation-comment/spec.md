@@ -60,7 +60,7 @@ A tool that works with annotation comments needs to read one, write one, know wh
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
 - **R8** (assumed) When `writeAnnotationComment` writes no comment it says why: an invalid version, an invalid key, an invalid value, or input that carries unread parts. (UC1)
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
-- **R9** (assumed) `writeAnnotationComment` refuses a value that holds `-->` or a line break. (UC1)
+- **R9** (assumed) `writeAnnotationComment` refuses a value that holds `-->`, `--!>`, or a line break. (UC1)
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->
 - **R10** (assumed) The library exports `settledStates` and `sourcedStates`. (UC1)
   <!-- ail sdd.from: cyber-agentkit#903; sdd.serves: UC1 -->

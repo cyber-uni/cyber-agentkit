@@ -71,8 +71,8 @@ export function writeAnnotationComment({
 	if (version !== undefined && parseVersion(version) === undefined) return { status: 'invalid-version' }
 	const unnamed = keys.find(({ key }) => parseKey(key) === undefined)
 	if (unnamed !== undefined) return { status: 'invalid-key', key: unnamed.key }
-	// A line break can end the block the comment sits in, and `-->` ends the comment.
-	const unsafe = keys.find(({ values }) => values.length === 0 || values.some((value) => /[\r\n]|-->/.test(value)))
+	// A line break can end the block the comment sits in, and `-->` ends the comment, as `--!>` does in HTML.
+	const unsafe = keys.find(({ values }) => values.length === 0 || values.some((value) => /[\r\n]|--!?>/.test(value)))
 	if (unsafe !== undefined) return { status: 'invalid-value', key: unsafe.key }
 	const parts = [
 		...(version === undefined ? [] : [version]),

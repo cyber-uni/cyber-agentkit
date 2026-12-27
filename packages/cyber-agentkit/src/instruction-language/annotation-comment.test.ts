@@ -76,7 +76,7 @@ describe('writeAnnotationComment (cyber-agentkit#903)', () => {
 		expect(write([])).toEqual({ status: 'written', text: '<!-- ail -->' })
 	})
 
-	it.each([['x; y --> z'], ['a; b'], ['a --> b'], ['a, b'], ['a\nb'], [' a'], ['a '], ['']])(
+	it.each([['x; y --> z'], ['a; b'], ['a --> b'], ['a --!> b'], ['a, b'], ['a\nb'], [' a'], ['a '], ['']])(
 		'refuses the value %j',
 		(value) => {
 			expect(write([{ key: 'sdd.why', values: [value] }])).toEqual({ status: 'invalid-value', key: 'sdd.why' })
