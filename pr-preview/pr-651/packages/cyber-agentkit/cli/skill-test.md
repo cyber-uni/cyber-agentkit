@@ -46,4 +46,4 @@ cyber-agentkit skill test <arguments> [options]
 | `--budget-cost` | number | no | The budget --estimate holds the cost to, in US dollars, instead of the one skill-design.autonomy sets. Defaults to 5 when neither sets one. |
 | `--budget-runs` | number | no | The budget --estimate holds the run count to when no cost is known, instead of the one skill-design.autonomy sets. Defaults to 60 when neither sets one. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

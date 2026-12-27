@@ -24,4 +24,4 @@ cyber-agentkit instruction trace <arguments> [options]
 | `--also` | string[] | no | Another file to search for depends edges and mentions that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent. |
 | `--cites` | string[] | no | A key beside `from` whose items name ids, such as `sdd.from`: they are read in the file and in each file named with `--also`, and follow the command as mentions do. They are never dependencies. Repeat it for more keys. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

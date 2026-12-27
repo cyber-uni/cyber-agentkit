@@ -17,4 +17,4 @@ cyber-agentkit instruction state <arguments>
 | `file` | string | yes | The instruction file. |
 | `id` | string | yes | The address of a section or an entry. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

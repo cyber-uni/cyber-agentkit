@@ -68,7 +68,7 @@ The user receives whatever the agent neither writes to a file nor addresses to a
 
 No file path corresponds to the User target. A reply is not a file, so file type matching has nothing to match on, and description matching or prose matching carries the target instead.
 
-Every purpose applies here, not only Tone — the [purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose/) that governs how a thing is said rather than what it conveys. Tone comes to mind first — `caveman`, both in the opening example and in the table, is a Tone instruction — because the user already holds the session's context, so it looks as though nothing is left to convey and only the manner of conveying it is in play. Shared context is not shared reasoning: "when you need user input, state the reasoning that led to the question" targets the user and is pure Procedure, an instruction about what to do rather than how to say it, sparing the user from reconstructing the question's origin out of the session history.
+Every purpose applies here, not only Tone — the [purpose](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/instruction-purpose/) that governs how a thing is said rather than what it conveys. Tone comes to mind first — `caveman`, both in the opening example and in the table, is a Tone instruction — because the user already holds the session's context, so it looks as though nothing is left to convey and only the manner of conveying it is in play. Shared context is not shared reasoning: "when you need user input, state the reasoning that led to the question" targets the user and is pure Procedure, an instruction about what to do rather than how to say it, sparing the user from reconstructing the question's origin out of the session history.
 
 The user can also respond, which no other target can. An instruction here may leave a detail to a later turn. A brief must instead anticipate what would have been asked, because the subagent has no way to ask it.
 
@@ -127,6 +127,6 @@ Three questions route a case across the four:
 
 ## Related
 
-- [Purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose/) — the axis Target composes with
-- [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — where Tone and Structure separate from expertise
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — which file kinds carry these
+- [Purpose](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/instruction-purpose/) — the axis Target composes with
+- [Persona](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/persona/) — where Tone and Structure separate from expertise
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/overview/) — which file kinds carry these

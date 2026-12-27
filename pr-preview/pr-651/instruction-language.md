@@ -68,13 +68,13 @@ when other files refer to them, or when a skill has evals.
 
 | Page | Answers |
 | --- | --- |
-| [Getting started](https://cyber-uni.github.io/cyber-agentkit/instruction-language/start/) | How to opt a file in, and what to check afterward |
-| [Ids and addresses](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/) | How a section gets its id, how to name a rule, and how to point at either |
-| [States](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) | How to say how settled a statement is |
-| [Dependencies and mentions](https://cyber-uni.github.io/cyber-agentkit/instruction-language/references/) | When to write `depends`, and when to write `[#id]` |
-| [AIL in skills and AGENTS.md](https://cyber-uni.github.io/cyber-agentkit/instruction-language/files/) | What changes for each kind of file |
-| [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/) | The commands, and what each check problem means |
-| [Syntax reference](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/) | Every form the language reads, in tables |
+| [Getting started](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/start/) | How to opt a file in, and what to check afterward |
+| [Ids and addresses](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/ids/) | How a section gets its id, how to name a rule, and how to point at either |
+| [States](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/syntax/#states) | How to say how settled a statement is |
+| [Dependencies and mentions](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/references/) | When to write `depends`, and when to write `[#id]` |
+| [AIL in skills and AGENTS.md](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/files/) | What changes for each kind of file |
+| [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/editing/) | The commands, and what each check problem means |
+| [Syntax reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/syntax/) | Every form the language reads, in tables |
 
-The [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) runs the commands for you. Ask it
+The [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/instruction/) runs the commands for you. Ask it
 to "check AGENTS.md" or "rename the Commit discipline section".

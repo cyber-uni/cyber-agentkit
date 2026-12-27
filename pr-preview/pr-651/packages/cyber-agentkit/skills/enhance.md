@@ -110,7 +110,7 @@ The last 4 accepted results, oldest first.
 | 2026-12-16 | 56 of 57 | 35 of 57 | $11.57 for 125 runs |
 | 2026-12-22 | 56 of 57 | 35 of 57 | $11.58 for 125 runs |
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

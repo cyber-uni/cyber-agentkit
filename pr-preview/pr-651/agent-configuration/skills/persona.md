@@ -31,7 +31,7 @@ A skill named this way must stay model-invocable. `disable-model-invocation: tru
 
 ## As a delegated responsibility
 
-A persona is usually the **delegate**, not the delegator: another artifact — such as a [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — owns the way in, briefs the persona, and hands it the work. See [Responsibility](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) for the Required / Optional / Delegated axis this realizes, and its worked example.
+A persona is usually the **delegate**, not the delegator: another artifact — such as a [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/gateway-skill/) — owns the way in, briefs the persona, and hands it the work. See [Responsibility](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/responsibility/) for the Required / Optional / Delegated axis this realizes, and its worked example.
 
 A persona filling this role is selected by name: it exists for its caller to invoke, not for the user to type.
 
@@ -55,7 +55,7 @@ A plugin can both **provide** and **consume** personas:
 - **Provide** — the `cyberlegion` plugin ships `headless-legate`, an agent that dispatches work when no user is there
 - **Consume** — a skill or agent invokes it by its plugin-scoped name, `cyberlegion:headless-legate`
 
-The scoped name lets one plugin's persona serve another plugin's workflow. Declare the providing plugin as a [dependency](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/dependency/) of the consuming one.
+The scoped name lets one plugin's persona serve another plugin's workflow. Declare the providing plugin as a [dependency](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/dependency/) of the consuming one.
 
 **In the plugin schema:**
 
@@ -85,7 +85,7 @@ You are a [role framing here]...
 
 - [Permissions](https://cyberuni.github.io/cyberplace/concepts/permissions/) — tool boundaries bundled in a persona
 - [Constraints](https://cyberuni.github.io/cyberplace/concepts/constraints/) — behavioral limits bundled in a persona
-- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — on-demand workflows a persona can invoke
-- [Responsibility](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) — Required / Optional / Delegated; a persona as the usual delegate
-- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — a skill that invokes an agent definition
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
+- [Skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/overview/) — on-demand workflows a persona can invoke
+- [Responsibility](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/responsibility/) — Required / Optional / Delegated; a persona as the usual delegate
+- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/gateway-skill/) — a skill that invokes an agent definition
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/overview/) — full picture of what shapes agent behavior

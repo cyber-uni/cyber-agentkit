@@ -101,8 +101,8 @@ up. Never copy private data into a case. Each run starts from a fresh copy of th
 | `subagents` | `true` when the skill hands a step to a fresh subagent, so both arms get the harness's subagent tool |
 | `model` | A tier (`low`, `mid`, `top`) or a model ID its runs use, over `--model` |
 | `costCap`, `turnCap` | More room for a case whose runs stop at the default cap |
-| `fails` | The criteria known to fail, each with its reason; see [When a case fails](https://cyber-uni.github.io/cyber-agentkit/skill-testing/failures/#known-failures) |
-| `category` | `corpus`, `acceptance`, `trigger`, `unit`, or `edge`. An outcome case is `acceptance` when this is left out. See [Categories and the score](https://cyber-uni.github.io/cyber-agentkit/skill-testing/cases/#categories-and-the-score) |
+| `fails` | The criteria known to fail, each with its reason; see [When a case fails](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/failures/#known-failures) |
+| `category` | `corpus`, `acceptance`, `trigger`, `unit`, or `edge`. An outcome case is `acceptance` when this is left out. See [Categories and the score](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/cases/#categories-and-the-score) |
 
 Every criterion of the skill's `## Done when` needs a check, and at least one case that tests it.
 
@@ -160,7 +160,7 @@ verdict.
 
 The category also sets run order: corpus and acceptance run first, then trigger, unit, and edge. That order, the
 rounds a test runs in, and how `--estimate` prices a budget prefix are in
-[How a test runs](https://cyber-uni.github.io/cyber-agentkit/skill-testing/runs/#order). Load-bearing coverage changes that order only; it does
+[How a test runs](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/runs/#order). Load-bearing coverage changes that order only; it does
 not change the category rate.
 
 ## Checks
@@ -252,6 +252,6 @@ cases, the shared settings, and the rubrics stay in `evals/evals.yaml`, whose ou
 trigger cases form the trigger scope. Pass `--scope <part>` to `skill case add` to put a case in a folder.
 
 The grouping exists so that an edit to one part makes only that part's cases stale: [Results and the expected
-result](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#which-cases-run) says how. `skill structure` measures how well a layout
+result](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/results/#which-cases-run) says how. `skill structure` measures how well a layout
 does that. For a skill that opts in, it measures the declared-edge inputs and names that source; otherwise it names
-guessed headings and links. `skill migrate` moves an existing list into folders without a run, and [Results](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#migrating-to-eval-folders) shows what it plans.
+guessed headings and links. `skill migrate` moves an existing list into folders without a run, and [Results](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/results/#migrating-to-eval-folders) shows what it plans.

@@ -25,7 +25,7 @@ cyber-agentkit reference migrate [arguments] [options]
 | `--default` | string | no | A skill's source folder in this repository: migrate only its `references/`, in place of the tiers. A default at `references/<name>.md` is renamed only for a name given. |
 | `--write` | boolean | no | Apply the changes. It edits `user` and `local` files too, which no git history restores. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).
 
 ## Examples
 

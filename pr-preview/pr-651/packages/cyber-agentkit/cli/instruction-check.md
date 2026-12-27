@@ -22,4 +22,4 @@ cyber-agentkit instruction check <arguments> [options]
 | --- | --- | --- | --- |
 | `--strict` | boolean | no | Fail on a warning too, such as an unknown key that may be a typo. For CI. A note that asks nothing of the author still passes. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

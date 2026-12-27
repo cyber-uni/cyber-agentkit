@@ -20,4 +20,4 @@ cyber-agentkit instruction inject [options]
 | `--source` | string | no | A source file in the project, read live. |
 | `--heading` | string | no | The section of `--source` to print. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

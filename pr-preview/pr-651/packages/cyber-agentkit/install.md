@@ -81,8 +81,8 @@ In the repository where you installed the plugin, ask the agent:
 
 > Which references exist?
 
-The agent loads the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/),
-which runs the [`list`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-list/) command and
+The agent loads the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/reference/),
+which runs the [`list`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/reference-list/) command and
 reports the layers it read. From a shell, the same check is:
 
 ```sh
@@ -98,7 +98,7 @@ Describe what you want done with a reference. You do not name the command:
 3. Ask why a copy won: "Why does release-checklist resolve to that file?"
 4. Ask it to change one for you: "Make release-checklist ask for a changelog entry." It drafts the change from your request and writes it only after you approve.
 
-[The skill page](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/) lists every kind of request
+[The skill page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/reference/) lists every kind of request
 and what the agent does for each.
 
 ## Use the command
@@ -112,4 +112,4 @@ npx cyber-agentkit reference load release-checklist
 npx cyber-agentkit reference load release-checklist --trace
 ```
 
-The [CLI reference](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) documents every command and option.
+The [CLI reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/) documents every command and option.

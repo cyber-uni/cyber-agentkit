@@ -12,7 +12,7 @@ The syntax is the same in every file. What differs is where the opt-in goes and 
 | Any other Markdown file, such as a spec | The comment, or `metadata` when it has front matter | Nothing more |
 
 The comment doesn't count in a file with front matter. There, only `metadata` opts the file in. The one exception is
-a [reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/) whose front matter holds only the keys of its record, such as `merge`
+a [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/) whose front matter holds only the keys of its record, such as `merge`
 or `extends`: the comment still works.
 
 ## Skills
@@ -58,7 +58,7 @@ re-run when another section of that file changes. This needs the reference file 
 counts as a whole. The section needs no bold label, since the `depends` names it. A heading that no `depends` names
 narrows nothing, and a `depends` on the file alone, without `#`, counts all its plain headings.
 
-Changing only a [state](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) keeps a passing result current, and the
+Changing only a [state](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/syntax/#states) keeps a passing result current, and the
 report lists the states that changed. A failing result goes stale.
 
 So a missing `depends` is worth avoiding: the case keeps its old result though the text it relies on has changed.
@@ -102,5 +102,5 @@ claim. Only an `AGENTS.md` or a `CLAUDE.md` takes this key.
 You can leave the plugin's name out of an address when only one section matches. If you also have a `## Delegation`
 section of your own, `#delegation` names yours, and `#buddy-agent-harness:delegation` names the plugin's.
 
-The [`enhance` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/enhance/) uses these names to offer you a plugin's
+The [`enhance` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/enhance/) uses these names to offer you a plugin's
 newer wording of a section it owns, without touching yours.

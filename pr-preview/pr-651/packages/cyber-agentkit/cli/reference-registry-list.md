@@ -21,4 +21,4 @@ cyber-agentkit reference registry list [options]
 | `--status` | string | no | Only entries with this status, such as `draft` or `stable`. |
 | `--plugin` | string | no | Only entries that list this plugin. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

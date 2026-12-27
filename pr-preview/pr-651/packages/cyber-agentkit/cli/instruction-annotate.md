@@ -25,4 +25,4 @@ cyber-agentkit instruction annotate <arguments> [options]
 | --- | --- | --- | --- |
 | `--remove` | boolean | no | Remove the key instead of setting it. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

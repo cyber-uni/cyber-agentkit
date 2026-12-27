@@ -22,7 +22,7 @@ cyber-agentkit reference advise <arguments> [options]
 | --- | --- | --- | --- |
 | `--also` | string[] | no | A term to flag as a provider lead in this run, such as a tracker name. Repeatable. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).
 
 ## Examples
 

@@ -28,4 +28,4 @@ cyber-agentkit instruction install <arguments> [options]
 | `--name` | string | no | The name of the install, lowercase with `-`. Defaults to the heading, or the source file’s name. |
 | `--root` | string | no | The project folder. Defaults to the nearest folder at or above this one that holds `.git`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

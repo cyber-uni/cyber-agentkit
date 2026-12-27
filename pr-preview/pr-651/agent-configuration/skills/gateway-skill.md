@@ -2,16 +2,16 @@
 
 > What gateway skills are — a skill that is the way in to an agent definition, and invokes that agent.
 
-A **gateway skill** is the way in to an [agent definition](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/). The user, or the agent in the session, reaches the skill, and the skill invokes the agent to do the work.
+A **gateway skill** is the way in to an [agent definition](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/persona/). The user, or the agent in the session, reaches the skill, and the skill invokes the agent to do the work.
 
-A skill that sends a request to one of its own commands is a [router skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/).
+A skill that sends a request to one of its own commands is a [router skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/router-skill/).
 
 ## Why put a skill in front of an agent
 
 The two artifacts give different things:
 
 - **The skill** gives a name the user can type, and a description that a request can match.
-- **The agent definition** gives a separate context, a system prompt, and limits that a skill cannot express, such as a tool allowlist or `maxTurns`. See [What still requires an agent definition](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/#what-still-requires-an-agent-definition).
+- **The agent definition** gives a separate context, a system prompt, and limits that a skill cannot express, such as a tool allowlist or `maxTurns`. See [What still requires an agent definition](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/overview/#what-still-requires-an-agent-definition).
 
 A gateway skill joins them. The session keeps only what the agent returns, not the files it read on the way.
 
@@ -53,7 +53,7 @@ description: Audit a change for security defects. Use it for "is this safe", or 
 2. Report the defects it returns, and change nothing until the user says which to fix.
 ```
 
-Save the first as `.claude/agents/security-auditor.md` and the second as `.agents/skills/security-audit/SKILL.md`, or wherever your harness reads skills. Not every harness loads agent definitions from a plugin: see [Plugin components](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/#plugin-components).
+Save the first as `.claude/agents/security-auditor.md` and the second as `.agents/skills/security-audit/SKILL.md`, or wherever your harness reads skills. Not every harness loads agent definitions from a plugin: see [Plugin components](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/commands/#plugin-components).
 
 ### In Claude Code: fork the skill
 
@@ -74,7 +74,7 @@ A forked skill does not see the conversation, so the body and the arguments must
 
 ## Related
 
-- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — the way in to several commands
-- [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — what an agent definition holds
-- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/router-skill/) — the way in to several commands
+- [Persona](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/persona/) — what an agent definition holds
+- [Skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
 - [Claude Code — subagents](https://code.claude.com/docs/en/sub-agents) — agent-definition frontmatter

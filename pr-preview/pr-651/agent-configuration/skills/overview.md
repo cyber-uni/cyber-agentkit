@@ -54,12 +54,12 @@ The familiar names are **recognizable combinations** of these values, not slots 
 | Kind | Selection | Visibility | Effect |
 |---|---|---|---|
 | Public skill | situational | user | action |
-| [Command](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) | explicit | user | action |
-| [Router skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) | situational or explicit | user | routing to a command |
-| [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) | situational or explicit | user | routing to an agent |
-| [Persona skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) | explicit | user | stance |
-| [Discipline](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) | event | — | stance |
-| [Name-only skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/name-only-skill/) | by-name | agent-only | action or reference |
+| [Command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/commands/) | explicit | user | action |
+| [Router skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/router-skill/) | situational or explicit | user | routing to a command |
+| [Gateway skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/gateway-skill/) | situational or explicit | user | routing to an agent |
+| [Persona skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/persona/) | explicit | user | stance |
+| [Discipline](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/disciplines/) | event | — | stance |
+| [Name-only skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/name-only-skill/) | by-name | agent-only | action or reference |
 
 Every row is a skill. Commands, router skills, gateway skills, personas, and disciplines are not separate artifacts that sit *beside* skills — they are skills whose values on these three axes differ from the default. Three of them also have a non-skill realization: a persona can instead be a subagent definition in `agents/`, a governance can be a file loaded via `governance show`, and a discipline can arrive through `AGENTS.md` or a hook rather than a skill.
 
@@ -69,9 +69,9 @@ Every row is a skill. Commands, router skills, gateway skills, personas, and dis
 
 **Commands** are skills the user invokes explicitly via `/name`, with automatic invocation suppressed. Use them where accidental auto-invocation would be disruptive — deployments, releases.
 
-**[Router skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/)** are hubs named after one object. Each sends a request to one of its commands, such as `/skill check`, and asks when it cannot tell which one the request means.
+**[Router skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/router-skill/)** are hubs named after one object. Each sends a request to one of its commands, such as `/skill check`, and asks when it cannot tell which one the request means.
 
-**[Gateway skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/)** are the way in to an agent definition. Each briefs that agent, invokes it, and hands back what it returns.
+**[Gateway skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/gateway-skill/)** are the way in to an agent definition. Each briefs that agent, invokes it, and hands back what it returns.
 
 **Persona skills** alter how the agent behaves rather than performing a task, and take no action of their own. They come in two realizations: as a *subagent* (an agent definition in `agents/`, spawned with its own tools and limits) or as a *skill* (a stance loaded into the current session). Spawning gets isolation; loading gets continuity.
 
@@ -116,7 +116,7 @@ A caller addresses one by `name`, directly. A caller may also resolve *which* na
 
 **Skills that are not meant to run alone.** Some name-only skills are fragments: a criteria set a producer aligns itself to, a step factored out of a longer procedure. Running one standalone is not forbidden so much as meaningless. This is worth saying in the skill's README, and it changes nothing mechanically — a fragment and a self-contained engine are selected the same way and both keep minimal descriptions. Treat it as documentation, not as a kind.
 
-A name-only skill whose effect is **reference** is read as criteria rather than executed as steps — producers load it to align, judges load it to grade. See [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/).
+A name-only skill whose effect is **reference** is read as criteria rather than executed as steps — producers load it to align, judges load it to grade. See [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/governances/).
 
 ## Runtime fields
 
@@ -212,14 +212,14 @@ description: <What the skill does, in at most 100 characters.> <The job in the w
 
 ## Related
 
-- [Purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose/) — what a *section* is for: procedure, criteria, policy, reference, menu, tone, structure
-- [Responsibility](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/responsibility/) — the Required / Optional / Delegated axis, orthogonal to kind
-- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/) — one skill that sends each request to one of its commands
-- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/gateway-skill/) — the way in to an agent definition
-- [Persona](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/persona/) — bundled agent identity a skill can invoke as a subagent
-- [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — normative rules a skill loads to stay aligned
-- [Disciplines](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
-- [The `/skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) — create, check, and test skills
+- [Purpose](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/instruction-purpose/) — what a *section* is for: procedure, criteria, policy, reference, menu, tone, structure
+- [Responsibility](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/responsibility/) — the Required / Optional / Delegated axis, orthogonal to kind
+- [Router Skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/router-skill/) — one skill that sends each request to one of its commands
+- [Gateway Skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/gateway-skill/) — the way in to an agent definition
+- [Persona](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/persona/) — bundled agent identity a skill can invoke as a subagent
+- [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/governances/) — normative rules a skill loads to stay aligned
+- [Disciplines](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/disciplines/) — always-on behavioral habits
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/overview/) — full picture of what shapes agent behavior
+- [The `/skill` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/skill/) — create, check, and test skills
 - [Claude Code — skills](https://code.claude.com/docs/en/skills) — frontmatter reference, invocation control, `context: fork`
 - [Claude Code — subagents](https://code.claude.com/docs/en/sub-agents) — agent-definition frontmatter and `skills:` preloading

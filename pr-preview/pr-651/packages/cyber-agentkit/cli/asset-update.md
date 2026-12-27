@@ -25,4 +25,4 @@ cyber-agentkit asset update <arguments> [options]
 | `--content` | string | no | The text to write. |
 | `--from` | string | no | A local file whose bytes to write. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

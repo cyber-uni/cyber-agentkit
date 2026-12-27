@@ -12,11 +12,11 @@ The workaround is a fixed `description` that gives the model nothing to match ag
 
 Because of the workaround, a name-only skill makes a poor slash command: the menu shows only the marker, so the user cannot tell what the skill does. Name-only skills therefore often set `user-invocable: false` too.
 
-This makes a name-only skill almost the opposite of a [Command](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/):
+This makes a name-only skill almost the opposite of a [Command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/commands/):
 
 | Kind | Selection | Visibility |
 | --- | --- | --- |
-| [Command](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) | explicit (the user types `/<name>`) | user |
+| [Command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/commands/) | explicit (the user types `/<name>`) | user |
 | **Name-only skill** | **by-name (a caller names it)** | agent-only |
 
 ## The rule
@@ -39,20 +39,20 @@ Never leave the description blank or out. Claude Code then [uses the first line 
 
 Name-only skills can share one description. Their `name` tells them apart, and it is how callers address them. What the skill is, who calls it, and what it returns go in the body or the `README.md`.
 
-`user-invocable: false` alone does not make a skill name-only. See [Selection and Visibility are not the same question](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/#selection-and-visibility-are-not-the-same-question).
+`user-invocable: false` alone does not make a skill name-only. See [Selection and Visibility are not the same question](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/overview/#selection-and-visibility-are-not-the-same-question).
 
 ## Not "internal"
 
 "Name-only" describes _how the skill is chosen_, not _who is allowed to choose it_. Any skill or agent can load one, as long as it knows the name. A name-only skill can live in the plugin that uses it most, or in another one; its caller addresses it the same way.
 
-Since a caller names what it depends on, a skill can be swapped by changing the name the caller resolves. When a project should be able to replace what a caller loads without editing the caller, use a [reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/): references layer across plugin, user, and repository tiers.
+Since a caller names what it depends on, a skill can be swapped by changing the name the caller resolves. When a project should be able to replace what a caller loads without editing the caller, use a [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/): references layer across plugin, user, and repository tiers.
 
 ## Relation to Governance
 
-A name-only skill whose **effect** is _reference_ rather than _action_ is read as criteria instead of executed as steps — a producer loads it to align, a judge loads it to grade. See [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/).
+A name-only skill whose **effect** is _reference_ rather than _action_ is read as criteria instead of executed as steps — a producer loads it to align, a judge loads it to grade. See [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/governances/).
 
 ## Related
 
-- [Skills](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
-- [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — rule sets with a reference effect
-- [Commands](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/commands/) — the user-visible, explicit-selection counterpart
+- [Skills](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/overview/) — Selection, Visibility, and Effect axes
+- [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/governances/) — rule sets with a reference effect
+- [Commands](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/agent-configuration/skills/commands/) — the user-visible, explicit-selection counterpart

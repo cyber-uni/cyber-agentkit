@@ -22,4 +22,4 @@ cyber-agentkit instruction init <arguments> [options]
 | --- | --- | --- | --- |
 | `--yes` | boolean | no | Write the proposal. Without it, the file is unchanged. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).

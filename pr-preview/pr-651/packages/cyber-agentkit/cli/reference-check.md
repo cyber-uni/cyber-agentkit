@@ -25,7 +25,7 @@ cyber-agentkit reference check [arguments] [options]
 | `--since` | string | no | The version guard: compare each contract file in the repository with its copy at this git ref, and fail one whose text changed while its version did not go up. |
 | `--trace` | boolean | no | Add every entry checked, with its kind and unsupported and partial sections. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/).
 
 ## Examples
 

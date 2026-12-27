@@ -9,28 +9,28 @@ Each name below links to its CLI page, which lists every argument and option.
 
 | Subcommand | Does | Writes |
 | --- | --- | --- |
-| [`test <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-test/) | Runs the stale cases, each beside a run without the skill, and saves the result. `--estimate` makes no run and prints the cost against the budget | The result, and with `--accept` the expected result |
-| [`accept <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-accept/) | Writes the entry of each case the newest saved result finished, and names that result. `--case` and `--result` choose which result | `evals/**/expected.json` |
-| [`carry <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-carry/) | Carries entries forward to the current inputs for a change that alters no behavior | `evals/**/expected.json` |
-| [`rescore <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-rescore/) | Grades a saved result's replies again with the current judge and rubrics, and names that result | No |
-| [`triage <folder> <case>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-triage/) | Says whose fault a failing case is, from the newest saved result that ran it | No |
-| [`case add`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-case-add/), [`remove`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-case-remove/) | Adds or removes one case, with its files and its `evals.yaml` entry | The skill's `evals/` folder |
-| [`case try <folder> <case>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-case-try/) | Runs one case's setup script alone, with no model call | The results folder |
-| [`fails <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-fails/) | Lists, adds, or clears known-failure marks | The eval file that lists the case |
-| [`attest <folder> <target> <url>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-attest/) | Records that a criterion or case passed in real use | `evals/expected.json` |
-| [`report <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-report/) | Prints the accepted results as Markdown or JSON | No |
-| [`migrate <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-migrate/) | Plans the move of evals into eval folders; `--write` applies it | With `--write` |
-| [`structure <folder>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/skill-structure/) | Measures how isolated each eval scope is, with no model | No |
+| [`test <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-test/) | Runs the stale cases, each beside a run without the skill, and saves the result. `--estimate` makes no run and prints the cost against the budget | The result, and with `--accept` the expected result |
+| [`accept <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-accept/) | Writes the entry of each case the newest saved result finished, and names that result. `--case` and `--result` choose which result | `evals/**/expected.json` |
+| [`carry <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-carry/) | Carries entries forward to the current inputs for a change that alters no behavior | `evals/**/expected.json` |
+| [`rescore <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-rescore/) | Grades a saved result's replies again with the current judge and rubrics, and names that result | No |
+| [`triage <folder> <case>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-triage/) | Says whose fault a failing case is, from the newest saved result that ran it | No |
+| [`case add`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-case-add/), [`remove`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-case-remove/) | Adds or removes one case, with its files and its `evals.yaml` entry | The skill's `evals/` folder |
+| [`case try <folder> <case>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-case-try/) | Runs one case's setup script alone, with no model call | The results folder |
+| [`fails <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-fails/) | Lists, adds, or clears known-failure marks | The eval file that lists the case |
+| [`attest <folder> <target> <url>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-attest/) | Records that a criterion or case passed in real use | `evals/expected.json` |
+| [`report <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-report/) | Prints the accepted results as Markdown or JSON | No |
+| [`migrate <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-migrate/) | Plans the move of evals into eval folders; `--write` applies it | With `--write` |
+| [`structure <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/skill-structure/) | Measures how isolated each eval scope is, with no model | No |
 
 `skill check` reads the same eval files without a run, and reports the checks a script decides, such as
-[VER-18](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#which-cases-run) for stale cases.
+[VER-18](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/results/#which-cases-run) for stale cases.
 
 The pages of this section explain them by task:
 
-- [Writing eval cases](https://cyber-uni.github.io/cyber-agentkit/skill-testing/cases/): `case add`, `case remove`, and `case try`.
-- [How a test runs](https://cyber-uni.github.io/cyber-agentkit/skill-testing/runs/): `test` and its options.
-- [Results and the expected result](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/): `accept`, `carry`, and `migrate`.
-- [When a case fails](https://cyber-uni.github.io/cyber-agentkit/skill-testing/failures/): `triage`, `fails`, `attest`, `rescore`, and `report`.
+- [Writing eval cases](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/cases/): `case add`, `case remove`, and `case try`.
+- [How a test runs](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/runs/): `test` and its options.
+- [Results and the expected result](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/results/): `accept`, `carry`, and `migrate`.
+- [When a case fails](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/skill-testing/failures/): `triage`, `fails`, `attest`, `rescore`, and `report`.
 
 ## Options of test
 
