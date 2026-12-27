@@ -150,13 +150,16 @@ unit owns text of its own. A unit and an entry have a `name`, the ids of the uni
 eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `instruction format`
 takes it out.
 
-A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`. `stateRange`
-is the source range of the state word.
+A section or an entry may have a `state`, one of `statementStates`, with `from` and `seal`; an entry holds a `seal`
+only when it has an id. `stateRange` is the source range of the state word.
 `checkInstructionFile` checks them. The next two functions come from the `cyber-agentkit/instruction-language`
 subpath. `findStatementState(text, path, address)` answers the state an address has and where
 it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
 state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
-only when the owner confirmed that text. It writes no file. The commands are `instruction state`, which only reads, and
+only when the owner confirmed that text. `sealInstructionStatement(text, path, address, from?)` does the same for a
+list item or paragraph with a bold ID, in any state, and answers its `state` too. The seal covers the state and the
+words. On a settled state, write it only on the owner's word; on any other it records the text as last written and
+confirms nothing. Neither function writes a file. The commands are `instruction state`, which only reads, and
 `instruction seal`, which writes only with `--yes`.
 
 ```ts
@@ -173,7 +176,7 @@ mark, so before you cut a file with a range, turn each `\r\n` and lone `\r` into
 
 - A key in `keys` has `range` (the key with its value), `valueRange` (the value as written, commas included), and
   `itemRanges` (one for each of `values`).
-- A section has `fromRanges`, `sealRanges`, and `pluginRanges`, and an entry has `fromRanges`: the same three positions,
+- A section has `fromRanges`, `sealRanges`, and `pluginRanges`, and an entry has `fromRanges` and `sealRanges`: the same three positions,
   in an `InstructionKeyRanges`.
 - A `depends` edge and a mention have `range`, where the target is written. For a member of a group, it is the member's
   own address, or the range such as `R3..R5` that takes it in.
