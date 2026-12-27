@@ -7,6 +7,10 @@
 - **doctor** — see [Verbs](#verbs).
 - **extension key** — a reverse-domain name under `extensions` in the root `plugin.json` that holds one tool's data
   (Agent Plugins 1.0.0, section 8). For plugin management it is `io.github.cyber-uni.plugin-manager`.
+- **Customization** — the public name of the feature: change how a skill works without forking it, by extending its
+  guides and overriding only some of their sections.
+- **guide** — the public name of a Markdown **reference** an agent follows. A contract and a data file keep their own
+  names, and commands, folders, and the library's API say `reference`.
 - **reference** — a document an agent reads by name: Markdown, or a JSON, YAML, TOML, or text file. Its tiers are in
   [reference](reference/README.md).
 - **capability reference** — a reference that says what one system can do, named `<system>.capabilities`. A system

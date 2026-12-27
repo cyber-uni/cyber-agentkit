@@ -90,16 +90,17 @@ Follow [#commit-discipline] before you tag a release.
 
 		Start with the [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/).
 	</Card>
-	<Card title="Share reference documents" icon="open-book">
-		A reference is a document an agent reads by name. A plugin ships it, and a user or a repository changes
-		only the sections it needs.
+	<Card title="Customize skills without forking" icon="open-book">
+		Change how a skill works without forking it. Extend its guides, override only the parts you want to
+		change, and keep getting the author's updates. Your agent reads one merged guide, without the text you
+		replaced.
 
-		Start with [what a reference is](/cyber-agentkit/reference-system/). The
-		[public registry](/cyber-agentkit/registry/) lists shared interfaces and capability references.
+		Start with [customizing a skill](/cyber-agentkit/reference-system/). The
+		[public registry](/cyber-agentkit/registry/) lists shared interfaces and capability guides.
 	</Card>
 	<Card title="Build a tool on the library" icon="puzzle">
-		Detect the running harness, query what it holds, check a plugin's dependencies, resolve reference
-		documents, and lease git worktrees. The library depends on no other agent tool.
+		Detect the running harness, query what it holds, check a plugin's dependencies, load guides
+		that users and repositories can customize, and lease git worktrees. The library depends on no other agent tool.
 
 		Start with the [Library API](/cyber-agentkit/packages/cyber-agentkit/library/).
 	</Card>

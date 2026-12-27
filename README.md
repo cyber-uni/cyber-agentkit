@@ -83,8 +83,8 @@ AIL is experimental:
 | --- | --- | --- |
 | Write and test skills | The `skill` skill creates a skill, checks its files without starting a model, tests it by running its eval cases, and vets a third-party skill before you install it | [`skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/), [skill testing](https://cyber-uni.github.io/cyber-agentkit/skill-testing/) |
 | Improve `AGENTS.md` | Compares two wordings of a section by running both on the same cases, on Claude Code or Codex, and reports how often each meets your criteria | [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) |
-| Share reference documents | A plugin ships a document an agent reads by name, and a user or a repository changes only the sections it needs | [Reference system](https://cyber-uni.github.io/cyber-agentkit/reference-system/), [public registry](https://cyber-uni.github.io/cyber-agentkit/registry/) |
-| Build a tool on the library | Detects the running harness, queries what it holds, checks a plugin's dependencies, resolves references, and leases git worktrees to concurrent sessions. It depends on no other agent tool | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
+| Customize skills without forking | Change how a skill works without forking it. Extend its guides, override only the parts you want to change, and keep getting the author's updates. Your agent reads one merged guide, without the text you replaced | [Customization](https://cyber-uni.github.io/cyber-agentkit/reference-system/), [public registry](https://cyber-uni.github.io/cyber-agentkit/registry/) |
+| Build a tool on the library | Detects the running harness, queries what it holds, checks a plugin's dependencies, loads guides that users and repositories can customize, and leases git worktrees to concurrent sessions. It depends on no other agent tool | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
 
 The plugin also ships `prose-update`, which updates prose a tool wrote without losing the owner's
 edits.

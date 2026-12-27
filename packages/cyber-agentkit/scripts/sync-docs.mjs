@@ -18,7 +18,7 @@ const llmsTarget = resolve(here, '../llms.txt')
 
 const INTRO = `# cyber-agentkit
 
-> An agent-harness-agnostic toolkit: detect which agent harness is running, check plugin dependencies, resolve named reference documents layered across tiers, and lease git worktrees. It ships as a library, a command line, and an agent plugin.
+> An agent-harness-agnostic toolkit: detect which agent harness is running, check plugin dependencies, load guides that users and repositories can customize, and lease git worktrees. It ships as a library, a command line, and an agent plugin.
 
 Every page below is plain Markdown in this package's \`docs/\` folder, so it matches the installed version and reads offline. Read only the page that answers the question. \`cyber-agentkit reference docs <query>\` prints the matching sections. Pages for each skill, each CLI command, and each registry entry are generated and not bundled: run \`cyber-agentkit --help\` for the commands.`
 

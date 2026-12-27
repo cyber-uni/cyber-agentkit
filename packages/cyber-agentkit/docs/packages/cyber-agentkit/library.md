@@ -1,6 +1,6 @@
 ---
 title: Library API
-description: The functions cyber-agentkit exports to detect the running harness, query what it holds, resolve reference documents, and lease git worktrees.
+description: The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, and lease git worktrees.
 sidebar:
   order: 3
 ---
@@ -38,7 +38,7 @@ The library depends on no other agent tool, so any of them can build on it.
 | `skillsDirectories()` | Which project and user directories the harness reads skills from |
 | `subagentDefinitions()` | Which project and user folders the harness reads subagent definitions from, their file format and extensions, the fields a definition must set, and whether the `name` field or the file name names an agent; `undefined` for a harness not in `subagentDefinitionsVerified` |
 
-## Reference documents
+## Customization
 
 `loadReference()` composes a named document from its contributions in the managed, local, repo, user, plugin, and default
 tiers.
@@ -52,7 +52,7 @@ complete throws `ReferenceError`, which carries a stable `code`. `createReferenc
 `createReferenceCommands()`, from the `cyber-agentkit/commands` subpath, build the
 [`reference` command](/cyber-agentkit/packages/cyber-agentkit/cli/) for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
 `buddy-agent-harness reference`, so each command's help examples start with it. `createAssetCommand()` takes
-the same `path` for the `asset` commands. The [Reference system](/cyber-agentkit/reference-system/) section explains the concepts behind them.
+the same `path` for the `asset` commands. The [Customization](/cyber-agentkit/reference-system/) section explains the concepts behind them.
 
 ## Prose update
 

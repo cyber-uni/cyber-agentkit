@@ -1,15 +1,15 @@
 ---
 title: Interface registry
-description: Every registered reference interface, with a filter by tag, status, or text.
+description: Every registered interface, with a filter by tag, status, or text.
 ---
 
 import RegistryList from '../../components/RegistryList.astro'
 import entries from '../../generated/interfaces.json'
 
-Reference interfaces that their authors chose to register. Registering is optional. See
+Interfaces that their authors chose to register. Registering is optional. See
 [Interfaces and implementations](/cyber-agentkit/reference-system/interfaces/) for what an interface is, and
 [make it discoverable](/cyber-agentkit/reference-system/authoring/#make-it-discoverable) to add an entry. Systems and their
-capability references have their own [registry](/cyber-agentkit/capability-registry/).
+capability guides have their own [registry](/cyber-agentkit/capability-registry/).
 
 <RegistryList
   entries={entries}

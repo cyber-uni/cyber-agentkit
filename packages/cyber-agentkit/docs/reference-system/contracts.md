@@ -3,7 +3,7 @@ title: Contracts
 description: A contract is one exact text two parties share, named by its version. How to declare one, quote it in a brief, guard its version, and check a report against it.
 ---
 
-A **contract** is a reference that two parties share word for word, such as a skill that hands work to another agent
+A **contract** is a document that two parties share word for word, such as a skill that hands work to another agent
 and the agent that does it. Its version names one exact text. When either party quotes the version, the other knows
 which text it answered to.
 
