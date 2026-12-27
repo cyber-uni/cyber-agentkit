@@ -249,6 +249,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
 rename is refused, no named file is rewritten.
+When the answer holds `resealed`, the change rewrote words that a valid seal covers and wrote that seal again: each item
+is `{ path, address, line }`. The `move`, `split`, and `merge` functions answer it too. A seal that was already broken is
+left as written.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
 `annotateInstructionId(text, path, address, key, items)` sets one key of a declaration's annotation, such as `sdd.state` or

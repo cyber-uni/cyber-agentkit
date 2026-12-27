@@ -316,6 +316,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with <code dir="auto">repeated-declaration</code>. When the
 rename is refused, no named file is rewritten.
+When the answer holds <code dir="auto">resealed</code>, the change rewrote words that a valid seal covers and wrote that seal again: each item
+is <code dir="auto">{ path, address, line }</code>. The <code dir="auto">move</code>, <code dir="auto">split</code>, and <code dir="auto">merge</code> functions answer it too. A seal that was already broken is
+left as written.
 <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
 <p><code dir="auto">annotateInstructionId(text, path, address, key, items)</code> sets one key of a declaration’s annotation, such as <code dir="auto">sdd.state</code> or
 <code dir="auto">depends</code>, to <code dir="auto">items</code>, or removes the key when <code dir="auto">items</code> is empty. It adds an annotation when the declaration has none, and
