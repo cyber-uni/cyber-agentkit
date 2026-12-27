@@ -47,7 +47,7 @@ npx -y cyber-agentkit reference where skill-design.autonomy
 npx -y cyber-agentkit reference customize skill-design.autonomy --base
 ```
 
-`where` names the repo and user files a change goes in. `customize --base` prints what a new body builds on; add `--scope user` to change it only for you. [Customizing a reference](https://cyber-uni.github.io/cyber-agentkit/references/customizing/) covers the rest.
+`where` names the repo and user files a change goes in. `customize --base` prints what a new body builds on; add `--scope user` to change it only for you. [Customizing a guide](https://cyber-uni.github.io/cyber-agentkit/references/customizing/) covers the rest.
 
 ## Evals
 
