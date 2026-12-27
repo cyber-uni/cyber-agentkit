@@ -58,7 +58,7 @@ For cyber-agentkit#931: a repeated from refuses only when a from is given.
 
 ## R1
 
-Proposed by the implementer for cyber-agentkit#931 and placed as the seal of any state. The Council, 2026-12-26, to the question D58 of cyber-agentkit#931, "use the same `seal` key, and merge issue 931": "yes, approve all of them". an unsettled statement's seal uses the same key `seal`, read by the statement's state.
+Proposed by the implementer for cyber-agentkit#931 and placed as the seal of any state. Assumed: what the Council answered about the key is R9.
 
 ## R2
 
@@ -68,11 +68,11 @@ For cyber-agentkit#931, on the spec judge's finding: it covers statements only, 
 
 ## R3
 
-Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding it says what the words are. The Council, 2026-12-26, to the question D73 of cyber-agentkit#931, whether a seal stays valid when only the line wrapping changes, fenced code excepted: "others are ok". wrapping a statement's lines anew keeps its seal, except in a fenced code block.
+Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding it says what the words are. Assumed: what the Council answered about line wrapping is R10.
 
 ## R4
 
-Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding spacing is settled and a rewrite of the words breaks the seal, and only comments on lines of their own are left out, as the code does. The Council, 2026-12-26, to the question D73 of cyber-agentkit#931, whether a seal stays valid when only the line wrapping changes, fenced code excepted: "others are ok". wrapping a statement's lines anew keeps its seal, except in a fenced code block.
+Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding spacing is settled and a rewrite of the words breaks the seal, and only comments on lines of their own are left out, as the code does. Assumed: what the Council answered about line wrapping is R10.
 
 ## R5
 
@@ -90,7 +90,7 @@ For cyber-agentkit#931: a repeated from refuses only when a from is given.
 
 ## R7
 
-Proposed by the implementer for cyber-agentkit#931. The Council, 2026-12-26, to the question D58 of cyber-agentkit#931, "use the same `seal` key, and merge issue 931": "yes, approve all of them". an unsettled statement's seal uses the same key `seal`, read by the statement's state, so only on a settled one does it say the owner confirmed the text.
+Proposed by the implementer for cyber-agentkit#931. Assumed: what the Council answered about an unsettled statement's key is R9.
 
 ## R8
 
@@ -101,3 +101,11 @@ For cyber-agentkit#931, on the spec judge's finding: the coverage is stated, so 
 ## N4
 
 The Council, 2026-12-26, to the question D59 of cyber-agentkit#931, "file the `rename` follow-up issue" (rename renews a seal that was valid just before, and leaves a broken one broken): "yes, approve all of them". this change leaves rename as it is; cyber-uni/cyber-agentkit#933 covers renewing a seal that was valid just before and leaving a broken one broken.
+
+## R9
+
+The Council, 2026-12-26, to the question D58 of cyber-agentkit#931, "use the same `seal` key, and merge issue 931": "yes, approve all of them".
+
+## R10
+
+The Council, 2026-12-26, to the question D73 of cyber-agentkit#931, whether a seal stays valid when only the line wrapping changes, fenced code excepted: "others are ok".
