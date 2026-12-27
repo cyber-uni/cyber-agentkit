@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 3.3.0
+
+### Minor Changes
+
+- 6925fdf: `instruction seal` now seals a statement (a list item or paragraph with a bold ID) in any state, and `sealInstructionStatement` does the same in the library. A statement's seal uses the same `seal` key and covers its state and words, so `instruction check` reports `broken-seal` when either changes. On an approved, decided, or accepted statement it says the owner confirmed the text; on any other it records the text as last written and confirms nothing. Section seals are unchanged.
+  
+  A `seal` written by hand on a statement was read as `unplaced-key` before. It is now checked.
+
+### Patch Changes
+
+- 8371780: `instruction format` no longer refuses a file whose comment writes `from` before `seal`, which is the order `instruction seal --from` writes. It reorders the comment.
+
 ## 3.2.0
 
 ### Minor Changes
