@@ -9,25 +9,25 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 
 | Subcommand | Does | Writes |
 | --- | --- | --- |
-| [`load <name>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-load/) | Prints each reference, composed from its contributions, then its project sections. `--trace` says how it was built; `--metadata` adds the composed frontmatter; `--default <skill folder>` adds a skill's defaults | No |
+| [`load <name>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-load/) | Prints each guide, composed from its contributions, then its project sections. `--trace` says how it was built; `--metadata` adds the composed frontmatter; `--default <skill folder>` adds a skill's defaults | No |
 | [`list [pattern]`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-list/) | Lists one row per name, with its description, and its status when not found. `*` in the pattern matches any run of characters. `--trace` adds a row per layer holding it | No |
-| [`search <query>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-search/) | Finds references matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
-| [`docs <query>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-docs/) | Prints the few documentation sections that match a question, each with its heading path and site URL, plus the installed references they name. It prints text from the pages bundled in the installed package, so it works offline and matches the installed version | No |
+| [`search <query>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-search/) | Finds guides matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
+| [`docs <query>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-docs/) | Prints the few documentation sections that match a question, each with its heading path and site URL, plus the installed guides they name. It prints text from the pages bundled in the installed package, so it works offline and matches the installed version | No |
 | [`where <name>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-where/) | Shows the files a customization can go in, who each reaches, what hides each, and the heading paths to match | No |
 | [`create <name>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-create/) | Starts a contribution from a template, or a stub from an interface with `--implements` | Yes |
 | [`customize <name>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-customize/) | Picks what a name builds on with `--extends`, or writes a body generated from a request; runs no model | Yes |
 | [`delete <name>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-delete/) | Deletes a contribution, and reports what answers the name afterwards | Yes |
 | [`migrate [name]...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-migrate/) | Prints the plan to rewrite version 1 files and rename files under a renamed name; `--write` applies it | With `--write` |
 | [`implementations <id>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-implementations/) | Lists the implementations of an interface a consumer can load, each with its pin, and `inUse` for a `one` interface | No |
-| [`check [name]...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-check/) | Checks references against their shape and interface, and reports every warning `load` raises | No |
+| [`check [name]...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-check/) | Checks guides against their shape and interface, and reports every warning `load` raises | No |
 | [`excerpt <name> <party>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-excerpt/) | Prints a contract's version line, then one party's section word for word, for a brief; an opted-in contract may name the section by declared id | No |
 | [`check-report <name> <file>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-check-report/) | Checks a report opens with a contract's version line, `Model:`, and `Status:` | No |
-| [`uses <path>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-uses/) | Lists the references the given files or folders load, and whether a bundled default ships for each | No |
-| [`advise <path>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-advise/) | Points out what the given text hard-codes that could move into references, as leads with their lines | No |
+| [`uses <path>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-uses/) | Lists the guides the given files or folders load, and whether a bundled default ships for each | No |
+| [`advise <path>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-advise/) | Points out what the given text hard-codes that could move into guides, as leads with their lines | No |
 | [`audit <path>...`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-audit/) | Runs `advise` and `uses` together; deprecated | No |
 | [`defaults <folder>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-defaults/) | Writes a skill's bundled default copies from its plugin's files; `--check` only checks them | Without `--check` |
-| [`register <id>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability reference to the public registry by pull request or issue, after you confirm | Opens a pull request or issue |
-| `registry search`, `list`, `show` | Look up the public [registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry/) for interfaces and systems with capability references | No |
+| [`register <id>`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability guide to the public registry by pull request or issue, after you confirm | Opens a pull request or issue |
+| `registry search`, `list`, `show` | Look up the public [registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry/) for interfaces and systems with capability guides | No |
 | `registry add`, `update`, `remove` | Add, change, or remove a registry entry by pull request or issue, after you confirm; `register` is `registry add` | Opens a pull request or issue |
 
 The pages of this section explain them by task:
@@ -65,7 +65,7 @@ default), `json`, or `text`. `load`, `excerpt`, `docs`, `create`, `customize`, a
   asked. A name not found prints `<reference name="..." status="..." code="...">message</reference>` in its place.
 - `load --format json` gives each found name's content as a string. A name not found, one that is not Markdown, one with
   warnings, or one with project sections is a record. With `--trace`, every entry is a record. `--metadata` makes every entry a record with its `status` and `metadata`.
-- `--trace` adds the trace. In text it prints on stderr. [Customizing a reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing/#see-why-a-name-resolved-as-it-did)
+- `--trace` adds the trace. In text it prints on stderr. [Customizing a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing/#see-why-a-name-resolved-as-it-did)
   shows how to read it.
 
 Every warning is `{code, message}`: the code is stable, and the wording is not. In text, a warning prints on stderr as

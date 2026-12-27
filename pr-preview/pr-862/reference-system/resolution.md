@@ -1,9 +1,12 @@
-# How a name resolves
+# How extend and override work
 
 > How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 
 A skill asks for a name. The `reference` command finds every file that holds it, orders them, and applies each one over
 the ones below it. Each file is a **contribution**, and each place that holds contributions is a **tier**.
+
+A contribution **extends** what is below it: the sections it leaves out keep the text they had. Where it holds a section
+that is already there, it **overrides** that section's text, or adds to it with `combine`.
 
 ## The tiers
 
@@ -33,7 +36,7 @@ A plugin layer is read for:
 3. each dependency in the root's `package.json` that has a plugin manifest.
 
 A plugin is named by the `name` in its plugin manifest, never by its npm package name. A plugin that is installed but
-not enabled is never read, because a reference is instruction text an agent follows.
+not enabled is never read, because a guide is instruction text an agent follows.
 
 ### Which skills' defaults are read
 
@@ -161,14 +164,14 @@ extends:
 - `sections` limits the step to those top-level headings, each with its own operation. A heading the plugin lacks
   warns `section-not-held`.
 
-### Building on another reference
+### Building on another guide
 
-A step can be `<plugin>/<reference>`, which brings that plugin's file for a different reference. A bare plugin step
+A step can be `<plugin>/<reference>`, which brings that plugin's file for a different guide. A bare plugin step
 takes the name of the file whose `extends` lists it. Down the chain, that name follows the file being read. A chain
 merges from the bottom up. A cycle makes the name ambiguous. When two steps build on the same base, that base applies
 once.
 
-Only a step written in a managed, local, repo, or user file may name another reference. A plugin's own `extends` naming one is
+Only a step written in a managed, local, repo, or user file may name another guide. A plugin's own `extends` naming one is
 skipped with `extends-step-not-allowed`.
 
 ### Qualified names
@@ -194,14 +197,14 @@ With no `extends` written in the managed, local, repo, or user tier:
 - Plugins that each name the one below form a chain, and the last applies on top.
 - Two plugins that build on the same version, with nothing ordering them, are a **fork**. The name is `ambiguous`, and
   the answer lists each `<plugin>/<name>`, and `default`, as options.
-  [Customizing a reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing/#when-two-plugins-hold-one-name) shows how to
+  [Customizing a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing/#when-two-plugins-hold-one-name) shows how to
   settle it.
 
 The length of a chain, the install order, and a plugin's name never decide.
 
 ### The notice
 
-When a plugin changes a reference another plugin owns, the load says so in one line, whether or not that plugin wrote
+When a plugin changes a guide another plugin owns, the load says so in one line, whether or not that plugin wrote
 `extends`. A change is anything the load delivers differently: text or frontmatter, such as a `check-script`. A plugin
 also changes a name when it undoes another plugin's change, or its `extends` leaves part of the owner's text out. The
 line:
@@ -222,7 +225,7 @@ A package plugin that a folder's `package.json` declares changes a name through 
 
 The notice makes a change visible. It does not contain a hostile plugin: a plugin you enable can already run hooks.
 
-### Locking a reference
+### Locking a guide
 
 The owner of a name can lock it with `locked: true` in the frontmatter of its plugin's file, its skill's default, or
 the interface document, which locks every implementation slot of that interface. For a data file, write the key in
@@ -334,7 +337,7 @@ A skill's default is usually a copy of its plugin's file. A plugin's author keep
 `reference defaults <skill folder>`, run from the repository. It reads the skill's loads, and for each one copies the
 plugin's `references/<name>.md` to the skill's `references/<name>.default.md`, with `default` taken out of `extends`.
 The body is copied as the plugin has it. An interface the skill loads is copied as `<id>.interface.default.md`. A data
-reference, such as `references/<name>.json`, is copied byte for byte as `<name>.default.json`, and its metadata file
+file, such as `references/<name>.json`, is copied byte for byte as `<name>.default.json`, and its metadata file
 `<name>.meta.md` as `<name>.default.meta.md`.
 
 For a skill `triage` in the plugin `acme-bugs` that loads `acme-bugs.labels` (paths shortened to `<root>`):
@@ -379,9 +382,9 @@ that folder.
 Write one with `--in <folder>` on `create`, `customize`, `delete`, or `where`. The folder must be below the root, exist,
 and not be ignored by git.
 
-## Data references
+## Data files
 
-A data reference answers whole. The highest tier holding the name answers with its file as written, and everything
+A data file answers whole. The highest tier holding the name answers with its file as written, and everything
 below is shadowed. Sections, `patch`, and `combine` mean nothing inside JSON.
 
 - A Markdown contribution above a data file is ignored with `format-mismatch`, except `merge: remove`, which turns the
@@ -405,7 +408,7 @@ to the new one with a `reference-renamed` warning. A repo or user file still fil
 name. `aliases` in a managed, repo, or user file is ignored with `alias-invalid`.
 
 An interface document's `aliases` list the interface's older ids. Each is also an older name of the document, so a
-plain reference that became the document of a `many` interface keeps its name:
+plain guide that became the document of a `many` interface keeps its name:
 
 ```md
 ---
@@ -439,7 +442,7 @@ A name is letters, digits, `-`, and `.`, optionally after `<plugin>/`. A name is
 | `missing` | `reference-missing` | No contribution answers, or a qualified name's plugin is not installed |
 | `missing` | `reference-removed` | A `remove` turned the name off on purpose |
 | `ambiguous` | `reference-ambiguous` | The contributions cannot be put in one order; `options` lists the choices |
-| `invalid` | `reference-invalid` | It is not a reference name |
+| `invalid` | `reference-invalid` | It is not a guide name |
 
 ## Frontmatter
 
@@ -447,17 +450,17 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 
 | Key | Read by | Means |
 | --- | --- | --- |
-| `description` | `list`, `search`, `where` | One line on what the reference covers |
+| `description` | `list`, `search`, `where` | One line on what the guide covers |
 | `tags` | `search` | Extra words to match |
 | `merge` | the resolver | `patch`, `combine`, `replace`, or `remove` |
 | `extends` | the resolver | What the contribution builds on, bottom first |
 | `declined` | the resolver | Plugins a customizer left out on purpose, so they raise no `plugin-not-selected` |
-| `locked` | the resolver | `true` in the owner's file [locks the name](#locking-a-reference) |
+| `locked` | the resolver | `true` in the owner's file [locks the name](#locking-a-guide) |
 | `aliases` | the resolver | Older names, in a plugin's or a skill default's file only |
 | `interface` | `check`, `implementations` | The contract, in an interface document only |
 | `implements` | `check`, `implementations` | `<id>@<version>` of the interface it fills |
 | `sources`, `request` | `load` | The record of a document `customize` generated |
-| `notice` | agents that open the file by path | Says the file is one tier of the reference and how to resolve it. `create`, `customize`, and `defaults` write it; `load` never prints it, with or without `--metadata` |
+| `notice` | agents that open the file by path | Says the file is one tier of the guide and how to resolve it. `create`, `customize`, and `defaults` write it; `load` never prints it, with or without `--metadata` |
 
 Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.
 `metadata` is merged one level deeper: a higher contribution's `metadata` adds or replaces single keys under it and
@@ -471,7 +474,7 @@ The resolver does nothing with such a key. Code that loads the name reads it, or
 | --- | --- | --- |
 | `check-script` | the `skill` skill's aspect loader | A script path, relative to the document that sets it. Runs when `skill check` grades a skill |
 
-Only the `skill-design.aspects.*` references use it: `skill check` runs the script of the aspect that is in use, and
+Only the `skill-design.aspects.*` guides use it: `skill check` runs the script of the aspect that is in use, and
 `skill vet` runs the `security` aspect's. The interfaces of those aspects do not list the key, so it is optional, and a
-reference outside that family gains nothing from it. An interface of your own that wants such a key lists it under
+guide outside that family gains nothing from it. An interface of your own that wants such a key lists it under
 `interface.frontmatter` with a type, and the consumer reads it from the composed metadata.

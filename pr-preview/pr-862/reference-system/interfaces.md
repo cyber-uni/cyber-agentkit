@@ -1,21 +1,21 @@
 # Interfaces and implementations
 
-> How a reference declares an interface, how other references implement it, how a skill loads the implementations by pin, and which one is in use.
+> How a guide declares an interface, how other guides implement it, how a skill loads the implementations by pin, and which one is in use.
 
-An interface is a named contract. A plugin declares it in an interface document. Any tier can hold a reference that
+An interface is a named contract. A plugin declares it in an interface document. Any tier can hold a guide that
 implements it, and a skill, the **consumer**, loads the implementations. The command lists the implementations of an
 interface and checks that each one has the shape the interface describes.
 
 | Term | Means |
 | --- | --- |
 | interface | An id, a cardinality, a version, the sections an implementation has, and the frontmatter keys it carries |
-| interface document | The reference that declares an interface, named `<id>.interface` |
-| implementation | A reference that declares `implements: <id>@<version>` |
+| interface document | The guide that declares an interface, named `<id>.interface` |
+| implementation | A guide that declares `implements: <id>@<version>` |
 | consumer | A skill that reads the implementations of an interface |
 | pin | The name a consumer loads an implementation by |
 
 An interface whose id ends in `.blueprints` has one implementation per way of using a system. See
-[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/). Registered interfaces are listed in
+[capability guides and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/). Registered interfaces are listed in
 the [interface registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/interface-registry/); registering is optional.
 
 ## Declaring an interface
@@ -111,7 +111,7 @@ Features, then fixes, then chores.
 - `check` reads the document a load composes across the tiers, so a customization that drops a section or a field, or
   changes a field's type, fails.
 
-[Authoring references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/authoring/#an-implementation) shows how to start one from the
+[Writing guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/authoring/#an-implementation) shows how to start one from the
 interface's stub.
 
 ## Loading the implementations

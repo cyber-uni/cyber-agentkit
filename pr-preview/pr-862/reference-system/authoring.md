@@ -1,20 +1,20 @@
-# Authoring references
+# Writing guides
 
-> Writing a reference, an interface, and an implementation for a plugin, shipping a skill's default copy, wiring a skill to load them with its load line and metadata, and renaming a name you ship.
+> Writing a guide, an interface, and an implementation for a plugin, shipping a skill's default copy, wiring a skill to load them with its load line and metadata, and renaming a name you ship.
 
-This page is for the author of a plugin or a skill. It covers what to put in a reference, where the file goes, and how
+This page is for the author of a plugin or a skill. It covers what to put in a guide, where the file goes, and how
 a skill asks for it.
 
-## Should it be a reference
+## Should it be a guide
 
-Move text out of `SKILL.md` into a reference when someone other than you should be able to change it: a checklist, a
+Move text out of `SKILL.md` into a guide when someone other than you should be able to change it: a checklist, a
 house style, the commands for one tracker, a set of weights. Keep in the skill what it cannot work without: when to
 use it, its purpose, and steps with no sensible alternative.
 
-If the agent must decide from the task that it needs the text, it is a skill, not a reference. A reference is read
+If the agent must decide from the task that it needs the text, it is a skill, not a guide. A guide is read
 only when something names it.
 
-`reference advise <path>...` points at text an agent reads that hard-codes something a reference could hold. For the
+`reference advise <path>...` points at text an agent reads that hard-codes something a guide could hold. For the
 fixture skill `file-bug` of this site:
 
 ```text
@@ -29,9 +29,9 @@ leads[2]{file,line,category,kind,match,text,status}:
 Each lead is a candidate for you to judge, not a finding. The skill's Advise mode reads the text, decides each one
 with you, and names the interface the text should depend on instead of the concrete provider.
 
-## A reference
+## A guide
 
-A reference is top-level `##` sections, with no `#` title over them, and a `description` in its frontmatter. Write
+A guide is top-level `##` sections, with no `#` title over them, and a `description` in its frontmatter. Write
 instructions an agent follows, and leave the rationale out. Each heading is a place another tier can patch, so give
 each topic its own section.
 
@@ -77,25 +77,25 @@ avoid two plugins shipping one name by accident, prefix a name with something yo
 
 - the plugin's own name, such as `acme-bugs.labels`, or a topic it owns, such as cyber-agentkit's `skill-design.*`;
 - for an implementation, the interface id, which is its namespace: `<id>` or `<id>.<key>`;
-- for a capability reference, the system: `asana.capabilities`, with no plugin prefix;
+- for a capability guide, the system: `asana.capabilities`, with no plugin prefix;
 - for a blueprint, `<id>.<system>`, or `<id>.<system>.<solution>` when one system has more than one solution.
 
-A repository's or a user's own reference needs no prefix. A plugin that ships a name another plugin owns
+A repository's or a user's own guide needs no prefix. A plugin that ships a name another plugin owns
 [applies above the owner's version](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#who-wins-when-plugins-share-a-name),
 and two such plugins that nothing orders make the name ambiguous until a customizer orders them.
 
-### Building on another plugin's reference
+### Building on another plugin's guide
 
-A plugin that changes how another plugin's reference reads, such as a house style, ships the same name, lists the other
+A plugin that changes how another plugin's guide reads, such as a house style, ships the same name, lists the other
 plugin in `extends`, and holds only the sections it changes. `create` records the other plugin's version in `sources`,
 so `check` warns `base-moved` when that plugin moves on. Never give such a file `merge: replace`; `create` refuses it
 with `extends-replace`.
 
 ### Locking what others must not change
 
-Put `locked: true` in the frontmatter of a reference your plugin owns when installing another plugin must not change
+Put `locked: true` in the frontmatter of a guide your plugin owns when installing another plugin must not change
 it, such as one that decides what an agent may run. A user can still choose that plugin.
-[Locking a reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#locking-a-reference) gives the rule.
+[Locking a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#locking-a-guide) gives the rule.
 Write the bare value `true`: any other locks nothing, and `reference check` reports it.
 
 ## An interface
@@ -173,21 +173,21 @@ help:
 
 `--implements` with `--in <folder>` writes a project section instead, with neither `implements` nor `merge`.
 
-For a capability reference or a blueprint, see
-[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/).
+For a capability guide or a blueprint, see
+[capability guides and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities/).
 
 ## A skill's default copy
 
-Ship a default copy of each reference your skill loads in the skill's `references/` folder, so the skill still works
-when installed without its plugin. [Kinds of reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/kinds/#a-skills-bundled-defaults)
+Ship a default copy of each guide your skill loads in the skill's `references/` folder, so the skill still works
+when installed without its plugin. [Kinds of guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/kinds/#a-skills-bundled-defaults)
 gives the file names.
 
 When the skill's plugin holds the canonical file, let `reference defaults <skill folder>` write the copies, and run
 `reference defaults <skill folder> --check` in CI. A skill with no plugin writes its own with
-`create <name> --default <skill folder>`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
+`create <name> --default <skill folder>`. [How extend and override work](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
 says how a default joins the stack.
 
-Every reference file carries a `notice` in its frontmatter, which `create`, `customize`, and `defaults` write:
+Every guide file carries a `notice` in its frontmatter, which `create`, `customize`, and `defaults` write:
 
 ```markdown
 ---
@@ -198,9 +198,9 @@ notice: "One tier of the reference `sdd.controllers`. Another tier may override 
 
 An agent that opens a bundled default by path, instead of loading the name, reads the notice and learns that another
 tier may override the file. `load` never prints it, with or without `--metadata`. `check` warns `notice-missing` on a
-file without it, and `migrate` adds it. Link no default file from a skill's text; [SHP-27](#wire-a-skill-to-load-references) warns on it.
+file without it, and `migrate` adds it. Link no default file from a skill's text; [SHP-27](#wire-a-skill-to-load-guides) warns on it.
 
-## Wire a skill to load references
+## Wire a skill to load guides
 
 A skill never runs the command itself. It carries one load line naming the `reference` skill and its package:
 
@@ -228,13 +228,13 @@ metadata:
 ```
 
 The specification makes each `metadata` value a string, so each list is one string of names separated by spaces.
-`references` lists reference names, and `reference-interfaces` lists the interfaces whose implementations the skill
+`references` lists guide names, and `reference-interfaces` lists the interfaces whose implementations the skill
 loads. `reference uses`, `skill doctor`, and `reference defaults` read these lists, so they find a skill's loads
 whatever language its text is written in.
 
 When a skill declares either key, the lists are the whole of what it loads. A skill that declares neither is read for
 its loads instead: each English load line like the ones above, and each backticked name in its text that resolves to a
-reference here. Detection skips fenced code blocks, text inside `<example>` tags, the skill's `evals` folder, and its
+guide here. Detection skips fenced code blocks, text inside `<example>` tags, the skill's `evals` folder, and its
 root `README.md`.
 
 `skill check` fails SHP-20 on:
@@ -245,9 +245,9 @@ root `README.md`.
 
 The fix for the last one is to move the names to the declared lists.
 
-`skill check` also warns under SHP-27 when the text links a file of a reference the skill loads, such as
+`skill check` also warns under SHP-27 when the text links a file of a guide the skill loads, such as
 `[default](references/<name>.default.md)`. The link puts the bundled default one step from the agent, which reads it
-instead of loading the name, and the file may be overridden by another tier. Name the reference, say to load it with
+instead of loading the name, and the file may be overridden by another tier. Name the guide, say to load it with
 the `reference` skill, and describe the fallback without a link to each file, such as "the bundled defaults in
 `references/`".
 
@@ -256,14 +256,14 @@ the `reference` skill, and describe the fallback without a link to each file, su
 - List the old name in the new file's `aliases`, so load lines and customizations written for the old name still
   reach it.
 - When a name moves to another plugin, list the old pin, `<old plugin>/<name>`, in the receiving plugin's `aliases`.
-- When a plain reference becomes the document of a `many` interface, list its old name in the interface document's
+- When a plain guide becomes the document of a `many` interface, list its old name in the interface document's
   `aliases`. For a `one` interface, add the rename to `references/_renames.yaml` instead.
 
 [Aliases and renames](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution/#aliases-and-renames) says what each does at load.
 
 ## Keep each document readable on its own
 
-A skill names a reference, and a reference can name another. Each link costs the agent something:
+A skill names a guide, and a guide can name another. Each link costs the agent something:
 
 - Accuracy drops as the facts a task needs spread over more places
   ([Weakest Link Effect](https://aclanthology.org/2026.acl-long.1937.pdf)), and drops again with each hop from one
@@ -282,7 +282,7 @@ A skill names a reference, and a reference can name another. Each link costs the
 
 ## Make it discoverable
 
-Registering an interface, or a system's capability reference, lists it in the public
+Registering an interface, or a system's capability guide, lists it in the public
 [interface registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/interface-registry/) or
 [capability registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/capability-registry/). It is optional: loading never reads the registry.
 

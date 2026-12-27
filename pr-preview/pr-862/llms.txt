@@ -2,19 +2,19 @@
 
 # cyber-agentkit
 
-> Engineer your agent instructions like software: AIL gives AGENTS.md and skills structure, so tools can catch broken references, trace what depends on a rule, and refactor safely. An agent-harness-agnostic toolkit that also tests skills, compares wordings by running real agents, resolves shared reference documents, detects the running harness, checks plugin dependencies, and leases git worktrees. It ships as a library, a command line, and an agent plugin.
+> Engineer your agent instructions like software: AIL gives AGENTS.md and skills structure, so tools can catch broken references, trace what depends on a rule, and refactor safely. An agent-harness-agnostic toolkit that also tests skills, compares wordings by running real agents, loads guides that users and repositories can customize, detects the running harness, checks plugin dependencies, and leases git worktrees. It ships as a library, a command line, and an agent plugin.
 
 Every page below is also plain Markdown, with no HTML: append `.md` to a page's path, as in `https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/interfaces.md`. Read only the page that answers the question. Pages for each skill, each CLI command, and each registry entry are generated at build time and are not listed here; their paths follow the same `.md` rule, and `https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry.json` lists every registered entry.
 
 ## Start here
 
-- [Registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry.json): every registered interface and capability reference, as JSON. Every registered reference interface and system with a capability reference, searchable from one page and from the command line.
+- [Registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/registry.json): every registered interface and capability guide, as JSON. Every registered interface and system with a capability guide, searchable from one page and from the command line.
 
 ## The cyber-agentkit package
 
 - [Get started](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit.md): Overview of cyber-agentkit, an agent-harness-agnostic toolkit shipped as a library, a command line, and an agent plugin.
 - [Install](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/install.md): Install cyber-agentkit as a library, as a command, or as an agent plugin, and run your first reference command.
-- [Library API](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/library.md): The functions cyber-agentkit exports to detect the running harness, query what it holds, resolve reference documents, and lease git worktrees.
+- [Library API](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/library.md): The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, and lease git worktrees.
 
 ## Instruction language (AIL)
 
@@ -26,19 +26,19 @@ Every page below is also plain Markdown, with no HTML: append `.md` to a page's 
 - [Getting started with AIL](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/start.md): Opt an AGENTS.md or a SKILL.md in to AIL with instruction init, check it, and add the first dependency.
 - [AIL syntax reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/syntax.md): Every form AIL version 1.0 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
 
-## Reference system
+## Customization
 
-- [What a reference is](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system.md): A reference is a document an agent reads by name. What it gives a skill's author and a skill's user that text inside SKILL.md does not, and where to read next.
-- [Authoring references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/authoring.md): Writing a reference, an interface, and an implementation for a plugin, shipping a skill's default copy, wiring a skill to load them with its load line and metadata, and renaming a name you ship.
-- [Capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities.md): A capability reference says what one system can do; a blueprint says one way to fulfill a skill's interface on that system, building on it.
-- [Checking references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/checking.md): What reference check, check-report, uses, advise, defaults --check, and the doctor each examine, what fails and what only warns, and how CI reads the answer.
+- [Customize a skill without forking it](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system.md): Extend a skill's guides, override only the parts you want to change, and keep getting the author's updates. What a guide is, why the merge matters, and where to read next.
+- [Writing guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/authoring.md): Writing a guide, an interface, and an implementation for a plugin, shipping a skill's default copy, wiring a skill to load them with its load line and metadata, and renaming a name you ship.
+- [Capability guides and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/capabilities.md): A capability guide says what one system can do; a blueprint says one way to fulfill a skill's interface on that system, building on it.
+- [Checking guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/checking.md): What reference check, check-report, uses, advise, defaults --check, and the doctor each examine, what fails and what only warns, and how CI reads the answer.
 - [The reference command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/command.md): Every reference subcommand, where the writing ones write, the output formats, the warnings, and the exit codes, with the library functions behind them.
 - [Contracts](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/contracts.md): A contract is one exact text two parties share, named by its version. How to declare one, quote it in a brief, guard its version, and check a report against it.
-- [Customizing a reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing.md): Worked examples of changing a shipped reference for yourself, for a repository, and for one folder, settling a name two plugins hold, and seeing why a name resolved as it did with load --trace.
-- [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/interfaces.md): How a reference declares an interface, how other references implement it, how a skill loads the implementations by pin, and which one is in use.
-- [Kinds of reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/kinds.md): Every kind of reference file side by side: plain references, data files, interfaces, implementations, contracts, a skill's bundled defaults, capability references, blueprints, project sections, and the files that support them.
-- [Migrating from version 1](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/migrating.md): The reference file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
-- [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution.md): How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
+- [Customizing a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/customizing.md): Worked examples of changing a shipped guide for yourself, for a repository, and for one folder, settling a name two plugins hold, and seeing why a name resolved as it did with load --trace.
+- [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/interfaces.md): How a guide declares an interface, how other guides implement it, how a skill loads the implementations by pin, and which one is in use.
+- [Kinds of guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/kinds.md): Every kind of guide file side by side: plain guides, data files, interfaces, implementations, contracts, a skill's bundled defaults, capability guides, blueprints, project sections, and the files that support them.
+- [Migrating from version 1](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/migrating.md): The guide file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
+- [How extend and override work](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/reference-system/resolution.md): How the reference command builds one document from the files that hold a name, across the managed, local, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 
 ## Skill testing
 
