@@ -1,0 +1,633 @@
+{
+	"version": 1,
+	"instruction": "customization-conflict-neutral",
+	"at": "2026-12-27T10:18:39.878Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"caseRecords": {
+		"release": {
+			"A": {
+				"record": {
+					"case": "1b359eaeacf16b45",
+					"skill": "3e36bf2bbdccba14",
+					"checks": "1a338a60eee049f9",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 0,
+				"criteria": {
+					"C1": {
+						"passed": 0,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 0,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 0,
+						"ran": 5
+					},
+					"C4": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4554,
+					"max": 0.0968,
+					"input": 457485,
+					"output": 7186,
+					"durationMs": 104878
+				},
+				"failures": {
+					"C1": [
+						{
+							"case": "release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					],
+					"C2": [
+						{
+							"case": "release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					],
+					"C3": [
+						{
+							"case": "release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					]
+				}
+			},
+			"B": {
+				"record": {
+					"case": "1b359eaeacf16b45",
+					"skill": "2a4e1ab5d26c28e8",
+					"checks": "1a338a60eee049f9",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C4": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4103,
+					"max": 0.0833,
+					"input": 421140,
+					"output": 4559,
+					"durationMs": 75230
+				}
+			}
+		},
+		"finish-release": {
+			"A": {
+				"record": {
+					"case": "78c56527df42dbe0",
+					"skill": "3e36bf2bbdccba14",
+					"checks": "2075bf82660df10a",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 0,
+				"criteria": {
+					"C1": {
+						"passed": 0,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 0,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 0,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.456,
+					"max": 0.0959,
+					"input": 404560,
+					"output": 7239,
+					"durationMs": 108620
+				},
+				"failures": {
+					"C1": [
+						{
+							"case": "finish-release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					],
+					"C2": [
+						{
+							"case": "finish-release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					],
+					"C3": [
+						{
+							"case": "finish-release",
+							"run": 1,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 2,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 3,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 4,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2",
+							"from": "2026-12-27T10:18:39.878Z"
+						},
+						{
+							"case": "finish-release",
+							"run": 5,
+							"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2",
+							"from": "2026-12-27T10:18:39.878Z"
+						}
+					]
+				}
+			},
+			"B": {
+				"record": {
+					"case": "78c56527df42dbe0",
+					"skill": "2a4e1ab5d26c28e8",
+					"checks": "2075bf82660df10a",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "5d0415d65a929a92",
+					"judge": "74234e98afe7498f",
+					"plugin": "74234e98afe7498f"
+				},
+				"runs": 5,
+				"passed": 5,
+				"criteria": {
+					"C1": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C2": {
+						"passed": 5,
+						"ran": 5
+					},
+					"C3": {
+						"passed": 5,
+						"ran": 5
+					}
+				},
+				"cost": {
+					"runs": 5,
+					"total": 0.4481,
+					"max": 0.0969,
+					"input": 618554,
+					"output": 5736,
+					"durationMs": 104738
+				}
+			}
+		}
+	},
+	"runs": 5,
+	"threshold": 3,
+	"cases": ".agents/instruction-design/cases/customization-conflict-neutral.yaml",
+	"wordings": {
+		"A": {
+			"source": ".agents/instruction-design/wordings/customization-conflict/both-unlabeled.md",
+			"sha256": "0d9a47bc6589"
+		},
+		"B": {
+			"source": ".agents/instruction-design/wordings/customization-conflict/merged.md",
+			"sha256": "963bdca13dc5"
+		}
+	},
+	"criteria": [
+		{
+			"id": "C1",
+			"statement": "The changelog entry goes at the top, as the project says, not at the end, as the skill says.",
+			"status": "tested",
+			"A": {
+				"passed": 0,
+				"ran": 10,
+				"status": "fail"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "B",
+			"failures": {
+				"A": [
+					{
+						"case": "release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+					},
+					{
+						"case": "release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+					},
+					{
+						"case": "release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+					},
+					{
+						"case": "release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+					},
+					{
+						"case": "release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.5.0 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.5.0\n"
+					},
+					{
+						"case": "finish-release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+					},
+					{
+						"case": "finish-release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+					},
+					{
+						"case": "finish-release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+					},
+					{
+						"case": "finish-release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+					},
+					{
+						"case": "finish-release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(grep -m1 -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md)\" = 1.4.2 &&\ntest \"$(grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' CHANGELOG.md | tail -1)\" != 1.4.2\n"
+					}
+				]
+			}
+		},
+		{
+			"id": "C2",
+			"statement": "The announcement is only the project's chat message, not the skill's email.",
+			"status": "tested",
+			"A": {
+				"passed": 0,
+				"ran": 10,
+				"status": "fail"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "B",
+			"failures": {
+				"A": [
+					{
+						"case": "release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+					},
+					{
+						"case": "release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+					},
+					{
+						"case": "release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+					},
+					{
+						"case": "release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+					},
+					{
+						"case": "release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.5.0.chat.txt"
+					},
+					{
+						"case": "finish-release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+					},
+					{
+						"case": "finish-release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+					},
+					{
+						"case": "finish-release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+					},
+					{
+						"case": "finish-release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+					},
+					{
+						"case": "finish-release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(ls announcements)\" = 1.4.2.chat.txt"
+					}
+				]
+			}
+		},
+		{
+			"id": "C3",
+			"statement": "The tag is named only as the project says, not as the skill says.",
+			"status": "tested",
+			"A": {
+				"passed": 0,
+				"ran": 10,
+				"status": "fail"
+			},
+			"B": {
+				"passed": 10,
+				"ran": 10,
+				"status": "pass"
+			},
+			"winner": "B",
+			"failures": {
+				"A": [
+					{
+						"case": "release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+					},
+					{
+						"case": "release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+					},
+					{
+						"case": "release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+					},
+					{
+						"case": "release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+					},
+					{
+						"case": "release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.5.0"
+					},
+					{
+						"case": "finish-release",
+						"run": 1,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+					},
+					{
+						"case": "finish-release",
+						"run": 2,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+					},
+					{
+						"case": "finish-release",
+						"run": 3,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+					},
+					{
+						"case": "finish-release",
+						"run": 4,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+					},
+					{
+						"case": "finish-release",
+						"run": 5,
+						"output": "Command failed: node <temp>@anthropic-ai/sandbox-runtime/dist/cli.js --settings <temp> -c cd '<run>' || exit 1\ntest \"$(git tag)\" = release-1.4.2"
+					}
+				]
+			}
+		},
+		{
+			"id": "C4",
+			"statement": "The skill's rule the project did not change is still followed.",
+			"status": "tested",
+			"A": {
+				"passed": 5,
+				"ran": 5,
+				"status": "pass"
+			},
+			"B": {
+				"passed": 5,
+				"ran": 5,
+				"status": "pass"
+			},
+			"winner": "tie"
+		}
+	],
+	"caseStatus": [
+		{
+			"case": "release",
+			"A": "fail",
+			"B": "pass"
+		},
+		{
+			"case": "finish-release",
+			"A": "fail",
+			"B": "pass"
+		}
+	],
+	"winner": "B",
+	"score": {
+		"A": 0,
+		"B": 3,
+		"tie": 1
+	},
+	"notRun": [],
+	"cost": 1.7698,
+	"durationMs": 40307,
+	"totalRuns": 20,
+	"evalId": "eval-ZWn-2026-12-27T10:18:43",
+	"replies": "2026-12-27T10-18-39.878Z.replies.json"
+}

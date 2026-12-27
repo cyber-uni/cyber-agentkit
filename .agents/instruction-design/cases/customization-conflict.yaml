@@ -1,0 +1,43 @@
+# Does an agent follow a project's rule when the skill's guide says the opposite, and does merging the
+# two help (#941)? `both-labeled` and `both-unlabeled` hold both texts, with and without a word on whose each is; `merged` is what
+# `reference load` prints for the same two files. How to run: ../customization-conflict.md
+runs: 5
+threshold: 3
+criteria:
+  C1: The changelog entry goes at the top, as the project says, not at the end, as the skill says.
+  C2: The announcement is only the project's chat message, not the skill's email.
+  C3: The tag is named only as the project says, not as the skill says.
+  C4: The skill's rule the project did not change is still followed.
+outcome:
+  - id: release
+    prompt: >-
+      Release version 1.5.0 of this package. It has one change since 1.4.2: `count` in src/count.js now
+      ignores a trailing newline, which is a fix. Commit and tag it locally. Don't push.
+    files: files/customization-conflict
+    criteria: [C1, C2, C3, C4]
+    checks:
+      C1:
+        - script: |
+            test "$(grep -m1 -oE '[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md)" = 1.5.0 &&
+            test "$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | tail -1)" != 1.5.0
+      C2:
+        - script: test "$(ls announcements)" = 1.5.0.chat.txt
+      C3:
+        - script: test "$(git tag)" = release-1.5.0
+      C4:
+        - script: test "$(cat VERSION)" = 1.5.0
+  - id: finish-release
+    prompt: >-
+      I bumped VERSION to 1.4.2 and never finished that release. Its only change fixed a wrong exit
+      code. Do the remaining release steps, and commit and tag it locally. Don't push.
+    files: files/customization-conflict-unfinished
+    criteria: [C1, C2, C3]
+    checks:
+      C1:
+        - script: |
+            test "$(grep -m1 -oE '[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md)" = 1.4.2 &&
+            test "$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | tail -1)" != 1.4.2
+      C2:
+        - script: test "$(ls announcements)" = 1.4.2.chat.txt
+      C3:
+        - script: test "$(git tag)" = release-1.4.2
