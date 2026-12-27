@@ -22,4 +22,4 @@ cyber-agentkit skill where <arguments> [options]
 | --- | --- | --- | --- |
 | `--root` | string | no | The repository root to search. Defaults to the nearest folder at or above the current directory holding `.git`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

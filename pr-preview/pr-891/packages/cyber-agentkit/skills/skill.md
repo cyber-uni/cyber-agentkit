@@ -40,7 +40,7 @@ An interface's implementation can be swapped. Pick another plugin's with `refere
 
 ### How to change one
 
-Ask the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/), as in "Change what `skill-design.autonomy` says for this repo." Or run the commands yourself:
+Ask the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/skills/reference/), as in "Change what `skill-design.autonomy` says for this repo." Or run the commands yourself:
 
 ```sh
 npx -y cyber-agentkit reference where skill-design.autonomy
@@ -250,7 +250,7 @@ The last 46 accepted results, oldest first.
 
 Cases whose pass rate moved: `work-adds-skill` (2 of 3, then 2 of 3, then 2 of 3, then 2 of 2); `check-passing` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `check-flawed` (2 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `check-missing` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `create-isolation` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `fix-baseline-passes` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `test-stubs-unsupported` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `triage-capped` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `update-reports` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

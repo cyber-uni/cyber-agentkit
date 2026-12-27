@@ -24,4 +24,4 @@ cyber-agentkit skill carry <arguments> <options>
 | `--case` | string[] | no | Carry the entry of the case with this ID; repeat it for more. |
 | `--scope` | string | no | Carry every entry of this scope: `trigger` for the trigger cases, `root` for the outcome cases of evals/evals.yaml, or `<name>` for those of evals/<name>/. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

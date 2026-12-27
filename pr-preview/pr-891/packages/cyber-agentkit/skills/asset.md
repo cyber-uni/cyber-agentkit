@@ -113,7 +113,7 @@ The last 4 accepted results, oldest first.
 
 Cases whose pass rate moved: `show-binary` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3).
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

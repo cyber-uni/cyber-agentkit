@@ -22,4 +22,4 @@ cyber-agentkit instruction format <arguments> [options]
 | --- | --- | --- | --- |
 | `--check` | boolean | no | Write nothing; list each opted-in file not in canonical form, and fail when there is one. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

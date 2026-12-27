@@ -27,4 +27,4 @@ cyber-agentkit reference registry remove <arguments> [options]
 | `--blueprint` | string[] | no | Take only this blueprint out of the entry. Repeatable, or comma-separated. |
 | `--reason` | string | no | Why it goes, for the reviewer. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

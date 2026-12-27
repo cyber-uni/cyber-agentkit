@@ -24,4 +24,4 @@ cyber-agentkit reference registry show <arguments> [options]
 | `--offline` | boolean | no | Do not use the network: answer from the cached copy of the last good read, marked `stale`. |
 | `--live` | boolean | no | Read the repository itself, not the published index, so the answer is as current as `main`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

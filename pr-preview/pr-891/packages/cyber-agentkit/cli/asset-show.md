@@ -23,4 +23,4 @@ cyber-agentkit asset show <arguments> <options>
 | `--skill` | string | yes | A skill's source folder in this repository: its `assets/` folder is acted on. |
 | `--root` | string | no | The directory the repository is found from. Defaults to the current directory. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

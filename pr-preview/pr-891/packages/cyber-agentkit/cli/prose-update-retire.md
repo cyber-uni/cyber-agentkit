@@ -21,4 +21,4 @@ cyber-agentkit prose-update retire <options>
 | `--date` | string | yes | The date of the entry, written as given. |
 | `--reason` | string | yes | Why the wording was replaced. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

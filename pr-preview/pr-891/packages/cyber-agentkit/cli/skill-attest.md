@@ -25,4 +25,4 @@ cyber-agentkit skill attest <arguments> [options]
 | `--note` | string | no | What happened there, in a sentence. |
 | `--by` | string | no | Who saw it pass. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

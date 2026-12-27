@@ -3,7 +3,7 @@
 > Opt an AGENTS.md or a SKILL.md in to AIL with instruction init, check it, and add the first dependency.
 
 This page takes one `AGENTS.md` from plain Markdown to a checked AIL file. It needs `cyber-agentkit`, which the
-[install page](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/install/) covers.
+[install page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/install/) covers.
 
 Start with this file:
 
@@ -102,7 +102,7 @@ cyber-agentkit instruction format --check AGENTS.md
 ```
 
 The first fails on a broken reference and, with `--strict`, on a likely typo. The second fails when the comments are
-not in the standard layout. [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/) covers both.
+not in the standard layout. [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/editing/) covers both.
 
 ## Opt out
 

@@ -23,4 +23,4 @@ cyber-agentkit harness add <arguments> [options]
 | `--root` | string | no | The repository root, whose `.agents/references/` holds the repo declaration. Defaults to the nearest folder at or above the current directory holding `.git`. |
 | `--scope` | string | no | The declaration to change: repo (default), `.agents/references/harnesses.yaml` at the root; local, only you in this repository, kept in the git folder its worktrees share; or user, `~/.agents/references/harnesses.yaml`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

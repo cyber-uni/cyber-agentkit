@@ -38,7 +38,7 @@ Pinning the version ensures agents always get rules that match the installed too
 
 ## Governances as references
 
-A `cyber-agentkit` [reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/) is another way to ship rules an agent loads by name. A plugin ships the text, and a user or repository can layer changes over it, without editing the plugin.
+A `cyber-agentkit` [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/) is another way to ship rules an agent loads by name. A plugin ships the text, and a user or repository can layer changes over it, without editing the plugin.
 
 ## Governance vs Discipline
 
@@ -55,6 +55,6 @@ Both governance and discipline are verified the same way: give the agent a scena
 ## Related
 
 - [ADRs](https://cyberuni.github.io/cyberplace/concepts/adrs/) — why the rules are what they are
-- [Disciplines](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/disciplines/) — always-on behavioral habits
+- [Disciplines](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/skills/disciplines/) — always-on behavioral habits
 - [Governances overview](https://cyberuni.github.io/cyberplace/governances/overview/) — CLI usage and authoring rules
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — where always-on rules live
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/overview/) — where always-on rules live

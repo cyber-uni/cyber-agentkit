@@ -84,6 +84,6 @@ The hook reads a source file inside the project at each session start. A source 
 ## Related
 
 - [Commit Discipline](https://cyberuni.github.io/cyberplace/disciplines/commit-discipline/) — the canonical example
-- [Governances](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/governances/) — on-demand domain standards; the complementary concept
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — full picture of what shapes agent behavior
+- [Governances](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/skills/governances/) — on-demand domain standards; the complementary concept
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/overview/) — full picture of what shapes agent behavior
 - [ADR-0001](https://github.com/cyberuni/cyberplace/blob/main/artifacts/adr/0001-governance-vs-discipline-taxonomy.md) — the decision that split governance and discipline into separate terms

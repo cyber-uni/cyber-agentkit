@@ -23,4 +23,4 @@ cyber-agentkit prose-update classify [options]
 | `--retired` | string[] | no | A retired wording, as text. Repeat for several, newest first. Used when no history text is given. |
 | `--retired-from` | string[] | no | A file holding a retired wording. Repeat for several, newest first. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

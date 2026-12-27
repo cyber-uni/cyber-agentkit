@@ -26,4 +26,4 @@ cyber-agentkit instruction delete <arguments> [options]
 | `--with-text` | boolean | no | Remove the whole entry, or the section with everything under it, not only the id. Without `--yes`, print the text and write nothing. |
 | `--yes` | boolean | no | With `--with-text`, write the file without the text. It does nothing without `--with-text`. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

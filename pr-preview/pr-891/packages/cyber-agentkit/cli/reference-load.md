@@ -25,7 +25,7 @@ cyber-agentkit reference load <arguments> [options]
 | `--metadata` | boolean | no | Make every entry a record with its status and composed frontmatter. |
 | `--trace` | boolean | no | Add the trace: every layer checked, with its outcome, and how the result was built. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).
 
 ## Examples
 

@@ -11,7 +11,7 @@ An agent uses a regular skill's `description` to load it on its own. A Command s
 | **Skill**   | ✅ when description matches | ✅                       |
 | **Command** | ❌                          | ✅                       |
 
-This page is about a skill that only the user invokes. The commands of a [router skill](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/router-skill/), such as `/skill check`, are a different thing: parts of one skill.
+This page is about a skill that only the user invokes. The commands of a [router skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/skills/router-skill/), such as `/skill check`, are a different thing: parts of one skill.
 
 ## Making a Command
 
@@ -60,6 +60,6 @@ The sources are each harness's plugin documentation: [Claude Code](https://code.
 
 ## Related
 
-- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/overview/) — the full picture of agent instructions
+- [Agent Configuration](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/overview/) — the full picture of agent instructions
 - [universal-plugin](https://cyberuni.github.io/universal-plugin/) — one plugin for several harnesses
 - [Claude Code skills docs](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill) — `disable-model-invocation` reference

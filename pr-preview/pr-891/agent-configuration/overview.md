@@ -12,8 +12,8 @@ Well written agent instructions make a huge difference. So it is important to un
 
 | Topic | What it's about |
 | ----- | ---------------- |
-| **[Purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose/)** | What the block is *for* — procedure, criteria, policy, reference, menu, tone, or structure. Mismatched purpose is the most common source of confused instructions. |
-| **[Target](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-target/)** | Who consumes the output — the user, a subagent, a peer agent, or an artifact. |
+| **[Purpose](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/instruction-purpose/)** | What the block is *for* — procedure, criteria, policy, reference, menu, tone, or structure. Mismatched purpose is the most common source of confused instructions. |
+| **[Target](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/instruction-target/)** | Who consumes the output — the user, a subagent, a peer agent, or an artifact. |
 | **Word choice** | Precise, unambiguous terms. Hedge words ("try to", "consider", "usually") give the model room to skip the instruction; state the rule as a fact. |
 | **Tone** | The manner of address — formal, casual, terse — separate from what's actually being said. Two instructions can carry identical content in different tones. |
 | **Grammar** | Mood should match purpose: imperative ("Run the tests") for procedure, declarative ("The build output lives in `dist/`") for reference. |
@@ -24,8 +24,8 @@ Purpose has its own page because it's the axis with the most nuance and the most
 
 ## Ids and dependencies
 
-A long instruction file can opt in to [AIL](https://cyber-uni.github.io/cyber-agentkit/instruction-language/), which names its sections and records what each one depends on. Tools can then check the file and restructure it without breaking a reference.
+A long instruction file can opt in to [AIL](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/), which names its sections and records what each one depends on. Tools can then check the file and restructure it without breaking a reference.
 
 ## Skills
 
-A skill is the on-demand unit of agent instructions. The [Skills overview](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/skills/overview/) lays out the kinds of skill and the axes that tell them apart.
+A skill is the on-demand unit of agent instructions. The [Skills overview](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/agent-configuration/skills/overview/) lays out the kinds of skill and the axes that tell them apart.

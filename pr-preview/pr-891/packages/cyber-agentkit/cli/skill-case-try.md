@@ -26,4 +26,4 @@ cyber-agentkit skill case try <arguments> [options]
 | `--root` | string | no | The repository root, where the results path is and which decides whether the skill is inside the repository. Defaults to the one holding the current directory. |
 | `--trust-scripts` | boolean | no | Run the setup script of a skill whose folder is outside the repository. Read it first: it runs on this machine, contained to the run's folder with no network. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

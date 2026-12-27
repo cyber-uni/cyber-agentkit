@@ -22,4 +22,4 @@ cyber-agentkit skill report <arguments> [options]
 | --- | --- | --- | --- |
 | `--test-link` | string | no | Where the Markdown links `skill test`. Defaults to its page on the cyber-agentkit docs site. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

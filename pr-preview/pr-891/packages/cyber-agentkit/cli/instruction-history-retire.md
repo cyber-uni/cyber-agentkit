@@ -24,4 +24,4 @@ cyber-agentkit instruction history retire <arguments> <options>
 | `--date` | string | no | The entry's date. Defaults to today. |
 | `--root` | string | no | The plugin root, the folder that holds its manifest. Defaults to the working folder. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).

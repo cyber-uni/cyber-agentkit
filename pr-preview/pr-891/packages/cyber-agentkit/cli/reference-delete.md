@@ -27,7 +27,7 @@ cyber-agentkit reference delete <arguments> [options]
 | `--default` | string | no | A skill's source folder in this repository: acts on its `references/<name>.default.md`. |
 | `--dry-run` | boolean | no | Print the file that would be deleted and what would answer the name then, and delete nothing. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).
 
 ## Examples
 
