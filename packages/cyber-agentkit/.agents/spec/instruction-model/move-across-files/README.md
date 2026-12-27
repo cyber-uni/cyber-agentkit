@@ -134,6 +134,10 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R17** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than it names now, refuses the move with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
   <!-- ail -->
+- **R18** (assumed) Seals in each named other file are renewed, or left broken, as those of the moved file are ([move](../move/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R19** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction move` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

@@ -265,3 +265,7 @@ Spec judge grading of R23, 2026-12-24. F29, F31. Updated through the command: te
 ## R23.1
 
 Induced from the region-marker refusal, cyber-agentkit#750.
+
+## R24
+
+Placed from cyber-agentkit#933: "Any other command that rewrites mentions behaves the same, or its documentation says why not." Delete rewrites no mention.

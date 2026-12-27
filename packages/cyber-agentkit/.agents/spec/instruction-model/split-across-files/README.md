@@ -151,6 +151,10 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail -->
 - **R23** (induced) The caller names the chosen part of a cited use in a named other file by that file and, within it, as [split](../split/README.md) R16 says. (UC1)
   <!-- ail sdd.from: split-instruction-section -->
+- **R24** (assumed) Seals in each named other file are renewed, or left broken, as those of the split file are ([split](../split/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R25** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction split` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

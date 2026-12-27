@@ -128,6 +128,12 @@ Today splitting a section is a hand edit. Edges that named the original id still
   <!-- ail -->
 - **R16** (induced) The caller chooses the part for a cited use as for a `depends` edge: by the id of the section or entry that holds it, or, when neither holds it, by the line its comment starts on, or in front matter the line of the first item of the key. (UC1)
   <!-- ail sdd.from: split-instruction-section -->
+- **R17** (assumed) When the split changes words that a valid seal covers by rewriting a mention, it writes that seal again for the new words. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R18** (assumed) A seal that was broken before the split is left as written. So is the seal of a section the split takes words out of or adds words to: what was sealed changed, and it is left broken. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R19** (assumed) The answer names each seal the split renewed, by file, address, and line. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 

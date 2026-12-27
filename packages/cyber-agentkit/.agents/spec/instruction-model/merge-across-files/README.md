@@ -136,6 +136,10 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail -->
 - **R18** (assumed) A cited use of the dropped section names the kept section, and one of a declaration under it names that declaration at its new id path. (UC1)
   <!-- ail -->
+- **R19** (assumed) Seals in each named other file are renewed, or left broken, as those of the merged file are ([merge](../merge/README.md)). (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
+- **R20** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction merge` prints them. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#933 -->
 
 ## Open questions
 
