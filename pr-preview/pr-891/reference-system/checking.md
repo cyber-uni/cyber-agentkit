@@ -1,4 +1,4 @@
-# Checking references
+# Checking guides
 
 > What reference check, check-report, uses, advise, defaults --check, and the doctor each examine, what fails and what only warns, and how CI reads the answer.
 
@@ -6,17 +6,17 @@ Each check examines something different:
 
 | Command | Examines | Writes |
 | --- | --- | --- |
-| `reference check [name]...` | Each reference as `load` composes it: its shape, its interface, and the defects composing it raises; with `--since <ref>`, each contract's version against its text at a git ref; with `--plugin <folder>`, the references a plugin's source folder ships | Nothing |
+| `reference check [name]...` | Each guide as `load` composes it: its shape, its interface, and the defects composing it raises; with `--since <ref>`, each contract's version against its text at a git ref; with `--plugin <folder>`, the guides a plugin's source folder ships | Nothing |
 | `reference check-report <contract> <file>` | Whether a report opens with a contract's version line, `Model:`, and `Status:` | Nothing |
-| `reference uses <path>...` | The references a skill or any agent text loads, and whether a default ships for each | Nothing |
-| `reference advise <path>...` | What a text hard-codes that could move into a reference | Nothing |
+| `reference uses <path>...` | The guides a skill or any agent text loads, and whether a default ships for each | Nothing |
+| `reference advise <path>...` | What a text hard-codes that could move into a guide | Nothing |
 | `reference defaults <folder> --check` | Whether a skill's bundled default copies match its plugin's files | Nothing |
-| `/reference doctor <system>.capabilities` | Whether the system on this machine matches what its capability reference says | Nothing |
+| `/reference doctor <system>.capabilities` | Whether the system on this machine matches what its capability guide says | Nothing |
 | `skill check` (rule SHP-20) | Whether a skill's declared loads match the loads its text names | Nothing |
 
 ## check
 
-`reference check` reads each reference as `load` composes it, since a contribution above can drop or change a
+`reference check` reads each guide as `load` composes it, since a contribution above can drop or change a
 section. With no names, it checks:
 
 - every name found;
@@ -57,14 +57,14 @@ unsupported and partial sections.
 | `frontmatter-type` | a frontmatter key the interface lists has a value of another type |
 | `interface` | an interface document's `interface` block is malformed |
 | `compose` | the document itself has a defect when composed (see below) |
-| `capability` | a capability reference does not open with System, Detect, and Verified, in that order, or declares `implements` |
-| `support-level` | a `**Partial.**` or `**Unsupported.**` mark has no sentence after it, in any reference |
+| `capability` | a capability guide does not open with System, Detect, and Verified, in that order, or declares `implements` |
+| `support-level` | a `**Partial.**` or `**Unsupported.**` mark has no sentence after it, in any guide |
 | `contract` | a contract's `contract:` block is malformed, or its name is not `<id>.contract` |
 | `parties` | a party the block lists has no top-level section, or the parties are out of order |
 | `version-line` | a contract's body carries a `Version:` line; the version lives only in the block |
 | `contract-customized` | a repo, user, managed, or project contribution changes a contract's text and keeps the id and version the plugin ships |
 | `contract-version` | with `--since <ref>`: a contract file's text changed since the ref while its version did not go up |
-| `blueprint` | a blueprint interface is not `many`, a blueprint's name has no system, its capability reference is not found, or a `Needs:` line names a feature that reference has no section for |
+| `blueprint` | a blueprint interface is not `many`, a blueprint's name has no system, its capability guide is not found, or a `Needs:` line names a feature that guide has no section for |
 
 A name not found fails with its status code, such as `reference-missing` or `reference-ambiguous`. A name a `remove`
 turned off passes: it is off on purpose.
@@ -103,7 +103,7 @@ repository, as `create`, `delete`, and `migrate` take it. The plugin need not be
 npx -y cyber-agentkit reference check --plugin packages/civitas
 ```
 
-It checks each reference in the folder's `references/`, or only the names given, as `<plugin>/<name>` composed
+It checks each guide in the folder's `references/`, or only the names given, as `<plugin>/<name>` composed
 through the plugin's own stack: the folder stands in for any installed copy of the plugin, its `extends` may name
 any other plugin read here, and the aliases and renames it declares apply. No managed, repo, user, or project file
 joins, so a customization in this repository does not change the result. A skill in the folder's `skills/` that holds
@@ -114,7 +114,7 @@ A folder with no plugin manifest, or one outside the repository, fails with `fol
 
 ## uses
 
-`reference uses` lists the references the given files or folders load, as a skill declares them under
+`reference uses` lists the guides the given files or folders load, as a skill declares them under
 `metadata.references` and `metadata.reference-interfaces`, or else as its text names them:
 
 ```sh
@@ -148,7 +148,7 @@ Each load gives:
 `reference advise` reports pattern leads in any text an agent reads: hosts and providers, tool commands, paths, URLs,
 step lists, and templates, each with its line. `--also <term>` adds a host or tool of your own. A lead is a
 suggestion, never a pass or fail. It marks text under `node_modules` or a plugin cache as `editable: false`, since
-that is an installed copy. [Authoring references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/authoring/#should-it-be-a-reference)
+that is an installed copy. [Writing guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/authoring/#should-it-be-a-guide)
 shows its output.
 
 `reference audit` runs `advise` and `uses` together. It is deprecated and will be removed in the next minor release.
@@ -157,11 +157,11 @@ shows its output.
 
 `reference defaults <skill folder> --check` fails with `bundle-out-of-date` when a skill's default copy is missing,
 stale against its plugin's file, misnamed, or no longer loaded by the skill.
-[How a name resolves](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/resolution/#a-skills-default-and-the-plugins-copy) explains the copies.
+[How extend and override work](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/resolution/#a-skills-default-and-the-plugins-copy) explains the copies.
 
 ## The doctor
 
-`reference check` reads a capability reference as written. The doctor examines the system it describes, as it runs on
+`reference check` reads a capability guide as written. The doctor examines the system it describes, as it runs on
 this machine:
 
 ```text
@@ -169,23 +169,23 @@ this machine:
 ```
 
 It is a mode of the `reference` skill, not a subcommand: the agent follows it. It runs `load --trace` and `check` on
-the name. Then it shows each command the reference's Detect section names, and runs the ones that only read, such as
-`glab --version`. Those commands are the reference author's, so a command that would change something is listed as
+the name. Then it shows each command the guide's Detect section names, and runs the ones that only read, such as
+`glab --version`. Those commands are the guide author's, so a command that would change something is listed as
 not run. The report gives:
 
-- the capability reference, and the tier and plugin that answered it, saying so when a local patch applies;
+- the capability guide, and the tier and plugin that answered it, saying so when a local patch applies;
 - the version and tier found, or that the system was not detected or a needed tool is missing, in which case no
   feature is compared;
 - each feature that disagrees, which is one of:
   - found outside its `Since:` and `Until:` lines, with the section not marked `**Unsupported.**`;
   - found inside them, with the section marked `**Unsupported.**` or `**Partial.**`;
-- the Verified entry that covers what was found, or that none does, so the reference is unverified for it.
+- the Verified entry that covers what was found, or that none does, so the guide is unverified for it.
 
 The doctor changes no file. Its report leaves out local paths, hosts, and tokens, so it can be sent to the author as
-is. A name that is not a capability reference is an error, and nothing runs.
+is. A name that is not a capability guide is an error, and nothing runs.
 
 ## skill check
 
 `skill check` rule SHP-20 compares a skill's declared loads with its text. It fails on a load the declared lists leave out, on a
 declared name the text never mentions in backticks, and on a `metadata` value that is not a string.
-[Wire a skill to load references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/authoring/#wire-a-skill-to-load-references) gives the form.
+[Wire a skill to load guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/authoring/#wire-a-skill-to-load-guides) gives the form.
