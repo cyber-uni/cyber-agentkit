@@ -9,7 +9,7 @@ itself:
   running it.
 - **How to do the skill's operations on it.** The commands for search, create, link, and so on.
 
-The reference system keeps these in two kinds of [reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/):
+The reference system keeps these in two kinds of [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/):
 
 | Kind | Says | Named | One per |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ by holding what a search cannot find: the facts a skill decides on, how your set
 ## A blueprint
 
 A skill that wants to work on any system publishes a **blueprint interface**, an
-[interface](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) whose id ends in `.blueprints`, such as
+[interface](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/interfaces/) whose id ends in `.blueprints`, such as
 `project-tracker.blueprints`. Each blueprint implements it for one system, one whole way:
 
 ```md
@@ -150,13 +150,13 @@ command and compares no version.
 
 `reference check` reads a capability reference as written. The doctor, `/reference doctor <system>.capabilities`,
 examines the system it describes as it runs on this machine, and reports each feature that disagrees.
-[Checking references](https://cyber-uni.github.io/cyber-agentkit/reference-system/checking/#the-doctor) says what it runs and what it reports.
+[Checking references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/checking/#the-doctor) says what it runs and what it reports.
 Authors run the doctor against their own system before they update Verified.
 
 ## Find whether a system is described
 
 Before you write a capability reference, look the system up in the
-[capability registry](https://cyber-uni.github.io/cyber-agentkit/capability-registry/). Each entry is one system. It lists the plugins that ship
+[capability registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/capability-registry/). Each entry is one system. It lists the plugins that ship
 its capability reference and the blueprints built on it, so two plugins need not describe one system differently.
 Registering is optional, and loading never reads the registry.
 
@@ -173,6 +173,6 @@ load procedure has the agent name the blueprint and its capability reference, an
 
 The agent does none of these until the user agrees.
 
-See [kinds of reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/kinds/) for every file form, and the
+See [kinds of reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/kinds/) for every file form, and the
 [design record](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/cyber-agentkit/.agents/spec/design/decisions/0008-capability-references-and-blueprints.md)
 for why it is shaped this way.

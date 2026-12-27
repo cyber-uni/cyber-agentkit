@@ -15,8 +15,8 @@ interface and checks that each one has the shape the interface describes.
 | pin | The name a consumer loads an implementation by |
 
 An interface whose id ends in `.blueprints` has one implementation per way of using a system. See
-[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/reference-system/capabilities/). Registered interfaces are listed in
-the [interface registry](https://cyber-uni.github.io/cyber-agentkit/interface-registry/); registering is optional.
+[capability references and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/capabilities/). Registered interfaces are listed in
+the [interface registry](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/interface-registry/); registering is optional.
 
 ## Declaring an interface
 
@@ -76,7 +76,7 @@ interface:
 A missing or malformed key fails the `interface` check, naming each problem. Any other key is ignored. Heading text is
 API: renaming or removing a section raises the version.
 
-An interface document is [never composed](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#interface-documents-are-never-composed).
+An interface document is [never composed](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/resolution/#interface-documents-are-never-composed).
 To change a contract, define a new interface id.
 
 ## Implementing an interface
@@ -111,7 +111,7 @@ Features, then fixes, then chores.
 - `check` reads the document a load composes across the tiers, so a customization that drops a section or a field, or
   changes a field's type, fails.
 
-[Authoring references](https://cyber-uni.github.io/cyber-agentkit/reference-system/authoring/#an-implementation) shows how to start one from the
+[Authoring references](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/authoring/#an-implementation) shows how to start one from the
 interface's stub.
 
 ## Loading the implementations
@@ -276,7 +276,7 @@ Other plugins use the same shape: `project-tracker.intake` has one implementatio
 `project-tracker.intake.<library>`, and `cyber-asana.report` has `cyber-asana.report.standup` and others.
 
 Two plugins that both build on one participant's base need a selection before either loads. See
-[sibling plugins on one base](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/#sibling-plugins-on-one-base-the-diamond).
+[sibling plugins on one base](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/resolution/#sibling-plugins-on-one-base-the-diamond).
 
 ## Building on another plugin's implementation
 

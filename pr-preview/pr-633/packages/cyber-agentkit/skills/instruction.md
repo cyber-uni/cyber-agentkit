@@ -26,11 +26,11 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-21 to 2026-12-25: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.6875 of 8 weight.
+**Score** 1. Coverage 7.5455 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 30 of 30 | 30 of 32 |
+| acceptance | 5 | 30 of 30 | 30 of 33 |
 | trigger | 3 | 27 of 27 | 27 of 27 |
 
 The cases ran on `mid`.
@@ -183,7 +183,7 @@ The last 39 accepted results, oldest first.
 
 Cases whose pass rate moved: `trig-judge-2` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `trig-split-1` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

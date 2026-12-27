@@ -30,4 +30,4 @@ cyber-agentkit skill case add <arguments> <options>
 | `--criteria` | string | no | The criteria the case tests, as comma-separated IDs from the skill's Criteria, such as `C1,C2`. |
 | `--check` | string[] | no | A `script` check on a criterion, as `<ID>=<script>`: a shell command run in the run's folder that exits 0 to pass. Repeat it for more; its criterion joins the case's criteria. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

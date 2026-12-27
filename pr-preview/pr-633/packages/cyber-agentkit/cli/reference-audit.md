@@ -23,4 +23,4 @@ cyber-agentkit reference audit <arguments> [options]
 | `--root` | string | no | The repository root: its `.agents/references/` is the repo tier, and its `package.json` names the dependency plugins. Defaults to the nearest folder at or above the current directory holding `.git`, else the current directory. |
 | `--also` | string[] | no | A term to flag as a provider lead in this run, such as a tracker name. Repeatable. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

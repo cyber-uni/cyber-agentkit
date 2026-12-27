@@ -25,4 +25,4 @@ cyber-agentkit reference registry search <arguments> [options]
 | `--live` | boolean | no | Read the repository itself, not the published index, so the answer is as current as `main`. |
 | `--full` | boolean | no | Show every match, not only the best 10. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

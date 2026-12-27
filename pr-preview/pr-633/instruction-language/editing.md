@@ -3,7 +3,7 @@
 > The instruction commands that check, format, and restructure an AIL file, what each check problem means, and how to run them in CI.
 
 Each command below is `cyber-agentkit instruction <command>`. Add `--format text` for output meant for a person. The
-[CLI pages](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/instruction/) list every option.
+[CLI pages](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/instruction/) list every option.
 
 | Command | Does | Writes the file |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `delete` | Removes an id, or with `--with-text` a whole entry or section | Yes; with `--with-text`, only with `--yes` |
 | `move`, `split`, `merge` | Restructures sections | Yes |
 | `state` | Prints a state and where it came from | No |
-| `seal` | Records the text a settled state covers | With `--yes` |
+| `seal` | Records the text a settled section covers, or one statement's state and words | With `--yes` |
 
 ## Check
 
@@ -44,13 +44,13 @@ count.
 | `duplicate-id` | A bold ID or a plugin's claim is repeated under one parent | Rename one |
 | `invalid-id` | A `plugin` claim isn't `<plugin>:<name>`, or is not in an `AGENTS.md` or `CLAUDE.md` | Correct it |
 | `conflicting-annotation` | Two comments on one block give different `from`, `seal`, `plugin`, or version | Keep one |
-| `state-without-id` | A [state](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) is on text with no id | Write it after a bold ID, or alone under a heading |
+| `state-without-id` | A [state](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/syntax/#states) is on text with no id | Write it after a bold ID, or alone under a heading |
 | `missing-state` | Something with a bold ID under a section with a state has none | Give it a state |
 | `missing-source` | A `derived` or `borrowed` state has no `from` | Add `from` |
-| `broken-seal` | The text a settled state covers changed | The owner confirms it, or the new text gets its own id and state |
+| `broken-seal` | The text a settled section covers changed, or the state or words of a sealed statement did | For a settled state, the owner confirms it, or the new text gets its own id and state. For any other, check the change and seal it again |
 | `unresolved-edge` | A `depends` target names nothing, or more than one thing, or a key for a URL has a `#` part it doesn't take | Correct it, or use a longer address. Put the `#` part in the declared URL, with its own key. For an issue, write its URL |
 | `unresolved-mention` | A mention names nothing, or more than one thing | The same |
-| `duplicate-short-key` | A [short key](https://cyber-uni.github.io/cyber-agentkit/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
+| `duplicate-short-key` | A [short key](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
 | `repeated-declaration` | The front matter has the same `ail.` key twice, so it can't be read | Remove one |
 | `invalid-short-key` | The short key is not a valid name | Start with a letter; use letters, digits, and `-` |
 | `invalid-declaration` | A short key stands for something other than one whole target | Name one file, URL, reference, or asset (by its full file name), with no `#id` |
@@ -82,7 +82,7 @@ count.
 `format` gives every comment one layout: one comment for each section or entry, `depends` first, then `plugin`, `seal`,
 `from`, then other keys. It merges two comments of one block, and leaves a comment that holds only another tool's keys on
 its own. It takes the key `id` out of a file that still has it (see
-[ids](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/#files-written-with-id)). It never changes your wording, and it refuses a
+[ids](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/ids/#files-written-with-id)). It never changes your wording, and it refuses a
 file with errors, apart from those about states.
 
 ```sh
@@ -158,7 +158,7 @@ A comment can name an id outside `depends` and mentions, such as `<!-- ail from:
 cyber-agentkit instruction rename spec.md R4 R6 --cites sdd.from --also verdicts.md
 ```
 
-No other key is guessed. An item of a cited key is read like a `depends` target: `#R4`, `spec.md#R4`, a [short key](https://cyber-uni.github.io/cyber-agentkit/instruction-language/references/#short-keys) as `spec#R4`, or a group `#{R1, R2}`. A bare id, such as `R4` or `UC1.2`, names that id in the file that holds it. An item that names no id in the file you change is left as written.
+No other key is guessed. An item of a cited key is read like a `depends` target: `#R4`, `spec.md#R4`, a [short key](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/references/#short-keys) as `spec#R4`, or a group `#{R1, R2}`. A bare id, such as `R4` or `UC1.2`, names that id in the file that holds it. An item that names no id in the file you change is left as written.
 
 - The keys are read from the comments on the file, a section, or an entry. A key you name is also read from front matter, as `metadata.<key>`.
 - A cited id is never a dependency. It adds nothing to what an eval case depends on.

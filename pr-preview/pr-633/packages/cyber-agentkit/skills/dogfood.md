@@ -30,7 +30,7 @@ The skill reads each reference below by name. Change what one says for one repos
 
 ### How to change one
 
-Ask the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/reference/), as in "Change what `dogfood.claude-code` says for this repo." Or run the commands yourself:
+Ask the [`reference` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/reference/), as in "Change what `dogfood.claude-code` says for this repo." Or run the commands yourself:
 
 ```sh
 npx -y cyber-agentkit reference where dogfood.claude-code
@@ -99,7 +99,7 @@ The last 2 accepted results, oldest first.
 | 2026-12-04 | 15 of 15 | 12 of 15 | $1.15 for 27 runs |
 | 2026-12-25 | 18 of 18 | 11 of 18 | $1.71 for 27 runs |
 
-The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
+The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
 ## Source
 

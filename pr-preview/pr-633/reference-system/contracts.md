@@ -6,7 +6,7 @@ A **contract** is a reference that two parties share word for word, such as a sk
 and the agent that does it. Its version names one exact text. When either party quotes the version, the other knows
 which text it answered to.
 
-A contract is not an [interface](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/). An interface's version names a shape
+A contract is not an [interface](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/interfaces/). An interface's version names a shape
 that several implementations fill, each with its own text. A contract's version names the text itself, so any change
 to the text needs a new version.
 

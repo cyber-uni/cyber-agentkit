@@ -33,13 +33,13 @@ A target is one of these:
 | A section or entry in this file | `#commits`, `#UC2/R1` |
 | A section or entry in another opted-in file | `docs/style.md#tone` |
 | A whole file, of any kind | `scripts/tag.sh` |
-| A [reference](https://cyber-uni.github.io/cyber-agentkit/reference-system/) by name | `ref:commit.message` |
+| A [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/) by name | `ref:commit.message` |
 | One section of a reference | `ref:commit.message#tone` |
 | An asset by its full file name | `asset:issue-template.md` |
 
 Paths are relative to the file you write in.
 
-`#commits` is the anchor of a `## Commits` heading ([ids](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/)).
+`#commits` is the anchor of a `## Commits` heading ([ids](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/ids/)).
 
 A dependency on a **section** covers everything under it, subsections included. A dependency on an **entry** covers that
 one item or paragraph, what is nested in it, and what it depends on.

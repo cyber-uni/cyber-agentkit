@@ -40,7 +40,7 @@ the result's threshold. Coverage is the share of each category, and of the weigh
 The saved result does not store the score. It is computed when the report is shown, from that result's verdicts and
 the categories and weights in `evals.yaml` now, so changing either does not take a new run. The score is for the one
 result, which names its harness and model. How a case gets its category, and the shipped weights, are in
-[Categories and the score](https://cyber-uni.github.io/cyber-agentkit/skill-testing/cases/#categories-and-the-score).
+[Categories and the score](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/skill-testing/cases/#categories-and-the-score).
 
 ## Which cases run
 

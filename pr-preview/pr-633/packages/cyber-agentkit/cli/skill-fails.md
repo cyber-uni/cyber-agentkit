@@ -25,4 +25,4 @@ cyber-agentkit skill fails <arguments> [options]
 | `--reason` | string | no | Why it is known to fail: a sentence or a link, such as an issue. Required to mark one. |
 | `--clear` | boolean | no | Clear the mark instead of adding one. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

@@ -22,9 +22,9 @@ The library depends on no other agent tool, so any of them can build on it.
 | Function | Answers |
 | --- | --- |
 | `detectHarness()` | Which harness is running |
-| `installedHarnesses()` | Which harnesses are installed here, by their command on `PATH`; see [Running and installed harnesses](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection/#running-and-installed-harnesses) for which ones it can find |
+| `installedHarnesses()` | Which harnesses are installed here, by their command on `PATH`; see [Running and installed harnesses](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/concepts/harness-detection/#running-and-installed-harnesses) for which ones it can find |
 | `presentHarnesses()` | The harnesses to act for: the running one, or with `all: true` also every harness set in the environment, every installed one, and every declared one |
-| `declaredHarnesses()` | Which harnesses the repo and the user declare; see [Declared harnesses](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection/#declared-harnesses) |
+| `declaredHarnesses()` | Which harnesses the repo and the user declare; see [Declared harnesses](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/concepts/harness-detection/#declared-harnesses) |
 | `managedPolicyLocations()` | Where managed policy lives: files, MDM domains, registry keys, servers |
 | `pluginStorage()` | Where installed plugins, marketplaces, and the enabled record live |
 | `enabledPlugins()` | Which plugins are enabled, resolved by scope precedence |
@@ -47,9 +47,9 @@ interface under the prefix, and `customizeReference()` writes the same picks for
 from a single name. A function that cannot
 complete throws `ReferenceError`, which carries a stable `code`. `createReferenceCommand()` and
 `createReferenceCommands()`, from the `cyber-agentkit/commands` subpath, build the
-[`reference` command](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
+[`reference` command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/) for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
 `buddy-agent-harness reference`, so each command's help examples start with it. `createAssetCommand()` takes
-the same `path` for the `asset` commands. The [Reference system](https://cyber-uni.github.io/cyber-agentkit/reference-system/) section explains the concepts behind them.
+the same `path` for the `asset` commands. The [Reference system](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/) section explains the concepts behind them.
 
 ## Prose update
 
@@ -59,12 +59,12 @@ retired wording the found text descends from. Each part gets one outcome: `up-to
 the owner's sentences kept), `owners`, `conflict` (the colliding sentences), or `undetermined` (with a reason). It
 returns the same answer for the same inputs and never calls a model. `parseHistory()` reads a history text of retired
 wordings, newest first, and `retire()` returns that text with an outgoing wording added. The
-[`prose-update` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/prose-update/) builds on them and resolves what
+[`prose-update` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/prose-update/) builds on them and resolves what
 the facts leave open.
 
 ## Instruction language
 
-[AIL](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) is the language that `AGENTS.md`, `SKILL.md`, and specs can opt in to. The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
+[AIL](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/) is the language that `AGENTS.md`, `SKILL.md`, and specs can opt in to. The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
 surface, so a bundler that only needs `parseInstructionFile` or `parseInstructionTree` can leave out the rest.
 
 ```ts
@@ -150,13 +150,16 @@ unit owns text of its own. A unit and an entry have a `name`, the ids of the uni
 eval inputs are called. The key `id` is no longer read: it is a `removed-id-key` problem, and `instruction format`
 takes it out.
 
-A section or an entry may have a `state`, one of `statementStates`, with `from` and, on a section, `seal`. `stateRange`
-is the source range of the state word.
+A section or an entry may have a `state`, one of `statementStates`, with `from` and `seal`; an entry holds a `seal`
+only when it has an id. `stateRange` is the source range of the state word.
 `checkInstructionFile` checks them. The next two functions come from the `cyber-agentkit/instruction-language`
 subpath. `findStatementState(text, path, address)` answers the state an address has and where
 it came from. `sealInstructionSection(text, path, address, from?)` answers the text with the `seal` of a section whose
 state is `approved`, `decided`, or `accepted`, with `from` set too when given, and the text the state covers; write it
-only when the owner confirmed that text. It writes no file. The commands are `instruction state`, which only reads, and
+only when the owner confirmed that text. `sealInstructionStatement(text, path, address, from?)` does the same for a
+list item or paragraph with a bold ID, in any state, and answers its `state` too. The seal covers the state and the
+words. On a settled state, write it only on the owner's word; on any other it records the text as last written and
+confirms nothing. Neither function writes a file. The commands are `instruction state`, which only reads, and
 `instruction seal`, which writes only with `--yes`.
 
 ```ts
@@ -173,7 +176,7 @@ mark, so before you cut a file with a range, turn each `\r\n` and lone `\r` into
 
 - A key in `keys` has `range` (the key with its value), `valueRange` (the value as written, commas included), and
   `itemRanges` (one for each of `values`).
-- A section has `fromRanges`, `sealRanges`, and `pluginRanges`, and an entry has `fromRanges`: the same three positions,
+- A section has `fromRanges`, `sealRanges`, and `pluginRanges`, and an entry has `fromRanges` and `sealRanges`: the same three positions,
   in an `InstructionKeyRanges`.
 - A `depends` edge and a mention have `range`, where the target is written. For a member of a group, it is the member's
   own address, or the range such as `R3..R5` that takes it in.

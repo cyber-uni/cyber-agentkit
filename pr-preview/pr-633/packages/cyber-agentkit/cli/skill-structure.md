@@ -16,4 +16,4 @@ cyber-agentkit skill structure <arguments>
 | --- | --- | --- | --- |
 | `folder` | string | yes | The skill folder, holding its SKILL.md and evals/. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

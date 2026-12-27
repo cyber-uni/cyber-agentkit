@@ -23,4 +23,4 @@ cyber-agentkit skill migrate <arguments> [options]
 | `--write` | boolean | no | Write the plan: the eval files, the moved files, and the expected result per scope. |
 | `--id` | string[] | no | Give a trigger case the ID of your choosing instead of one made from its prompt, as <from>=<id> with its positional ID, such as trigger-3=fire-on-changelog; repeat it for more. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).

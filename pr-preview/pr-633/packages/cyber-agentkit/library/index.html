@@ -235,13 +235,16 @@ edge or a mention that names nothing, or reserved syntax is a problem in the mod
 unit owns text of its own. A unit and an entry have a <code dir="auto">name</code>, the ids of the units above it and its own, which is what
 eval inputs are called. The key <code dir="auto">id</code> is no longer read: it is a <code dir="auto">removed-id-key</code> problem, and <code dir="auto">instruction format</code>
 takes it out.</p>
-<p>A section or an entry may have a <code dir="auto">state</code>, one of <code dir="auto">statementStates</code>, with <code dir="auto">from</code> and, on a section, <code dir="auto">seal</code>. <code dir="auto">stateRange</code>
-is the source range of the state word.
+<p>A section or an entry may have a <code dir="auto">state</code>, one of <code dir="auto">statementStates</code>, with <code dir="auto">from</code> and <code dir="auto">seal</code>; an entry holds a <code dir="auto">seal</code>
+only when it has an id. <code dir="auto">stateRange</code> is the source range of the state word.
 <code dir="auto">checkInstructionFile</code> checks them. The next two functions come from the <code dir="auto">cyber-agentkit/instruction-language</code>
 subpath. <code dir="auto">findStatementState(text, path, address)</code> answers the state an address has and where
 it came from. <code dir="auto">sealInstructionSection(text, path, address, from?)</code> answers the text with the <code dir="auto">seal</code> of a section whose
 state is <code dir="auto">approved</code>, <code dir="auto">decided</code>, or <code dir="auto">accepted</code>, with <code dir="auto">from</code> set too when given, and the text the state covers; write it
-only when the owner confirmed that text. It writes no file. The commands are <code dir="auto">instruction state</code>, which only reads, and
+only when the owner confirmed that text. <code dir="auto">sealInstructionStatement(text, path, address, from?)</code> does the same for a
+list item or paragraph with a bold ID, in any state, and answers its <code dir="auto">state</code> too. The seal covers the state and the
+words. On a settled state, write it only on the owner’s word; on any other it records the text as last written and
+confirms nothing. Neither function writes a file. The commands are <code dir="auto">instruction state</code>, which only reads, and
 <code dir="auto">instruction seal</code>, which writes only with <code dir="auto">--yes</code>.</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="ts"><code><div class="ec-line"><div class="code"><span style="--0:#C792EA;--1:#8844AE">import</span><span style="--0:#D6DEEB;--1:#403F53"> { parseInstructionFile, resolveInstructionEdges } </span><span style="--0:#C792EA;--1:#8844AE">from</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#D9F5DD;--1:#111111">'</span><span style="--0:#ECC48D;--1:#984E4D">cyber-agentkit</span><span style="--0:#D9F5DD;--1:#111111">'</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#C792EA;--1:#8844AE">const </span><span style="--0:#82AAFF;--1:#3B61B0">model</span><span style="--0:#C792EA;--1:#8844AE"> = </span><span style="--0:#82AAFF;--1:#3B61B0">parseInstructionFile</span><span style="--0:#D6DEEB;--1:#403F53">(text</span><span style="--0:#C792EA;--1:#8844AE">, </span><span style="--0:#D9F5DD;--1:#111111">'</span><span style="--0:#ECC48D;--1:#984E4D">skills/my-skill/SKILL.md</span><span style="--0:#D9F5DD;--1:#111111">'</span><span style="--0:#D6DEEB;--1:#403F53">)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5D6376">// model?.sections, model?.edges, model?.problems; undefined when the file did not opt in</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="import { parseInstructionFile, resolveInstructionEdges } from &#x27;cyber-agentkit&#x27;const model = parseInstructionFile(text, &#x27;skills/my-skill/SKILL.md&#x27;)// model?.sections, model?.edges, model?.problems; undefined when the file did not opt in"><div></div></button></div></figure></div>
@@ -252,7 +255,7 @@ mark, so before you cut a file with a range, turn each <code dir="auto">\r\n</co
 <ul>
 <li>A key in <code dir="auto">keys</code> has <code dir="auto">range</code> (the key with its value), <code dir="auto">valueRange</code> (the value as written, commas included), and
 <code dir="auto">itemRanges</code> (one for each of <code dir="auto">values</code>).</li>
-<li>A section has <code dir="auto">fromRanges</code>, <code dir="auto">sealRanges</code>, and <code dir="auto">pluginRanges</code>, and an entry has <code dir="auto">fromRanges</code>: the same three positions,
+<li>A section has <code dir="auto">fromRanges</code>, <code dir="auto">sealRanges</code>, and <code dir="auto">pluginRanges</code>, and an entry has <code dir="auto">fromRanges</code> and <code dir="auto">sealRanges</code>: the same three positions,
 in an <code dir="auto">InstructionKeyRanges</code>.</li>
 <li>A <code dir="auto">depends</code> edge and a mention have <code dir="auto">range</code>, where the target is written. For a member of a group, it is the member’s
 own address, or the range such as <code dir="auto">R3..R5</code> that takes it in.</li>

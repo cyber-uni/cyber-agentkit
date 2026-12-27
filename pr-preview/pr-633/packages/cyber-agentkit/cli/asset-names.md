@@ -24,4 +24,4 @@ cyber-agentkit asset names [arguments] [options]
 | `--default` | string | no | The calling skill's folder: the files in its `assets/` join as the `default` tier. |
 | `--trace` | boolean | no | Add one row per name per layer holding it, with its outcome. |
 
-Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/cli/).
