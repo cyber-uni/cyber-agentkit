@@ -138,6 +138,13 @@ type Located = {
 }
 
 function locateAnnotation(comment: string): Located | undefined {
+	const located = locateTagged(comment)
+	if (located === undefined || (located.keys.length === 0 && located.version === undefined)) return undefined
+	return located
+}
+
+/** The parts of a tagged comment, whether or not any can be read, or `undefined` when it is not tagged. */
+export function locateTagged(comment: string): Located | undefined {
 	const bodyAt = annotationBodyAt(comment)
 	if (bodyAt === undefined) return undefined
 	const keys: LocatedKey[] = []
@@ -189,7 +196,6 @@ function locateAnnotation(comment: string): Located | undefined {
 			commas,
 		})
 	}
-	if (keys.length === 0 && version === undefined) return undefined
 	const lead = comment.length - comment.trimStart().length
 	const text = comment.trim()
 	return {

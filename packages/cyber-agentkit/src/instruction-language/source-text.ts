@@ -45,3 +45,18 @@ export function replaceSpans(source: string, spans: readonly Span[]): string {
 		.sort((a, b) => b.start - a.start)
 		.reduce((next, span) => `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`, source)
 }
+
+/**
+ * Where a part of the file sits in the LF-normalized text, with a leading BOM dropped: character offsets from 0 (UTF-16
+ * code units, end exclusive) and 1-based lines, `endLine` the line the last character is on.
+ */
+export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
+
+/** Where a key is written: the key with its value, the value as a whole, and each item, in the order of the values. */
+export type InstructionKeyRanges = {
+	/** From the key's name to the end of its value. */
+	range: InstructionRange
+	/** The value as written, with its commas and without the space around it, and without the quotes YAML puts on it. */
+	valueRange: InstructionRange
+	itemRanges: InstructionRange[]
+}

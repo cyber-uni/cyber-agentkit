@@ -1,4 +1,11 @@
 export { annotateInstructionId, type InstructionAnnotate } from './annotate-instruction-id.js'
+export type {
+	InstructionAnnotationComment,
+	InstructionAnnotationKey,
+	InstructionAnnotationWrite,
+	InstructionAnnotationWritten,
+} from './annotation-comment.js'
+export { readAnnotationComment, writeAnnotationComment } from './annotation-comment.js'
 export type { InstructionKeyForm, InstructionVersion } from './annotations.js'
 export { formatKey, formatVersion, parseKey, parseVersion } from './annotations.js'
 export type { InstructionCheck, InstructionCheckOptions, InstructionCheckProblem } from './check-instruction-file.js'
@@ -69,6 +76,7 @@ export {
 	parseEntryId,
 	parseNamespace,
 } from './section-address.js'
+export { normalizedText as normalizeInstructionText } from './source-text.js'
 export type {
 	InstructionSplit,
 	InstructionSplitAcross,
@@ -80,6 +88,6 @@ export { splitInstructionSection, splitInstructionSectionAcross } from './split-
 export type { InstructionSeal, InstructionStatement, InstructionStatementSeal } from './statement-records.js'
 export { findStatementState, sealInstructionSection, sealInstructionStatement } from './statement-records.js'
 export type { StatementState } from './states.js'
-export { fingerprint, statementStates } from './states.js'
+export { fingerprint, settledStates, sourcedStates, statementStates } from './states.js'
 export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'
 export { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
