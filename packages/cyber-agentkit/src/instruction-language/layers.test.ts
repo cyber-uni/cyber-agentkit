@@ -10,6 +10,7 @@ import { expect, it } from 'vitest'
 const layers = {
 	// What a token or a comment says: needs no file and no Markdown parser.
 	grammar: [
+		'annotation-comment',
 		'annotations',
 		'declaration-keys',
 		'heading-annotation-run',
