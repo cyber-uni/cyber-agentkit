@@ -114,6 +114,14 @@ describe('sealing a statement (cyber-agentkit#931)', () => {
 		expect(codes(code.replace('# never\n  rm x', '# never rm x'))).toContain('broken-seal')
 	})
 
+	it('keeps the seal when a blank line is added or removed inside a fenced block', () => {
+		const text = sealed(file('- **R1** (assumed) Run:\n\n  ```sh\n  cd a\n  rm x\n  ```'), 'R1').text
+		const spaced = text.replace('cd a\n  rm x', 'cd a\n\n  rm x')
+		expect(spaced).not.toBe(text)
+		expect(codes(spaced)).not.toContain('broken-seal')
+		expect(sealInstructionStatement(spaced, path, 'R1').status).toBe('unchanged')
+	})
+
 	it('keeps the line breaks of a fenced block behind a list marker or in a quote', () => {
 		for (const [open, inner] of [
 			['- ```sh', '  '],

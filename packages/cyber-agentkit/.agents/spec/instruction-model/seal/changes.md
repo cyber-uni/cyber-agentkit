@@ -74,6 +74,8 @@ Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding 
 
 Proposed by the implementer for cyber-agentkit#931; on the spec judge's finding spacing is settled and a rewrite of the words breaks the seal, and only comments on lines of their own are left out, as the code does. Assumed: what the Council answered about line wrapping is R10.
 
+For cyber-agentkit#931: aligned with R11 on blank lines inside a fence.
+
 ## R5
 
 Proposed by the implementer for cyber-agentkit#931; no words of the Council decide it.
@@ -109,3 +111,7 @@ The Council, 2026-12-26, to the question D58 of cyber-agentkit#931, "use the sam
 ## R10
 
 The Council, 2026-12-26, to the question D73 of cyber-agentkit#931, whether a seal stays valid when only the line wrapping changes, fenced code excepted: "others are ok".
+
+## R11
+
+The Council, 2026-12-26, to the question D5 of cyber-agentkit#931, "should adding a blank line inside fenced code break a seal?": "a blank line inside a fence shouldn't break the seal".

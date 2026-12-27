@@ -90,7 +90,7 @@ With this capability a statement can be sealed in any state, and the check repor
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R3** (assumed) A statement's fingerprint covers its own state word and its words: all of its text that R4 does not leave out, punctuation, Markdown marks, and the lines of a nested part with no bold ID included. So changing, adding, or removing any of these breaks its seal; line breaks are as R10 says. (UC2)
   <!-- ail sdd.from: cyber-agentkit#931 -->
-- **R4** (assumed) A statement's fingerprint does not cover its bold ID, its list marker, comments on lines of their own (one that holds `from` included), blank lines, the spacing within or at the ends of a line, where its lines break as R10 says, or a nested entry with its own bold ID, so changing only these keeps its seal; renaming or moving the statement keeps it when its words are not rewritten. A comment written within one of its lines is part of its words and is covered, as in a section's seal. (UC2)
+- **R4** (assumed) A statement's fingerprint does not cover its bold ID, its list marker, comments on lines of their own (one that holds `from` included), blank lines (those inside a fenced code block too, as R11 says), the spacing within or at the ends of a line, where its lines break as R10 says, or a nested entry with its own bold ID, so changing only these keeps its seal; renaming or moving the statement keeps it when its words are not rewritten. A comment written within one of its lines is part of its words and is covered, as in a section's seal. (UC2)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R5** (assumed) Sealing a statement shows the text the seal covers and the seal it would take and writes nothing, until the caller confirms the write; the write adds or renews the seal, sets `from` when the caller gives it, and leaves all other text as written. The library call returns the new text and writes no file. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
@@ -106,10 +106,13 @@ With this capability a statement can be sealed in any state, and the check repor
 - **R10** (accepted) Changing only where a statement's lines break keeps its seal, except inside a fenced code block, where changing them breaks it. (UC2)
   <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
   <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+- **R11** (decided) A blank line inside a fenced code block in a statement is not covered by its seal: adding or removing one keeps the seal. (UC2)
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
+  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 
 ## Open questions
 
-- Q4: R3 says a change of the line breaks of a fenced code block inside a statement breaks its seal, and R4 says blank lines are not covered. Does adding or removing a blank line inside such a block break the seal? Recommendation: no, say in R4 that blank lines are not covered inside a fenced code block either, as the code does today.
+None open.
 
 ## References
 
