@@ -90,6 +90,8 @@ in `src/instruction-language/`: the uses of a declaration, and what an override 
   <!-- ail sdd.from: overrides -->
 - **R17.4** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R17: under a section that replaces the whole one, a statement stands in for none`.
   <!-- ail sdd.from: overrides -->
+- **R17.5** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R17: a citation by a short key is one too`.
+  <!-- ail sdd.from: overrides -->
 
 ## Untraced
 

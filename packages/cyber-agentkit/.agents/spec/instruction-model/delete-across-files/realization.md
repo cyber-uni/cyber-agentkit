@@ -78,6 +78,8 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
   <!-- ail sdd.from: reference-place -->
 - **R26.2** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
   <!-- ail sdd.from: overrides -->
+- **R26.3** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R26: with its text, a citation of anything under it refuses too`.
+  <!-- ail sdd.from: overrides -->
 
 ## Untraced
 

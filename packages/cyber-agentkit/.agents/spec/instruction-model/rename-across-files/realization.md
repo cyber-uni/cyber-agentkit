@@ -111,6 +111,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
   <!-- ail sdd.from: follow-overrides -->
 - **R22.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22: renames the section that matches the renamed one by that id, by its heading or its bold ID`.
   <!-- ail sdd.from: follow-overrides -->
+- **R22.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22: a citation by a short key, an edge, and an item of the list follow the rename`.
+  <!-- ail sdd.from: follow-overrides -->
 
 ## R23
 

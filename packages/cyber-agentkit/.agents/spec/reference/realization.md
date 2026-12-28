@@ -15,6 +15,10 @@ own: [annotations](annotations/realization.md), [resolve](resolve/realization.md
 
 - **R2.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `reference R2: a load pinned to a plugin takes its version, with the override of one statement over it`.
   <!-- ail sdd.from: reference-statements -->
+- **R2.2** (induced) document -> statements: integration test `src/references/reference-project-sections.test.ts` `reference R2: a load pinned to a plugin still has the project section and the managed file over it`.
+  <!-- ail sdd.from: reference-statements -->
+- **R2.3** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `builds that plugin's own stack; a written extends is not used`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R219
 

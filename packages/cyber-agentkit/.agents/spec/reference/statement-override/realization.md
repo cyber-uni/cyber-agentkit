@@ -54,6 +54,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 
 - **R251.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R246, R247, R248, R251: %s replaces, adds, and removes one, and keeps the others and the text with no label`.
   <!-- ail sdd.from: reference-statements -->
+- **R251.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R251: a list item with no label stays where it is among the labelled ones`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R252
 
@@ -64,6 +66,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 
 - **R253.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R253: text with no labelled statement replaces the section, and each one lost is named`.
   <!-- ail sdd.from: reference-statements -->
+- **R253.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R253: the text replaces that of the section only, and its subsections stay`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R254
 
@@ -72,6 +76,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 - **R254.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: a statement matches only within the matched section`.
   <!-- ail sdd.from: reference-statements -->
 - **R254.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: of two sections below with one heading the first is matched (rare case)`.
+  <!-- ail sdd.from: reference-statements -->
+- **R254.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: a statement of a section does not match one with its ID in a subsection`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R255
@@ -94,12 +100,16 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R257.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R257: a nested ID that went with a statement a personal file removed still warns, since none names it (rare case)`.
   <!-- ail sdd.from: reference-statements -->
+- **R257.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R257: an ID that the repository or a plugin removed warns`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R258
 
 - **R258.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R258: combine, by %s, keeps both, and an override above acts on each`.
   <!-- ail sdd.from: reference-statements -->
 - **R258.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R249, R250, R258: with %s, the section is replaced whole`.
+  <!-- ail sdd.from: reference-statements -->
+- **R258.3** (induced) document -> statements: integration test `src/references/reference-laid-over.test.ts` `R258, R289: base, %s over labelled statements`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R259
@@ -186,10 +196,14 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R269.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R269: in a plugin’s file two sections of one file bring it in once`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R269.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R269: the highest list written builds the stack, over a lower list or a lower front matter extends`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R270
 
 - **R270.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R270, R290: %s repeats a file: the first place counts, with a warning`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R270.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R270, R290: what the first place says is what applies`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R271
@@ -199,6 +213,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 - **R271.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R271: with no item left the list counts as not written, and the front matter extends counts`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R271.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R271: an item whose plugin is not installed is as a missing step`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R271.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R271: an item whose address names two sections is skipped with a warning`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R272
@@ -214,6 +230,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 ## R274
 
 - **R274.1** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R274, R279: a statement the author changed, or no longer has, warns and does not fail`.
+  <!-- ail sdd.from: reference-check-warnings -->
+- **R274.2** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R286: a removed statement the author changed, or no longer has, warns and does not fail`.
   <!-- ail sdd.from: reference-check-warnings -->
 
 ## R275
@@ -264,6 +282,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-check-warnings -->
 - **R281.3** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R281: it passes on what a change to a file below could cause alone`.
   <!-- ail sdd.from: reference-check-warnings -->
+- **R281.4** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R281: %s fails too`.
+  <!-- ail sdd.from: reference-check-warnings -->
 
 ## R282
 
@@ -273,12 +293,16 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R282.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R282: a broken one stays broken`.
   <!-- ail sdd.from: reference-statements -->
+- **R282.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R282: one whose text an override changed is not made valid`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R283
 
 - **R283.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R283, R284: it says which file each statement came from, and names each one removed, with who removed it`.
   <!-- ail sdd.from: reference-statements -->
 - **R283.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R283: a file that alone supplies the guide has its statements told too, and one that did not opt in has none`.
+  <!-- ail sdd.from: reference-statements -->
+- **R283.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R283: a nested statement is told too`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R284
@@ -313,12 +337,16 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-picks -->
 - **R286.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R286: a removal is held against its text the same way`.
   <!-- ail sdd.from: reference-statements -->
+- **R286.5** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R286: a removed statement the author changed, or no longer has, warns and does not fail`.
+  <!-- ail sdd.from: reference-check-warnings -->
 
 ## R287
 
 - **R287.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R287, R289: %s`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R287.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R287, R294: with no operation given the file’s own counts, so its replace drops everything below`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R287.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R287, R289: patch given to a file whose own operation is replace takes the place of its section only`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R288
@@ -334,12 +362,18 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R289.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R288, R289, R291: no-base leaves out what the plugin builds on, in either order with an operation`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R289.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R287, R289: patch given to a file whose own operation is replace takes the place of its section only`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R289.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R258, R289: base, %s over labelled statements`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R290
 
 - **R290.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R270, R290: %s repeats a file: the first place counts, with a warning`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R290.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R290: the other targets of a call with a repeat still apply`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R290.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R270, R290: what the first place says is what applies`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R291
@@ -350,6 +384,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R291.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R291, R292: %s warns and goes on`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R291.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R291: a merge operation holds beside no-base, in either order`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R292
 
@@ -359,6 +395,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 ## R293
 
 - **R293.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R293: an item that takes one section still brings in what its plugin builds on`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R293.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R293: a file the list names applies as listed, and the load warns of what another item would add`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R294

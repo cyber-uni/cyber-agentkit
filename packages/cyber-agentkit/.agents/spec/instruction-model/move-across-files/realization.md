@@ -109,6 +109,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
   <!-- ail sdd.from: follow-overrides -->
 - **R22.5** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22: an override with nothing for the moved section is left as written`.
   <!-- ail sdd.from: follow-overrides -->
+- **R22.6** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22: the override still cites the statements it cited, in full, by a short key, or of its own`.
+  <!-- ail sdd.from: follow-overrides -->
 
 ## R23
 

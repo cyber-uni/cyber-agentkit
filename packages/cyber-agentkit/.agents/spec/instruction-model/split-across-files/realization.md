@@ -35,6 +35,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
   <!-- ail sdd.from: follow-overrides -->
 - **R4.2** (induced) caller -> split: integration test `src/instruction-language/split-instruction-section-across.test.ts` `R1, R2, R3, R4: splitting remaps the depends edges in named files`.
   <!-- ail sdd.from: split-instruction-section -->
+- **R4.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R28: every citation of what the split moves follows it, in the override and the other named files`.
+  <!-- ail sdd.from: follow-overrides -->
 
 ## R5
 
@@ -116,6 +118,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
 - **R28.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R28: its heading takes the label the second part then has`.
   <!-- ail sdd.from: follow-overrides -->
 - **R28.4** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R28: an item that takes a section the split only moves names its new place`.
+  <!-- ail sdd.from: follow-overrides -->
+- **R28.5** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R28: every citation of what the split moves follows it, in the override and the other named files`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## R29

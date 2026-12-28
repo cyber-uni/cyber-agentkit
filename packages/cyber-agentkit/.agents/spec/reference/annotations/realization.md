@@ -306,6 +306,8 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
   <!-- ail sdd.from: reference-document -->
 - **R193.6** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R193: a remove under a heading is no annotation, so the section keeps the comment of the one below`.
   <!-- ail sdd.from: reference-statements -->
+- **R193.7** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R193: a comment that holds a remove and another key is an annotation of the other key`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R194
 

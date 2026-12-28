@@ -13,6 +13,10 @@ The realization of the [interfaces](README.md) design criteria. Only the ones a 
 
 - **R116.1** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R116: a warning about a project section never fails it`.
   <!-- ail sdd.from: reference-check-warnings -->
+- **R116.2** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `fails a plain document whose composing raised a defect, in a sweep and when named (R116)`.
+  <!-- ail sdd.from: reference-check-warnings -->
+- **R116.3** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `passes on a plain document's warnings that depend on what is installed, such as a stale one (R116)`.
+  <!-- ail sdd.from: reference-check-warnings -->
 
 ## Untraced
 

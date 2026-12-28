@@ -27,6 +27,12 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-statements -->
 - **R6.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: a heading matches the one with its bold ID, and otherwise the one with its text`.
   <!-- ail sdd.from: reference-statements -->
+- **R6.3** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `patches by default: a section replaces the text it matches, and the rest is kept`.
+  <!-- ail sdd.from: reference-statements -->
+- **R6.4** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `keeps the text below a patched section with empty text, and patches its subsections`.
+  <!-- ail sdd.from: reference-statements -->
+- **R6.5** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `adds a section that matches nothing at the end, with no warning`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R8
 
@@ -34,15 +40,35 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-laid-over -->
 - **R8.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R8: a default’s own extends places it above the plugin it names`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R8.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `makes the name ambiguous when no extends orders two plugins, with each plugin and the default as options`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R8.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `orders plugins by their own extends`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R8.5** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `builds the stack from the highest written extends; a plugin left out is not used`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R8.6** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `brings in each step's own extends beneath it`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R8.7** (induced) resolver -> list: integration test `src/references/reference-extends-reference.test.ts` `follows the named file's own bare steps under that name`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R9
 
 - **R9.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R9: a plugin’s file of another name is reported apart, each with its own outcome`.
   <!-- ail sdd.from: reference-statements -->
+- **R9.2** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `reports each section with the contributions that supplied it`.
+  <!-- ail sdd.from: reference-statements -->
+- **R9.3** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `applies each step with its own merge key, else the plugin’s own merge, else patch`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R53
 
 - **R53.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R53.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53: a default the written extends leaves out is not used`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R53.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `builds the stack from the highest written extends; a plugin left out is not used`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R53.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `warns that a lower contribution's different extends is not used`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R54
@@ -51,20 +77,48 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-laid-over -->
 - **R54.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R54: two files of one plugin are no repeat, and one file at two places is`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R54.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `makes a cycle only plugins wrote ambiguous`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R54.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `collapses an adjacent repeat, and makes a plugin at two separate places ambiguous`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R54.5** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `ignores a plugin listing itself, with a warning`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R55
 
 - **R55.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R55: an extends of default alone stands with no default there`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R55.2** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `skips a step not installed, with a warning`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R55.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `reads an extends whose every step is missing as not written, and falls through`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R55.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `skips a default step with nothing there with no warning, and the trace shows it`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R56
 
 - **R56.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R56: no warning of a plugin over the default when a step or an item names a file of that plugin`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R56.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R56: no such warning of a plugin whose own extends names the default`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R56.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `puts the default lowest with no written extends, and warns that a plugin answers over it`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R56.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `stops warning once an extends names the default`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R113
 
 - **R113.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R113.2** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `warns about a plugin installed after the pick, naming it and how to add it or leave it out`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R113.3** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `names every undecided plugin in one warning`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R113.4** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `does not warn about a declined plugin, and the trace says who declined it`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R113.5** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `warns from a user extends with the user scope in the command`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R113.6** (induced) resolver -> list: integration test `src/references/resolve-reference.test.ts` `raises no warning when a managed extends builds the stack`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R174
@@ -166,6 +220,8 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-where -->
 - **R209.3** (induced) resolver -> composer: integration test `src/references/reference-where.test.ts` `R209: tells two files of one plugin in the stack apart, bottom first`.
   <!-- ail sdd.from: reference-compose -->
+- **R209.4** (induced) resolver -> where: integration test `src/references/reference-where.test.ts` `R209: gives the default the stack uses in its place among the plugins`.
+  <!-- ail sdd.from: reference-where -->
 
 ## R210
 
@@ -270,6 +326,10 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 - **R235.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R235: a plugin whose only step is skipped sits right above the owner’s version`.
   <!-- ail sdd.from: reference-laid-over -->
+- **R235.2** (induced) resolver -> list: integration test `src/references/reference-ownership.test.ts` `applies right above the owner and is named in one line with both commands`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R235.3** (induced) resolver -> list: integration test `src/references/reference-ownership.test.ts` `is ambiguous for two plugins loaded by hand that nothing owns`.
+  <!-- ail sdd.from: reference-laid-over -->
 
 ## R246
 
@@ -282,6 +342,8 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 - **R246.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: a file the list names applies as listed, and the load warns of the rest`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R246.5** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: there is no such warning when the list takes all that the others would`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R246.6** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: under a laid-over list it applies once at the first place too, with a change made to it`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R247
