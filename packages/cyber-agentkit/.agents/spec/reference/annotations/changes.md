@@ -96,6 +96,8 @@ For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec 
 
 cyber-agentkit#942 (statement-override): without this, writing `remove` under a heading would drop the author's `depends` of that section, since R173 replaces the lower set when the upper layer writes any annotation. R173 itself is unchanged.
 
+Ready round 1, commit c66ee07e6: C7 with R191 and R194, which write text as it was.
+
 ## R194
 
 Record before 2026-12-23: (induced, src/references/resolve-reference.ts, from the code: the resolver returns a lone contribution's body as written, evidence — the resolver at a39a97dc1; placed 2026-12-17 so R190's scope can cite it, the Council's "pod Q13 O29"; R201 added to what does not apply 2026-12-22)
@@ -107,6 +109,8 @@ For cyber-agentkit#781 (2026-12-22): a file with Windows line endings is returne
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts; imports entry resolve-reference.
 
 For cyber-agentkit#867: the use case cited is resolve's UC1, which another spec declares; the citation is now the annotation's `resolve#UC1`, which the graph checks, and the words are unchanged. Updated through the command: text; added sdd.serves resolve#UC1.
+
+Ready round 1, commit c66ee07e6: C7 with statement-override R256: a guide the override alone supplies printed the keys.
 
 ## R195
 

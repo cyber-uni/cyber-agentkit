@@ -216,6 +216,8 @@ Revised 2026-12-22 after a fresh reader's finding against the composer: a layer 
 
 cyber-agentkit#942 (statement-override): follows R11 as the Council changed it.
 
+Ready round 1, commit c66ee07e6: C5: whether the upper layer's own such keys stay was not said.
+
 ## R1.1
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.

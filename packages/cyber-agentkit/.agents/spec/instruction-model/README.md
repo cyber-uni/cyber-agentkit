@@ -494,7 +494,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **R67** (decided) The model gives the ordered list of files an opted-in file is laid over (`extends`), and each item counts as a dependency of the whole file, which a declaration of a short key does not. (UC2)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R68** (assumed) The model gives, for a section, the statements it removes, and for a section or statement, what it was written over. Neither is an edge, and neither is an unknown key. (UC2)
+- **R68** (assumed) The model gives, for a section, the statements it removes, and for a section or statement, what it was written over. Neither is an edge, and neither is an unknown key. One that stands where it has no effect, or whose values do not fit the IDs, is given as a problem instead. (UC2)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions

@@ -258,6 +258,8 @@ Record before 2026-12-23: (induced, UC1)
 
 cyber-agentkit#942 (statement-override): merging by statement is the exception to placing a section's text whole.
 
+Ready round 1, commit c66ee07e6: C7, C5: defers to the one home of matching, and no longer cites criteria where sections do not merge by statement.
+
 ## R5
 
 Record before 2026-12-23: (induced, UC1)
@@ -329,6 +331,8 @@ Record before 2026-12-23: (induced, UC1, UC7)
 Revised after a review of the cyber-agentkit#929 change found a hole: a lock holds whatever cycle other plugins write. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
 
 cyber-agentkit#942 (statement-override): R270 there answers a repeat in a laid-over list with a warning.
+
+Ready round 1, commit c66ee07e6: C7 with statement-override R270.
 
 ## R55
 

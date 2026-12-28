@@ -90,6 +90,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 cyber-agentkit#942 (statement-override): the default operation now merges statements when both files opt in.
 
+Ready round 1, commit c66ee07e6: C7: names the child's rules and repeats none, as the rethink of these rounds says.
+
 ## K6
 
 Record before 2026-12-23: (assumed)
@@ -193,6 +195,8 @@ Record before 2026-12-23: (assumed, names what the Council's Q11 O24 and the `--
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#661; added sdd.decided-by cyber-agentkit#661.
 
 cyber-agentkit#942 (statement-override): the list is for the tool, and counted as a dependency it would make an eval count the text twice.
+
+Ready round 1, commit c66ee07e6: C7: what is printed, and imports R11 against resolve R174, whose merge by key acts on what K49 keeps.
 
 ## K36
 

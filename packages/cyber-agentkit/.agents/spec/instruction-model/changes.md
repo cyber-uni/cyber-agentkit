@@ -1687,3 +1687,5 @@ cyber-agentkit#942, the design comment: "`extends`: I am laid over these files, 
 ## R68
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: make each removed ID an edge, or a record of its own. A record: the ID stands in the file below, so as an edge of this file it would always be unresolved.
+
+Ready round 1, commit c66ee07e6: C6: a misplaced or mismatched one had no outcome.

@@ -10,6 +10,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: a lis
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: only a customizer's file, or every contribution that applies over another. Every one, since composition works the same for each (K23) and the comment names a plugin and a repository only as its example.
 
+Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defined the term again.
+
 ## K52
 
 cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section."
@@ -20,11 +22,11 @@ cyber-agentkit#942, the design comment: "`remove: #R2` under the heading, or `re
 
 ## K54
 
-cyber-agentkit#942, the design comment: "an override can record which text it was written over" and "`over` holds the value that `seal` would have for the author's statement."
+cyber-agentkit#942, the design comment: "an override can record which text it was written over" and "`over` holds the value that `seal` would have for the author's statement." Ready round 1, commit c66ee07e6: Oracle: a removal is not in the quoted words, so it moved to an assumed criterion.
 
 ## N29
 
-cyber-agentkit#942, the design comment: "**Q5.** Left out. It is separate from merging statements."
+cyber-agentkit#942, the design comment: "**Q5.** Left out. It is separate from merging statements." Ready round 1, commit c66ee07e6: Oracle: the second sentence was not in the quoted words and repeated resolve R99.
 
 ## N30
 
@@ -66,9 +68,13 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: refus
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: refuse, or answer with a warning. As above; a fault never stops a load.
 
+Ready round 1, commit c66ee07e6: C6: follows R257.
+
 ## UC38.4
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: ignore the marker in an opted-in file, or honor it. The comment: "`<!-- merge: replace -->` keeps the old result."
+
+Ready round 1, commit c66ee07e6: C6: the divergences R258 and R259 decide were in no extension.
 
 ## UC39.1
 
@@ -78,21 +84,23 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: refus
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: refuse, or answer with a warning. The parent says a fault never stops a load. Replaced the line of UC40: "- Extensions (assumed) extensions: none, listed below".
 
+Ready round 1, commit c66ee07e6: C6: follows R269 and R271.
+
 ## UC41.1
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: warn at load too, or only in the check. The comment puts it on the check: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." Replaced the line of UC41: "- Extensions (assumed) extensions: none, listed below".
 
 ## R246
 
-cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text."
+cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation.
 
 ## R247
 
-cyber-agentkit#942, the design comment: "An added statement goes after the last one in the section."
+cyber-agentkit#942, the design comment: "An added statement goes after the last one in the section." Ready round 1, commit c66ee07e6: C7: limited to sections that merge.
 
 ## R248
 
-cyber-agentkit#942, the design comment: "**Q3.** `remove: #R2` under the heading, or `remove: #{R2, R4}`", to the issue's "How is a statement removed".
+cyber-agentkit#942, the design comment: "**Q3.** `remove: #R2` under the heading, or `remove: #{R2, R4}`", to the issue's "How is a statement removed". Ready round 1, commit c66ee07e6: C7, C6: limited to sections that merge, and to what is below, so a file above can add one back.
 
 ## R249
 
@@ -100,15 +108,15 @@ cyber-agentkit#942, the design comment: "`<!-- merge: replace -->` keeps the old
 
 ## R250
 
-cyber-agentkit#942, the design comment: "A file that has not opted in reads as it does today." The issue: "Keep today's result for a file that has not opted in to AIL."
+cyber-agentkit#942, the design comment: "A file that has not opted in reads as it does today." The issue: "Keep today's result for a file that has not opted in to AIL." Ready round 1, commit c66ee07e6: C7, C5: the case with no labelled statement had no criterion, and what R261 says of a section is no longer contradicted by "a guide". The comment: "It is the default when both files opt in and the author's section has labelled statements."
 
 ## R251
 
-cyber-agentkit#942, the design comment: "**Q2.** The author's unlabelled text stays."
+cyber-agentkit#942, the design comment: "**Q2.** The author's unlabelled text stays." Ready round 1, commit c66ee07e6: C7, C6: limited to sections that merge; the comment gives no other condition, so a section with only a `remove` is covered.
 
 ## R252
 
-cyber-agentkit#942, the design comment: "If the override mixes labelled statements with other text, the rules below are kept, the other text goes last, and the load warns."
+cyber-agentkit#942, the design comment: "If the override mixes labelled statements with other text, the rules below are kept, the other text goes last, and the load warns." Ready round 1, commit c66ee07e6: C7: limited to sections that merge.
 
 ## R253
 
@@ -118,6 +126,8 @@ cyber-agentkit#942, the design comment: "If it has no labelled statement, it rep
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: match by the heading text only, by the anchor, or by the bold ID first. The bold ID first, because it is there so that a section survives a new heading; not the anchor, which would match headings that differ in text, such as `C` and `C++`. The experiment's cases for both pass.
 
+Ready round 1, commit c66ee07e6: C7, C5: the one home of how sections of opted-in files match; the headings above must match too.
+
 ## R255
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: keep what the override does not write again, or carry nothing over. Nothing: those keys speak of the author's words, which are gone, and a kept `seal` would be broken at once.
@@ -126,21 +136,31 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: keep 
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave the keys in, or take them out. Out: they speak to the tool, as a merge marker does, and with the list kept an eval would count the author's text twice, once in the guide and once as a dependency.
 
+Ready round 1, commit c66ee07e6: C7 with annotations R194 and R191.
+
 ## R257
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: say nothing, warn, or refuse. Warn: it is a typing mistake, or the author dropped the statement, and either way the override says something that no longer holds.
+
+Ready round 1, commit c66ee07e6: C7, C6: one answer for each way a `remove` or `over` misses; a section that matches nothing below is otherwise added as today.
 
 ## R258
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge by ID under `combine` too, or leave it. Left: `combine` asks for both texts, and adding a statement needs no marker any more.
 
+Ready round 1, commit c66ee07e6: C7, C6: the operation of a whole file was not covered, nor an ID the section below holds twice (reader test 16).
+
 ## R259
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge a project section by ID, or leave it. Left: a project section is not laid over the main document, it follows it, and its `extends` and `merge` are ignored with a warning today (resolve R110).
 
+Ready round 1, commit c66ee07e6: C6: the extension it decides.
+
 ## R260
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: keep the nested one, or let it go with a warning. It goes: nothing says where it would stand without the statement that holds it. The warning keeps the loss from being silent, as in R253.
+
+Ready round 1, commit c66ee07e6: C6: the extension it decides.
 
 ## R261
 
@@ -152,13 +172,15 @@ cyber-agentkit#942, the design comment: "Citing a rule needs only `imports`, so 
 
 ## R263
 
-cyber-agentkit#942, the design comment: the example, where the repository writes "Post the report of [base#R1]." and the agent reads "Post the report of [#R1]."
+cyber-agentkit#942, the design comment: the example, where the repository writes "Post the report of [base#R1]." and the agent reads "Post the report of [#R1]." Ready round 1, commit c66ee07e6: Oracle: the quoted example cites a listed file; the rest moved to R264.
 
 ## R264
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: rewrite only mentions, or every address on such a file. Every address: a `depends` left on `base#R1` would name nothing in the guide, and an eval would lose the dependency. The experiment's cases for two files below pass.
 
 Reworded, same meaning.
+
+Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-imported files, and a short key the guide loses.
 
 ## R265
 
@@ -167,6 +189,8 @@ cyber-agentkit#942, the design comment: "A citation of a removed statement warns
 ## R266
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: treat only a removal, or every citation left without a target. Every one: the reader of the guide meets the same dead end. It names the file, since several can cite the statement.
+
+Ready round 1, commit c66ee07e6: C6, C5: what the agent reads, and same-file citations, were not said; whether the check fails is R281's.
 
 ## R267
 
@@ -188,6 +212,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: make 
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: fail the load, or skip the item. Skipped, as a step that is not installed is (resolve R55). A guide loaded by name has no folder a path could start from.
 
+Ready round 1, commit c66ee07e6: C7 with resolve R55; C6, C5: an address with no section, and which form counts.
+
 ## R272
 
 cyber-agentkit#942, the design comment: "The old `extends:` line keeps working. A file that has both uses the AIL list, with a warning."
@@ -202,23 +228,27 @@ Council 2026-12-27, to the question whether `reference check` fails or only warn
 
 ## R275
 
-cyber-agentkit#942, the design comment: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." and "If the author later uses the same id, the override replaces the author's rule. `load` cannot tell, but `reference check` then warns, because the override has no `over`."
+cyber-agentkit#942, the design comment: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." and "If the author later uses the same id, the override replaces the author's rule. `load` cannot tell, but `reference check` then warns, because the override has no `over`." Ready round 1, commit c66ee07e6: Oracle: a removal is not in the quoted words, so it moved to an assumed criterion.
 
 ## R276
 
-cyber-agentkit#942, the design comment: "`reference customize` writes it."
+cyber-agentkit#942, the design comment: "`reference customize` writes it." Ready round 1, commit c66ee07e6: Oracle: as R275.
 
 ## R277
 
-cyber-agentkit#942, the design comment: "They stay two keys: `seal` is about my own words, and `over` is about the words I replaced. A statement can have both."
+cyber-agentkit#942, the design comment: "They stay two keys: `seal` is about my own words, and `over` is about the words I replaced. A statement can have both." Ready round 1, commit c66ee07e6: V7: named the keys and repeated K54 and D17; the meaning is the same.
 
 ## R278
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: compare with the text just below, or with the author's own words. The author's own words: otherwise a user's private override would make the repository's one warn, on that user's machine only.
 
+Ready round 1, commit c66ee07e6: C7 with K51: which text counts when several files are below.
+
 ## R279
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: fail the check, as for an unknown ID without `over`, or treat it as a changed text. As a changed text: the record shows the ID was once there, so the author renamed or dropped it, which is the case the comment gives `over` for. A plugin's update alone should not fail a repository's check (interfaces UC6.8).
+
+Ready round 1, commit c66ee07e6: C6: the extension it decides.
 
 ## R280
 
@@ -227,6 +257,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: give 
 ## R281
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: pass them on, or fail. Fail: each is a mistake in the override itself, which interfaces UC6.8 has the check fail on.
+
+Ready round 1, commit c66ee07e6: C7 with interfaces UC6.8: a plugin update alone could fail the check of a repository.
 
 ## R282
 
@@ -243,3 +275,17 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: show 
 ## R285
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: always write the list, or only where a file is opted in. Only there: opting in a new file over a guide that has not would opt in the whole merged guide (annotations R221), and a list cannot hold an operation (N31). The comment lists this under "Left for the build": "`reference customize --extends` still writes the old line."
+
+Ready round 1, commit c66ee07e6: C6: both forms could be left, and the old list would still count.
+
+## R286
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: record a removal too, or only a replacement. A removal too: the author can give the removed ID to another rule just as well. A statement lost with its section was never named by the override, and R253 already warns.
+
+## UC38.5
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to UC38, or name it. Named: R260 decides a path that does not reach the goal.
+
+## UC41.2
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to UC41, or name it. Named: R279 decides a path of its own.

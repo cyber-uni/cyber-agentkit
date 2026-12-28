@@ -38,7 +38,7 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, R48, and R49 are the kinds.
+- **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), the list a file is laid over (instruction-model R67), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, R48, and R49 are the kinds.
   <!-- ail sdd.from: cyber-agentkit#931, cyber-agentkit#942; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
 - **K2** (assumed) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, R44, and R47 are the kinds.
   <!-- ail sdd.from: R26, cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8}; sdd.why: the parser's extra-id and trailing-text problems -->
@@ -239,6 +239,7 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 ## Open questions
 
 - Q30: Is an ID under `remove` left to `reference check`, and is a file listed twice one more failing problem (K1, R50)? It is assumed.
+- Q31: Do two sections of one file in the list name that file twice (R49)? This is Q14 of [statement-override](../reference/statement-override/spec.md). Recommend: no, only the same item, or a whole file beside a section of it. Unsure: the Council's words "Listing a file twice is an error" and "`house#checklist` takes only that section" can be read either way together.
 
 ## References
 

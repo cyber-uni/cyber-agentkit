@@ -50,6 +50,8 @@ For cyber-agentkit#931: the kinds gain R48, two seals that disagree.
 
 cyber-agentkit#942 (statement-override): one more kind of failing problem.
 
+Ready round 1, commit c66ee07e6: C7: the definition did not cover R49.
+
 ## K2
 
 Record before 2026-12-23: (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, cyber-agentkit#726 Q46 O75; terms defined 2026-12-17 on the cold judge's finding, evidence: the parser's extra-id and trailing-text problems; named R16 and R26 on 2026-12-17 on the cold judge's finding that the list left them out (both keep those IDs); defined by what it does 2026-12-17 on the cold judge's findings, meaning unchanged, evidence — the What section; examples reworded, 166554, the session running this PR, 2026-12-22 (cyber-agentkit#738 Q33 O73), not a Council decision)
