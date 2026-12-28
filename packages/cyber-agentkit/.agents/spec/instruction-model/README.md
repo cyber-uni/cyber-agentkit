@@ -56,8 +56,8 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K1** (induced) **instruction file**: a Markdown file an agent reads as
   instructions, such as a skill's `SKILL.md` or a reference file under a skill.
   <!-- ail sdd.from: agent-instruction-language -->
-- **K2** (induced) **opted in**: the file declares it is written in the language with the version, in one of the two tagged forms of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in): the file annotation (K15) before the first heading of a file with no front matter (K11), or the language's opt-in key in front matter (R33). No other sign counts: the untagged forms that came before the tag (UC4.5) are not read. For example, a file with no front matter opts in with `<!-- ail 1.0 -->`.
-  <!-- ail sdd.from: agent-instruction-language; sdd.why: “Q28: O62.”, meaning unchanged, the form left to the design; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 Q45, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53 -->
+- **K2** (derived) **opted in**: the file declares it is written in the language with the version, in one of the two tagged forms of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in): the file annotation (K15) before the first heading of a file with no front matter (K11), or the language's opt-in key in front matter (R33). No other sign counts: the untagged forms that came before the tag (UC4.5) are not read. For example, a file with no front matter opts in with `<!-- ail 0.1 -->`.
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 Q45, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53; sdd.why: “Q28: O62.”, meaning unchanged, the form left to the design -->
 - **K3** (induced) **annotation**: an HTML comment whose text starts with the language's tag, as the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) writes it, followed by keys (K16). Before the first heading the keys may be preceded by a version (K15). A comment without the tag is never an annotation and is not read. For example, `<!-- ail id: impl-notes; depends: #setup -->`.
   <!-- ail sdd.from: agent-instruction-language; sdd.why: “An annotation starts with the lowercase word `ail` and a space, with no symbol in front”; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 {Q58, O112} -->
 - **K4** (induced) **section id**: a name a file declares for one of its sections, in the section's annotation or through a bold leading label on its heading ([heading-labels](heading-labels/README.md) K1), so the section
@@ -456,8 +456,8 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#731 {Q4, O8}, cyber-agentkit#738 {Q13, O27} -->
 - **R52** (directed) A file with front matter declares its opt-in and its file-wide edges in its front matter as flat string keys, at the place the design's D6 writes them, and the file-wide edges key replaces the earlier file-wide one. The rule that the comment form stops counting in a file with front matter stays (R33). (UC2, UC5)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#738 {Q13, O27, Q26, O58} -->
-- **R62** (induced) The front matter opt-in (R33) takes one value: the language version the reader knows, as a string. Any other single value is reported in the model as a version the reader does not know, and the model carries the version as written, so the file is not read as the known version. A map or a list there holds no version and does not opt the file in. A version in the opt-in of the comment form that the reader does not know is reported the same way. (UC1, UC2)
-  <!-- ail sdd.from: R52; sdd.why: “approve”; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q13, O27}, Council 2026-12-22 {Q12, O8} -->
+- **R62** (derived) The front matter opt-in (R33) takes one value: a language version the reader knows (R70), as a string. Any other single value is reported in the model as a version the reader does not know, and the model carries the version as written, so the file is not read as a known version. A map or a list there holds no version and does not opt the file in. A version in the opt-in of the comment form that the reader does not know is reported the same way. (UC1, UC2)
+  <!-- ail sdd.from: R52, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q13, O27}, Council 2026-12-22 {Q12, O8}; sdd.why: “approve” -->
 - **R53** (directed) The untagged opt-in forms that came before the tag, the untagged comment and the untagged front matter key that K2 and UC4.5 name, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated or falls back to them. (UC4.5)
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q13, O27} -->
 - **R56** (approved) An entry id is unique among all the entries that share an address prefix, may contain a dot, and the entry is found by its entry address (K13). Two entries that would get the same address are reported in the model as a duplicate, and the file still parses. (UC9, UC9.1, UC9.5)
@@ -489,9 +489,14 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail from: Council -->
   <!-- ail -->
 
+### Language version (UC1, UC2)
+
+- **R70** (derived) The reader knows the current language version, `0.1`, and one deprecated alias of it, `1.0`. A file that declares either is read under the same rules, and the model carries the version as the file writes it. (UC1, UC2)
+  <!-- ail sdd.from: cyber-agentkit#950 -->
+
 ## Open questions
 
-None.
+- Q55: Eight settled statements write the opt-in with `1.0`, and cyber-agentkit#950 makes it `0.1`: K15 here; R2 and the Success of UC1 and UC2 of [instruction-init](../instruction-init/README.md); R87 of [instruction-enhance/amend](../instruction-enhance/amend/README.md); R2 of [instruction-format](../instruction-format/README.md); and R8 of [labels](labels/README.md) and of [heading-labels](heading-labels/README.md). Recommend: write `0.1` in each and change nothing else. Unsure: only the Council changes a settled statement.
 
 ## References
 

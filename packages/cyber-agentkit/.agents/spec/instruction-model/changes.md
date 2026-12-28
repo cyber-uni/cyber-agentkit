@@ -82,6 +82,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
 
+The example shows the version a new file declares. cyber-agentkit#950: "A new file opts in with `ail: "0.1"` or `<!-- ail 0.1 -->`."
+
 ## K3
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Grammar; revised by the Council 2026-12-16, cyber-agentkit#726 Q40 Q50 O83, cyber-agentkit#726 Q51 O89 and Q58 O112: "An annotation starts with the lowercase word `ail` and a space, with no symbol in front"; reworded to the outcome by the Council 2026-12-17, cyber-agentkit#738 Q28 O62 — "Q28: O62.", meaning unchanged, the form left to the design)
@@ -651,6 +653,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, cyber-agentkit#755; R52's quoted `"1.0"`; worded as the outcome 2026-12-22, meaning unchanged, the literal values left to the design Opt-in, as the Council's cyber-agentkit#738 Q13 O27 did for R52; widened to the comment form by the Council 2026-12-22, Q12 O8: "approve")
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#755; removed sdd.from cyber-agentkit#738 Q13 O27; added sdd.decided-by cyber-agentkit#755; added sdd.decided-by cyber-agentkit#738 Q13; added sdd.decided-by cyber-agentkit#738 O27.
+
+The reader knows more than one version, so the value is a version it knows and no longer the one version. cyber-agentkit#950: "A file that declares `1.0` is read under the same rules as `0.1`".
 
 ## R53
 
@@ -1677,3 +1681,7 @@ No entry was written for this use case before 2026-12-24, and no earlier record 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4a5f7ab25 (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
 
 The Council, 2026-12-26, to the report that older statements still describe paragraphs as before design D15: "update teh older statements too." The Trigger names a paragraph with a bold leading label beside a list item with one, as K12 and R44 say.
+
+## R70
+
+cyber-agentkit#950: "A file that declares `1.0` is read under the same rules as `0.1`", and "treats `1.0` as a deprecated alias of `0.1`". The model already carries the version as written (R62).

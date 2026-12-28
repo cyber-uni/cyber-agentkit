@@ -40,8 +40,8 @@ Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted
 
 - **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, and R48 are the kinds.
   <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
-- **K2** (assumed) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, R44, and R47 are the kinds.
-  <!-- ail sdd.from: R26, cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8}; sdd.why: the parser's extra-id and trailing-text problems -->
+- **K2** (assumed) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, R44, R47, and R52 are the kinds.
+  <!-- ail sdd.from: R26, cyber-agentkit#931, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8}; sdd.why: the parser's extra-id and trailing-text problems -->
 - **K3** (induced) **informational**: a warning that notes what the tool did and asks nothing of the author. There is one: a trailing managed region left out of the last section's range (instruction-model R40). It is reported among the warnings and fails nothing.
   <!-- ail sdd.from: instruction-model#R40; sdd.why: the check marks only the excluded-region problem informational; sdd.decided-by: cyber-agentkit#696 -->
 
@@ -230,10 +230,12 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R48** (assumed) The check fails an opted-in file with a statement that holds two seals that disagree, as it does for a section. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
+- **R52** (derived) The check warns of an opted-in file that declares a deprecated version of the language (instruction-model R70), on the line of the declaration, and the warning names the version to write instead. It fails neither the check nor the strict check (R35). (UC1.2)
+  <!-- ail sdd.from: cyber-agentkit#950, instruction-model#R70 -->
 
 ## Open questions
 
-None.
+- Q31: R35 and UC1.6 say the strict check fails a file for any warning, and R52 keeps the warning of a deprecated version out of that, as cyber-agentkit#950 says "The warning does not fail the check". Recommend: name R52 as an exception in R35 and UC1.6, until the alias `1.0` is dropped. Unsure: only the Council changes a settled statement.
 
 ## References
 

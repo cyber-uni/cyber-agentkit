@@ -1877,6 +1877,11 @@
 							"resolved": []
 						},
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#950",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#726 {Q46, O75}",
 							"resolved": []
@@ -2838,6 +2843,22 @@
 						}
 					]
 				},
+				"R52": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#950",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R70",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R70"
+							]
+						}
+					]
+				},
 				"UC1": {
 					"references": [
 						{
@@ -3036,7 +3057,8 @@
 				}
 			},
 			"retired": [
-				"N3"
+				"N3",
+				"R49"
 			]
 		},
 		".agents/spec/instruction-check/realization.md": {
@@ -18828,6 +18850,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#865",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#933",
+							"resolved": []
 						}
 					]
 				},
@@ -19609,6 +19636,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#865",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#933",
+							"resolved": []
 						}
 					]
 				},
@@ -20234,6 +20266,11 @@
 						{
 							"list": "sdd.from",
 							"item": "agent-instruction-language",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#950",
 							"resolved": []
 						},
 						{
@@ -21772,6 +21809,11 @@
 							]
 						},
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#950",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#755",
 							"resolved": []
@@ -21887,6 +21929,15 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#755",
+							"resolved": []
+						}
+					]
+				},
+				"R70": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#950",
 							"resolved": []
 						}
 					]
@@ -22365,7 +22416,8 @@
 				}
 			},
 			"retired": [
-				"N10"
+				"N10",
+				"R67"
 			]
 		},
 		".agents/spec/instruction-model/realization.md": {
@@ -24068,6 +24120,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#865",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#933",
+							"resolved": []
 						}
 					]
 				},
@@ -24427,6 +24484,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#933",
 							"resolved": []
 						}
 					]
@@ -25193,6 +25255,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#865",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#933",
 							"resolved": []
 						}
 					]

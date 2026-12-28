@@ -58,6 +58,8 @@ Revised for cyber-agentkit#795: lists R44. Updated through the command: text.
 
 For cyber-agentkit#931: a seal that is not read is a warning, so the kinds gain R47. Was induced; assumed, as the added kind is a proposal.
 
+R52 adds the warning of a deprecated version. cyber-agentkit#950: "The warning does not fail the check."
+
 ## K3
 
 Record before 2026-12-23: (induced, code-controller's fixes of cyber-agentkit#696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); .agents/spec/instruction-model/README.md R40; its one case named 2026-12-17 on the cold judge's finding, evidence: the check marks only the excluded-region problem informational)
@@ -849,3 +851,7 @@ Proposed by the implementer for cyber-agentkit#931; no words of the Council deci
 ## R48
 
 For cyber-agentkit#931, on the spec judge's finding: two seals that disagree are reported for a statement as for a section.
+
+## R52
+
+cyber-agentkit#950: "`instruction check` warns that `1.0` is deprecated and names `0.1` as the replacement. The warning does not fail the check." The strict check is included because the issue keeps this repository's own files on `1.0` until a release reads `0.1`, and its own verification runs the strict check.
