@@ -133,6 +133,6 @@ flowchart TD
   A[a checked file] --> D{what holds}
   D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
   D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
-  D -->|"E32: the file declares the version 1.0"| O33([a warning, under strict too])
+  D -->|"E33: the file declares the version 1.0"| O33([a warning, under strict too])
   D -->|"E34: two comments of the file declare 1.0 and 0.1"| O34([no disagreement])
 ```

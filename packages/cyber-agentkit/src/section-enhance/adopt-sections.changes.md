@@ -10,6 +10,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
 
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the design of the instruction language says and the tests of this statement check, and no longer an `id`.
+
 ## E2
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R67, .agents/spec/instruction-enhance/amend/README.md UC4.15)
@@ -77,6 +79,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R87; added sdd.from amend#R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R87; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70.
 
 cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the design of the instruction language says and the tests of this statement check, and no longer an `id`.
 
 ## E12
 

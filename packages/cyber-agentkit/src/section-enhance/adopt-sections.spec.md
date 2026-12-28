@@ -21,7 +21,7 @@ by its heading when the owner confirmed it. It is the library function `adoptSec
 plugins' declared sections, answering the new text with the keys it tagged, or a refusal with its code. It rests on
 `recogniseSections` and decides nothing about what to offer.
 
-- **E1** (derived) a file that does not opt in and has no front matter is returned with the tagged comment form `<!-- ail 0.1 -->` of the opt-in marker in front, and each section recognised by its text with a tagged id comment, `<!-- ail id: ... -->`, below its heading (E12): the plugin's namespace and the id on a top-level section. The file parses afterwards and each tagged section is found by its key.
+- **E1** (derived) a file that does not opt in and has no front matter is returned with the tagged comment form `<!-- ail 0.1 -->` of the opt-in marker in front, and each section recognised by its text with a tagged comment that claims it for its plugin, `<!-- ail plugin: <plugin>:<id> -->`, below its heading (E12). The file parses afterwards and each tagged section is found by its key.
   <!-- ail from: amend#R64, amend#R70, amend#R72, amend#UC4.13 -->
   <!-- ail sdd.from: amend#R64, amend#R70, amend#R72, amend#UC4.13 -->
 - **E2** (induced) a section that matches by heading only is tagged only when its key is in
@@ -51,7 +51,7 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
 - **E10** (derived) the front matter is found and read by the parser's own functions, so an empty block (`---` then `---`) takes the key inside it as `metadata` with `ail: "0.1"`, a block closed by `...` takes it before its closer, and the closer and the line endings (CRLF too) are kept; the file is then read as opted in through front matter, with its sections and ids. Front matter that is no map or does not parse is refused as `blocked`, and is never turned into body text under a comment marker.
   <!-- ail from: amend#R81, amend#R83, amend#R70, amend#UC4.20, instruction-model#R35, instruction-model#R37 -->
   <!-- ail sdd.from: amend#R81, amend#R83, amend#R70, amend#UC4.20, instruction-model#R35, instruction-model#R37 -->
-- **E11** (derived) the text it writes holds only the tagged forms: `<!-- ail 0.1 -->` before the first heading, `metadata.ail` in front matter, and `<!-- ail id: ... -->` under a heading; never the untagged comment, a `metadata.instruction-lang` key, or an untagged id comment.
+- **E11** (derived) the text it writes holds only the tagged forms: `<!-- ail 0.1 -->` before the first heading, `metadata.ail` in front matter, and `<!-- ail plugin: ... -->` under a heading; never the untagged comment, a `metadata.instruction-lang` key, or an untagged id comment.
   <!-- ail from: amend#R87, amend#R70 -->
   <!-- ail sdd.from: amend#R87, amend#R70 -->
 - **E12** (induced) each id comment it writes stands in the canonical form of
