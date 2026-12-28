@@ -110,6 +110,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Follows R246.
+
 ## UC7.3
 
 Record before 2026-12-23: (assumed)
@@ -320,6 +322,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Revised from cyber-agentkit#929: an added plugin with no `extends` is now ordered above the owner's version (R235) instead of left unordered. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
 
+Adds R246.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
@@ -333,6 +337,8 @@ Revised after a review of the cyber-agentkit#929 change found a hole: a lock hol
 cyber-agentkit#942 (statement-override): R270 there answers a repeat in a laid-over list with a warning.
 
 Ready round 1, commit c66ee07e6: C7 with statement-override R270.
+
+Follows R246.
 
 ## R55
 
@@ -1073,3 +1079,11 @@ Added after a review of the cyber-agentkit#929 change. The wording is an agent's
 ## R245
 
 Added after a review of the cyber-agentkit#929 change. The wording is an agent's, so the state is assumed.
+
+## R246
+
+Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples run on today's loader, where the first one's sections were kept and the others' dropped with no warning, to the proposal that the file is placed once, underneath both, with every section either plugin asked for, for both the new list and the old line: "yes".
+
+## R247
+
+cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options for one section taken twice: the first one's operation, the last one's, or both. The first: the file stands at the first one's place. A section named beats the file taken whole, as an operation given to a section wins over the file's (statement-override R294). What the file builds on follows the rule for its sections: nothing one of them asks for is lost.

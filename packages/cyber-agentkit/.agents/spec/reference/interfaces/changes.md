@@ -180,6 +180,8 @@ Ready round 3, commit 4761e23c: C7 with statement-override R281: a mistake in an
 
 Adds statement-override R298.
 
+Follows the removal of statement-override R296.
+
 ## R117
 
 Record before 2026-12-23: (induced, UC6, E35)

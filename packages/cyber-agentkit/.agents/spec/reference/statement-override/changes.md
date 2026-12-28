@@ -96,6 +96,8 @@ Follows R291 and R292.
 
 Adds the warning of R293.
 
+Adds R299.
+
 ## UC41.1
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: warn at load too, or only in the check. The comment puts it on the check: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." Replaced the line of UC41: "- Extensions (assumed) extensions: none, listed below".
@@ -105,6 +107,8 @@ Adds R296.
 Follows R296.
 
 Follows R296.
+
+Ready round 4, commit 422a7525: C7, C6 F3 and F4: R296 is removed.
 
 ## R246
 
@@ -204,7 +208,7 @@ Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-importe
 
 ## R265
 
-cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state. Council 2026-12-28, to the proposal that the check only warns when an installed plugin's or a managed file holds the citation: "I think so. Installed. Plugin can be considered as external system, much like URLs. So there could be many factors that cause it to be quote unquote removed, because it's essentially it can be not found for whatever reason. So I think warning is appropriate." Council 2026-12-28, to the proposal that it only warns when a plugin update, and not the citing file, removed the statement: "yes same reason. Although this warning versus error is debatable, because we can really go either way."
+cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state. Council 2026-12-28, to the proposal that the check only warns when an installed plugin's or a managed file holds the citation: "I think so. Installed. Plugin can be considered as external system, much like URLs. So there could be many factors that cause it to be quote unquote removed, because it's essentially it can be not found for whatever reason. So I think warning is appropriate." Council 2026-12-28, to the proposal that it only warns when a plugin update, and not the citing file, removed the statement: "yes same reason. Although this warning versus error is debatable, because we can really go either way." Council 2026-12-28, to the proposal that it only warns, too, when an installed plugin's override removed the statement and no update did: "f2..f5 ok. play out f1 with some examples".
 
 ## R266
 
@@ -282,6 +286,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: give 
 
 Adds R296.
 
+Follows the removal of R296.
+
 ## R281
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: pass them on, or fail. Fail: each is a mistake in the override itself, which interfaces UC6.8 has the check fail on.
@@ -338,6 +344,8 @@ Council 2026-12-27, to the question whether the new list should let a mode be se
 
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: give a step's own list a form, or say it with the order of the list. The order: a throwaway run of the stack builder compared eight cases. Five gave the same stack at once, and one gave it after naming the shared file before the earlier item. With the item's plugin missing, the step skips its files and the list keeps them. Where one of the files itself builds on the item, the step is a cycle and the list resolves.
 
+Follows resolve R246: a file the list names applies only as named.
+
 ## R289
 
 Council 2026-12-28, on a key for each mode: "That syntax basically create additional keys as in imports. If we structure it that way, we will not able to do more customization, or we cannot tell which comes first. We lost the order of the extensing process." Then, to the proposal of a call in the form of the Council's own language just-func, `ail.extends: [base, [combine, house], [replace, team#checklist]]`, with these functions, several targets, and nesting: "yes".
@@ -362,6 +370,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 
 Ready round 3, commit 4761e23c: C7 with R268, R269, and resolve R8. Options: apply the whole file, or only the section the list takes. Only the section: today's loader gives that, by a run of it, and the list is the choice. It warns, since the item that builds on the file may count on the rest.
 
+Ready round 4, commit 422a7525: C6 F1: how much of a file that two items bring in applies was not said; resolve R246 says it, for the front matter form too.
+
 ## R294
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C5 R287 with resolve R42. Options: the item's operation wins over the author's marker, or the marker wins. Both as a front matter step does today, by a run of the loader: the operation of a `sections` entry wins, the operation of the step does not.
@@ -372,14 +382,6 @@ By a run of the loader: a step that takes one section of a file with `merge: rep
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7 R246 with UC38.4 and R259. Options: merge by statement, or override each section whole. By statement: a managed rule that changes one statement would otherwise drop the folder's others. No warning: the managed file is written over the main document, and most project sections hold none of its IDs.
 
-## R296
-
-cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R254, R275, UC41.1. Options: warn of every section that matches nothing, only of one whose IDs stand elsewhere below, or never. Only of that one: a new section is no mistake, and one whose IDs the author has under another heading most likely lost its heading. With `over`, R279 already tells.
-
-Ready round 3, commit 4761e23c: C6: a statement moved to another section, its old heading kept, went unnoticed. So whether the section matches one below no longer matters.
-
-Back to the narrower rule of round 2, weighed against the wider one of round 3 (cyber-agentkit#942, the agent's reading, not the Council's words). The wider one warned, with no way to silence it, whenever an ID the override adds is used in another section, which the design allows: an ID is unique only within its section (agent instruction language, D9). The cost is the moved statement of the last sentence: a known gap, taken on purpose.
-
 ## R297
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R247, R258, R260: three places were not said. Each follows a neighbour: R247 (last), R260 (a nested statement goes with its parent), and R258 (each of two).
@@ -389,3 +391,11 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-28, not the Council's words. Options: warn, or fail. Fail: the Council's reason for a warning is that an installed plugin is an external system, and here no file is external to the one who runs the check.
 
 A managed file is as external to the reader as an installed plugin (R265), so what it removes only warns.
+
+## N32
+
+Ready round 4, commit 422a7525: C6 F4. Council 2026-12-28, to the proposal to drop the renamed-heading warning (R296), since `reference check` already warns about a missing `over` while the override still matches, with the cost that someone who ignored that warning may get both versions of a rule after the author renames the heading: "f2..f5 ok. play out f1 with some examples".
+
+## R299
+
+Ready round 4, commit 422a7525: C7 F5. Council 2026-12-28, to the proposal that such a file still comes in, with a warning about the missing section: "f2..f5 ok. play out f1 with some examples".
