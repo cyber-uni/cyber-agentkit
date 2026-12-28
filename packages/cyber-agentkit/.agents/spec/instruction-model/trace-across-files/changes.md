@@ -149,3 +149,5 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: count
 Ready round 1, commit c66ee07e6: C6, C5: what an override of a section is, items of the list, citations through the id, and what the listing tells apart. The one rule for the other across-files specs too.
 
 Ready round 1, commit c66ee07e6: the same ID in another section is no replacement.
+
+Ready round 2, commit 6ab3a0bf: C5: remove is also a function of the list and a merge marker.

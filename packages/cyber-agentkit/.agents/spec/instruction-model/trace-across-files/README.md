@@ -132,7 +132,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **R16** (decided) The trace lists where an override replaces, removes, or cites the declaration. (UC1)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; a `remove` that names it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list that names it or goes through its id is a citation. (UC1)
+- **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; the key `remove` ([statement-override](../../reference/statement-override/spec.md) K53) naming it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list, whatever call it stands in, that names it or goes through its id is a citation. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions

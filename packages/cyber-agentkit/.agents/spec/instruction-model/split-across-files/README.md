@@ -168,9 +168,9 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **R27** (decided) A split also updates the overrides of the split file. (UC1)
   <!-- ail from: Council 2026-12-27 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
-- **R28** (assumed) After a split, each override replaces, removes, and cites the same statements as before, in its section for the part that holds each. A statement it adds stays in its section for the part that keeps the id. When the override has no section for that place, the split adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, each citation of the override's own text that the change moves is updated in the named files, and the override's other text stays as written. (UC1)
+- **R28** (assumed) After a split, each override replaces, removes, and cites the same statements as before, in its section for the part that holds each. A statement it adds, and its other text, stay in its section for the part that keeps the id. When the override has no section for that place, the split adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, and each citation of the override's own text that the change moves is updated in the named files. An item of its laid-over list ([statement-override](../../reference/statement-override/spec.md) K52) that takes a section the split only moves names that section's new place. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R29** (assumed) When a split cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces the whole text of the original one. (UC1.8)
+- **R29** (assumed) When a split cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces the whole text of the original one, or an item of its laid-over list takes the original section. (UC1.8)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions

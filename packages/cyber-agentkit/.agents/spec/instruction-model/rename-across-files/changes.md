@@ -180,11 +180,15 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave
 
 Ready round 1, commit c66ee07e6: C6: cited items, items of the laid-over list, and citations through the id (trace-across-files R17), and citations of the override's own statement.
 
+Ready round 2, commit 6ab3a0bf: C6: what the rename does to the label of an override's section was not said.
+
 ## R23
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: rename the rest and warn, or refuse. Refused, as for an edge that would break.
 
 Ready round 1, commit c66ee07e6: C6, C7: a range, the extension, and naming the override as the sibling specs do; that no file is written is R11's.
+
+Follows R22: the label of a section changes too.
 
 ## UC1.6
 

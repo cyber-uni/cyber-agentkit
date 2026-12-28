@@ -14,7 +14,7 @@ Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defin
 
 ## K52
 
-cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence. Council 2026-12-28, to the proposal that an item can be a call such as `[combine, house]`: "yes". It adds the last words.
+cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence. Council 2026-12-28, to the proposal that an item can be a call such as `[combine, house]`: "yes". It adds the last words. Ready round 2, commit 6ab3a0bf: C7 with R268: the words "takes only that section" are about the file the item names.
 
 ## K53
 
@@ -50,6 +50,8 @@ Follows R268 and R287: Inputs.
 
 Follows R268 and R287: Success.
 
+Ready round 2, commit 6ab3a0bf: C5: mode was a second word for merge operation.
+
 ## UC41
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: a use case of its own, or part of UC38. Its own: the person acts later, and at another moment. The comment gives it a section, "Noticing that the author changed a rule".
@@ -78,6 +80,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: ignor
 
 Ready round 1, commit c66ee07e6: C6: the divergences R258 and R259 decide were in no extension.
 
+Ready round 2, commit 6ab3a0bf: C7 with R246: a managed file merges over a project section (R295).
+
 ## UC39.1
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: refuse, or answer with a warning. The comment: "A citation of a removed statement warns when the guide loads". Replaced the line of UC39: "- Extensions (assumed) extensions: none, listed below".
@@ -94,9 +98,11 @@ Follows R291 and R292.
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: warn at load too, or only in the check. The comment puts it on the check: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." Replaced the line of UC41: "- Extensions (assumed) extensions: none, listed below".
 
+Adds R296.
+
 ## R246
 
-cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation.
+cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation. Ready round 2, commit 6ab3a0bf: C7 with R253: that case is excepted.
 
 ## R247
 
@@ -124,7 +130,7 @@ cyber-agentkit#942, the design comment: "If the override mixes labelled statemen
 
 ## R253
 
-cyber-agentkit#942, the design comment: "If it has no labelled statement, it replaces the section's text as today, and the load warns about each labelled statement lost."
+cyber-agentkit#942, the design comment: "If it has no labelled statement, it replaces the section's text as today, and the load warns about each labelled statement lost." Ready round 2, commit 6ab3a0bf: C7 with R246, R248, and R251, which hold only where two sections merge by statement; the operation is named because "as today" is `patch`.
 
 ## R254
 
@@ -162,6 +168,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge
 
 Ready round 1, commit c66ee07e6: C6: the extension it decides.
 
+Ready round 2, commit 6ab3a0bf: C7 with R246: it is about the section's own keys, not a managed file's (R295).
+
 ## R260
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: keep the nested one, or let it go with a warning. It goes: nothing says where it would stand without the statement that holds it. The warning keeps the loss from being silent, as in R253.
@@ -190,13 +198,15 @@ Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-importe
 
 ## R265
 
-cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state.
+cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state. Ready round 2, commit 6ab3a0bf: C7 R281: an installed plugin's override is not the reader's to mend, so R281 (assumed) says for which files a mistake fails.
 
 ## R266
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: treat only a removal, or every citation left without a target. Every one: the reader of the guide meets the same dead end. It names the file, since several can cite the statement.
 
 Ready round 1, commit c66ee07e6: C6, C5: what the agent reads, and same-file citations, were not said; whether the check fails is R281's.
+
+Ready round 2, commit 6ab3a0bf: C6 with R265: what the agent reads there was not said.
 
 ## R267
 
@@ -214,7 +224,7 @@ cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-2
 
 ## R270
 
-Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations that a repeat is the same item twice or a whole file plus a section of it, and that `load` warns and goes on while `instruction check` fails: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system."
+Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations that a repeat is the same item twice or a whole file plus a section of it, and that `load` warns and goes on while `instruction check` fails: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." The recommendation on the second: `load` should "warn and continue, while `instruction check` fails", as "The agent still gets its guide, with the file's first place in the list counting, and the check still catches the mistake."
 
 ## R271
 
@@ -262,6 +272,8 @@ Ready round 1, commit c66ee07e6: C6: the extension it decides.
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: give it for every override, or only for a file the reader can edit. Only for those: a customizer cannot edit an installed plugin's file or an admin's.
 
+Adds R296.
+
 ## R281
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: pass them on, or fail. Fail: each is a mistake in the override itself, which interfaces UC6.8 has the check fail on.
@@ -269,6 +281,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: pass 
 Ready round 1, commit c66ee07e6: C7 with interfaces UC6.8: a plugin update alone could fail the check of a repository.
 
 Council 2026-12-27 on project sections (R265); R259 warns there too, and interfaces R118 never fails a name for it. R270 no longer needs its own word: a repeat is the override's own mistake, so the check fails on it as `instruction check` does.
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7: a mistake in an installed plugin's override both failed and never failed. Options: fail for every file, or only for those the reader can edit. Those the reader can edit, as R280 has it. A plugin's author still gets the failure: `reference check --plugin <folder>` already checks a source folder apart from installed plugins.
 
 ## R282
 
@@ -289,6 +303,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: alway
 Ready round 1, commit c66ee07e6: C6: both forms could be left, and the old list would still count.
 
 Follows R287: a pick with a merge operation no longer needs the front matter form.
+
+Ready round 2, commit 6ab3a0bf: C5: mode was a second word for merge operation, and did not say whether it included `no-base`.
 
 ## R286
 
@@ -318,6 +334,8 @@ Council 2026-12-28, on a key for each mode: "That syntax basically create additi
 
 R270 says a repeat is the same item twice, or a whole file and a section of it. The target is what names the file; a call only says how it applies.
 
+Ready round 2, commit 6ab3a0bf: C5 with R270: the first place counts, so what stands at that place does.
+
 ## R291
 
 cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: let the inner operation count, the outer one, or neither. The outer one: a call acts on what the call inside it gives, so the outer has the last word, as the last one wins in the list (R267).
@@ -325,3 +343,25 @@ cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28
 ## R292
 
 cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: skip the whole call, or keep its targets. Keep them: the author chose the files, and a fault never stops a load today. A guide that drops a chosen file is further from what the author meant than one that applies it in the default way.
+
+## R293
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7 K52 with R268. Options: bring in the other files whole, only their section of that name, or not at all. Whole: a run of today's loader, with a step that takes one section of a plugin built on another, gave the other plugin's sections too, and the Council wants the same capability (R287).
+
+## R294
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C5 R287 with resolve R42. Options: the item's operation wins over the author's marker, or the marker wins. Both as a front matter step does today, by a run of the loader: the operation of a `sections` entry wins, the operation of the step does not.
+
+By a run of the loader: a step that takes one section of a file with `merge: replace` of its own left only that section.
+
+## R295
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7 R246 with UC38.4 and R259. Options: merge by statement, or override each section whole. By statement: a managed rule that changes one statement would otherwise drop the folder's others. No warning: the managed file is written over the main document, and most project sections hold none of its IDs.
+
+## R296
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R254, R275, UC41.1. Options: warn of every section that matches nothing, only of one whose IDs stand elsewhere below, or never. Only of that one: a new section is no mistake, and one whose IDs the author has under another heading most likely lost its heading. With `over`, R279 already tells.
+
+## R297
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R247, R258, R260: three places were not said. Each follows a neighbour: R247 (last), R260 (a nested statement goes with its parent), and R258 (each of two).

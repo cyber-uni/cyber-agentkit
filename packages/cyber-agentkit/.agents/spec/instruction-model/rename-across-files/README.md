@@ -148,9 +148,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
 - **R21** (assumed) The `over` values a rename updates are those written over a statement whose words the rename changed, such as one that mentions the id. Each is updated only when it matched before; one that did not match stays as written. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R22** (assumed) Every citation in an override that names the declaration, or goes through its id, follows the rename. When the override's own label changes, so does each citation of it in the named files. (UC1)
+- **R22** (assumed) Every citation in an override that names the declaration, or goes through its id, follows the rename. So does the label of its section that matches the renamed section by that id ([statement-override](../../reference/statement-override/spec.md) R254). When a label of the override changes, so does each citation of it in the named files. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R23** (assumed) A rename that would leave an override naming nothing, or another statement than before, is refused and names the override. That is so when the override already adds a statement under the new ID, or a range in its `remove` takes in the old one. (UC1.6)
+- **R23** (assumed) A rename that would leave an override naming nothing, or another statement than before, is refused and names the override. That is so when the override already adds a statement or a section under the new ID, or a range in its `remove` takes in the old one. (UC1.6)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions

@@ -186,11 +186,15 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: updat
 
 Ready round 1, commit c66ee07e6: C7: rename's rule for `over`. C6: an override with no section for the target, citations of the override's own text, and (split) an added statement. Items of the laid-over list are citations by trace-across-files R17, and a statement belongs to the nearest heading above it by statement-override R254.
 
+Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds. C5: its other text and the emptied heading were not said.
+
 ## R24
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: write the rest and warn, leave the override as it was, or refuse. Refused: the author can change the override first, and a half-done change would be noticed only when an agent reads the guide.
 
 Ready round 1, commit c66ee07e6: C6: the extension; that no file is written is R12's.
+
+Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds.
 
 ## UC1.7
 

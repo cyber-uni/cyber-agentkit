@@ -151,9 +151,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R21** (decided) A move also updates the overrides of the moved file. (UC1)
   <!-- ail from: Council 2026-12-27 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
-- **R22** (assumed) After a move, each override replaces, adds, removes, and cites the same statements as before, in its section for the place each now has. When the override has no section for that place, the move adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, each citation of the override's own text that the change moves is updated in the named files, and the override's other text stays as written. (UC1)
+- **R22** (assumed) After a move, each override replaces, adds, removes, and cites the same statements as before. Its section for the moved one moves with it, other text and marker included, and its other sections stay, except that a heading left with nothing under it goes. When the override has no section for the new parent, the move adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, and each citation of the override's own text that the change moves is updated in the named files. An item of its laid-over list ([statement-override](../../reference/statement-override/spec.md) K52) that takes the moved section, or one under it, names the new place. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R23** (assumed) When a move cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces the whole text of a section that changes, or two of its statements would share an ID. (UC1.7)
+- **R23** (assumed) When a move cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces or removes, with all under it, a section that the moved one leaves or enters, an item of its laid-over list takes such a section, or two of its statements would share an ID. (UC1.7)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions

@@ -218,6 +218,8 @@ cyber-agentkit#942 (statement-override): follows R11 as the Council changed it.
 
 Ready round 1, commit c66ee07e6: C5: whether the upper layer's own such keys stay was not said.
 
+Ready round 2, commit 6ab3a0bf: C7 with R11: the comparison left out only the keys of the lower layer.
+
 ## R1.1
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
