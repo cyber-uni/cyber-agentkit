@@ -17,6 +17,8 @@ const referenceOf: InstructionReferenceOf = (path) =>
 			: undefined
 
 const list = '<!-- ail 1.0; extends: ref:acme/guide -->'
+/** The same list by a short key. */
+const keyed = '<!-- ail 1.0; imports.base: ref:acme/guide; extends: base -->'
 type Named = { path: string; text: string }
 type Answer = { status: string; text?: string; others?: Named[] }
 const textOf = (answer: Answer, path: string) => answer.others?.find((one) => one.path === path)?.text
@@ -51,7 +53,7 @@ describe('instruction-model/rename-across-files', () => {
 `
 		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee [.agents/references/guide.md#R1].\n'
 		const renamed = rename('R1', 'R7', also(override, { path: notes, text: citing }))
-		expect(renamed).toMatchObject({ status: 'rewritten' })
+		expect(renamed).toMatchObject({ status: 'rewritten', text: author.replaceAll('R1', 'R7') })
 		expect(textOf(renamed, repo)).toBe(`${list}
 # Guide
 
@@ -60,7 +62,7 @@ describe('instruction-model/rename-across-files', () => {
 - **R7** Run the unit tests.   
 - **R9** As [ref:acme/guide#R7] and [#R7] say; R1 in prose stays.
 `)
-		expect(textOf(renamed, notes)).toContain('[.agents/references/guide.md#R7]')
+		expect(textOf(renamed, notes)).toBe(citing.replace('R1', 'R7'))
 	})
 
 	it('R20, R21: renames an ID of remove, and updates an over only when it matched', () => {
@@ -75,7 +77,7 @@ describe('instruction-model/rename-across-files', () => {
 		expect(next).not.toBe(printOf(author, 'R2'))
 		expect(textOf(renamed, repo)).toBe(override('R2', next))
 		expect(textOf(rename('R2', 'R8', also(override('R2', printOf(author, 'R2')))), repo)).toContain(
-			'remove: #R3, #R8; over:',
+			`remove: #R3, #R8; over: 00000000, ${printOf(author, 'R2')} -->`,
 		)
 	})
 
@@ -101,6 +103,13 @@ describe('instruction-model/rename-across-files', () => {
 		const labelled = author.replace('## Steps', '## **UC1** Steps')
 		const mine = `${list}\n# Guide\n\n## **UC1** What we do\n\n- **R1** Mine.\n`
 		expect(textOf(rename('UC1', 'UC4', also(mine), labelled), repo)).toBe(mine.replace('UC1', 'UC4'))
+	})
+
+	it('R22: a citation by a short key, an edge, and an item of the list follow the rename', () => {
+		const override = `${keyed}\n# Guide\n\n## More\n\n- **R9** As [base#R1] says.\n  <!-- ail depends: base#R1, ref:acme/guide#steps/R1 -->\n`
+		expect(textOf(rename('R1', 'R7', also(override)), repo)).toBe(override.replaceAll('R1', 'R7'))
+		const taken = `${list.replace('guide', 'guide#steps')}\n# Guide\n`
+		expect(textOf(rename('steps', 'Actions', also(taken)), repo)).toBe(taken.replace('#steps', '#actions'))
 	})
 
 	it('R11, R23: refuses, and names the override, when it already has the new ID or a remove range takes in the old one', () => {
@@ -186,7 +195,49 @@ Our own words.
 - **R1** Run the unit tests.
 - **R3** Also lint.
 `)
-		expect(textOf(moved, notes)).toContain('guide.md#release/checks/R3]')
+		expect(textOf(moved, notes)).toBe(citing.replace('build/', 'release/'))
+		const words = (text: string) => text.split('\n').filter((line) => line !== '')
+		expect(words((moved as { text: string }).text)).toEqual([
+			'<!-- ail 1.0 -->',
+			'# Guide',
+			'## Build',
+			'## Release',
+			'- **R5** Tag it.',
+			'### Checks',
+			'- **R1** Run the tests.',
+			'- **R2** As [#release/checks/R1] says.',
+		])
+	})
+
+	it('R22: the override still cites the statements it cited, in full, by a short key, or of its own', () => {
+		const override = `${keyed}
+# Guide
+
+## Build
+
+### Checks
+<!-- merge: combine -->
+
+- **R3** Also lint.
+
+## Release
+
+- **R6** As [base#build/checks/R1], [ref:acme/guide#build/checks/R2], [#build/checks/R3], and [base#R5] say.
+  <!-- ail depends: base#build/checks/R1 -->
+`
+		expect(textOf(move('checks', 'release', also(override)), repo)).toBe(`${keyed}
+# Guide
+
+## Release
+
+- **R6** As [base#release/checks/R1], [ref:acme/guide#release/checks/R2], [#release/checks/R3], and [base#R5] say.
+  <!-- ail depends: base#release/checks/R1 -->
+
+### Checks
+<!-- merge: combine -->
+
+- **R3** Also lint.
+`)
 	})
 
 	it('R22: a section that keeps other text stays, and an item of its list names the new place', () => {
@@ -316,6 +367,37 @@ describe('instruction-model/split-across-files', () => {
 `)
 	})
 
+	it('R4, R28: every citation of what the split moves follows it, in the override and the other named files', () => {
+		const text = `${keyed}
+# Guide
+
+## Steps
+
+- **R1** As [base#steps/release/R2] and [#steps/after/R9] say.
+
+### After
+
+- **R9** Said after.
+`
+		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee   [.agents/references/guide.md#steps/after/R9].\n'
+		const made = split([
+			{ path: repo, text },
+			{ path: notes, text: citing },
+		])
+		expect(textOf(made, repo)).toBe(`${keyed}
+# Guide
+
+## Steps
+
+- **R1** As [base#release/R2] and [#after/R9] say.
+
+## After
+
+- **R9** Said after.
+`)
+		expect(textOf(made, notes)).toBe(citing.replace('steps/after', 'after'))
+	})
+
 	it('R28: its heading takes the label the second part then has', () => {
 		const next = textOf(split([{ path: repo, text: override }], 'UC2'), repo)
 		expect(next).toContain('\n## **UC2** Release\n')
@@ -377,6 +459,36 @@ Our words.
 - **R2** Mine, as [#build/checks/R4] says.
 - **R4** Added.
 `)
+	})
+
+	it('R4, R23: it becomes a subsection of the one it has for the kept one, with every citation of what moves', () => {
+		const override = `${keyed}
+# Guide
+
+## Build
+
+- **R1** Mine, as [base#checks/R2] and [ref:acme/guide#checks/slow/R3] say.
+
+## Checks
+<!-- merge: combine -->
+
+- **R4** Added.
+`
+		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee   [.agents/references/guide.md#checks/R4].\n'
+		const merged = merge(also(override, { path: notes, text: citing }))
+		expect(textOf(merged, repo)).toBe(`${keyed}
+# Guide
+
+## Build
+
+- **R1** Mine, as [base#build/checks/R2] and [ref:acme/guide#build/checks/slow/R3] say.
+
+### Checks
+<!-- merge: combine -->
+
+- **R4** Added.
+`)
+		expect(textOf(merged, notes)).toBe(citing.replace('checks', 'build/checks'))
 	})
 
 	it('R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one', () => {

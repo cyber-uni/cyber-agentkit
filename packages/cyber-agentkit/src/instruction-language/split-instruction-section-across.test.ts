@@ -73,7 +73,7 @@ it('R1, R2, R3, R4: splitting remaps the depends edges in named files', () => {
 	expect(split.others[0]?.text).toContain('depends: ../SKILL.md#configure')
 	expect(split.others[0]?.text).toContain('setup is named in prose.')
 	expect(split.others[0]?.text).toContain('# ../SKILL.md#setup in a fence')
-	expect(split.others[0]?.text).not.toContain('depends: ../SKILL.md#setup')
+	expect(split.others[0]?.text).toBe(other.replace('depends: ../SKILL.md#setup', 'depends: ../SKILL.md#configure'))
 })
 
 it('R3: a rewritten other-file edge is the chosen part full id path', () => {

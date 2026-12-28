@@ -52,7 +52,7 @@ it('R1, R2, R3, R4: renaming updates the declaration and the depends edges in na
 	expect(renamed.others[0]?.text).toContain('depends: ../SKILL.md#impl-notes')
 	expect(renamed.others[0]?.text).toContain('notes is named in prose.')
 	expect(renamed.others[0]?.text).toContain('# ../SKILL.md#notes in a fence')
-	expect(renamed.others[0]?.text).not.toContain('depends: ../SKILL.md#notes')
+	expect(renamed.others[0]?.text).toBe(other.replace('depends: ../SKILL.md#notes', 'depends: ../SKILL.md#impl-notes'))
 })
 
 it('R3: an address that used an id path keeps the rest of that path', () => {

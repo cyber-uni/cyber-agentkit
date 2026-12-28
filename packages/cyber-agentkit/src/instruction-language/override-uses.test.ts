@@ -58,6 +58,20 @@ describe('instruction-model/trace-across-files', () => {
 		})
 	})
 
+	it('R17: a citation by a short key is one too', () => {
+		const text =
+			'<!-- ail 1.0; imports.base: ref:acme/guide; extends: [combine, base#steps] -->\n# Guide\n\n## More\n\n- **R3** As [base#R1] says.\n  <!-- ail depends: base#R2 -->\n'
+		expect(trace('R1', [{ path: repo, text }])).toMatchObject({
+			dependents: [{ target: 'base#R1', line: 6, override: 'citation', mention: true, file: repo }],
+		})
+		expect(trace('R2', [{ path: repo, text }])).toMatchObject({
+			dependents: [{ target: 'base#R2', line: 7, override: 'citation', file: repo }],
+		})
+		expect(trace('steps', [{ path: repo, text }])).toMatchObject({
+			dependents: [{ target: 'base#steps', line: 1, override: 'citation' }],
+		})
+	})
+
 	it('R17: a section that matches is a replacement, and an item of the list that names it a citation', () => {
 		expect(trace('steps', [{ path: repo, text: override }])).toMatchObject({
 			dependents: [
@@ -134,6 +148,13 @@ describe('instruction-model/delete-across-files', () => {
 				{ line: 7, override: 'replacement' },
 			],
 		})
+	})
+
+	it('R26: with its text, a citation of anything under it refuses too', () => {
+		const text = '<!-- ail 1.0; imports.base: ref:acme/guide -->\n# Guide\n\n## More\n\n- **R3** See [base#R9].\n'
+		expect(
+			deleteInstructionTextAcross(author, guide, 'notes', [{ path: repo, text }], undefined, [], referenceOf),
+		).toMatchObject({ status: 'has-dependents', dependents: [{ file: repo, line: 6, override: 'citation' }] })
 	})
 
 	it('R24: a deleted file that is an override itself is changed like any other', () => {
