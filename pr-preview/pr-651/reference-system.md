@@ -79,6 +79,7 @@ hold every result.
 Overriding works by section, matched by its heading. To keep the author's text and add yours after it, use
 `merge: combine`: the agent then reads both, with a line saying the later text wins where they conflict.
 [How extend and override work](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/resolution/#merge-operations) gives each operation.
+When the guide labels its rules, you can also [change one rule](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/changing-one-rule/) of a section and keep the others.
 
 ## Why not keep the text in SKILL.md
 
@@ -144,6 +145,7 @@ The pages of this section follow the order a reader needs them:
 | [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/interfaces/) | Declaring a contract, implementing it, and loading the implementations |
 | [Capability guides and blueprints](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/capabilities/) | Describing an outside system once, and the ways a skill can use it |
 | [Customizing a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/customizing/) | Worked examples for a user and a repository, and how to see why a name resolved as it did |
+| [Changing one rule of a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/changing-one-rule/) | Replacing, adding, or removing one labelled rule, and learning when the author changes it |
 | [Writing guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/authoring/) | Writing a guide, an interface, and an implementation, and wiring a skill to load them |
 | [Checking guides](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/checking/) | What `check`, `uses`, `advise`, and the doctor each examine |
 | [The reference command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/reference-system/command/) | Every `reference` subcommand, its output, and its exit codes |
