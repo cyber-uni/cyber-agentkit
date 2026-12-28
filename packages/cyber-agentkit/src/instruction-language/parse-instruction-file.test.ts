@@ -152,6 +152,14 @@ it('E61 (instruction-model#R62, R70): only the strings "0.1" and "1.0" are versi
 		parseInstructionFile('---\ndescription: "Rules, ail: how to"\nmetadata:\n  ail: "1.0"\n---\n# T\n', 'S.md')
 			?.versionLine,
 	).toBe(4)
+	// nor is a key of the same name in a value of `metadata` written before it
+	for (const [earlier, line] of [
+		['tool:\n    ail: x', 5],
+		['note: "x, ail: y"', 4],
+	] as const)
+		expect(parseInstructionFile(`---\nmetadata:\n  ${earlier}\n  ail: "1.0"\n---\n# T\n`, 'S.md')?.versionLine).toBe(
+			line,
+		)
 	// the version of the opt-in comment is held to the same rule
 	for (const version of ['2.0', '1', '1.1']) {
 		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- c -->\n`, 'AGENTS.md')

@@ -569,15 +569,10 @@ function readInstruction(
 		const ail = typeof meta.ail === 'object' && meta.ail !== null ? undefined : meta.ail
 		if (ail !== undefined) version = writtenVersion(ail)
 		optIn = 'frontmatter'
+		const writtenAil = frontMatterAil(source)
+		if (writtenAil?.versionKey !== undefined) versionLine = lineAt(writtenAil.versionKey.start)
 		// Only a string names a version this reader knows. Any other `metadata.ail` (`"2.0"`, the number `0.1`, empty, `null`)
 		// is reported, and the model carries the version as written, so no caller reads the file as a known one without a word.
-		if (ail !== undefined) {
-			const lines = front.raw.split('\n')
-			// Searched from `metadata` on: an earlier value may hold the same text.
-			const start = lines.findIndex((line) => /^(["']?)metadata\1\s*:/.test(line))
-			const at = lines.findIndex((line, index) => index >= start && /(?:^\s+|\{\s*|,\s*)(["']?)ail\1\s*:/.test(line))
-			versionLine = Math.max(1, at + 2)
-		}
 		if (ail !== undefined && !isKnownVersion(ail))
 			problems.push({
 				code: 'unknown-version',
@@ -606,7 +601,6 @@ function readInstruction(
 						}),
 			})
 		const implementsLine = front.raw.split('\n').findIndex((line) => /^(["']?)implements\1\s*:/.test(line)) + 2
-		const writtenAil = frontMatterAil(source)
 		declare(
 			[
 				...frontMatterDeclarations(meta, writtenAil?.declarations ?? [], lineAt),
