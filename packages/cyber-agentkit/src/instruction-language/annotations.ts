@@ -315,6 +315,10 @@ export function splitItems(value: string): string[] {
 		.filter((item) => item !== '')
 }
 
+/** The keys a tagged comment writes, each with its items, whether or not the comment opts in or is placed. */
+export const readAnnotationParts = (comment: string): { key: string; values: string[] }[] =>
+	(locateTagged(comment)?.keys ?? []).map(({ key, items }) => ({ key, values: items.map(({ text }) => text) }))
+
 /** A key as the grammar writes it: one `name`, or a tool name and a key name. */
 export type InstructionKeyForm = { names: string[] }
 
@@ -341,8 +345,27 @@ export function reservedSyntax(key: AnnotationKey): string[] {
 /** The keys two comments of one block may both write: lists that add up, and records that must agree. */
 export const mergedKeys: readonly string[] = ['depends', 'from', 'seal', 'plugin']
 
+/** What a comment can describe: the file, a section, or an entry. */
+export type AnnotationPlace = 'file' | 'section' | 'entry'
+
+/** The keys the language defines, each with what a comment that holds it may describe. Completion suggests from this list. */
+export const languageKeys = {
+	depends: ['file', 'section', 'entry'],
+	plugin: ['section'],
+	seal: ['section', 'entry'],
+	from: ['section', 'entry'],
+	extends: ['file'],
+	remove: ['section'],
+	over: ['section', 'entry'],
+} as const satisfies Record<string, readonly AnnotationPlace[]>
+
+export type LanguageKey = keyof typeof languageKeys
+
+/** The keys that only say how one file is written over another: the reader takes them wherever they are written. */
+const overrideKeys: readonly string[] = ['remove', 'over']
+
 /** The keys the language defines, which the reader acts on: one kept as a key is misplaced. A bare key of any other name is reserved for it (D4). */
-export const coreKeys: readonly string[] = ['depends', 'plugin', 'seal', 'from', 'extends']
+export const coreKeys: readonly string[] = Object.keys(languageKeys).filter((key) => !overrideKeys.includes(key))
 
 /** The comment without a key, the one that holds `item` when given, or nothing when it holds no other part. */
 export function withoutKey(comment: string, key: string, item?: string): string {

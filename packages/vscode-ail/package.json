@@ -1,7 +1,7 @@
 {
 	"name": "vscode-ail",
 	"displayName": "Agent Instruction Language (AIL)",
-	"description": "Syntax highlighting and check errors for the Agent Instruction Language (AIL) in Markdown files.",
+	"description": "Syntax highlighting, check errors, and completion for the Agent Instruction Language (AIL) in Markdown files.",
 	"version": "0.3.0",
 	"private": true,
 	"publisher": "unional",
@@ -37,7 +37,7 @@
 	"capabilities": {
 		"untrustedWorkspaces": {
 			"supported": "limited",
-			"description": "Coloring and check errors work as usual. The command that installs the cyber-agentkit plugin is off."
+			"description": "Coloring, check errors, and completion work as usual. The command that installs the cyber-agentkit plugin is off."
 		},
 		"virtualWorkspaces": {
 			"supported": "limited",

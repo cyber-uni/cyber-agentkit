@@ -2,6 +2,8 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
+	type CompletionItem,
+	CompletionRequest,
 	createProtocolConnection,
 	type Diagnostic,
 	DidChangeTextDocumentNotification,
@@ -24,7 +26,7 @@ const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.
 export type ReadToken = { text: string; type: string; line: number; character: number; declaration: boolean }
 
 /** `server` is the script to start: this package's own by default, or a bundle of it. */
-export async function startClient(root: string, server = bin) {
+export async function startClient(root: string, server = bin, snippets = true) {
 	const child: ChildProcess = spawn(process.execPath, [server, '--stdio'], { stdio: ['pipe', 'pipe', 'inherit'] })
 	const connection = createProtocolConnection(
 		new StreamMessageReader(child.stdout as NodeJS.ReadableStream),
@@ -42,7 +44,7 @@ export async function startClient(root: string, server = bin) {
 		processId: process.pid,
 		rootUri: uriOf(root),
 		workspaceFolders: [{ uri: uriOf(root), name: 'root' }],
-		capabilities: {},
+		capabilities: { textDocument: { completion: { completionItem: { snippetSupport: snippets } } } },
 	})
 	const legend = initialized.capabilities.semanticTokensProvider as {
 		legend: { tokenTypes: string[]; tokenModifiers: string[] }
@@ -71,6 +73,13 @@ export async function startClient(root: string, server = bin) {
 		save: (uri: string) => connection.sendNotification(DidSaveTextDocumentNotification.type, { textDocument: { uri } }),
 		close: (uri: string) =>
 			connection.sendNotification(DidCloseTextDocumentNotification.type, { textDocument: { uri } }),
+		async complete(uri: string, line: number, character: number) {
+			const answer = await connection.sendRequest(CompletionRequest.type, {
+				textDocument: { uri },
+				position: { line, character },
+			})
+			return answer as CompletionItem[]
+		},
 		/** The next diagnostics of `uri` after the `seen` first notifications. */
 		async diagnosticsAfter(seen: number, uri: string): Promise<Diagnostic[]> {
 			for (;;) {

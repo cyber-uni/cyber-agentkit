@@ -1,6 +1,7 @@
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type InstructionAssets, instructionAssets } from 'cyber-agentkit'
+import { completionTriggers } from 'cyber-agentkit/instruction-language'
 import {
 	createConnection,
 	SemanticTokensBuilder,
@@ -8,6 +9,7 @@ import {
 	StreamMessageWriter,
 	TextDocumentSyncKind,
 } from 'vscode-languageserver/node'
+import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup } from './files.js'
 import { semanticTokens } from './semantic-tokens.js'
@@ -24,6 +26,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	const shown = new Map<string, string>()
 	const assetsByFolder = new Map<string, Promise<InstructionAssets | undefined>>()
 	let folders: string[] = []
+	let snippets = false
 
 	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
 
@@ -62,7 +65,8 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 			check(uri).catch((error: unknown) => connection.console.error(`${uri}: ${(error as Error).message}`))
 	}
 
-	connection.onInitialize(({ workspaceFolders, rootUri }) => {
+	connection.onInitialize(({ workspaceFolders, rootUri, capabilities }) => {
+		snippets = capabilities.textDocument?.completion?.completionItem?.snippetSupport === true
 		const uris = workspaceFolders?.map((folder) => folder.uri) ?? (rootUri ? [rootUri] : [])
 		folders = uris.flatMap((uri) => pathOf(uri) ?? [])
 		return {
@@ -72,6 +76,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 					legend: { tokenTypes: [...tokenTypes], tokenModifiers: [...tokenModifiers] },
 					full: true,
 				},
+				completionProvider: { triggerCharacters: [...completionTriggers] },
 			},
 			serverInfo: { name: 'ail-language-server' },
 		}
@@ -102,6 +107,11 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		for (const { line, character, length, type, declaration } of tokens)
 			builder.push(line, character, length, tokenTypes.indexOf(type), declaration ? 1 : 0)
 		return builder.build()
+	})
+
+	connection.onCompletion(({ textDocument: { uri }, position }) => {
+		const text = open.get(uri)
+		return text === undefined ? [] : completions(text, pathOf(uri) ?? 'untitled.md', position, snippets)
 	})
 
 	connection.listen()

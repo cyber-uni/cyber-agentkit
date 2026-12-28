@@ -36,6 +36,12 @@ export function sourceText(text: string) {
 		source,
 		lines,
 		position,
+		/** The offset into `source` of a position of the editor, kept inside its line. */
+		offsetAt: ({ line, character }: Position) => {
+			const at = Math.min(Math.max(line, 0), lines.length - 1)
+			const offset = at === 0 ? character - mark : character
+			return (starts[at] as number) + Math.min(Math.max(offset, 0), (lines[at] as string).length)
+		},
 		positionAt: (offset: number) => position(lineAt(offset), offset - (starts[lineAt(offset)] as number)),
 	}
 }

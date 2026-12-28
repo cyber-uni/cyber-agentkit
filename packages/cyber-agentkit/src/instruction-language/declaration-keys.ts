@@ -1,9 +1,14 @@
 /** Whether a declaration says that a file imports what it names, or also implements it. */
 export type DeclarationKind = 'import' | 'implements'
 
+/** The words that start the key of a declaration, `imports.<key>` and `implements.<key>`. */
+export const declarationWords = ['imports', 'implements'] as const
+
+const declarationPattern = new RegExp(`^(${declarationWords.join('|')})\\.(.*)$`, 's')
+
 /** The declaration a key writes, `imports.<key>` or `implements.<key>`, or `undefined` when it is another key. */
 export function declarationOf(key: string): { kind: DeclarationKind; key: string } | undefined {
-	const match = /^(imports|implements)\.(.*)$/s.exec(key)
+	const match = declarationPattern.exec(key)
 	if (match === null) return undefined
 	return { kind: match[1] === 'imports' ? 'import' : 'implements', key: match[2] as string }
 }
