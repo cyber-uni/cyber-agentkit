@@ -242,7 +242,8 @@ export function placesOver(override: ReadInstruction, below: ReadInstruction): O
 	return places
 }
 
-const markerPattern = /^\s*(?:<!--\s*ail\s[\s\S]*?-->\s*)*<!--\s*merge:\s*([a-z]+)\s*-->/
+// An `ail` comment ends at its first `-->`: letting it run on takes exponential time on many comments in a row.
+const markerPattern = /^\s*(?:<!--\s*ail\s(?:(?!-->)[\s\S])*-->\s*)*<!--\s*merge:\s*([a-z]+)\s*-->/
 
 /** The operation a section applies with: its own marker, `combine` of one above it, or the file's. */
 export function modeOf(file: ReadInstruction, section: number | undefined): string {
