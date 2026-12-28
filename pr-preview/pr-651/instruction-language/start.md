@@ -1,53 +1,16 @@
 # Getting started with AIL
 
-> Opt an AGENTS.md or a SKILL.md in to AIL with instruction init, check it, and add the first dependency.
+> See AIL in your editor with the extension, then ask your agent to opt an AGENTS.md or a SKILL.md in, check it, and change it.
 
-This page takes one `AGENTS.md` from plain Markdown to a checked AIL file. It needs `cyber-agentkit`, which the
-[install page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/install/) covers.
+You read AIL in your editor, and your agent writes it. This page sets up both.
 
-Start with this file:
+## 1. Install the editor extension
 
-```markdown title="AGENTS.md"
-# AGENTS.md
+In VS Code, search for **Agent Instruction Language (AIL)** in the Extensions view and install it. It is published as
+[`unional.vscode-ail`](https://marketplace.visualstudio.com/items?itemName=unional.vscode-ail) on the Marketplace and on
+[Open VSX](https://open-vsx.org/extension/unional/vscode-ail).
 
-## Commit discipline
-
-Commit each unit of work. See [the style guide](docs/style.md).
-
-### References
-
-- The commit skill.
-
-## Releases
-
-Follow the commit rules first.
-
-### References
-
-- The release skill.
-```
-
-## 1. See the proposal
-
-`instruction init` proposes the opt-in, and the dependencies it can read from your links. It writes nothing yet.
-
-```text
-$ cyber-agentkit instruction init AGENTS.md --format text
-AGENTS.md: proposed
-opt-in: comment
-Commit discipline: commit-discipline; depends: docs/style.md
-```
-
-It took the dependency on `docs/style.md` from the link that the section already has. No section gets an id: its heading
-anchor, such as `commit-discipline`, is already one.
-
-## 2. Write it
-
-```sh
-cyber-agentkit instruction init AGENTS.md --yes
-```
-
-The file now opts in, and the section with a dependency has a comment under its heading:
+Open a Markdown file that uses AIL, such as this `AGENTS.md`:
 
 ```markdown title="AGENTS.md"
 <!-- ail 0.1 -->
@@ -56,55 +19,50 @@ The file now opts in, and the section with a dependency has a comment under its 
 
 ## Commit discipline
 
-<!-- ail depends: docs/style.md -->
+Commit each unit of work.
 
-Commit each unit of work. See [the style guide](docs/style.md).
+## Releases
+
+Follow [#commit-discipline] before you tag a release.
 ```
 
-No wording changed. A second run changes nothing.
+The extension colors the `ail` comments, their keys and targets, ids such as `**R1**`, states such as `(approved)`, and
+mentions such as `[#commit-discipline]`.
 
-You can also skip `init` and write the opt-in and the comments by hand.
+## 2. See the mistakes
 
-## 3. Check it
+Extension version 0.2.0 also underlines mistakes as you type, and lists them in the Problems panel. For example, change
+the mention to `[#commit-rules]`: no section has that id, so the line is underlined. Change it back, and the underline
+goes away. Only a file that opts in is checked, and VS Code for the web shows colors only.
 
-```text
-$ cyber-agentkit instruction check AGENTS.md --format text
-AGENTS.md: passed (0 failing, 0 warnings)
-```
+Version 0.2.0 is not published yet. The Marketplace and Open VSX carry 0.1.0, which only colors. Until then, ask your agent
+to check the file.
 
-## 4. Say what depends on what
+Auto-completion in the editor is not available yet. Neither are go to definition, find references, or rename: ask your
+agent for those.
 
-"Follow the commit rules first" relies on another section, but nothing records that. Add it:
+Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
+gives Neovim, Vim, Emacs, Sublime Text, and PyCharm the colors and the errors. You build it from the repository.
 
-```sh
-cyber-agentkit instruction annotate AGENTS.md releases depends '#commit-discipline'
-```
+## 3. Ask your agent
 
-Now the commit rules know who relies on them:
+[Install the `cyber-agentkit` plugin](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/install/) in your agent harness. Then ask in
+plain words. The agent loads the [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/instruction/) and
+runs the commands itself.
 
-```text
-$ cyber-agentkit instruction trace AGENTS.md commit-discipline --format text
-id path: agentsmd/commit-discipline
-kind: section
-dependents: 1
-AGENTS.md:17: #commit-discipline
-```
+| You want to | Ask, for example |
+| --- | --- |
+| Start using AIL in a file | "Opt AGENTS.md in to the instruction language." |
+| Find broken references | "Check AGENTS.md for broken references." |
+| Record what a section relies on | "Releases relies on Commit discipline. Record that in AGENTS.md, then check it." |
+| See who relies on a section | "What depends on the Commit discipline section?" |
+| Rename a section | "Rename the Commit discipline section to Commit rules." |
+| Keep it that way | "Make CI fail on broken or non-canonical instruction files." |
 
-`instruction rename` rewords the heading and updates that reference.
-
-## 5. Keep it that way
-
-Run both commands in CI:
-
-```sh
-cyber-agentkit instruction check AGENTS.md --strict
-cyber-agentkit instruction format --check AGENTS.md
-```
-
-The first fails on a broken reference and, with `--strict`, on a likely typo. The second fails when the comments are
-not in the standard layout. [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/editing/) covers both.
+When you ask it to opt a file in, the agent shows what it would add, such as a `depends` line for each file a section
+already links to. It writes when you have asked it to. It leaves your wording inside the sections as written.
 
 ## Opt out
 
 Delete the opening `<!-- ail 0.1 -->` comment, or the `ail` line in the front matter. The other `ail` comments then mean
-nothing to any tool, and you can delete them when you like.
+nothing to any tool, and you can delete them when you like, or ask your agent to.
