@@ -1,5 +1,41 @@
 # cyber-agentkit
 
+## 3.5.0
+
+### Minor Changes
+
+- d848761: AIL files now declare version `0.1`: `ail: "0.1"` in front matter, or `<!-- ail 0.1 -->` before the first heading. The
+  language is experimental, and its syntax may change in a minor release. While it is `0.x`, a change that breaks existing
+  files raises the minor number.
+  
+  A file that says `1.0` is now an `unknown-version` error. Change `1.0` to `0.1` in your files when you upgrade.
+  `instruction init` and the `enhance` skill opt a file in with `0.1`.
+- cfc0a65: Change one rule of a guide a plugin ships, and keep the author's later changes to the others. When the guide and your file
+  both opt in to the agent instruction language and the guide labels its rules, such as `**R3**`, write only that rule under
+  the same heading. A new label adds a rule, and `<!-- ail remove: #R2 -->` under the heading drops one.
+  
+  - `<!-- ail over: 451ae26a -->` records which text you replaced. `reference load` and `reference check` warn when the author
+    changes it. `reference check` gives the value to add, and `reference customize` writes it for you.
+  - `ail.extends` lists the files yours is laid over, in order. An item can take one section, or say how it applies, such as
+    `[combine, house]`. The older `extends` line keeps working.
+  - `reference load --trace` shows which file each labelled rule came from, and which were removed.
+  - `instruction rename`, `move`, `split`, and `merge` update the files laid over the one you change when you name them with
+    `--also`, and fail with `broken-override` when one cannot follow. `trace` lists what they say of a rule, and `delete` is
+    refused while one still uses it.
+  - `instruction check` fails on an `extends` that names a file twice or holds an item it cannot read.
+  
+  A file that has not opted in still merges by section. When both files had already opted in and label their rules, a section
+  that left some of the author's rules out now gets them back: add `<!-- merge: replace -->` under its heading to keep
+  replacing the whole section.
+
+### Patch Changes
+
+- f1224ec: The documentation presents the reference system as **Customization**: you extend a skill's guides and override only the
+  sections you want to change. A Markdown reference is called a guide. The `reference` command, its folders, and the
+  library's API keep their names, and the `reference` skill also answers requests that say "guide".
+- 1fd9d37: The package and plugin descriptions, keywords, and readme now lead with AIL, the agent instruction language, and with
+  checking, testing, and customizing agent instructions. The harness toolkit follows. The name and the API are unchanged.
+
 ## 3.4.0
 
 ### Minor Changes
