@@ -348,6 +348,8 @@ Ready round 2, commit 6ab3a0bf: C5: mode was a second word for merge operation, 
 
 Follows R288 as cut after Ready round 1 of the current count, commit ed2ff9f86. The agent's reading, not the Council's words. Picks can come from a file that holds a whole front matter `extends`, so one can give a step's own list, or a whole file with another operation for one section. Options: write the nearest list, refuse, or write the front matter form. The front matter form: the customizer gets the guide they picked, and the older line keeps working (R272).
 
+Ready round 2 of the current count, commit 78e52dc55: C6: picks that fit neither form had no stated outcome. The agent's reading, not the Council's words. Options: say what becomes of each such pick, or say what picks are. What picks are: a run of today's `reference customize` writes such picks as given, and it and `reference load` answer that the name is `ambiguous`, as resolve R54 says, so the front matter form already has an answer for each step. No new behavior.
+
 ## R286
 
 cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: record a removal too, or only a replacement. A removal too: the author can give the removed ID to another rule just as well. A statement lost with its section was never named by the override, and R253 already warns.

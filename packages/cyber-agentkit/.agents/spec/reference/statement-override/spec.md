@@ -249,7 +249,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
 - **R284** (assumed) The trace also names each statement an override removed, and the file that removed it. (UC42)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R285** (assumed) `reference customize`, given picks, writes them as a laid-over list, each with its merge operation, and with `no-base` where the pick asks for it, when the target has opted in, or when it is new and the guide below has. It writes the front matter `extends` otherwise, and when a pick says what a list has no form for (R270, R288). The file is left with one of the two forms. (UC40)
+- **R285** (assumed) `reference customize`, given picks, writes them as a laid-over list, each with its merge operation, and with `no-base` where the pick asks for it, when the target has opted in, or when it is new and the guide below has. It writes the front matter `extends` otherwise, and when a pick says what a list has no form for (R270, R288). Picks are steps as the front matter `extends` holds them, so in that form they follow what resolve says of such steps, a repeat included (resolve R8, R54). The file is left with one of the two forms. (UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R286** (assumed) What R273 to R276 say of a statement an override replaces by its ID holds for one its `remove` names too. It does not hold for a statement lost with the whole text of a section (R249, R253, R258). (UC41)
   <!-- ail sdd.from: cyber-agentkit#942 -->
