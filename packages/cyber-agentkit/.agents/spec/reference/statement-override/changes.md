@@ -248,6 +248,8 @@ cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-2
 
 Ready round 3, commit 4761e23c: C6 K52, R293: where such a section goes was not said. The heading keeps it from reading as part of another section.
 
+cyber-agentkit#942, the agent's reading, not the Council's words. Follows resolve R8 and R246, commits 3ccdc79e3 and 53bad4115: a list in a plugin's file or a default only brings its files in, and such a file applies once. Options: keep each section at its own place in every list, or only in the list that builds the stack. Only there: R246 is accepted, and it puts a file only brought in at one place. The plugin left out is now told by its file of the name, as K35 of the parent says.
+
 ## R270
 
 Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations that a repeat is the same item twice or a whole file plus a section of it, and that `load` warns and goes on while `instruction check` fails: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." The recommendation on the second: `load` should "warn and continue, while `instruction check` fails", as "The agent still gets its guide, with the file's first place in the list counting, and the check still catches the mistake."
@@ -365,6 +367,8 @@ Council 2026-12-27, to the question whether the new list should let a mode be se
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: give a step's own list a form, or say it with the order of the list. The order: a throwaway run of the stack builder compared eight cases. Five gave the same stack at once, and one gave it after naming the shared file before the earlier item. With the item's plugin missing, the step skips its files and the list keeps them. Where one of the files itself builds on the item, the step is a cycle and the list resolves.
 
 Follows resolve R246: a file the list names applies only as named.
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Follows resolve R8, R246, and R247, commits 3ccdc79e3 and 53bad4115: naming a file makes it listed, so what others take of it no longer counts. Two cases showed the old text wrong. In `[{house: {extends: [{base: {sections: [A]}}]}}, corp]`, where corp extends base, base applies whole, and the list `base#A`, `house` with `no-base`, `corp` gave only A; the list is now `base`, `house` with `no-base`, `corp`. In `[{house: {extends: [{base: {extends: [core]}}]}}, base]`, base would have been listed twice; the list is now `house` with `no-base`, `base`, and core stays out as resolve R247 says. Options: claim the same guide always, or say when it is. Say when: a whole file with one section under another operation is a repeat in a list, and a file named earlier can move below another file its item builds on.
 
 ## R289
 
