@@ -43,9 +43,10 @@ export function composedOutcome(order: readonly OrderedContribution[]): string {
 		...item,
 		contribution: { ...item.contribution, entry: { ...item.contribution.entry } },
 	}))
-	const { composed, applied, removedBy, used, whole } = composeOrder(copies, () => () => {})
+	const { composed, applied, removedBy, used, whole, citations } = composeOrder(copies, () => () => {})
 	const text = whole ? [whole.format, whole.body.trim()] : applied.length ? renderComposed(composed).trim() : null
-	return stable([text, composedMetadata(used.filter(({ entry }) => entry.outcome === 'used')), Boolean(removedBy)])
+	const shown = used.filter(({ entry }) => entry.outcome === 'used')
+	return citations.restore(stable([text, composedMetadata(shown), Boolean(removedBy)]))
 }
 
 const alone = (contribution: Contribution): OrderedContribution => ({

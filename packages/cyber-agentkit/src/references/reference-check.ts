@@ -15,7 +15,13 @@ import {
 	checkCapability,
 } from './reference-capabilities.js'
 import { catalogNames } from './reference-catalog.js'
-import { baseMovedWarnings, hiddenWarnings, noticeWarnings, splitComposeWarnings } from './reference-check-warnings.js'
+import {
+	baseMovedWarnings,
+	hiddenWarnings,
+	noticeWarnings,
+	splitComposeWarnings,
+	unpinnedWarnings,
+} from './reference-check-warnings.js'
 import type { ReferenceStatusCode, ReferenceWarning } from './reference-codes.js'
 import {
 	type ContractCheck,
@@ -207,8 +213,8 @@ export type CheckResult = {
 }
 
 /** The `compose` failure for the defects composing a document raised (UC6.8), if any. */
-function composeFailure(warnings: readonly ReferenceWarning[]): ReferenceCheckFailure | undefined {
-	const { defects } = splitComposeWarnings(warnings)
+function composeFailure(resolved: ResolvedReference): ReferenceCheckFailure | undefined {
+	const { defects } = splitComposeWarnings(resolved)
 	if (!defects.length) return undefined
 	return {
 		check: 'compose',
@@ -294,7 +300,7 @@ export function checkResolved(
 		}
 	}
 	for (const problem of supportLevelProblems(sections)) failures.push({ check: 'support-level', message: problem })
-	const compose = composeFailure(resolved.warnings)
+	const compose = composeFailure(resolved)
 	if (compose) failures.push(compose)
 	return result
 }
@@ -345,7 +351,7 @@ export function entryOf(
 		if (!found && main.code !== 'reference-removed') {
 			failures.push({ check: main.code as ReferenceStatusCode, message: main.message ?? main.status })
 		}
-		const compose = composeFailure(main.warnings)
+		const compose = composeFailure(main)
 		if (compose) failures.push(compose)
 	}
 	return {
@@ -357,7 +363,8 @@ export function entryOf(
 		partial: checked.partial,
 		warnings: dedupe([
 			...checked.warnings,
-			...splitComposeWarnings(main.warnings).passed,
+			...splitComposeWarnings(main).passed,
+			...unpinnedWarnings(main),
 			...sectionWarnings(answer),
 			...extra,
 		]),

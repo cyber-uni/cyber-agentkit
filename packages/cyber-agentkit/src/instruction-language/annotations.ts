@@ -171,11 +171,13 @@ export function locateTagged(comment: string): Located | undefined {
 		// A declaration of a short key names one target, so a comma in its URL is part of it, unless whitespace follows (instruction-
 		// model/imports R6). Only the comment that carries the version declares one.
 		const oneUrl = version !== undefined && declaresShortKey(key) && oneUrlPattern.test(value.trim())
-		const commas = (oneUrl ? [] : commaOffsets(value)).map((at) => {
+		// A call in `extends` is written in brackets, whose commas are its own (design D17).
+		const calls = key === 'extends'
+		const commas = (oneUrl ? [] : commaOffsets(value, calls)).map((at) => {
 			const start = part.start + colon + 1 + at
 			return { text: ',', start, end: start + 1 }
 		})
-		const items = (oneUrl ? [{ text: value, start: 0 }] : splitCommas(value))
+		const items = (oneUrl ? [{ text: value, start: 0 }] : splitCommas(value, calls))
 			.map((item) => ({ text: item.text, start: part.start + colon + 1 + item.start }))
 			.map((item) => {
 				const lead = item.text.length - item.text.trimStart().length
@@ -280,11 +282,17 @@ export function renderAnnotation(annotations: readonly Annotation[]): string {
 	return `<!-- ail ${parts.join('; ')} -->`
 }
 
-/** Where the commas that separate items sit in a value: every one but those inside braces, such as `#{R1, R2}`. */
-function commaOffsets(value: string): number[] {
+/**
+ * Where the commas that separate items sit in a value: every one but those inside braces, such as `#{R1, R2}`, and, with
+ * `brackets`, those inside square brackets, such as `[combine, house]`.
+ */
+function commaOffsets(value: string, brackets = false): number[] {
 	const offsets: number[] = []
+	let depth = 0
 	for (let at = 0; at < value.length; at++) {
-		if (value[at] === ',') offsets.push(at)
+		if (brackets && value[at] === '[') depth++
+		else if (brackets && value[at] === ']') depth = Math.max(0, depth - 1)
+		else if (value[at] === ',' && depth === 0) offsets.push(at)
 		// A brace that is not closed is a plain character.
 		else if (value[at] === '{') at = Math.max(at, value.indexOf('}', at))
 	}
@@ -292,8 +300,8 @@ function commaOffsets(value: string): number[] {
 }
 
 /** A value cut at the commas that separate its items, untrimmed, each part with its offset. */
-export function splitCommas(value: string): { text: string; start: number }[] {
-	const cuts = [-1, ...commaOffsets(value), value.length]
+export function splitCommas(value: string, brackets = false): { text: string; start: number }[] {
+	const cuts = [-1, ...commaOffsets(value, brackets), value.length]
 	return cuts.slice(1).map((end, index) => {
 		const start = (cuts[index] as number) + 1
 		return { text: value.slice(start, end), start }
@@ -334,7 +342,7 @@ export function reservedSyntax(key: AnnotationKey): string[] {
 export const mergedKeys: readonly string[] = ['depends', 'from', 'seal', 'plugin']
 
 /** The keys the language defines, which the reader acts on: one kept as a key is misplaced. A bare key of any other name is reserved for it (D4). */
-export const coreKeys: readonly string[] = ['depends', 'plugin', 'seal', 'from']
+export const coreKeys: readonly string[] = ['depends', 'plugin', 'seal', 'from', 'extends']
 
 /** The comment without a key, the one that holds `item` when given, or nothing when it holds no other part. */
 export function withoutKey(comment: string, key: string, item?: string): string {
@@ -352,4 +360,16 @@ export function withoutKey(comment: string, key: string, item?: string): string 
 	if (after) return `${comment.slice(0, start)}${comment.slice(after.end).trimStart()}`
 	const before = frame.semicolons.filter((mark) => mark.end <= start).at(-1)
 	return `${comment.slice(0, before?.start ?? start)}${comment.slice(end)}`
+}
+
+/** The comment with the key set: its value replaced where it stands, or the key added as the last one. */
+export function withKey(comment: string, key: string, value: string): string {
+	const at = parseAnnotation(comment)?.keys.findIndex((one) => one.key === key) ?? -1
+	const items = annotationItemSpans(comment)?.[at]?.items ?? []
+	const first = items[0]
+	const last = items.at(-1)
+	if (first && last) return `${comment.slice(0, first.start)}${value}${comment.slice(last.end)}`
+	const close = annotationFrameSpans(comment)?.close.start ?? comment.length
+	const body = comment.slice(0, close).trimEnd()
+	return `${body}${body.endsWith(';') ? '' : ';'} ${key}: ${value}${comment.slice(body.length)}`
 }

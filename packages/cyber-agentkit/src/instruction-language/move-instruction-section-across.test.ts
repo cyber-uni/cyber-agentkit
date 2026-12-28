@@ -61,7 +61,9 @@ it('R1, R2, R3, R4: moving updates the section and the depends edges in named fi
 	expect(moved.others[0]?.text).toContain('depends: ../SKILL.md#api/references')
 	expect(moved.others[0]?.text).toContain('references is named in prose.')
 	expect(moved.others[0]?.text).toContain('# ../SKILL.md#references in a fence')
-	expect(moved.others[0]?.text).not.toContain('depends: ../SKILL.md#references')
+	expect(moved.others[0]?.text).toBe(
+		other.replace('depends: ../SKILL.md#references', 'depends: ../SKILL.md#api/references'),
+	)
 })
 
 it('R3: an edge that named a subsection or an entry of the moved text follows the new id path', () => {

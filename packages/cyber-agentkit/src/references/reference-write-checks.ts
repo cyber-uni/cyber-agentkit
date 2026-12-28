@@ -12,10 +12,11 @@ import { baseLayers, resolveBase } from './reference-base.js'
 import { capabilitySystemOf } from './reference-capabilities.js'
 import { interfaceLookup } from './reference-check.js'
 import { layerNames } from './reference-contribution.js'
-import { hasBody, isMergeOperation, type MergeOperation, parseDocument } from './reference-document.js'
+import { isMergeOperation, type MergeOperation, parseDocument } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
 import { fitsName, type ReferenceInterface } from './reference-interface.js'
+import { hasTextIn, stepsOfFile } from './reference-laid-over.js'
 import { isDirectory, type ReferenceLayers } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
 import { gitIgnores, placeInProject } from './reference-projects.js'
@@ -347,7 +348,7 @@ export function validateWrite(
 	const existing = tryRead(target.path)
 	const held = existing === undefined ? undefined : parseDocument(existing, () => {})
 	plan.operation = operationOf(request, target, merge, template)
-	const steps = readExtends(held?.metadata['extends'], () => {}) ?? readExtends(template.metadata['extends'], () => {})
+	const steps = (held && stepsOfFile(held, name.name).steps) ?? stepsOfFile(template, name.name).steps
 	plan.extended = (steps ?? []).map(({ target: step }) => step).filter((step) => step !== 'default')
 	if (
 		(target.scope === 'plugin' || target.scope === 'default') &&
@@ -360,7 +361,7 @@ export function validateWrite(
 		)
 	}
 
-	if (held && hasBody(held.body)) {
+	if (held && hasTextIn(held)) {
 		throw new ReferenceFailure(
 			'file-exists',
 			`${display(target.path)} already holds "${name.name}"; change it with the reference skill's Update mode.`,
@@ -662,7 +663,8 @@ function planCustomize(
 			)
 		}
 	}
-	const bodyHeld = files.format === 'markdown' ? hasBody(heldDocument?.body ?? '') : Boolean(existing?.trim())
+	const bodyHeld =
+		files.format === 'markdown' ? heldDocument !== undefined && hasTextIn(heldDocument) : Boolean(existing?.trim())
 	// `--base` replaces no file, so the checks on the file a write would replace do not apply to it.
 	if (requestText !== undefined && bodyHeld && !isGenerated(heldDocument?.metadata)) {
 		throw new ReferenceFailure(

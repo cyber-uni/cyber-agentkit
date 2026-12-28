@@ -47,4 +47,11 @@
 
 | Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| README.md | 2, 0 |  | claude-opus-5-6 (same-model) |  |  | C7 K1: lists R49 as a failing problem, and its definition does not cover a list that names a file twice; C5 R49: whether two sections of one file in the list name that file twice has two readings |  |  | 293544beb94b | 2026-12-28 | f3abdf0ee |
 | README.md | 0 |  | claude-sonnet-5-6 |  |  |  |  |  | 38dcd8b51ca8 | 2026-12-28 | d848761b3 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | 8f49c887327c | 2026-12-27 | 88b7ce001 |

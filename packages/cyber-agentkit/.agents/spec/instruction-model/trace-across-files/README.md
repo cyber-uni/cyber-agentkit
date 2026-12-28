@@ -22,8 +22,9 @@ Today a tool that needs every use of an id across files searches each file as te
 
 ## Key terms
 
-- **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge, mention, and cited use of each named other file whose path and address name that same declaration, and the uses there that go through its id.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K1** (derived) **across-files trace**: the same-file trace of an address, plus every `depends` edge, mention, and cited use of each named other file whose path and address name that same declaration, and the uses there that go through its id. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
 
@@ -37,8 +38,9 @@ Today a tool that needs every use of an id across files searches each file as te
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
-- **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice searches.
-  <!-- ail sdd.from: agent-instruction-language -->
+- **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice searches. In an override of the traced file, one that names that file is not left out ([Overrides](#overrides)).
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#942 -->
 
 ## Actors
 
@@ -56,7 +58,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.
 - **Entry points:** library call, primary; command `instruction trace`.
 - **Inputs:** the file text, its path, an address, and the text and path of each other file to search; and each cited key the caller names.
-- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
+- **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration. It also names each mention and each cited use of the declaration, each place where a named override replaces or removes it, and each use that goes through its id.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
     <!-- ail -->
@@ -74,7 +76,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **Entry points:** library call, primary; command `instruction trace`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** the trace lists no dependent for that look-alike text.
-- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses, and what a named override says of the declaration ([Overrides](#overrides)).
 
 ## Criteria
 
@@ -123,9 +125,19 @@ Today a tool that needs every use of an id across files searches each file as te
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
+### Overrides
+
+- **R15** (assumed) Among the files the caller names, an opted-in one is an override of the traced file when [statement-override](../../reference/statement-override/spec.md) K51 says so. When the named files do not show which of two applies above the other, the file counts as no override, and the answer says that it could not tell. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R16** (decided) The trace lists where an override replaces, removes, or cites the declaration. (UC1)
+  <!-- ail from: cyber-agentkit#942 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
+- **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; the key `remove` ([statement-override](../../reference/statement-override/spec.md) K53) naming it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list, whatever call it stands in, that names it or goes through its id is a citation. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+
 ## Open questions
 
-None.
+- Q5: Is an override found only among the named files, does the answer say when it cannot tell, and is each use listed by its kind (R15, R17)? It is assumed.
 
 ## References
 

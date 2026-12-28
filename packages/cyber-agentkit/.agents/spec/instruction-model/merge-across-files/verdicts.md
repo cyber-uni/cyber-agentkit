@@ -3,8 +3,14 @@
 | Criterion | Verdict | Judged | Date | Commit | Reason | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## Review rounds
+## Readiness
 
-| Spec | Findings | Left | Judge | Assumption | Showed | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 3, 2, 0 |  | claude-opus-5-6 | Patching the wording of each finding in place converges | Two of the last findings, the would-break definition and Those aside, were introduced by the previous fixes; each new fix is now checked against every rewrite the operation requires |  | ea199644ee3e | 2026-12-24 | f4bb1adf5 |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| README.md | all | R4, K1, N4, UC1.7, R12, R21, R22, R23, R24 | claude-opus-5-6 (same-model) | 2026-12-28 | d505ec007 | statements:README.md@b1a49b13b7e1 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | 6a0703baae3e | 2026-12-27 | 88b7ce001 |

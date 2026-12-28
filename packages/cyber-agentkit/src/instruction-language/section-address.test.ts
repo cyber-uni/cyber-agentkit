@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import type { InstructionModel } from './instruction-model.js'
 import {
+	addressMatcher,
 	addressPattern,
 	differByNamespace,
 	formatAddress,
@@ -166,4 +167,36 @@ it('E11: one matcher names a section or an entry, and is ambiguous when both mat
 	expect(matchAddress(model, 'a/x')).toEqual({ status: 'found', kind: 'entry', index: 0 })
 	expect(matchAddress(model, 'nope')).toEqual({ status: 'none' })
 	expect(matchAddress({ sections: model.sections }, 'x')).toEqual({ status: 'found', kind: 'section', index: 0 })
+})
+
+it('E11: a matcher for many addresses of one model answers what matching among all its items does', () => {
+	const model = {
+		sections: [
+			{ idPath: 't', level: 1 },
+			{ idPath: 't/a', anchorPath: 't/first' },
+			{ idPath: 'p.q:a', anchorPath: 't/a' },
+			{ idPath: 'p.q:a/b', anchorPath: 't/a/b' },
+			{},
+			{ idPath: 't/a/b' },
+		],
+		entries: [{ idPath: 't/a/R1' }, { idPath: 'p.q:a/R1' }, {}, { idPath: 't/a/b/R1.1' }],
+	}
+	const all = [...model.sections, ...model.entries]
+	const match = addressMatcher(model)
+	const kinds = new Set<string>()
+	for (const address of 't a b first t/a t/first p.q:a a/b p.q:a/b R1 a/R1 t/a/R1 p.q:a/R1 R1.1 b/R1.1 q:a c 1'.split(
+		' ',
+	)) {
+		const found = matchSection(all, address)
+		kinds.add(found.status)
+		const at = found.status === 'found' ? found.index - model.sections.length : 0
+		expect(match(address), address).toEqual(
+			found.status !== 'found'
+				? found
+				: at < 0
+					? { status: 'found', kind: 'section', index: found.index }
+					: { status: 'found', kind: 'entry', index: at },
+		)
+	}
+	expect(kinds.size).toBe(3)
 })

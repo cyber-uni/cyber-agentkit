@@ -8,6 +8,7 @@ metadata:
   ail.imports.resolve-edges: ../../../src/instruction-language/resolve-edges.ts
   ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
   ail.imports.missed-opt-in: ../../../src/instruction-language/missed-opt-in.ts
+  ail.imports.laid-over: ../../../src/instruction-language/laid-over.ts
 ---
 
 # Realization: instruction-check
@@ -273,6 +274,23 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - **R44.1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E39`.
   <!-- ail sdd.from: instruction-command -->
+
+## R49
+
+- **R49.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: %s fails`.
+  <!-- ail sdd.from: laid-over -->
+- **R49.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: two sections of one file do not`.
+  <!-- ail sdd.from: laid-over -->
+
+## R50
+
+- **R50.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R50: an id remove names is not looked for in the file`.
+  <!-- ail sdd.from: laid-over -->
+
+## R51
+
+- **R51.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
+  <!-- ail sdd.from: laid-over -->
 
 ## R53
 

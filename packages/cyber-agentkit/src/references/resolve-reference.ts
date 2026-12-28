@@ -9,7 +9,8 @@ import {
 	resolveAlias,
 	warnMisplacedAliases,
 } from './reference-aliases.js'
-import type { ReferenceStatusCode, ReferenceWarning, WarnFn } from './reference-codes.js'
+import { guideText } from './reference-citations.js'
+import type { ReferenceStatusCode, ReferenceWarning, WarnFn, WarningOrigin } from './reference-codes.js'
 import {
 	composedMetadata,
 	composeOrder,
@@ -19,11 +20,12 @@ import {
 } from './reference-compose.js'
 import { type Contribution, layerNames, readContribution } from './reference-contribution.js'
 import {
-	composedSections,
 	type MergeOperation,
 	renderComposed,
 	type SectionSource,
+	type StatementSource,
 	stripMergeMarkers,
+	traceSections,
 } from './reference-document.js'
 import type { ReferenceFormat } from './reference-format.js'
 import { interfaceIdOf, interfaceSuffix } from './reference-interface.js'
@@ -36,6 +38,7 @@ import {
 	type ReferenceTraceProjectSection,
 	type ResolvedProjectSection,
 	readProjectSections,
+	type SectionLaying,
 } from './reference-project-sections.js'
 import { renameTable } from './reference-renames.js'
 import { checkGenerated, type ReferenceTraceSource, sourceCatalog, staleMessage } from './reference-sources.js'
@@ -49,6 +52,7 @@ import {
 	plan,
 	readDeclined,
 } from './reference-stack.js'
+import type { Overridden } from './reference-statements.js'
 
 export { candidateFiles, contributionLabel, layerNames } from './reference-contribution.js'
 export type { ReferenceName } from './reference-name.js'
@@ -111,9 +115,14 @@ export type ReferenceTraceSection = {
 	path: string
 	/** The contributions that supplied its text, bottom first, each with the operation it applied. */
 	contributions: SectionSource[]
+	/** When a file that opted in supplied it: each labelled statement, in order, with the contribution it came from. */
+	statements?: StatementSource[]
 	/** Set on a section a `remove` dropped: the contribution that dropped it. */
 	removedBy?: string
 }
+
+/** A labelled statement an override's `remove` took out of a section, and the contribution that did. */
+export type ReferenceTraceRemovedStatement = { path: string; id: string; removedBy: string }
 
 export type ReferenceTrace = {
 	/** The plugins and `default` the name builds on, bottom first. */
@@ -123,6 +132,8 @@ export type ReferenceTrace = {
 	/** The contributions whose text the document holds, bottom first. */
 	contributions: ReferenceTraceContribution[]
 	sections: ReferenceTraceSection[]
+	/** The labelled statements an override removed, when there are any. */
+	removedStatements?: ReferenceTraceRemovedStatement[]
 	/** Every layer checked, highest first. */
 	layers: ReferenceTraceLayer[]
 	/** The harnesses detected, whose managed folders and enabled plugins were read. */
@@ -154,6 +165,10 @@ export type ResolvedReference = {
 	options?: string[]
 	cause?: AmbiguousCause
 	warnings: ReferenceWarning[]
+	/** For a warning about an override: whose file is wrong, and whether it is so whatever the files below hold. */
+	origins?: ReadonlyMap<ReferenceWarning, WarningOrigin>
+	/** The statements of the author's an override replaces or removes, and what each file says it was written over. */
+	overridden?: (Overridden & { layer: ReferenceLayer })[]
 	trace: ReferenceTrace
 }
 
@@ -162,6 +177,8 @@ export type ResolveOptions = {
 	display?: (path: string) => string
 	/** A file read as absent, so `delete --dry-run` can report what answers once it is gone. */
 	without?: string | undefined
+	/** A file read as holding this text, so `customize` can tell what one it is about to write does. */
+	written?: { path: string; text: string } | undefined
 	/** Read only the layers below this folder, so `where` can report the document below a file it would write. */
 	below?: string | undefined
 	/** `false` reads no project section, so `check` checks the main document alone (R118). */
@@ -241,23 +258,33 @@ export function resolveReference(
 export function resolveAdjusted(
 	input: string | ReferenceName,
 	source: Source,
-	{ display = (path) => path, without, below, projectSections = true, answeringPlugins }: ResolveOptions,
+	{ display = (path) => path, without, written, below, projectSections = true, answeringPlugins }: ResolveOptions,
 	adjust: ContributionAdjust | undefined,
 ): ResolvedReference {
 	const asked = typeof input === 'string' ? parseReferenceName(input) : input
 	const { layers: all, harnesses, root, projects } = layersOf(source)
 	const trace = emptyTrace(harnesses)
 	const warnings: ReferenceWarning[] = []
-	const result: ResolvedReference = { name: asked.raw, status: 'missing', projectSections: [], warnings, trace }
+	const origins = new Map<ReferenceWarning, WarningOrigin>()
+	const result: ResolvedReference = {
+		name: asked.raw,
+		status: 'missing',
+		projectSections: [],
+		warnings,
+		origins,
+		trace,
+	}
 	if (asked.invalid) return { ...result, status: 'invalid', code: 'reference-invalid', message: asked.invalid }
 	const seen = new Set<string>()
 	const warnAt =
 		(where: string): WarnFn =>
-		(code, message) => {
+		(code, message, origin) => {
 			const text = where ? `${where}: ${message}` : message
 			if (seen.has(`${code} ${text}`)) return
 			seen.add(`${code} ${text}`)
-			warnings.push({ code, message: text })
+			const warning = { code, message: text }
+			warnings.push(warning)
+			if (origin) origins.set(warning, origin)
 		}
 	const warn = warnAt('')
 
@@ -292,7 +319,7 @@ export function resolveAdjusted(
 			entry.outcome = `not read (${layer.skipped})`
 			continue
 		}
-		const read = readContribution(layer, ref.name, entry, { display, without, warnAt, older })
+		const read = readContribution(layer, ref.name, entry, { display, without, written, warnAt, older })
 		const contribution = adjust ? adjust(layer, read, entry) : read
 		if (contribution) contributions.push(contribution)
 		else if (layer.tier === 'default') entry.outcome = 'not read (no default)'
@@ -340,7 +367,7 @@ export function resolveAdjusted(
 			for (const layer of preferred) {
 				if (layer.tier !== 'plugin' || layer.plugin !== target || layer.skipped) continue
 				const entry: ReferenceTraceLayer = { tier: 'plugin', plugin: target, path: layer.dir, outcome: 'missing', name }
-				read = readContribution(layer, name, entry, { display, without, warnAt })
+				read = readContribution(layer, name, entry, { display, without, written, warnAt, resolving: ref.name })
 				if (read) {
 					trace.layers.push(entry)
 					break
@@ -421,7 +448,7 @@ export function resolveAdjusted(
 	}
 
 	// `where` reads only the layers below a file, which no project section is part of.
-	const sectionsOver = (format: ReferenceFormat | undefined): ProjectSections => {
+	const sectionsOver = (format: ReferenceFormat | undefined, laying: SectionLaying | undefined): ProjectSections => {
 		if (root === undefined || below !== undefined || !projectSections) return { sections: [], trace: [] }
 		const managed = tiered.find(({ layer }) => layer.tier === 'managed')
 		const catalog = sourceCatalog(source, { tier: 'project' })
@@ -429,6 +456,7 @@ export function resolveAdjusted(
 			root,
 			cache: projects,
 			managed,
+			laying,
 			format,
 			display,
 			without,
@@ -495,11 +523,12 @@ export function resolveAdjusted(
 			from: (contribution.merge ? 'contribution' : 'default') as OperationSource,
 		})),
 	]
-	const { composed, applied, removedBy, used, whole } = composeOrder(order, warnAt)
+	const { composed, applied, removedBy, used, whole, citations, cited, laid } = composeOrder(order, warnAt)
 	markStale(ref.name, used, source, warnAt)
 	trace.sections = composed.removed.map(({ path, by }) => ({ path, contributions: [], removedBy: by }))
 	if (!applied.length) {
-		const only = sectionsOver(undefined).sections
+		const none = guideText(ref.name, [], { text: '', metadata: {} }, [])
+		const only = sectionsOver(undefined, { citations, guide: none, managed: undefined }).sections
 		if (only.length) {
 			// No main document, but project sections answer (UC1.16).
 			return { ...result, status: 'found', content: '', format: 'markdown', metadata: {}, projectSections: only }
@@ -532,35 +561,46 @@ export function resolveAdjusted(
 		if (entry.skill !== undefined) row.skill = entry.skill
 		return row
 	})
-	trace.sections = [
-		...composedSections(composed).map(({ path, sources }) => ({ path, contributions: sources })),
-		...trace.sections,
-	]
+	trace.sections = [...traceSections(composed), ...trace.sections]
+	const layerOf = new Map(order.map(({ contribution }) => [contribution.label, contribution.layer]))
+	const removals = composed.removedStatements.map((one) => ({ ...one, layer: layerOf.get(one.by) }))
+	if (removals.length) trace.removedStatements = removals.map(({ path, id, by }) => ({ path, id, removedBy: by }))
+	if (composed.overridden.length)
+		result.overridden = composed.overridden.map((one) => ({ ...one, layer: layerOf.get(one.by) as ReferenceLayer }))
+	/** The text for the agent: each citation written as the guide it is part of has what it names. */
+	const settle = (text: string, front: Record<string, unknown>) => {
+		const guide = guideText(ref.name, cited, { text, metadata: front }, removals)
+		return { guide, ...(citations.isEmpty ? { text, metadata: front } : citations.settle(text, front, guide, warnAt)) }
+	}
 	if (whole) {
-		sectionsOver(whole.format)
+		sectionsOver(whole.format, undefined)
 		return {
 			...result,
 			status: 'found',
 			content: whole.body,
 			format: whole.format,
 			// A data file's metadata is its metadata file's (R70), and a selection's above it.
-			metadata: composedMetadata(shown, warnAt),
+			metadata: settle('', composedMetadata(shown, warnAt)).metadata,
 		}
 	}
 	// One contribution with no marker reads as written; anything composed is rendered from its sections.
 	const single = applied.length === 1 && !composed.removed.length ? (applied[0] as Contribution).body : undefined
-	const metadata = composedMetadata(shown, warnAt)
-	const content =
-		single !== undefined && stripMergeMarkers(single) === single
-			? withNewline(trimLeadingBlank(single))
-			: canonicalComposedText(renderComposed(composed), metadata)
+	const isWhole = single !== undefined && stripMergeMarkers(single) === single
+	const { text, metadata, guide } = settle(
+		isWhole ? trimLeadingBlank(single) : renderComposed(composed),
+		composedMetadata(shown, warnAt),
+	)
 	return {
 		...result,
 		status: 'found',
-		content,
+		content: isWhole ? withNewline(text) : canonicalComposedText(text, metadata),
 		format: 'markdown',
 		metadata,
-		projectSections: sectionsOver('markdown').sections,
+		projectSections: sectionsOver('markdown', {
+			citations,
+			guide,
+			managed: laid.find(({ file }) => file.layer?.tier === 'managed'),
+		}).sections,
 	}
 }
 

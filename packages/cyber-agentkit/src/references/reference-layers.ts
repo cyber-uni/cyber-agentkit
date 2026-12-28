@@ -48,6 +48,11 @@ export type ReferenceLayer = {
 	origin?: PluginOrigin | undefined
 	/** The plugin tier: the installed version, from the install record, else the plugin manifest, else `package.json`. */
 	version?: string | undefined
+	/**
+	 * Set on what a plugin's source folder ships when that folder is what is checked, so a mistake in it is the author's
+	 * to fix (statement-override R280, R281, R298).
+	 */
+	checked?: true | undefined
 	/** Set when the layer is never read, and why: policy held in MDM, a plugin with no install folder. */
 	skipped?: string | undefined
 	/** Raised on every name resolved through this layer, such as a `--default` folder that does not exist. */

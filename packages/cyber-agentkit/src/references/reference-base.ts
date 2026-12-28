@@ -46,7 +46,7 @@ export function baseLayers(layers: ReferenceLayers, target: Pick<WriteTarget, 's
 /** A contribution's text left out, its `extends` kept: what a managed contribution or the target gives the base. */
 function structureOnly(contribution: Contribution, steps: ExtendsStep[] | undefined): Contribution {
 	contribution.entry.empty = true
-	return { ...contribution, body: '', hasBody: false, merge: undefined, steps }
+	return { ...contribution, body: '', hasBody: false, merge: undefined, steps, model: undefined }
 }
 
 /**
@@ -79,7 +79,8 @@ export function resolveBase(
 			if (read) entry.outcome = 'not read (the target is left out)'
 			return undefined
 		}
-		if (read && !read.whole) return structureOnly(read, picks)
+		if (read && !read.whole)
+			return structureOnly(steps === undefined ? read : { ...read, olderSteps: undefined }, picks)
 		Object.assign(entry, { path: target.path, file: `${name.name}.md`, outcome: '', selection: true })
 		return {
 			layer,

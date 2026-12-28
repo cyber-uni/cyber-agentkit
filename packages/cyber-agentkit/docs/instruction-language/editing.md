@@ -57,6 +57,8 @@ count.
 | `invalid-declaration` | A short key stands for something other than one whole target | Name one file, URL, reference, or asset (by its full file name), with no `#id` |
 | `import-version` | An `imports` target has a version, such as `@1` | Drop it, or write `implements` |
 | `missing-declared-file` | The file or asset a short key stands for is not there | Correct the path, or add the asset |
+| `repeated-extends` | `extends` names a file twice, or a whole file and a section of it. The first counts | Keep one |
+| `invalid-extends-call` | A bracketed item of `extends` has no known word, no file, or one merge operation around another | Correct it, such as `[combine, house]` |
 | `unknown-version` | The opt-in has a version AIL doesn't have, or one without quotes in front matter | Write `<!-- ail 0.1 -->`, or `ail: "0.1"` with quotes |
 
 ### Warnings
@@ -76,6 +78,8 @@ count.
 | `trailing-text` | Text after `-->` on the same line |
 | `hidden-mention` | A mention that Markdown reads as a link, so it is not checked |
 | `misplaced-tool-key` | Another tool's key in the comment that opts the file in. Give it a comment of its own |
+| `unplaced-key` | A key that belongs to the file or a section stands elsewhere, so it is not read |
+| `unusable-override` | A `remove` or an `over` stands where it has no effect, or can't be read |
 | `reserved-syntax` | Syntax kept for later, such as quotes around a path |
 
 ## Format
@@ -150,6 +154,24 @@ on the files that refer to this one afterward.
 
 A symlink and the file it points to count as one file. A reference that reaches the file through a symlink is updated,
 with its path as written, and the symlink stays.
+
+### Files laid over the one you change
+
+A repository or another plugin may [change single rules](/cyber-agentkit/reference-system/changing-one-rule/) of the guide you edit. Name those files with `--also`, and they
+follow too:
+
+```sh
+cyber-agentkit instruction rename references/release-checklist.md R3 R5 --also ../../.agents/references/release-checklist.md
+```
+
+- `rename`, `move`, `split`, and `merge` keep each such file over the same rules: its labels, its headings, what it
+  removes, its `over`, and its mentions of your guide.
+- When a file can't follow, such as when it already uses the new label, the command fails with `broken-override`, names the
+  file, and writes nothing. Edit that file first, then run the command again.
+- `trace` lists where such a file replaces, removes, or mentions the rule, and `delete` is refused while one does.
+- When the command can't tell whether a named file is laid over yours, it warns `override-unclear` and does not count it as
+  one. Its `extends` may lead to a file you didn't name, or it may be another plugin's guide of the same name. Name the
+  missing file with `--also` too, or check the file by hand.
 
 ## Seals after a change
 

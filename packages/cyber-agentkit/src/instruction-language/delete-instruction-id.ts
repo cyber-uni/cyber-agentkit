@@ -2,6 +2,7 @@ import { findDeclaration } from './declaration.js'
 import { droppedDeclaration } from './declaration-edit.js'
 import { writtenAt } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
+import type { InstructionReferenceOf } from './overrides.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, movedPaths } from './rewrite-uses.js'
@@ -19,7 +20,7 @@ export type InstructionDelete =
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; unclear?: string[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
@@ -46,10 +47,11 @@ export function deleteInstructionIdAcross(
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
 	cites: readonly string[] = [],
+	referenceOf?: InstructionReferenceOf,
 ): InstructionDeleteAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites, referenceOf)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
@@ -57,7 +59,13 @@ export function deleteInstructionIdAcross(
 	// A heading's anchor is no declaration that can be taken out: only a bold ID or a plugin's claim is.
 	const source = normalizedText(text)
 	if (droppedDeclaration(source, path, found) === undefined) return { status: 'invalid-id' }
-	const dependents = dependentsAcross(home, others, (use) => writtenAt(use, found.idPath) !== undefined)
+	const dependents = dependentsAcross(
+		home,
+		others,
+		(use) => writtenAt(use, found.idPath) !== undefined,
+		undefined,
+		(of) => of.kind === found.kind && of.index === found.index,
+	)
 	if (dependents.length > 0)
 		return { status: 'has-dependents', dependents: dependents.map(({ section: _, entry: __, ...one }) => one) }
 	const span = droppedDeclaration(source, path, found) as Span
@@ -71,5 +79,6 @@ export function deleteInstructionIdAcross(
 			return span === undefined ? { status: 'not-found' as const } : replaceSpans(source, [span])
 		},
 	})
-	return changed.status === 'rewritten' ? { status: 'rewritten', text: changed.text } : changed
+	const unclear = home.unclear.length === 0 ? {} : { unclear: [...home.unclear] }
+	return changed.status === 'rewritten' ? { status: 'rewritten', text: changed.text, ...unclear } : changed
 }

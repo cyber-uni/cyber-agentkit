@@ -1,6 +1,7 @@
 import { CST, Parser, parse, parseDocument } from 'yaml'
 import { isPrefixedKey, splitCommas, splitItems } from './annotations.js'
 import { metadataDeclarationOf } from './declaration-keys.js'
+import { type LaidOverItem, parseLaidOverItem, parseLaidOverList } from './laid-over.js'
 import { withoutRecordKeys } from './record-keys.js'
 
 /**
@@ -241,6 +242,29 @@ export function metadataItems(text: string, key: string): FrontMatterSpan[] {
 	const metadata = mapPairs(parseDocument(raw).value)?.find((pair) => scalarValue(pair.key) === 'metadata')?.value
 	const value = mapPairs(metadata)?.find((pair) => scalarValue(pair.key) === key)?.value
 	return dependsSpans(raw, match[0].indexOf('\n') + 1, value)
+}
+
+/** The items of `metadata.ail.extends` as the text writes them, with their offsets into `text`, calls included. */
+export function writtenLaidOver(text: string): LaidOverItem[] {
+	const match = blockPattern.exec(text)
+	if (match === null || match[1] === undefined) return []
+	const raw = match[1]
+	const base = match[0].indexOf('\n') + 1
+	const metadata = mapPairs(parseDocument(raw).value)?.find((pair) => scalarValue(pair.key) === 'metadata')?.value
+	const value = mapPairs(metadata)?.find((pair) => scalarValue(pair.key) === 'ail.extends')?.value
+	const item = (node: unknown): LaidOverItem => {
+		if (isSeq(node)) return [...node].map(item)
+		const scalar = scalarOf(node)
+		if (scalar === undefined) return { text: '' }
+		const inner = scalarInner(raw, scalar)
+		return parseLaidOverItem(inner.text, base + inner.start)
+	}
+	const scalar = scalarOf(value)
+	if (scalar !== undefined) {
+		const inner = scalarInner(raw, scalar)
+		return parseLaidOverList(inner.text, base + inner.start)
+	}
+	return isSeq(value) ? [...value].map(item) : []
 }
 
 function dependsSpans(raw: string, base: number, node: unknown): FrontMatterSpan[] {

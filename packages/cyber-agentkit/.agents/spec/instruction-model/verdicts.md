@@ -76,4 +76,11 @@
 
 | Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| README.md | 1, 0 |  | claude-opus-5-6 (same-model) |  |  | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said |  |  | 86a2ac2eef46 | 2026-12-28 | f3abdf0ee |
 | README.md | 1, 1 | C5, R62: "as written" could mean the source text or the value YAML reads, C5, K2: "the version" had no one referent (both reworded after the round) | claude-sonnet-5-6 | that the words written for one version still have one reading once the reader knows two | the judge's last grade of the reworded K2, R62 and R70 left no finding | C3/C6, R62 and R70: nothing requires the report of an unknown version to name 0.1 as the version to write (fixed by instruction-check R53); C5, R62: "as written" could mean the source text or the value YAML reads, C5, K2: "the version" had no one referent (both reworded after the round) | outcome, outcome |  | f00d4a29ccad | 2026-12-28 | d848761b3 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | 9be969252259 | 2026-12-27 | 88b7ce001 |

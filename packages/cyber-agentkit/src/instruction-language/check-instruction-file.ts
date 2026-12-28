@@ -18,6 +18,8 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'import-version',
 	'missing-declared-file',
 	'repeated-declaration',
+	'repeated-extends',
+	'invalid-extends-call',
 	'conflicting-annotation',
 	'state-without-id',
 	'missing-state',

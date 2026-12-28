@@ -35,3 +35,15 @@
 | reference/annotations/README.md (judge: src/references/canonical-composed-text.ts) | strained | judge: canonical-composed-text.ts; cold judge claude-sonnet-5-5 (the producer's model; no second model ran), bar sdd.builder.code[.test] and sdd.architect bundled defaults, diff 28e785362..ca203f7d2; 2 findings | 2026-12-22 | ca203f7d2 | F1 (R201): canonicalComposedText reads the opt-in from a project section file's own front matter only (reference-project-sections.ts about lines 252 and 358, canonical-composed-text.ts lines 11 to 13), so a project section composed under a managed contribution that opts in keeps a non-canonical form; whether R201's 'a file that opts in' reaches the managed layer's file is for the Council. F2: its comment (lines 6 to 10) names only R201, though the project section path uses it too | reference/annotations/README.md@53e02bf74df6; ../../src/references/canonical-composed-text.ts@ed3b63485d08 |
 | reference/annotations/README.md (judge: src/references/reference-project-sections.ts) | strained | judge: reference-project-sections.ts; cold judge claude-sonnet-5-5 (the producer's model; no second model ran), bar sdd.builder.code[.test] and sdd.architect bundled defaults, diff 28e785362..ca203f7d2; 2 findings | 2026-12-22 | ca203f7d2 | F1 (R201): canonicalComposedText reads the opt-in from a project section file's own front matter only (reference-project-sections.ts about lines 252 and 358, canonical-composed-text.ts lines 11 to 13), so a project section composed under a managed contribution that opts in keeps a non-canonical form; whether R201's 'a file that opts in' reaches the managed layer's file is for the Council. F4: no test covers the canonicalComposedText call in applyManaged | reference/annotations/README.md@53e02bf74df6; ../../src/references/reference-project-sections.ts@da6946bc6ce3 |
 | reference/annotations/README.md (judge: src/references/resolve-reference.ts) | holds | judge: resolve-reference.ts; cold judge claude-sonnet-5-5 (the producer's model; no second model ran), bar sdd.builder.code[.test] and sdd.architect bundled defaults, diff 28e785362..ca203f7d2; no findings | 2026-12-22 | ca203f7d2 | metadata is read once before the content and reused; the lone contribution path (R194) is unchanged | reference/annotations/README.md@53e02bf74df6; ../../src/references/resolve-reference.ts@47b53467e96a |
+
+## Readiness
+
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| README.md | all | R193, R194 | claude-opus-5-6 (same-model) | 2026-12-28 | f3abdf0ee | statements:README.md@5bd9242053c5 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | bc41635add5c | 2026-12-27 | 88b7ce001 |

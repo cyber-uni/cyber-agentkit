@@ -387,3 +387,11 @@ For cyber-agentkit#744: this was `E39a`; a statement ID is letters and a number,
 ## E70
 
 For cyber-agentkit#744: this was `E39c`; a statement ID is letters and a number, so it takes the next free number.
+
+## E71
+
+Written for cyber-agentkit#942. The list is edges, so each item counts as a dependency of the whole file and every tool that rewrites an edge rewrites it.
+
+## E72
+
+Written for cyber-agentkit#942. An id of the file below is no edge, since the file that writes it does not hold it.

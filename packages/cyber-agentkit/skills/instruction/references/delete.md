@@ -16,3 +16,7 @@ other file that does not opt in adds no dependent.
    heading; or a `depends` edge or a mention of that file or of a named other file
    still names the declaration. When one still names it, or goes through it as `#a/b` goes through `a`, list each one
    and say the id stays until they are rewritten or removed. Name the file and the address.
+   A named file laid over this one, such as a repository's `.agents/references/<name>.md` over a plugin's reference, is
+   an override, and refuses the delete too where it replaces, removes, or cites the declaration: list those places. An
+   `override-unclear` warning means the command could not tell whether a named file is one, so it did not count it:
+   name the file, and say it may still use the id.

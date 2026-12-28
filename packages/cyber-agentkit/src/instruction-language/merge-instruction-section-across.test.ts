@@ -68,7 +68,12 @@ it('R1, R2, R3, R4: merging remaps the depends edges in named files', () => {
 	expect(merged.others[0]?.text).toContain('depends: ../SKILL.md#setup, ../SKILL.md#setup/configure/extra')
 	expect(merged.others[0]?.text).toContain('configure is named in prose.')
 	expect(merged.others[0]?.text).toContain('# ../SKILL.md#configure in a fence')
-	expect(merged.others[0]?.text).not.toContain('depends: ../SKILL.md#configure')
+	expect(merged.others[0]?.text).toBe(
+		other.replace(
+			'../SKILL.md#configure, ../SKILL.md#configure/extra',
+			'../SKILL.md#setup, ../SKILL.md#setup/configure/extra',
+		),
+	)
 })
 
 it('R5: a file that does not opt in is not rewritten', () => {

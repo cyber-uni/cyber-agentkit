@@ -2,6 +2,7 @@ import { findDeclaration } from './declaration.js'
 import type { InstructionUse } from './find-uses.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel } from './instruction-model.js'
+import type { InstructionReferenceOf } from './overrides.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
@@ -14,7 +15,7 @@ import { dependentsAcross, type InstructionTraceDependent, type InstructionTrace
 export type InstructionDeleteText =
 	| InstructionNoModel
 	/** `text` is the file without the removed text, and `removed` is that text. */
-	| { status: 'rewritten'; text: string; removed: string }
+	| { status: 'rewritten'; text: string; removed: string; unclear?: string[] }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
@@ -41,11 +42,12 @@ export function deleteInstructionTextAcross(
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
 	cites: readonly string[] = [],
+	referenceOf?: InstructionReferenceOf,
 ): InstructionDeleteText {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
 	const source = normalizedText(text)
-	const home = instructionHome(path, model, others, realPath, source, cites)
+	const home = instructionHome(path, model, others, realPath, source, cites, referenceOf)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
@@ -65,7 +67,13 @@ export function deleteInstructionTextAcross(
 		const match = matchAddress(home.model, use.address)
 		return match.status === 'found' && gone.has(`${match.kind} ${match.index}`)
 	}
-	const dependents = dependentsAcross(home, others, (use, file) => stays(use, file) && namesGone(use))
+	const dependents = dependentsAcross(
+		home,
+		others,
+		(use, file) => stays(use, file) && namesGone(use),
+		undefined,
+		(of) => gone.has(`${of.kind} ${of.index}`),
+	)
 	if (dependents.length > 0)
 		return { status: 'has-dependents', dependents: dependents.map(({ section: _, entry: __, ...one }) => one) }
 	const before = source.slice(0, span.start)
@@ -79,6 +87,7 @@ export function deleteInstructionTextAcross(
 		status: 'rewritten',
 		text: asWritten(text, next),
 		removed: writtenLines(text, firstLine, lastLine),
+		...(home.unclear.length === 0 ? {} : { unclear: [...home.unclear] }),
 	}
 }
 

@@ -36,6 +36,8 @@ Record before 2026-12-23: (assumed)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): counted by file, as R113 does.
+
 ## UC1.13
 
 Record before 2026-12-23: (assumed)
@@ -106,9 +108,21 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Ready round 7, commit b7a310570: names R248.
+
+Reported in round 4 (commit 30fda13c0) as older: "with a warning" disagreed with R55 on a `default` step with nothing there. Fixed with the fixes the Council chose on 2026-12-28 ("o3", fix and review again); no behavior changes.
+
 ## UC7.2
 
 Record before 2026-12-23: (assumed)
+
+Follows R246.
+
+Ready round 5, commit 25d77383: F1.
+
+Ready round 6, commit 8f10731b: B1.
+
+Ready round 7, commit b7a310570: a repeat is counted by file.
 
 ## UC7.3
 
@@ -117,6 +131,8 @@ Record before 2026-12-23: (assumed)
 ## UC7.4
 
 Record before 2026-12-23: (assumed)
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a step has the same `<plugin>/<name>` form, and is not such a load.
 
 ## UC7.5
 
@@ -256,6 +272,10 @@ Record before 2026-12-23: (induced, UC1)
 
 Record before 2026-12-23: (induced, UC1)
 
+cyber-agentkit#942 (statement-override): merging by statement is the exception to placing a section's text whole.
+
+Ready round 1, commit c66ee07e6: C7, C5: defers to the one home of matching, and no longer cites criteria where sections do not merge by statement.
+
 ## R5
 
 Record before 2026-12-23: (induced, UC1)
@@ -316,9 +336,25 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Revised from cyber-agentkit#929: an added plugin with no `extends` is now ordered above the owner's version (R235) instead of left unordered. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
 
+Adds R246.
+
+Ready round 5, commit 25d77383: F1.
+
+Ready round 6, commit 8f10731b: B1: the listed place is back here from R246.
+
+Ready round 7, commit b7a310570: a step is told apart by plugin and name.
+
+Ready round 7, commit b7a310570: `default` is one file wherever it is listed.
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a bare plugin in the `extends` of a step means its file of the name that step names. It could be read as the name of the file the `extends` is written in. The loader does as chosen.
+
+Ready round 1 of the new count, commit c9c9ced88: F1 and F2, which files an `extends` names was not settled. The agent's reading, not the Council's words. Options: only a top-level entry of a customizer's or managed file lists a file, or an entry at any depth does. The first: what the Council was told before its "yes" (R246) gives a top-level item as the example of listing a section yourself, and an entry in a step's own `extends` says what that step builds on, as a plugin's `extends` does, so nothing another step asks of the file is lost. The loader today keeps only the first one's section for a file brought in twice, with no warning, so this is a gap for the build.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
+
+Ready round 7, commit b7a310570: a step can name another file of the plugin.
 
 ## R54
 
@@ -326,15 +362,33 @@ Record before 2026-12-23: (induced, UC1, UC7)
 
 Revised after a review of the cyber-agentkit#929 change found a hole: a lock holds whatever cycle other plugins write. The wording is an agent's, so the state is assumed. Updated through the command: state induced to assumed; text; added sdd.from cyber-agentkit#929.
 
+cyber-agentkit#942 (statement-override): R270 there answers a repeat in a laid-over list with a warning.
+
+Ready round 1, commit c66ee07e6: C7 with statement-override R270.
+
+Follows R246.
+
+Ready round 7, commit b7a310570: a repeat is counted by plugin and name.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): as R8 now reads a bare plugin, the step `house/extra-rules` with `extends: [house]` lists its own file. The loader ignores that entry with a warning.
+
 ## R55
 
 Record before 2026-12-23: (induced, UC1)
+
+Ready round 7, commit b7a310570: a step can name another file of the plugin.
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a `default` step that R248 skips warns whether or not the name has a default. The loader does so.
+
+Found while the findings of Ready round 1 of the new count (commit c9c9ced88) were fixed: no statement said it. From the loader, not the Council's words. Run with house holding the name: a `repo` or `user` `extends: [default]` gives `missing` with `plugin-not-selected`, a managed one `missing` with no warning, a lower `extends: [house]` is not used, and `[default, gone]` falls through.
 
 ## R113
 
 Record before 2026-12-23: (induced, UC1)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): the load warns, counting the plugin's file of the name and not the plugin, as R53 does. The loader does so.
 
 ## R106
 
@@ -348,9 +402,13 @@ Revised from cyber-agentkit#929: "A plugin's own version above the default of it
 
 Revised after a review of the cyber-agentkit#929 change found a hole: a front matter change is a change too. The wording is an agent's, so the state is assumed. Updated through the command: text.
 
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a step can name another file of the plugin, and the loader gives no such warning then.
+
 ## R9
 
 Record before 2026-12-23: (induced, UC2)
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): one plugin can have a file used and its file of the name not used, so one outcome for the plugin had two answers. The loader reports the two apart.
 
 ## R101
 
@@ -403,6 +461,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a stack can use two files of one plugin. The loader gives the second with its name.
 
 ## R210
 
@@ -473,6 +533,10 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747; the same order on every load from the code, 2026-12-22, for the cold spec judge's finding F2 on cyber-agentkit#735)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; removed sdd.from cyber-agentkit#735; added sdd.decided-by cyber-agentkit#747; added sdd.decided-by cyber-agentkit#735.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): whether a step naming another file of a plugin orders the sections had two answers. The loader orders by the plugin alone.
+
+Ready round 1 of the new count, commit c9c9ced88: F3, whether a step R248 skips still orders the sections had two answers. The agent's reading of the loader (`pluginHits` in src/references/reference-project-sections.ts), not the Council's words: it reads only the plugin each step names, and drops the warnings.
 
 ## R216
 
@@ -561,6 +625,14 @@ Record before 2026-12-23: (induced, UC3) on the line "**Success:** the person fi
 ## UC7
 
 Record before 2026-12-23: (induced, UC7) on the line "**Success:** a contribution builds on the ones it…"
+
+Ready round 5, commit 25d77383: F8.
+
+Ready round 6, commit 8f10731b: M3.
+
+Ready round 7, commit b7a310570: the Outcome counts by file, as R8 does.
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): the Outcome counts what is left out by file, as R53 and R113 do. The operation is the named file's, since a plugin can have two files in one stack.
 
 ## UC10
 
@@ -1010,6 +1082,8 @@ Revised after a review of the cyber-agentkit#929 change found a hole: same-named
 
 Added from cyber-agentkit#929, which says: "An added plugin with no `extends` applies right above the owner's version." The issue is approved; this wording is an agent's, so the state is assumed.
 
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a step naming another reference is skipped too (R248), and the list in parentheses left it out. The loader places such a plugin above the owner's version.
+
 ## R236
 
 Added from cyber-agentkit#929, which says: "An added plugin implements an interface taking one implementation answers alone in the owner's place, with a notice." The issue is approved; this wording is an agent's, so the state is assumed.
@@ -1065,3 +1139,21 @@ Added after a review of the cyber-agentkit#929 change. The wording is an agent's
 ## R245
 
 Added after a review of the cyber-agentkit#929 change. The wording is an agent's, so the state is assumed.
+
+## R246
+
+Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples run on today's loader, where the first one's sections were kept and the others' dropped with no warning, to the proposal that the file is placed once, underneath both, with every section either plugin asked for, for both the new list and the old line: "yes". Ready round 5, commit 25d77383: F1: how much applies of a file that is also listed was not said for the front matter form. Right before the "yes", the Council was told: "If you list a section yourself, as in `strict, house#rollback`, your choice still wins: only Rollback comes from `house`, with a warning about the rest". Ready round 6, commit 8f10731b: B1: where a listed file stands was not in what the Council was told, so R8 says it.
+
+## R247
+
+cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options for one section taken twice: the first one's operation, the last one's, or both. The first: the file stands at the first one's place. A section named beats the file taken whole, as an operation given to a section wins over the file's (statement-override R294). What the file builds on follows the rule for its sections: nothing one of them asks for is lost.
+
+Ready round 1 of the new count, commit c9c9ced88: F2, R8 and this gave two answers for what a file both listed and brought in builds on. The agent's reading, not the Council's words: the listed step decides, as it does for how much applies. The loader does so: for `[{house: {extends: [{base: {extends: [core]}}]}}, base]`, core stays out, with the warning of R113 when core holds the name.
+
+Ready round 2 of the new count, commit 488bb31ac: the clause that handed the warning to R113 is cut. The agent's reading, not the Council's words: R113 covers only a plugin's file of the name, left out by a `repo`, `local`, or `user` `extends` that does not decline it, so the clause promised warnings R113 does not give. R113 alone says when a file left out draws a warning.
+
+## R248
+
+Ready round 7, commit b7a310570: no statement said it. The accepted work of cyber-agentkit#309 did, and the loader does it.
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): `default` in house's `extra-rules` file, while another name loads, is skipped with a warning, because a plugin's file may not pull in a different guide. The loader does so, with and without a default.

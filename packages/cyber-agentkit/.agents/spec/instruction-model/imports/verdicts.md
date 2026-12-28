@@ -38,6 +38,12 @@
 
 ## Readiness
 
-| Spec | Sections | Judge | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| spec.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | spec.md@86bb91c59bfd |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| spec.md | all | UC1.4, R11, R28 | claude-opus-5-6 (same-model) | 2026-12-28 | e9c0ce03a | statements:spec.md@e95e5c682f06 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| spec.md | claude-sonnet-5-6 | e95003400c0a | 2026-12-27 | 88b7ce001 |

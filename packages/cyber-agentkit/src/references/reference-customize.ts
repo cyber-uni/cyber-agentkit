@@ -1,16 +1,20 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, sep } from 'node:path'
+import { writeWrittenOver } from '../instruction-language/written-over.js'
 import { editFrontmatter } from './create-reference.js'
 import type { LoadReferenceOptions } from './load-reference.js'
 import { baseLayers, type GeneratorBase, generatorBase } from './reference-base.js'
 import { interfaceLookup } from './reference-check.js'
 import type { ReferenceWarning } from './reference-codes.js'
-import { hasBody, parseDocument } from './reference-document.js'
+import { parseDocument } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import { familyInterfaces } from './reference-implementations.js'
+import { hasTextIn, stepsOfFile } from './reference-laid-over.js'
 import type { ReferenceLayers } from './reference-layers.js'
+import { modelOf } from './reference-model.js'
 import { type FamilyName, isFamilyName, parseFamily } from './reference-name.js'
 import { noticeKey, referenceNotice } from './reference-notice.js'
+import { isLeftEmpty, keysOf, listOf, withPicks, writesPicks } from './reference-picks.js'
 import {
 	generatedFrontmatter,
 	isGenerated,
@@ -65,6 +69,8 @@ export type CustomizeResult = {
 	metadataContent?: string
 	/** The picks written, as `extends` holds them. */
 	extends?: unknown[]
+	/** The picks as the laid-over list the file holds them in, when it opted in to the instruction language. */
+	list?: string
 	/** `--extends none` left the file with nothing in it, so it was deleted. */
 	deleted?: boolean
 	/** Set on a no-op: `--extends none` with no selection there. */
@@ -93,10 +99,36 @@ function defaultSkill(layers: ReferenceLayers): { skill: string; plugin?: string
 	return shipping?.plugin === undefined ? { skill: layer.skill } : { skill: layer.skill, plugin: shipping.plugin }
 }
 
-function bodyOf(plan: CustomizePlan) {
-	const document = plan.held === undefined ? undefined : parseDocument(plan.held, () => {})
-	const held = plan.format === 'markdown' ? hasBody(document?.body ?? '') : Boolean(plan.existing?.trim())
-	return { metadata: document?.metadata ?? {}, held }
+/** The file at the target as it is, whether it holds text, and what it is built on. */
+function heldBy({ held, format, existing, name }: CustomizePlan) {
+	const document = held === undefined ? undefined : parseDocument(held, () => {})
+	const isMarkdown = format === 'markdown'
+	return {
+		metadata: document?.metadata ?? {},
+		hasText: isMarkdown ? document !== undefined && hasTextIn(document) : Boolean(existing?.trim()),
+		model: document && isMarkdown ? modelOf(document.metadata, document.body) : undefined,
+		written: document && isMarkdown ? stepsOfFile(document, name.name) : undefined,
+	}
+}
+
+/**
+ * The picks as a laid-over list, for a target that has opted in, or that is new over a guide that has, when a list has a
+ * form for them (statement-override R285); `undefined` for the front matter `extends`.
+ */
+function pickedList(
+	plan: CustomizePlan,
+	layers: ReferenceLayers,
+	steps: readonly ExtendsStep[],
+	/** The text the write puts at the target, when it writes one. */
+	text = plan.held ?? '',
+): string | undefined {
+	if (plan.format !== 'markdown') return undefined
+	const { metadata, body } = parseDocument(text, () => {})
+	const model = modelOf(metadata, body)
+	const optsIn = model !== undefined || heldBy(plan).model !== undefined
+	const isBelow = plan.held === undefined && modelOf(plan.base.metadata ?? {}, plan.base.content ?? '') !== undefined
+	if (!optsIn && !isBelow) return undefined
+	return listOf(steps, { name: plan.name.name, layers: baseLayers(layers, plan.target).layers, keys: keysOf(model) })
 }
 
 /** The notice a file this write holds carries; a project section holds none, since it states only what differs in its folder. */
@@ -122,9 +154,9 @@ function writePicks(
 	const display = options.display ?? ((path: string) => path)
 	const { name, holder, picks, before } = plan
 	result.path = holder
-	const { metadata, held } = bodyOf(plan)
+	const { metadata, hasText } = heldBy(plan)
 	if (picks === 'none') {
-		if (plan.held === undefined || !('extends' in metadata)) {
+		if (plan.held === undefined || !writesPicks(plan.held)) {
 			return {
 				...result,
 				action: 'cleared',
@@ -133,10 +165,9 @@ function writePicks(
 				after: before,
 			}
 		}
-		const content = editFrontmatter(plan.held, { extends: undefined, declined: undefined })
+		const content = withPicks(plan.held, { keys: { declined: undefined } })
 		// A file left with only its notice and no body holds nothing.
-		const only = Object.keys(parseDocument(content, () => {}).metadata).every((key) => key === noticeKey)
-		const deleted = !content.trim() || (!held && only && !hasBody(parseDocument(content, () => {}).body))
+		const deleted = isLeftEmpty(content)
 		result.action = 'cleared'
 		if (deleted) result.deleted = true
 		else result.content = content
@@ -146,12 +177,13 @@ function writePicks(
 		return after(result, plan, layers, options)
 	}
 	const values = picks ? picks.values : []
-	const content = editFrontmatter(plan.held ?? '', {
-		extends: values,
-		declined: declinedBy(plan, values),
+	const list = pickedList(plan, layers, readExtends(values, () => {}) ?? [])
+	const written = withPicks(plan.held ?? '', { list, values })
+	const content = editFrontmatter(written, {
+		declined: declinedBy(plan, layers, { path: holder, text: written }, options),
 		...noticeFor(plan),
 	})
-	Object.assign(result, { action: 'selection', content, extends: values })
+	Object.assign(result, { action: 'selection', content, extends: values, ...(list === undefined ? {} : { list }) })
 	const hidden = hiddenWarning(before, plan.target, holder, display)
 	if (hidden) result.warnings.push(hidden)
 	if (plan.base.trace.builtBy.startsWith('managed ')) {
@@ -160,7 +192,7 @@ function writePicks(
 			message: `the picks are written to ${display(holder)}, but ${plan.base.trace.builtBy}'s extends builds the stack, so they are not used while it does.`,
 		})
 	}
-	if (held && isGenerated(metadata)) {
+	if (hasText && isGenerated(metadata)) {
 		result.hints.push(
 			`its body was generated from a request against the old stack; customize "${name.name}" again with that request (\`reference customize ${name.name} --request <file> --body <file>\`) to regenerate it on the new picks.`,
 		)
@@ -203,8 +235,9 @@ function writeGenerated(
 	const { target, base, picks } = plan
 	const project = target.scope === 'project'
 	const implementing = !project && plan.implementsValue !== undefined
-	const { metadata } = bodyOf(plan)
+	const { metadata, written: before } = heldBy(plan)
 	const picked = picks && picks !== 'none' ? picks.values : metadata['extends']
+	const steps = picks && picks !== 'none' ? readExtends(picked, () => {}) : before?.listed ? before.steps : undefined
 	const sources =
 		implementing || base.status !== 'found'
 			? []
@@ -216,10 +249,10 @@ function writeGenerated(
 					),
 					...(project ? packageSources(base) : []),
 				]
-	const written = !project && !implementing && picked !== undefined
+	const isPicking = !project && !implementing && (picked !== undefined || steps !== undefined)
+	const list = isPicking && steps ? pickedList(plan, layers, steps, plan.body) : undefined
 	const record = {
-		extends: written ? picked : undefined,
-		declined: written ? declinedBy(plan, picked) : undefined,
+		declined: undefined,
 		sources: undefined,
 		request: undefined,
 		...generatedFrontmatter({ sources, request: plan.request as string }),
@@ -231,12 +264,20 @@ function writeGenerated(
 	if (plan.format === 'markdown') {
 		const merge = project ? undefined : implementing ? 'replace' : (plan.merge ?? 'patch')
 		const implementsValue = implementing ? plan.implementsValue : undefined
-		result.content = editFrontmatter(body, { merge, implements: implementsValue, ...record })
+		const keys = { merge, implements: implementsValue }
+		const picking = withPicks(editFrontmatter(body, keys), { list, values: isPicking ? picked : undefined })
+		const declined = isPicking ? declinedBy(plan, layers, { path: plan.file, text: picking }, options) : undefined
+		const content = editFrontmatter(picking, { ...record, declined })
+		result.content = project ? content : recordWrittenOver(plan, layers, content, options)
 	} else {
 		result.content = body
 		result.metadataFile = plan.holder
-		result.metadataContent = editFrontmatter(plan.held ?? '', { merge: undefined, implements: undefined, ...record })
+		const keys = { merge: undefined, implements: undefined, extends: isPicking ? picked : undefined }
+		const picking = editFrontmatter(plan.held ?? '', keys)
+		const declined = isPicking ? declinedBy(plan, layers, { path: plan.holder, text: picking }, options) : undefined
+		result.metadataContent = editFrontmatter(picking, { ...record, declined })
 	}
+	if (list !== undefined) result.list = list
 	const hidden = hiddenWarning(plan.before, target, plan.file, display)
 	if (hidden) result.warnings.push(hidden)
 	if (result.dryRun) return result
@@ -248,31 +289,53 @@ function writeGenerated(
 /**
  * The plugins the written picks leave out (R114): each plugin that holds the name now and the stack
  * those picks build does not place, so load stops asking about them (R113). The picks are expanded
- * themselves, so a managed `extends` building the stack in their place (R109) changes nothing here.
+ * themselves, as the file about to be written holds them, so a managed `extends` building the stack in their place
+ * (R109) changes nothing here. A step naming another file of a plugin places that file, not the plugin's own (K35).
  * `undefined` when none.
  */
-function declinedBy(plan: CustomizePlan, picks: unknown): string[] | undefined {
-	const steps = readExtends(picks, () => {})
-	if (!steps) return undefined
-	const own = new Map<string, unknown>()
-	// The base reads the plugins the target's tier can pick: a `user` one, only the enabled plugins (R84).
-	for (const { tier, plugin, file, outcome, frontmatter } of plan.base.trace.layers) {
-		if (tier !== 'plugin' || plugin === undefined || file === undefined || outcome.startsWith('not read')) continue
-		if (!own.has(plugin)) own.set(plugin, frontmatter?.['extends'])
-	}
-	const placed = new Set<string>()
-	const place = (list: readonly ExtendsStep[]): void => {
-		for (const step of list) {
-			// A step naming another reference places that plugin's file for it, not its own for this name.
-			if (step.name !== undefined && step.name !== plan.name.name) continue
-			if (placed.has(step.target)) continue
-			placed.add(step.target)
-			place(step.extends ?? readExtends(own.get(step.target), () => {}) ?? [])
-		}
-	}
-	place(steps)
-	const declined = [...own.keys()].filter((plugin) => !placed.has(plugin))
+function declinedBy(
+	plan: CustomizePlan,
+	layers: ReferenceLayers,
+	written: { path: string; text: string },
+	options: ResolveOptions,
+): string[] | undefined {
+	// The plugins the target's tier can pick: a `user` one, only the enabled plugins (R84).
+	const read = baseLayers(layers, plan.target)
+	const source = { ...read, layers: read.layers.filter(({ tier }) => tier !== 'managed') }
+	const { status, trace } = resolveReference(plan.name, source, { ...options, written, projectSections: false })
+	if (status === 'ambiguous') return undefined
+	const holders = trace.layers.flatMap(({ tier, plugin, file, name, outcome }) =>
+		tier === 'plugin' &&
+		plugin !== undefined &&
+		file !== undefined &&
+		name === undefined &&
+		!outcome.startsWith('not read')
+			? [plugin]
+			: [],
+	)
+	const declined = [...new Set(holders)].filter((plugin) => !trace.stack.includes(plugin))
 	return declined.length ? declined : undefined
+}
+
+/**
+ * The text of an opted-in body with an `over` for each statement of the author's it replaces or removes, which the
+ * generator read just now (statement-override R276, R286).
+ */
+function recordWrittenOver(
+	plan: CustomizePlan,
+	layers: ReferenceLayers,
+	content: string,
+	options: ResolveOptions,
+): string {
+	const written = { path: plan.file, text: content }
+	const { overridden = [] } = resolveReference(plan.name, layers, { ...options, written, projectSections: false })
+	return writeWrittenOver(
+		content,
+		plan.file,
+		overridden
+			.filter(({ layer }) => layer.dir === plan.target.dir)
+			.map(({ section, id, print, removes }) => ({ section, id, over: print, removes })),
+	)
 }
 
 /** The name resolved again; a new project folder is found only by a fresh discovery. */

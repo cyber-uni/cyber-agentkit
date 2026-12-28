@@ -41,13 +41,24 @@ Picks alone write a selection, or change only `extends` on a file that has a bod
 
 1. If the name is ambiguous, do step 3 first. Write the customizer's request, in their own words, to a temporary file.
 2. Run `customize <name> --base` with the target's flags and any new `--extends` picks. It prints what the generator reads, and writes nothing. It leaves out the target file, managed text, the tier above the target, and, for a target others read, personal text.
-3. Spawn a generator subagent. Give it the prompt in [The generator](#the-generator), the printed base, and the request. Say whether to write a delta (the default) or a whole document (the customizer asked to replace everything). If you cannot spawn a subagent, follow that prompt yourself, reading only the base and the request.
+3. Spawn a generator subagent. Give it the prompt in [The generator](#the-generator), the printed base, and the request. Say whether to write a statement delta (when [Change one statement](#change-one-statement) applies), a section delta (the default otherwise), or a whole document (the customizer asked to replace everything). If you cannot spawn a subagent, follow that prompt yourself, reading only the base and the request.
 4. Write the draft to a temporary file. Run `customize <name> --request <request file> --body <draft file> --dry-run` with the target's flags, adding `--merge replace` for a whole document.
 5. Show the customizer the path and the draft. If they decline, write nothing. If they change the request, start this step again with the new request.
 6. Only after they approve, run the same command without `--dry-run`.
 7. Run `load <name> --trace`. The written file must be `used`, or the trace names what hides it.
 
 If `customize` refuses with `body-not-generated`, the target holds a body written by hand. Offer Update mode, or deleting it first.
+
+### Change one statement
+
+Prefer a statement delta when the request changes, adds, or drops single statements, and the text below has opted in to the instruction language and labels them with bold IDs, such as `**R3**`. It has opted in when the base opens with `<!-- ail 1.0`, or when the trace shows `ail` under `metadata` for the file that holds the section. The author's other statements then stay, and keep their later changes. When the text below has not opted in, or the section has no labels, write a section delta.
+
+- The draft must open with `<!-- ail 1.0 -->`, whichever way the file below opted in. Without it the draft replaces the whole section, with no warning.
+- Write no `over`: `customize` adds it for each statement the draft replaces or removes. It records which text the change was written over.
+- After the write, each statement you did not change must still show the file below in the trace, and `load` must give no `statement-` or `section-mixed` warning.
+- For a file written by hand, edit it in Update mode in the same form. Then run `check <name>`, and add each `over` that a `statement-unpinned` warning gives for a statement you changed.
+
+A `statement-changed` warning means the author changed or dropped a statement the file replaces or removes. Show the customizer both texts and ask whether to keep, reword, or drop the change. For a generated file, run this step again with the request that results. For one written by hand, make the edit and write the `over` value the warning gives, if it gives one.
 
 ### Implement an interface by request
 
@@ -76,7 +87,8 @@ Give the generator subagent this prompt, followed by the base and the request:
 > - Apply the request to the base. Change only what the request asks for.
 > - Write one concise document of instructions an agent follows. Leave out rationale and history.
 > - Keep every heading path you use exactly as the base has it, so later loads match it. Add a new section only when the request needs one.
-> - For a delta (the default), write only the sections you change, each under its heading path from the base. To drop a section, write its heading followed by `<!-- merge: remove -->`.
+> - For a statement delta, open with the line `<!-- ail 1.0 -->`. Under each section's heading path from the base, write only the statements you change, each with its bold ID from the base, and no other text. Give a new statement an ID the base does not use. To drop statements, write `<!-- ail remove: #R2 -->` under the heading, or `#{R2, R4}` for several.
+> - For a section delta, write only the sections you change, each under its heading path from the base. To drop a section, write its heading followed by `<!-- merge: remove -->`.
 > - For a whole document, write every section, in the base's order.
 > - For a project section, write only what differs for work in that folder.
 > - For an interface, keep every section of the stub, in its order. Replace each stub with its content, or keep `**Unsupported.**`, or write `**Partial.**`, with one sentence on what is missing or why. A required section cannot stay unsupported.

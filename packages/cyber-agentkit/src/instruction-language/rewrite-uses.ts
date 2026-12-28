@@ -89,6 +89,9 @@ function removal(source: string, item: { start: number; end: number }, first: bo
 	return { start: before.endsWith(',') ? before.length - 1 : start, end, text: '' }
 }
 
+/** Whether a use is an item of `depends`: not a mention, nor an item of the list a file is laid over. */
+const isDepends = (edge: InstructionUse['edge']) => edge.kind === 'edge' && edge.relation === undefined
+
 /** What a change makes of the uses in one file. */
 type UseChange = {
 	/** The address a use has afterwards, or nothing to leave it as written. */
@@ -134,7 +137,7 @@ function rewriteUses(
 		const place =
 			use.cite !== undefined
 				? use.cite.place
-				: use.edge.kind === 'mention'
+				: !isDepends(use.edge)
 					? undefined
 					: dependsTargetRange(tree, use.edge.line, use.edge.target, used)
 		return { use, index, place, next: shortened(use, address(use)) }
@@ -150,7 +153,7 @@ function rewriteUses(
 	const spans = removals(source, repeated)
 	for (const { use, index, place, next } of placed) {
 		const { target } = use.edge
-		const range = use.edge.kind === 'mention' ? use.edge.range : place
+		const range = isDepends(use.edge) ? place : use.edge.range
 		if (removed.has(index) || next === undefined || next === use.address) continue
 		if (use.cite !== undefined) {
 			const { written } = use.cite
@@ -316,11 +319,14 @@ function wrongUse(
 	return undefined
 }
 
+/** What an answer says of one file: no other files, and no override among them. */
+type OneFile<Answer> =
+	| Exclude<Answer, { others: unknown } | { status: 'broken-override' }>
+	| Omit<Extract<Answer, { others: unknown }>, 'others'>
+
 /** The answer for one file of an answer that also covers others. */
-export function withoutOthers<Answer extends { status: string }>(
-	answer: Answer,
-): Exclude<Answer, { others: unknown }> | Omit<Extract<Answer, { others: unknown }>, 'others'> {
-	if (!('others' in answer)) return answer as Exclude<Answer, { others: unknown }>
+export function withoutOthers<Answer extends { status: string }>(answer: Answer): OneFile<Answer> {
+	if (!('others' in answer)) return answer as OneFile<Answer>
 	const { others: _others, ...own } = answer
-	return own as Omit<Extract<Answer, { others: unknown }>, 'others'>
+	return own as OneFile<Answer>
 }

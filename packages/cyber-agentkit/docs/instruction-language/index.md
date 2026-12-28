@@ -50,6 +50,7 @@ When a reference breaks, a command says so, and a command rewords a heading alon
 | Rename, move, split, or merge a section | Commands that rewrite every reference with it |
 | See who relies on a rule before you change it | `instruction trace` |
 | Re-run fewer skill evals after an edit | `skill test`, which re-runs only the cases that read the text you changed |
+| Change one rule of a guide a plugin ships | A [guide laid over another](/cyber-agentkit/reference-system/changing-one-rule/), matched rule by rule |
 | Point at one exact rule in a long spec | An address, such as `spec.md#UC2/R1` |
 
 ## What it leaves alone

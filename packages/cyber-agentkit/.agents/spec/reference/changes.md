@@ -48,9 +48,7 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 ## N8
 
-Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
-
-Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+Non-goal of the parent spec. The Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid". Council 2026-12-27, to the question whether to keep N8 except the text of a statement that an override replaces or removes, with changes to anything else still going unnoticed: "q6 agree", which adds the exception and sets the state.
 
 ## N17
 
@@ -90,6 +88,10 @@ Record before 2026-12-23: (assumed)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+cyber-agentkit#942 (statement-override): the default operation now merges statements when both files opt in.
+
+Ready round 1, commit c66ee07e6: C7: names the child's rules and repeats none, as the rethink of these rounds says.
+
 ## K6
 
 Record before 2026-12-23: (assumed)
@@ -120,9 +122,17 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#942 (statement-override): a second way to write the stack.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a stack can hold a plugin's file of another name.
+
 ## K15
 
 Record before 2026-12-23: (assumed)
+
+Ready round 5, commit 25d77383: F8.
+
+Ready round 6, commit 8f10731b: M3.
 
 ## K16
 
@@ -133,6 +143,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 ## K17
 
 Record before 2026-12-23: (assumed)
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): two files of one plugin can stand at two places, so the order is of files.
 
 ## K18
 
@@ -151,6 +163,8 @@ Record before 2026-12-23: (assumed)
 ## K35
 
 Record before 2026-12-23: (assumed)
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): counted by the plugin's file of the name, as resolve R113 does.
 
 ## K22
 
@@ -189,6 +203,10 @@ For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#13
 Record before 2026-12-23: (assumed, names what the Council's Q11 O24 and the `--metadata` option of `reference load` call composed front matter; revised by the agent for cyber-agentkit#661 from the code's `recordKeys` list in the reference composer, to keep `reference load --metadata` output unchanged; revision 1, evidence: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#661; added sdd.decided-by cyber-agentkit#661.
+
+cyber-agentkit#942 (statement-override): the list is for the tool, and counted as a dependency it would make an eval count the text twice.
+
+Ready round 1, commit c66ee07e6: C7: what is printed, and imports R11 against resolve R174, whose merge by key acts on what K49 keeps.
 
 ## K36
 
@@ -273,6 +291,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 For cyber-agentkit#744: `instruction-model#UC7` was the migration's wrong reading of `UC7`, which is `resolve#UC7`.
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a step has the same form, and no tier's contribution applies over the file it names.
 
 ## R39
 

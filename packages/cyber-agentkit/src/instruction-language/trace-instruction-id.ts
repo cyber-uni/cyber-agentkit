@@ -2,6 +2,7 @@ import { findDeclaration } from './declaration.js'
 import { type InstructionFileText, type InstructionUse, otherFiles, usesOf, writtenAt } from './find-uses.js'
 import { type InstructionHome, type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
+import { type InstructionReferenceOf, type OverridePlace, placesOver, readInstruction } from './overrides.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { normalizedText } from './source-text.js'
@@ -22,6 +23,8 @@ export type InstructionTraceDependent = {
 	key?: string
 	/** Set when its address goes through the traced id and names another declaration. */
 	through?: true
+	/** Set in an override of the traced file: what it does with the declaration (instruction-trace-across-files R16, R17). */
+	override?: 'replacement' | 'removal' | 'citation'
 	/** The other file that holds it, when it is not the traced file. */
 	file?: string
 	section?: number
@@ -38,6 +41,8 @@ export type InstructionTrace =
 			idPath: string
 			range: InstructionRange
 			dependents: InstructionTraceDependent[]
+			/** The named files that may be overrides of the traced file: they do not show which one applies above the other. */
+			unclear?: string[]
 	  }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
@@ -49,21 +54,41 @@ export function dependentsAcross<File extends InstructionFileText>(
 	counts: (use: InstructionUse, file?: File) => boolean,
 	/** The id path of the traced declaration, to mark the uses that go through it without naming it. */
 	traced?: string,
+	/** Which declarations of the home file an override's replacement or removal of is a dependent. */
+	stands: (over: OverridePlace['of']) => boolean = () => false,
 ): InstructionTraceDependent[] {
-	const dependentsIn = (text: string, model: InstructionModel, file?: File): InstructionTraceDependent[] =>
-		usesOf(text, model, home)
-			.filter((use) => counts(use, file))
-			.map(({ edge, cite, idPath }) => ({
-				target: edge.target,
-				line: edge.line,
-				...(edge.kind === 'mention' ? { mention: true as const } : {}),
-				...(cite === undefined ? {} : { key: cite.key }),
-				...(traced === undefined || idPath === traced ? {} : { through: true as const }),
-				...(file === undefined ? {} : { file: file.path }),
-				...(edge.section === undefined ? {} : { section: edge.section }),
-				...(edge.entry === undefined ? {} : { entry: edge.entry }),
+	const below = home.overrides.length > 0 ? readInstruction(home.text, home.path) : undefined
+	const standingIn = (text: string, file: File): InstructionTraceDependent[] => {
+		const read = below && home.isOverride(file.path) ? readInstruction(text, file.path) : undefined
+		if (below === undefined || read === undefined) return []
+		return placesOver(read, below)
+			.filter(({ of }) => stands(of))
+			.map(({ kind, written, line, section, entry }) => ({
+				target: written,
+				line,
+				override: kind,
+				file: file.path,
+				...(section === undefined ? {} : { section }),
+				...(entry === undefined ? {} : { entry }),
 			}))
-			.sort((a, b) => a.line - b.line)
+	}
+	const dependentsIn = (text: string, model: InstructionModel, file?: File): InstructionTraceDependent[] =>
+		[
+			...(file === undefined ? [] : standingIn(text, file)),
+			...usesOf(text, model, home)
+				.filter((use) => counts(use, file))
+				.map(({ edge, cite, idPath }) => ({
+					target: edge.target,
+					line: edge.line,
+					...(edge.kind === 'mention' ? { mention: true as const } : {}),
+					...(cite === undefined ? {} : { key: cite.key }),
+					...(traced === undefined || idPath === traced ? {} : { through: true as const }),
+					...(file !== undefined && home.isOverride(file.path) ? { override: 'citation' as const } : {}),
+					...(file === undefined ? {} : { file: file.path }),
+					...(edge.section === undefined ? {} : { section: edge.section }),
+					...(edge.entry === undefined ? {} : { entry: edge.entry }),
+				})),
+		].sort((a, b) => a.line - b.line)
 	return [
 		...dependentsIn(home.text, home.model),
 		...otherFiles(home, others).flatMap((other) =>
@@ -84,7 +109,8 @@ export function traceInstructionId(text: string, path: string, address: string):
  * Lists the same-file trace of an address, then every `depends` edge and mention of each named other file whose path and
  * address name that declaration (instruction-trace-across-files R1 to R10). Answers `not-opted-in` when the traced file does
  * not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in adds no dependent. A whole-file edge, a `ref:` edge, and a URL add
- * none. `realPath` tells which paths name one file.
+ * none. `realPath` tells which paths name one file, and `referenceOf` which files are contributions to a reference, so that
+ * what an override of the traced file does with the declaration is listed too (R15 to R17).
  */
 export function traceInstructionIdAcross(
 	text: string,
@@ -93,10 +119,11 @@ export function traceInstructionIdAcross(
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
 	cites: readonly string[] = [],
+	referenceOf?: InstructionReferenceOf,
 ): InstructionTrace {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites, referenceOf)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
@@ -107,6 +134,8 @@ export function traceInstructionIdAcross(
 		others,
 		(use) => (use.kind === kind && use.idPath === idPath) || writtenAt(use, idPath) !== undefined,
 		idPath,
+		(of) => of.kind === kind && of.index === found.index,
 	)
-	return { status: 'found', kind, id, idPath, range, dependents }
+	const unclear = home.unclear.length > 0 ? { unclear: [...home.unclear] } : {}
+	return { status: 'found', kind, id, idPath, range, dependents, ...unclear }
 }

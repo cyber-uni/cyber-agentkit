@@ -38,6 +38,8 @@ For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language ta
 
 For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language D8`.
 
+cyber-agentkit#942 (statement-override): an override names the file below it by `ref:`, never by path.
+
 ## R8
 
 For cyber-agentkit#744: cited until 2026-12-23 as `instruction-model duplicate-id`.
@@ -74,6 +76,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
 
+cyber-agentkit#942: the extensions line now names what an override says too.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -89,6 +93,10 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## K1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+cyber-agentkit#942 (statement-override): an override in a named file is a new kind of use, beside an edge, a mention, and a cited use.
+
+Ready round 1, commit c66ee07e6: C5: "that declaration" named none before it.
 
 ## K2
 
@@ -112,17 +120,7 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 ## R4
 
-Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
-
-2026-12-24: the Council settled that text outside the change stays byte for byte (relayed by the session coordinating cyber-agentkit#750), and that the commands follow cited keys (comment 8043860797). The cited items the change rewrites are now named as part of the change. Updated through the command: text; added sdd.decided-by Council 2026-12-24.
-
-2026-12-24, spec judge round 1 (claude-opus-5-6), finding F4; mentions R8 has these commands rewrite mentions. Updated through the command: text.
-
-Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q3 asked whether the 'everything else is unchanged' rules (rename R3, and R4 of the rename, move, split and merge across-files specs) may except the mentions and cited items the command rewrites. State directed to approved. Updated through the command: state directed to approved; added sdd.decided-by cyber-agentkit#865.
-
-2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P1: the second sentence applies the same exception, under the Council's q3 yes (PR cyber-uni/cyber-agentkit#865). Updated through the command: text.
-
-The Council, 2026-12-26, to the question D88, relayed by the session coordinating cyber-agentkit#936 (7e2d30): "merge it, and update the rules it touches. Your approved rules say a rename changes nothing except the ID and the places that refer to it. Now it also rewrites the seals it renews, so five rules need \"and the seals it renews\" added: one for `rename`, and one each for `rename`, `move`, `split` and `merge` across files.": "agree". This answers 933-Q1. State stays approved. Edited by hand: added the exception for renewed seals.
+Across-files criterion, from the text of the SDD 0.6.0 layout. Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes.", where Q3 asked whether the "everything else is unchanged" rules may except the mentions and cited items the command rewrites. The Council 2026-12-26, to the question D88 (cyber-agentkit#936, answering 933-Q1), whether to add "and the seals it renews" to these rules: "agree". Council 2026-12-27, to the question whether move, split, and merge handle overrides: "It should, but in most cases it will be no op, because overrides typically are overriding references from outside, typically in a different plugin." This is the exception that answer needs, so the state follows it. What the command does to an override is assumed, under Overrides.
 
 ## R5
 
@@ -144,6 +142,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Ready round 1, commit c66ee07e6: C6: the refusal for an override is one of them.
+
 ## R14
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -161,6 +161,8 @@ Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked 
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F5. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
 
 Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "yes to all", to the recommended yes of Q6: the Trigger reads "each `depends` edge and cited use". Wording only, no change of behavior. The line was edited by hand, as `update` refuses it.
+
+cyber-agentkit#942: the outcome now names the overrides in the named files, as Overrides says. The state stays, as for the earlier change of these lines on cyber-agentkit#865.
 
 ## R18
 
@@ -203,3 +205,37 @@ Placed from cyber-agentkit#933: "Any other command that rewrites mentions behave
 ## R25
 
 Placed from cyber-agentkit#933: "The output names each seal it renewed."
+
+## R26
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
+
+Ready round 1, commit c66ee07e6: C7, C5, C3, C2: links the one rule, and says what happens to a file that is itself an override.
+
+## R27
+
+Council 2026-12-27, to the question whether move, split, and merge handle overrides: "It should, but in most cases it will be no op, because overrides typically are overriding references from outside, typically in a different plugin." Ready round 1, commit c66ee07e6: C5, Oracle: "handles" had no failing case, and "in the named files" was not in the quoted words; the Council 2026-12-27 answered whether these commands handle overrides: "It should, but in most cases it will be no op".
+
+## R28
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: update only the IDs, or also where they stand. Also where they stand: a statement matches only within its section (statement-override R254), so an override left in the old place would turn into an added statement.
+
+Ready round 1, commit c66ee07e6: C7: rename's rule for `over`. C6: an override with no section for the target, citations of the override's own text, and (split) an added statement. Items of the laid-over list are citations by trace-across-files R17, and a statement belongs to the nearest heading above it by statement-override R254.
+
+Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds.
+
+Ready round 3, commit 4761e23c: C7: what an override writes under the split heading had two answers.
+
+## R29
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: write the rest and warn, leave the override as it was, or refuse. Refused: the author can change the override first, and a half-done change would be noticed only when an agent reads the guide.
+
+Ready round 1, commit c66ee07e6: C6: the extension; that no file is written is R13's.
+
+Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds.
+
+Ready round 3, commit 4761e23c: C7 with R28: text that replaces only the text above the split heading stays with the part that keeps the id, so it is no reason to refuse.
+
+## UC1.8
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to the criterion, or name it. Named, as the other refusals are.

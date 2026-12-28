@@ -24,6 +24,13 @@ function optInOf(text: string) {
 		: undefined
 }
 
+/** The text before the first heading, its opt-in comment apart from the rest; the comment is empty when it has none. */
+export function splitOptIn(lines: readonly string[]): { comment: string[]; rest: string[] } {
+	const at = optInOf(lines.join('\n'))
+	if (at === undefined) return { comment: [], rest: [...lines] }
+	return { comment: lines.slice(at.start, at.end + 1), rest: [...lines.slice(0, at.start), ...lines.slice(at.end + 1)] }
+}
+
 /** The declarations the opt-in comment of a layer's body writes, as the front matter keys that would declare the same. */
 export function commentMetadata(body: string): Record<string, unknown> {
 	const comment = mayDeclare(body) ? optInOf(body) : undefined
