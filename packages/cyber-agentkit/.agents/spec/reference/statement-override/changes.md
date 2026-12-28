@@ -250,6 +250,8 @@ Ready round 3, commit 4761e23c: C6 K52, R293: where such a section goes was not 
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Follows resolve R8 and R246, commits 3ccdc79e3 and 53bad4115: a list in a plugin's file or a default only brings its files in, and such a file applies once. Options: keep each section at its own place in every list, or only in the list that builds the stack. Only there: R246 is accepted, and it puts a file only brought in at one place. The plugin left out is now told by its file of the name, as K35 of the parent says.
 
+Ready round 1 of the current count, commit ed2ff9f86: F1, a whole file and a section of it in a plugin's own list, `[base#A, base]`, had two answers. The agent's reading, not the Council's words. Options: the repeat is settled within its own list first, or resolve R246 joins both items. The first: R270 holds for any list and has the first place count, and R246 joins what different files, and different sections in one list, ask for. So that list asks for A only, with a warning, and all of base applies when another plugin takes it whole. Neither the words quoted for R270 nor those for R246 speak of this case, and none contradict it.
+
 ## R270
 
 Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations that a repeat is the same item twice or a whole file plus a section of it, and that `load` warns and goes on while `instruction check` fails: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." The recommendation on the second: `load` should "warn and continue, while `instruction check` fails", as "The agent still gets its guide, with the file's first place in the list counting, and the check still catches the mistake." Council 2026-12-28, to the question "The old `extends:` form can take a whole file and give one of its sections its own operation. Should the new list be able to do that too?", with the recommendation to accept the gap, as "the case is rare, the repeat rule stays simple, and the old form still covers it": "agree". R287, decided on "should support the same capability", stands but for this case.
@@ -344,6 +346,8 @@ Follows R287: a pick with a merge operation no longer needs the front matter for
 
 Ready round 2, commit 6ab3a0bf: C5: mode was a second word for merge operation, and did not say whether it included `no-base`.
 
+Follows R288 as cut after Ready round 1 of the current count, commit ed2ff9f86. The agent's reading, not the Council's words. Picks can come from a file that holds a whole front matter `extends`, so one can give a step's own list, or a whole file with another operation for one section. Options: write the nearest list, refuse, or write the front matter form. The front matter form: the customizer gets the guide they picked, and the older line keeps working (R272).
+
 ## R286
 
 cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: record a removal too, or only a replacement. A removal too: the author can give the removed ID to another rule just as well. A statement lost with its section was never named by the override, and R253 already warns.
@@ -369,6 +373,8 @@ cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-2
 Follows resolve R246: a file the list names applies only as named.
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Follows resolve R8, R246, and R247, commits 3ccdc79e3 and 53bad4115: naming a file makes it listed, so what others take of it no longer counts. Two cases showed the old text wrong. In `[{house: {extends: [{base: {sections: [A]}}]}}, corp]`, where corp extends base, base applies whole, and the list `base#A`, `house` with `no-base`, `corp` gave only A; the list is now `base`, `house` with `no-base`, `corp`. In `[{house: {extends: [{base: {extends: [core]}}]}}, base]`, base would have been listed twice; the list is now `house` with `no-base`, `base`, and core stays out as resolve R247 says. Options: claim the same guide always, or say when it is. Say when: a whole file with one section under another operation is a repeat in a list, and a file named earlier can move below another file its item builds on.
+
+Ready round 1 of the current count, commit ed2ff9f86: F2, F3, and F4. The agent's reading, not the Council's words. Options: go on completing a recipe that gives the step's guide, or say only what to write. Only what to write: each fix of the recipe opened another gap, and nothing needs the two guides to be the same. A pick of `reference customize` that gives such a list keeps the front matter form (R285), and the older line keeps working (R272).
 
 ## R289
 
