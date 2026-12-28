@@ -20,9 +20,9 @@ const packages = readdirSync(docs, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())
 	.map(({ name }) => {
 		const dir = `packages/${name}`
-		const reference = [{ label: 'Skills', items: [{ autogenerate: { directory: `${dir}/skills` } }] }]
-		if (existsSync(new URL(`${name}/requires.md`, docs))) reference.push({ slug: `${dir}/requires` })
-		reference.push(
+		const reference = [
+			{ label: 'Skills', items: [{ autogenerate: { directory: `${dir}/skills` } }] },
+			...(existsSync(new URL(`${name}/requires.md`, docs)) ? [{ slug: `${dir}/requires` }] : []),
 			{ slug: `${dir}/library` },
 			{
 				label: 'CLI',
@@ -32,7 +32,7 @@ const packages = readdirSync(docs, { withFileTypes: true })
 					},
 				],
 			},
-		)
+		]
 		return { start: [{ slug: dir }, { slug: `${dir}/install` }], reference }
 	})
 
