@@ -1,6 +1,6 @@
 # Agent Instruction Language (AIL) for VS Code
 
-Syntax highlighting and check errors, as you type, for the
+Syntax highlighting, check errors as you type, and completion, for the
 [Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) in Markdown files,
 such as `AGENTS.md` and `SKILL.md`.
 
@@ -71,6 +71,26 @@ These are the errors and warnings that `cyber-agentkit instruction check` report
 
 To rename a section or fix a file from the command line, use the
 [`cyber-agentkit` commands](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/).
+
+## What it completes
+
+Type `[#`, and pick from the ids the file declares, each with its heading or first words.
+
+![The ids of a file suggested after [#, with the text of the highlighted rule](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion.png)
+
+| Where you type | What is suggested |
+| --- | --- |
+| After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids of the file |
+| In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends` and `from` |
+| Under `metadata` in front matter | The `ail` keys, such as `ail.extends` |
+| After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
+
+A suggestion brings what the check would ask for next: a key comes with a value you can type over, and a state that
+needs a source comes with a `from` comment. VS Code asks by itself after `#`, `(`, a space, and similar marks. After a
+letter, press Ctrl+Space.
+
+It looks at the open file only. It does not yet suggest other files, their ids, or reference names. VS Code for the web
+has no completion.
 
 ## Known limits
 

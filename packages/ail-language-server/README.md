@@ -6,9 +6,27 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - semantic tokens for comments, keys, targets, IDs, states, mentions, and the `ail` keys in front matter, using
   standard LSP token types only
 - the problems `cyber-agentkit instruction check` reports, on the same lines, as you type
+- [completion](#completion) of ids, keys, and states, from the open file alone
 
-A file that does not opt in gets no tokens (`null`, so another server's colors still show) and no problems. That
+A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, and no
+suggestions. That
 includes the check's `missed-opt-in` warning.
+
+## Completion
+
+| Where you type | What is suggested |
+| --- | --- |
+| After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids the file declares, each with its heading or first words |
+| In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends`, `remove`, and `over` |
+| Under `metadata` in front matter | `ail.depends`, `ail.extends`, `ail.imports.`, and `ail.implements.` |
+| After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
+
+A suggestion brings what the check would ask for next. A key comes with a value, which you can type over. A state that
+needs a source comes with a `from` comment. An unquoted `ail.depends: #` is quoted, since YAML reads `#` as a comment.
+Nothing is suggested in code, or in a file that does not opt in.
+
+Completion was tried in VS Code. It was not tried in the other editors below. VS Code asks for suggestions in Markdown
+only after `#`, `(`, a space, and similar marks. After a letter, press Ctrl+Space.
 
 ## Get the server
 
@@ -159,7 +177,9 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
 
 ## What it does not do
 
-- No completion, renaming, go to definition, or quick fixes.
+- No renaming, go to definition, or quick fixes.
+- Completion does not look at other files: no file paths, no ids of another file (such as after `rules.md#`), and no
+  reference names.
 - An edge to another file is checked against the text your editor holds when that file is open, saved or not, and
   against the file on disk otherwise. So it can differ from `instruction check`, which reads saved files, until you
   save. A change made outside the editor shows at your next edit or save.
