@@ -7,7 +7,7 @@ AIL, the agent instruction language, is a small set of additions to Markdown for
 settled it is. The file stays ordinary Markdown.
 
 ```markdown title="AGENTS.md"
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # AGENTS.md
 
@@ -24,13 +24,14 @@ Follow [#commit-discipline] before you tag a release.
 
 Three things are new here:
 
-- `<!-- ail 1.0 -->` opts the file in.
+- `<!-- ail 0.1 -->` opts the file in.
 - `depends:` says what a section relies on.
 - `[#commit-discipline]` mentions that section from the text, by its heading's anchor.
 
 An agent reads this file as it reads any other. The comments don't show on a rendered page.
 
-AIL is **experimental**. The syntax, the model, and the `instruction` commands may change in a minor release.
+AIL is **experimental**. The syntax, the model, and the `instruction` commands may change in a minor release. That is
+why the version is `0.1`: see [what the number promises](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/syntax/#versions).
 
 ## The problem it solves
 

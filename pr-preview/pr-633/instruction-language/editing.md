@@ -34,7 +34,7 @@ An error always fails the check. A warning fails it only with `--strict`. Use `-
 only a warning, and without that option the dependency is lost with nothing failing.
 
 A file that doesn't opt in isn't checked, and passes. If it has a comment that starts with `ail`, its opt-in is probably
-missing or misspelled, such as `<!-- ail1.0 -->`, so you get the warning `missed-opt-in`. Examples in code blocks don't
+missing or misspelled, such as `<!-- ail0.1 -->`, so you get the warning `missed-opt-in`. Examples in code blocks don't
 count.
 
 ### Errors
@@ -58,7 +58,7 @@ count.
 | `missing-declared-file` | The file or asset a short key stands for is not there | Correct the path, or add the asset |
 | `repeated-extends` | `extends` names a file twice, or a whole file and a section of it. The first counts | Keep one |
 | `invalid-extends-call` | A bracketed item of `extends` has no known word, no file, or one merge operation around another | Correct it, such as `[combine, house]` |
-| `unknown-version` | The opt-in has a version other than `1.0` | Write `<!-- ail 1.0 -->`, or `ail: "1.0"` with quotes |
+| `unknown-version` | The opt-in has a version AIL doesn't have, or one without quotes in front matter | Write `<!-- ail 0.1 -->`, or `ail: "0.1"` with quotes |
 
 ### Warnings
 
