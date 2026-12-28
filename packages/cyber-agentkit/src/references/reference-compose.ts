@@ -26,6 +26,8 @@ export type OrderedContribution = {
 	from: OperationSource
 	/** A step's `sections`: only these top-level sections of the contribution apply (R52). */
 	sections?: readonly PickedSection[] | undefined
+	/** The contribution applies whole, and `sections` only gives some of its sections an operation (R247). */
+	rest?: boolean | undefined
 	/** A stack entry that merges data over the one below it even when its file writes no `extends`. */
 	layered?: boolean | undefined
 }
@@ -36,9 +38,9 @@ export type OrderedContribution = {
  * sections, so it is used whole.
  */
 function picked(item: OrderedContribution, warnAt: (where: string) => WarnFn): Contribution {
-	const { contribution, sections } = item
+	const { contribution, sections, rest = false } = item
 	if (!sections || contribution.whole) return contribution
-	const cut = pickSections(contribution.body, sections)
+	const cut = pickSections(contribution.body, sections, rest)
 	for (const heading of cut.missing) {
 		warnAt(contribution.label)(
 			'section-not-held',

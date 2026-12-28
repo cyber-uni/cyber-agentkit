@@ -14,11 +14,12 @@ import {
 	stripMergeMarkers,
 } from './reference-document.js'
 import { dataExtensions, type ReferenceFormat } from './reference-format.js'
+import { writtenSteps } from './reference-laid-over.js'
 import { legacyRewrite, qualifiedOverrideFinding, qualifiedOverrides, warnLegacy } from './reference-legacy.js'
+import { modelOf } from './reference-model.js'
 import { type PackagePlugin, packagePluginReferences, packagePlugins } from './reference-package-plugins.js'
 import { comparePaths, type ProjectFolder, type ProjectFolderCache, projectFolders } from './reference-projects.js'
 import { checkGenerated, type ReferenceTraceSource, type SourceCatalog, staleMessage } from './reference-sources.js'
-import { readExtends } from './reference-stack.js'
 import type { ReferenceTraceSection } from './resolve-reference.js'
 
 /** A project section as load delivers it: what one folder below the root adds after the main document. */
@@ -197,7 +198,8 @@ function pluginHits(name: string, entry: FolderEntry, read: ReadContext): Plugin
 		const [hit] = [name, ...read.older].flatMap((as) => filesFor(folder, as, read.without).markdown)
 		if (!hit) continue
 		const { metadata, body } = parseDocument(tryRead(hit.path) ?? '', read.warnAt(`plugin ${read.display(hit.path)}`))
-		const steps = readExtends(metadata['extends'], () => {}) ?? []
+		const model = modelOf(metadata, body)
+		const { steps = [] } = writtenSteps({ metadata, model, name, resolving: name }, () => {})
 		hits.push({ plugin, hit, metadata, body, after: steps.map(({ target }) => target) })
 	}
 	const ordered: PluginHit[] = []

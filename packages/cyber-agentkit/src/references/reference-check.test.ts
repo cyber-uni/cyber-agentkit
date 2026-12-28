@@ -381,6 +381,7 @@ interface:
 		).toEqual(
 			[
 				'extends-step-missing',
+				'extends-rest-not-used',
 				'extends-all-missing',
 				'extends-not-used',
 				'section-not-held',

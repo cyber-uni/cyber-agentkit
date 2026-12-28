@@ -10,6 +10,9 @@ export type InstructionExtendsFunction = (typeof extendsFunctions)[number]
 /** Whether a word is a function of a call in `extends`. */
 export const isExtendsFunction = (value: string): value is InstructionExtendsFunction =>
 	(extendsFunctions as readonly string[]).includes(value)
+/** The problem a call that means nothing is reported as. */
+export const extendsCallProblem = 'invalid-extends-call' as const
+
 const isMergeFunction = (value: InstructionExtendsFunction) => (mergeFunctions as readonly string[]).includes(value)
 
 /** An item of the list as it is written: a target with the offset it starts at, when that is known, or a call. */

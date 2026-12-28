@@ -778,68 +778,107 @@ export function headingPaths(body: string): string[] {
 	return paths
 }
 
-/** One top-level section a step's `sections` lists (R52), with the operation it applies with when one is given. */
-export type PickedSection = { heading: string; merge?: MergeOperation }
-
 /**
- * A step's `sections` (R52): the body with only the top-level sections it lists, in the order the
- * document holds them, each under its own operation's marker when one is given. The text before the
- * first heading is not a section, so it is left out. `missing` names each listed heading the body
- * does not hold.
+ * One section a step takes (R52): a top-level one by its heading, or any one by the line of its heading, from 0; with the
+ * operation it applies with when one is given. A `yields` operation gives way to a marker the section holds.
  */
-export function pickSections(body: string, picks: readonly PickedSection[]): { body: string; missing: string[] } {
+export type PickedSection = { heading: string; line?: number; merge?: MergeOperation; yields?: boolean }
+
+/** The line, from 0, of the top-level section a step's `sections` names by its heading, the first one of that text. */
+export function headingLine(body: string, title: string): number | undefined {
 	const top = topLevel(body)
 	const inFence = fenceTracker()
-	const blocks: { key: string; lines: string[] }[] = []
-	for (const line of body.split('\n')) {
-		const fenced = inFence(line)
-		const heading = fenced ? undefined : readHeading(line)
-		if (heading && heading.level === top) {
-			blocks.push({ key: sectionKey(heading.title), lines: [line] })
+	const at = body.split('\n').findIndex((line) => {
+		const heading = inFence(line) ? undefined : readHeading(line)
+		return heading !== undefined && heading.level === top && sectionKey(heading.title) === sectionKey(title)
+	})
+	return at === -1 ? undefined : at
+}
+
+type Block = { line: number; level: number; lines: string[]; parents: number[] }
+
+/** Each heading of a body with its own lines, down to the next heading, and the lines of the headings above it. */
+function headingBlocks(body: string): { preamble: string[]; blocks: Block[] } {
+	const inFence = fenceTracker()
+	const preamble: string[] = []
+	const blocks: Block[] = []
+	const above: Block[] = []
+	for (const [line, text] of body.split('\n').entries()) {
+		const heading = inFence(text) ? undefined : readHeading(text)
+		if (!heading) {
+			;(blocks.at(-1)?.lines ?? preamble).push(text)
 			continue
 		}
-		blocks.at(-1)?.lines.push(line)
+		while (above.length && (above.at(-1) as Block).level >= heading.level) above.pop()
+		const block: Block = { line, level: heading.level, lines: [text], parents: above.map((one) => one.line) }
+		blocks.push(block)
+		above.push(block)
 	}
-	const wanted = new Map(picks.map((pick) => [sectionKey(pick.heading), pick]))
-	const taken = new Set<string>()
-	const kept: string[] = []
-	for (const block of blocks) {
-		const pick = wanted.get(block.key)
-		if (!pick || taken.has(block.key)) continue
-		taken.add(block.key)
-		const [heading, ...rest] = block.lines as [string, ...string[]]
-		if (pick.merge === undefined) {
-			kept.push(heading, ...rest)
-			continue
-		}
-		// The section's annotation comments, read by the rule composition reads them with, are written with another
-		// tool's comments among them, and the marker follows them: one blank line before them in place of the source's,
-		// and before the text one blank line when the source had any there, none when it had none (R171, R172, R182,
-		// R184, R195, R200). A marker the section already holds there gives way to the step's.
-		const roles = headRoles(rest, 0)
-		const noted = [...roles.values()].includes('note')
-		const marked = [...roles.values()].includes('marker')
-		const first = noted ? Math.min(...roles.keys()) : 0
-		const lead: string[] = []
-		const own: string[] = []
-		for (const [at, line] of rest.entries()) {
-			const role = roles.get(at)
-			if (role === 'marker' || (noted && role === 'blank')) continue
-			if (noted && (role === 'note' || role === 'more' || role === 'pre' || role === 'post')) lead.push(line)
-			else if (!(noted && at < first)) own.push(line)
-		}
-		// a marker after a blank line below the annotation is still the section's own, so it gives way too
-		const next = own.findIndex((line) => line.trim())
-		if (!marked && next !== -1 && markerPattern.test(own[next] as string)) own.splice(next, 1)
-		const marker = `<!-- merge: ${pick.merge} -->`
-		const text = own.findIndex((line) => line.trim())
-		if (noted)
-			kept.push(
-				...headWithRun(heading, [...lead, marker], true),
-				...(text === -1 ? own : [...(text > 0 ? [''] : []), ...own.slice(text)]),
-			)
-		else kept.push(...headWithRun(heading, [marker], false), ...own)
+	return { preamble, blocks }
+}
+
+/**
+ * A step's `sections` (R52): the body with only the sections it takes, in the order the document holds them, each under
+ * its own operation's marker when one is given. A section taken from under a heading brings that heading along, without
+ * its other text (statement-override R269). The text before the first heading is not a section, so it is left out. With
+ * `rest`, the whole body stays, and the picks only give their sections an operation. `missing` names each listed heading
+ * the body does not hold.
+ */
+export function pickSections(
+	body: string,
+	picks: readonly PickedSection[],
+	rest = false,
+): { body: string; missing: string[] } {
+	const { preamble, blocks } = headingBlocks(body)
+	const wanted = new Map<number, PickedSection>()
+	const missing: string[] = []
+	for (const pick of picks) {
+		const line = pick.line ?? headingLine(body, pick.heading)
+		if (line === undefined) missing.push(pick.heading)
+		else if (!wanted.has(line)) wanted.set(line, pick)
 	}
-	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
+	const kept: string[] = rest ? [...preamble] : []
+	for (const { line, lines, parents } of blocks) {
+		const pick = wanted.get(line)
+		if (pick?.merge !== undefined) kept.push(...markedSection(lines, pick.merge, pick.yields === true))
+		else if (rest || pick || parents.some((parent) => wanted.has(parent))) kept.push(...lines)
+		else if (blocks.some((block) => wanted.has(block.line) && block.parents.includes(line)))
+			kept.push(lines[0] as string, '')
+	}
 	return { body: kept.join('\n'), missing }
+}
+
+/**
+ * A heading with its own lines, under a merge marker. The section's annotation comments, read by the rule composition
+ * reads them with, are written with another tool's comments among them, and the marker follows them: one blank line
+ * before them in place of the source's, and before the text one blank line when the source had any there, none when it
+ * had none (R171, R172, R182, R184, R195, R200). A marker the section already holds there gives way, unless this one
+ * `yields`.
+ */
+function markedSection(lines: readonly string[], merge: MergeOperation, yields: boolean): string[] {
+	const [heading, ...rest] = lines as [string, ...string[]]
+	const roles = headRoles(rest, 0)
+	const noted = [...roles.values()].includes('note')
+	const marked = [...roles.values()].includes('marker')
+	const first = noted ? Math.min(...roles.keys()) : 0
+	const lead: string[] = []
+	const own: string[] = []
+	for (const [at, line] of rest.entries()) {
+		const role = roles.get(at)
+		if (role === 'marker' || (noted && role === 'blank')) continue
+		if (noted && (role === 'note' || role === 'more' || role === 'pre' || role === 'post')) lead.push(line)
+		else if (!(noted && at < first)) own.push(line)
+	}
+	// a marker after a blank line below the annotation is still the section's own, so it gives way too
+	const next = own.findIndex((line) => line.trim())
+	const later = !marked && next !== -1 && markerPattern.test(own[next] as string)
+	if (yields && (marked || later)) return [...lines]
+	if (later) own.splice(next, 1)
+	const marker = `<!-- merge: ${merge} -->`
+	const text = own.findIndex((line) => line.trim())
+	if (!noted) return [...headWithRun(heading, [marker], false), ...own]
+	return [
+		...headWithRun(heading, [...lead, marker], true),
+		...(text === -1 ? own : [...(text > 0 ? [''] : []), ...own.slice(text)]),
+	]
 }

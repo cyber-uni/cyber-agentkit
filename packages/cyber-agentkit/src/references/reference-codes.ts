@@ -1,3 +1,5 @@
+import type { ReferenceLayer } from './reference-layers.js'
+
 /**
  * Every code a reference command or library function emits, and this table is its one home: one code,
  * one kind, one description (R104). Adding a code is not breaking; removing or renaming one is.
@@ -49,7 +51,30 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a lower `extends` that builds a different stack (R53); picks written under a managed `extends` that builds it (R109)',
 	},
-	'section-not-held': { kind: 'warning', when: 'a `sections` entry the plugin does not hold (R52)' },
+	'section-not-held': {
+		kind: 'warning',
+		when: 'a `sections` entry the plugin does not hold (R52), or an item of `ail.extends` whose address names no section of its file, or more than one (statement-override R271)',
+	},
+	'extends-item-skipped': {
+		kind: 'warning',
+		when: 'an item of `ail.extends` that can never name a file a guide is laid over (statement-override R271)',
+	},
+	'extends-item-repeated': {
+		kind: 'warning',
+		when: '`ail.extends` naming a file twice, or a whole file and a section of it (statement-override R270)',
+	},
+	'extends-call-invalid': {
+		kind: 'warning',
+		when: 'a call in `ail.extends` with no known function, no target, or a merge operation around another (statement-override R291, R292)',
+	},
+	'extends-written-twice': {
+		kind: 'warning',
+		when: 'a file with both `ail.extends` and the front matter `extends` (statement-override R272)',
+	},
+	'extends-rest-not-used': {
+		kind: 'warning',
+		when: 'a file of which the `extends` or `ail.extends` building the stack takes only sections, and another step would bring in the rest (R246)',
+	},
 	'default-not-selected': {
 		kind: 'warning',
 		when: "a plugin answering over a standalone skill's default with no `extends` naming either, and no own `extends` of the plugin naming `default` (R56)",
@@ -281,4 +306,7 @@ export function referenceCodeExit(code: ReferenceCode): 0 | 1 | 2 | undefined {
  */
 export type ReferenceWarning = { code: ReferenceWarningCode; message: string }
 
-export type WarnFn = (code: ReferenceWarningCode, message: string) => void
+/** What `check` asks of a warning about an override (statement-override R281): whose file is wrong, and whether it is so whatever the files below hold. */
+export type WarningOrigin = { layer?: ReferenceLayer; own?: boolean }
+
+export type WarnFn = (code: ReferenceWarningCode, message: string, origin?: WarningOrigin) => void

@@ -1,8 +1,10 @@
 import { type Dirent, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import type { InstructionModel } from '../instruction-language/instruction-model.js'
 import type { WarnFn } from './reference-codes.js'
 import { hasBody, type MergeOperation, parseDocument, readMergeOperation, withoutMark } from './reference-document.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
+import { writtenSteps } from './reference-laid-over.js'
 import { isCustomizerTier, type ReferenceLayer } from './reference-layers.js'
 import {
 	defaultLayoutFinding,
@@ -11,6 +13,7 @@ import {
 	qualifiedOverrides,
 	warnLegacy,
 } from './reference-legacy.js'
+import { modelOf } from './reference-model.js'
 import { defaultSuffix, parseReferenceName } from './reference-name.js'
 import { readSidecar, type Sidecar } from './reference-sidecar.js'
 import { type ExtendsStep, readExtends } from './reference-stack.js'
@@ -28,8 +31,12 @@ export type Contribution = {
 	/** Read as written: a data file. It never merges or extends. */
 	whole: boolean
 	merge: MergeOperation | undefined
-	/** Its own `extends`, when written and well formed. */
+	/** What it is built on: its own `extends`, when written and well formed, or its laid-over list (statement-override K52). */
 	steps: ExtendsStep[] | undefined
+	/** The front matter `extends` its laid-over list stands over, which counts when no item of the list does (statement-override R271). */
+	olderSteps?: ExtendsStep[] | undefined
+	/** The model of its text; absent when it has not opted in to the instruction language. */
+	model?: InstructionModel | undefined
 }
 
 export function tryRead(path: string): string | undefined {
@@ -59,13 +66,15 @@ type ReadContext = {
 	warnAt: (where: string) => WarnFn
 	/** The older names a file filed under applies as this one in a tier folder (R97); an owner's own folder never reads them. */
 	older?: readonly string[] | undefined
+	/** The name being loaded, when the file is read for another one a step names. */
+	resolving?: string | undefined
 }
 
 export function readContribution(
 	layer: ReferenceLayer,
 	name: string,
 	entry: ReferenceTraceLayer,
-	{ display, without, warnAt, older = [] }: ReadContext,
+	{ display, without, warnAt, older = [], resolving = name }: ReadContext,
 ): Contribution | undefined {
 	if (layer.tier !== 'default') {
 		const stray = join(layer.dir, `${name}${defaultSuffix}.md`)
@@ -129,13 +138,31 @@ export function readContribution(
 	const fix = legacyFix(layer, name, display)
 	for (const finding of legacyRewrite(metadata, body, 'contribution', name).findings) warnLegacy(finding, fix, warn)
 	const merge = readMergeOperation(metadata, warn)
-	const steps = readExtends(metadata['extends'], warn)
+	const model = modelOf(metadata, body)
+	const { steps, olderSteps, listed } = writtenSteps({ metadata, model, name, resolving }, (code, message, origin) =>
+		warn(code, message, { ...origin, layer }),
+	)
 	Object.assign(entry, { path: hit.path, file: hit.file, frontmatter: metadata, outcome: '' })
 	if (typeof metadata['description'] === 'string') entry.description = metadata['description']
-	const bodyHeld = hasBody(body)
+	// The comment that opts in and holds the list is no text of the guide, so a file with nothing else is a selection.
+	const bodyHeld = hasBody(listed && model?.optIn === 'comment' ? body.replace(/^\s*<!--[\s\S]*?-->/, '') : body)
 	if (!bodyHeld) entry.empty = true
 	if (steps && !bodyHeld && merge !== 'remove') entry.selection = true
-	return { layer, entry, label, path: hit.path, metadata, body, hasBody: bodyHeld, format, whole: false, merge, steps }
+	return {
+		layer,
+		entry,
+		label,
+		path: hit.path,
+		metadata,
+		body,
+		hasBody: bodyHeld,
+		format,
+		whole: false,
+		merge,
+		steps,
+		olderSteps,
+		model,
+	}
 }
 
 /** Who rewrites a legacy form, and how (R119): only a file `migrate` may change gets the command itself. */

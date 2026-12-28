@@ -9,7 +9,7 @@ import {
 	resolveAlias,
 	warnMisplacedAliases,
 } from './reference-aliases.js'
-import type { ReferenceStatusCode, ReferenceWarning, WarnFn } from './reference-codes.js'
+import type { ReferenceStatusCode, ReferenceWarning, WarnFn, WarningOrigin } from './reference-codes.js'
 import {
 	composedMetadata,
 	composeOrder,
@@ -154,6 +154,8 @@ export type ResolvedReference = {
 	options?: string[]
 	cause?: AmbiguousCause
 	warnings: ReferenceWarning[]
+	/** For a warning about an override: whose file is wrong, and whether it is so whatever the files below hold. */
+	origins?: ReadonlyMap<ReferenceWarning, WarningOrigin>
 	trace: ReferenceTrace
 }
 
@@ -248,16 +250,26 @@ export function resolveAdjusted(
 	const { layers: all, harnesses, root, projects } = layersOf(source)
 	const trace = emptyTrace(harnesses)
 	const warnings: ReferenceWarning[] = []
-	const result: ResolvedReference = { name: asked.raw, status: 'missing', projectSections: [], warnings, trace }
+	const origins = new Map<ReferenceWarning, WarningOrigin>()
+	const result: ResolvedReference = {
+		name: asked.raw,
+		status: 'missing',
+		projectSections: [],
+		warnings,
+		origins,
+		trace,
+	}
 	if (asked.invalid) return { ...result, status: 'invalid', code: 'reference-invalid', message: asked.invalid }
 	const seen = new Set<string>()
 	const warnAt =
 		(where: string): WarnFn =>
-		(code, message) => {
+		(code, message, origin) => {
 			const text = where ? `${where}: ${message}` : message
 			if (seen.has(`${code} ${text}`)) return
 			seen.add(`${code} ${text}`)
-			warnings.push({ code, message: text })
+			const warning = { code, message: text }
+			warnings.push(warning)
+			if (origin) origins.set(warning, origin)
 		}
 	const warn = warnAt('')
 
@@ -340,7 +352,7 @@ export function resolveAdjusted(
 			for (const layer of preferred) {
 				if (layer.tier !== 'plugin' || layer.plugin !== target || layer.skipped) continue
 				const entry: ReferenceTraceLayer = { tier: 'plugin', plugin: target, path: layer.dir, outcome: 'missing', name }
-				read = readContribution(layer, name, entry, { display, without, warnAt })
+				read = readContribution(layer, name, entry, { display, without, warnAt, resolving: ref.name })
 				if (read) {
 					trace.layers.push(entry)
 					break
