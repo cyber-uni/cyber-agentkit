@@ -536,3 +536,86 @@ ${lead}# Slow
 			expect(merge(also(`${list.replace('guide', `guide#${id}`)}\n# Guide\n`))).toEqual(broken)
 	})
 })
+
+describe('a plain citation in an override of a statement its own text lacks (trace-across-files R18)', () => {
+	const author = `<!-- ail 0.1 -->
+# Guide
+
+## Steps
+
+- **R1** Run the tests.
+- **R2** Write a changeset.
+
+## Release
+
+- **R5** Tag it.
+`
+	const override = `${list}
+# Guide
+
+## Mine
+
+- **R9** As [#R2] says, and [#steps/R2].
+  <!-- ail depends: #R2 -->
+`
+
+	it('rename rewrites it, as it rewrites one that names the file below', () => {
+		const renamed = renameInstructionIdAcross(author, guide, 'R2', 'R7', also(override), undefined, [], referenceOf)
+		expect(textOf(renamed, repo)).toBe(override.replaceAll('R2', 'R7'))
+	})
+
+	it('one the override declares itself names its own, and stays', () => {
+		const own = `${list}\n# Guide\n\n## Mine\n\n- **R2** Ours.\n- **R9** As [#R2] says.\n`
+		const renamed = renameInstructionIdAcross(author, guide, 'R2', 'R7', also(own), undefined, [], referenceOf)
+		expect(renamed).toMatchObject({ status: 'rewritten', others: [] })
+	})
+
+	it('one in a named file that is no override stays', () => {
+		const other = '<!-- ail 0.1 -->\n# Notes\n\nAs [#R2] says.\n'
+		const renamed = renameInstructionIdAcross(
+			author,
+			guide,
+			'R2',
+			'R7',
+			[{ path: notes, text: other }],
+			undefined,
+			[],
+			referenceOf,
+		)
+		expect(renamed).toMatchObject({ status: 'rewritten', others: [] })
+	})
+
+	it('a rename that would make it name the override’s own statement is refused', () => {
+		const text = `${list}\n# Guide\n\n## Mine\n\n- **R7** Ours.\n- **R9** As [#R2] says.\n`
+		expect(renameInstructionIdAcross(author, guide, 'R2', 'R7', also(text), undefined, [], referenceOf)).toMatchObject({
+			status: 'broken-edge',
+			path: repo,
+		})
+	})
+
+	it('move, split, and merge keep it naming the same statement', () => {
+		const text = `${list}\n# Guide\n\n## Mine\n\nAs [#steps/R2] says.\n`
+		const args = [also(text), undefined, [], referenceOf] as const
+		expect(textOf(moveInstructionSectionAcross(author, guide, 'steps', 'release', ...args), repo)).toBe(
+			text.replace('#steps/R2', '#release/steps/R2'),
+		)
+		const nested = author
+			.replace('- **R2**', '### Release\n\n- **R2**')
+			.replace('## Release\n\n- **R5**', '## Ship\n\n- **R5**')
+		const plain = text.replace('#steps/R2', '#steps/release/R2')
+		const split = splitInstructionSectionAcross(
+			nested,
+			guide,
+			'steps',
+			{ at: 'Release', nextId: 'release', edges: {} },
+			[{ path: repo, text: plain, edges: {} }],
+			undefined,
+			[],
+			referenceOf,
+		)
+		expect(textOf(split, repo)).toBe(plain.replace('#steps/release/R2', '#release/R2'))
+		expect(textOf(mergeInstructionSectionAcross(author, guide, 'release', 'steps', ...args), repo)).toBe(
+			text.replace('#steps/R2', '#release/steps/R2'),
+		)
+	})
+})

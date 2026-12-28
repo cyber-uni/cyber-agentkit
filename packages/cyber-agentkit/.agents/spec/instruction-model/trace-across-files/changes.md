@@ -151,3 +151,7 @@ Ready round 1, commit c66ee07e6: C6, C5: what an override of a section is, items
 Ready round 1, commit c66ee07e6: the same ID in another section is no replacement.
 
 Ready round 2, commit 6ab3a0bf: C5: remove is also a function of the list and a merge marker.
+
+## R18
+
+[cyber-agentkit#955](https://github.com/cyber-uni/cyber-agentkit/pull/955) listed it as a known limit: `[base#R2]` followed a rename and `[#R2]` did not, with no word about it, while `reference load` reads both as the plugin's statement. Options: warn, or count it as a use. A use: every command over the override then answers it the same way. A second override below that adds the same id is a rare case, recorded as a question and not handled.

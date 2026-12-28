@@ -172,3 +172,17 @@ describe('instruction-model/delete-across-files', () => {
 		).toMatchObject({ status: 'rewritten' })
 	})
 })
+
+describe('a plain citation in an override (trace-across-files R18)', () => {
+	const others = [{ path: repo, text: '<!-- ail 0.1 -->\n# Guide\n\n## More\n\n- **R9** As [#R2] says.\n' }]
+
+	it('trace lists it, and delete refuses and names it', () => {
+		const dependents = [{ target: '#R2', line: 6, override: 'citation', mention: true, file: repo }]
+		expect(trace('R2', others)).toMatchObject({ dependents })
+		for (const by of [deleteInstructionIdAcross, deleteInstructionTextAcross])
+			expect(by(author, guide, 'R2', others, undefined, [], referenceOf)).toMatchObject({
+				status: 'has-dependents',
+				dependents,
+			})
+	})
+})
