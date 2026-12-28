@@ -83,6 +83,10 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a statement that is not what an override was written over, or is gone (statement-override R273, R279)',
 	},
+	'statement-unpinned': {
+		kind: 'warning',
+		when: 'an override that replaces or removes a statement of the author and does not say what it was written over (statement-override R275)',
+	},
 	'statement-lost': {
 		kind: 'warning',
 		when: 'a labelled statement that goes with one an override changes, or with the whole text of a section (statement-override R253, R260)',

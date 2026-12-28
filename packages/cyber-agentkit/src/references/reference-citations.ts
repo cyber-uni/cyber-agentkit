@@ -367,7 +367,7 @@ export function guideText(
 			const id = parts.pop()
 			const section = parts.at(-1)
 			const same = removed.filter((one) => one.id === id)
-			return same.findLast((one) => section === undefined || sectionIdOf(one.path) === section)
+			return same.filter((one) => section === undefined || sectionIdOf(one.path) === section).at(-1)
 		},
 	}
 }

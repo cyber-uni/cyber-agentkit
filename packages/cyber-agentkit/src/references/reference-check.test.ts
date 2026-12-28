@@ -14,6 +14,8 @@ import {
 	withNotice,
 } from './reference-interface.fixtures.js'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
+import { checkPluginSource } from './reference-plugin-check.js'
+import { printOf } from './reference-statements.js'
 import { resolveReference } from './resolve-reference.js'
 
 function layer(
@@ -382,11 +384,10 @@ interface:
 			[
 				'extends-step-missing',
 				'extends-rest-not-used',
-				'statement-unmatched',
 				'statement-changed',
+				'statement-unpinned',
 				'statement-lost',
 				'section-mixed',
-				'citation-removed',
 				'citation-unresolved',
 				'extends-all-missing',
 				'extends-not-used',
@@ -704,5 +705,179 @@ describe("checking a plain name's default (R116)", () => {
 					`${name} ${loadedBy} ${status} ${failed.map(({ check }) => check).join(',')}`,
 			),
 		).toEqual(['commit-style commit failed compose'])
+	})
+})
+
+describe('checking a statement override (statement-override R265, R266, R273 to R275, R279 to R281, R286, R298, UC41)', () => {
+	const ail = '<!-- ail 1.0 -->\n\n'
+	const statements = '- **R1** Test.\n- **R2** Email.\n- **R3** See [#R1].\n'
+	const author = `${ail}## Release\n\n${statements}`
+	const checked = (tiers: Partial<Record<ReferenceLayer['tier'], string>>, base = author) => {
+		const layers = Object.entries(tiers).map(([tier, x]) =>
+			layer(tier as ReferenceLayer['tier'], { x }, tier === 'plugin' ? 'house' : undefined),
+		)
+		return entryFor(checkReferences([...layers, layer('plugin', { x: base }, 'acme')], { names: ['x'] })[0])
+	}
+	const entryFor = (entry: ReturnType<typeof checkReferences>[number] | undefined) => ({
+		status: entry?.status,
+		failure: entry?.failures.map(({ message }) => message).join('\n'),
+		// How a plugin's stack came to be is told apart from what its file says.
+		codes: entry?.warnings.map(({ code }) => code).filter((code) => code !== 'plugin-changed'),
+		messages: entry?.warnings.map(({ message }) => message).join('\n') ?? '',
+	})
+	/** Checks the source folder of a plugin that builds on acme, whose file, or whose skill's default, is `x`. */
+	const source = (x: string, asDefault = false) => {
+		const folder = mkdtempSync(join(tmpdir(), 'reference-check-source-'))
+		const put = (file: string, text: string) => {
+			mkdirSync(dirname(join(folder, file)), { recursive: true })
+			writeFileSync(join(folder, file), text)
+		}
+		put('.claude-plugin/plugin.json', '{"name":"house"}')
+		const own = `---\nextends: [acme]\n---\n\n${x}`
+		put('references/x.md', asDefault ? withNotice('---\nextends: [acme]\n---\n') : withNotice(own))
+		if (asDefault) {
+			put('skills/ship/SKILL.md', '---\nname: ship\ndescription: d\n---\n')
+			put('skills/ship/references/x.default.md', withNotice(`---\nextends: [house]\n---\n\n${x}`))
+		}
+		const layers: ReferenceLayers = { layers: [layer('plugin', { x: author }, 'acme')], harnesses: [], plugins: [] }
+		return entryFor(checkPluginSource(layers, folder).at(-1))
+	}
+	const replaces = `${ail}## Release\n\n- **R2** Post.\n`
+	const writesAndRemoves = `${ail}## Release\n\n<!-- ail remove: #R2; over: ${printOf('- **R2** Email.')} -->\n\n- **R2** Post.\n  <!-- ail over: ${printOf('- **R2** Email.')} -->\n`
+	const removesCited = `${ail}## Release\n\n<!-- ail remove: #R1; over: ${printOf('- **R1** Test.')} -->\n`
+	const removesAndCites = `${removesCited}\n- **AC1** See [ref:acme/x#R1].\n`
+
+	it('R275: a replacement that does not say what it was written over warns, with the value to add', () => {
+		const made = checked({ repo: replaces })
+		expect(made).toMatchObject({ status: 'passed', codes: ['statement-unpinned'] })
+		const [, value] = /<!-- ail over: ([0-9a-f]{8}) -->/.exec(made.messages) ?? []
+		expect(checked({ repo: `${replaces}  <!-- ail over: ${value} -->\n` })).toMatchObject({
+			status: 'passed',
+			codes: [],
+		})
+	})
+
+	it('R275: so does one the author uses the ID of later, and one that adds a statement does not', () => {
+		const adds = `${ail}## Release\n\n- **R9** Tag.\n`
+		expect(checked({ repo: adds }).codes).toEqual([])
+		expect(checked({ repo: adds }, `${author}- **R9** Sign.\n`).codes).toEqual(['statement-unpinned'])
+	})
+
+	it('R286: a removal warns so too, with one value for each ID in order', () => {
+		const text = (over: string) => `${ail}## Release\n\n<!-- ail remove: #{R2, R3}${over} -->\n`
+		const made = checked({ local: text('') })
+		const [, values] = /`over: ([0-9a-f]{8}, [0-9a-f]{8})`/.exec(made.messages) ?? []
+		expect(made.codes).toEqual(['statement-unpinned'])
+		expect(checked({ local: text(`; over: ${values}`) })).toMatchObject({ status: 'passed', codes: [] })
+	})
+
+	it('R274, R279: a statement the author changed, or no longer has, warns and does not fail', () => {
+		const pinned = `${replaces}  <!-- ail over: ${printOf('- **R2** Email.')} -->\n`
+		for (const next of [author.replace('Email', 'Call'), author.replace('- **R2** Email.\n', '')])
+			expect(checked({ repo: pinned }, next)).toMatchObject({ status: 'passed', codes: ['statement-changed'] })
+	})
+
+	it('R280: the warning is not given for a managed or an installed plugin’s file, and is for a plugin’s source folder', () => {
+		expect(checked({ managed: replaces }).codes).toEqual([])
+		expect(checked({ user: replaces }).codes).toEqual(['statement-unpinned'])
+		expect(checked({ plugin: `---\nextends: [acme]\n---\n\n${replaces}` }).codes).toEqual([])
+		expect(source(replaces)).toMatchObject({ status: 'passed', codes: ['statement-unpinned'] })
+	})
+
+	it('R280: a default a skill of that plugin ships counts as the plugin’s file (rare case)', () => {
+		expect(source(replaces, true)).toMatchObject({ status: 'passed', codes: ['statement-unpinned'] })
+		expect(source(writesAndRemoves, true)).toMatchObject({ status: 'failed' })
+	})
+
+	it('R281: a mistake that stands whatever the files below hold fails in a file of the repository or the user', () => {
+		for (const tier of ['repo', 'user', 'local'] as const)
+			expect(checked({ [tier]: writesAndRemoves })).toMatchObject({
+				status: 'failed',
+				failure: expect.stringContaining('statement-unmatched'),
+				codes: [],
+			})
+		expect(checked({ repo: '<!-- ail 1.0; extends: ./x.md, ref:acme/x -->\n' }).failure).toContain(
+			'extends-item-skipped',
+		)
+		expect(checked({ repo: '<!-- ail 1.0; extends: ref:acme/x, ref:acme/x -->\n' }).failure).toContain(
+			'extends-item-repeated',
+		)
+		expect(checked({ repo: '<!-- ail 1.0; extends: [mix, ref:acme/x] -->\n' }).failure).toContain(
+			'extends-call-invalid',
+		)
+	})
+
+	it('R281: it only warns in a managed or an installed plugin’s file, and fails in the plugin’s source folder', () => {
+		expect(checked({ managed: writesAndRemoves })).toMatchObject({ status: 'passed', codes: ['statement-unmatched'] })
+		const plugin = `---\nextends: [acme]\n---\n\n${writesAndRemoves}`
+		expect(checked({ plugin })).toMatchObject({ status: 'passed', codes: ['statement-unmatched'] })
+		expect(source(writesAndRemoves).status).toBe('failed')
+	})
+
+	it('R281: it passes on what a change to a file below could cause alone', () => {
+		const gone = `${ail}## Release\n\n<!-- ail remove: #R8 -->\n`
+		expect(checked({ repo: gone })).toMatchObject({ status: 'passed', codes: ['statement-unmatched'] })
+		expect(checked({ repo: gone }, '## Release\n\nplain\n')).toMatchObject({
+			status: 'passed',
+			codes: ['statement-unmatched'],
+		})
+		const section = '<!-- ail 1.0; extends: ref:acme/x#gone, ref:acme/x#release -->\n'
+		expect(checked({ repo: section }).status).toBe('passed')
+	})
+
+	it('R265: a file that both removes a statement and cites it fails', () => {
+		expect(checked({ repo: removesAndCites })).toMatchObject({
+			status: 'failed',
+			failure: expect.stringContaining('citation-removed'),
+			codes: ['citation-removed'],
+		})
+	})
+
+	it('R265: it only warns when the author’s or a managed file holds the citation', () => {
+		expect(checked({ repo: removesCited })).toMatchObject({ status: 'passed', codes: ['citation-removed'] })
+		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
+		expect(checked({ repo: removesCited, managed: cites }, author.replace('[#R1]', 'R1'))).toMatchObject({
+			status: 'passed',
+			codes: ['citation-removed'],
+		})
+	})
+
+	it('R298: it fails when one of the user’s and the repository’s files cites what another removes, not when a managed one does', () => {
+		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
+		const quiet = author.replace('[#R1]', 'R1')
+		expect(checked({ user: removesCited, repo: cites }, quiet).status).toBe('failed')
+		expect(checked({ managed: removesCited, repo: cites }, quiet)).toMatchObject({
+			status: 'passed',
+			codes: ['citation-removed'],
+		})
+	})
+
+	it('R265, R298: a plugin’s update never fails the check, and its own source folder does', () => {
+		const plugin = `---\nextends: [acme]\n---\n\n${removesAndCites}`
+		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
+		expect(checked({ plugin }).status).toBe('passed')
+		expect(checked({ plugin: `---\nextends: [acme]\n---\n\n${removesCited}`, repo: cites }).status).toBe('passed')
+		expect(source(removesAndCites).status).toBe('failed')
+		expect(source(removesCited)).toMatchObject({ status: 'passed', codes: ['citation-removed'] })
+	})
+
+	it('R266: a citation that names nothing in the guide warns and does not fail', () => {
+		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R8].\n`
+		expect(checked({ repo: cites })).toMatchObject({ status: 'passed', codes: ['citation-unresolved'] })
+	})
+
+	it('R116: a warning about a project section never fails it', () => {
+		const root = mkdtempSync(join(tmpdir(), 'reference-check-root-'))
+		mkdirSync(join(root, 'app/.agents/references'), { recursive: true })
+		writeFileSync(join(root, 'app/.agents/references/x.md'), withNotice(writesAndRemoves))
+		const layers: ReferenceLayers = {
+			layers: [layer('plugin', { x: author }, 'acme')],
+			harnesses: [],
+			root,
+			projects: new Map(),
+		}
+		const made = entryFor(checkReferences(layers, { names: ['x'] })[0])
+		expect(made.status).toBe('passed')
+		expect(made.codes).toContain('project-section-key-ignored')
 	})
 })

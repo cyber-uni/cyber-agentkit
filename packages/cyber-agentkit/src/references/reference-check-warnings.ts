@@ -1,4 +1,4 @@
-import type { ReferenceWarning, ReferenceWarningCode } from './reference-codes.js'
+import type { ReferenceWarning, ReferenceWarningCode, WarningOrigin } from './reference-codes.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
 import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers } from './reference-layers.js'
 import { hasNotice } from './reference-notice.js'
@@ -9,9 +9,10 @@ import type { ResolvedReference } from './resolve-reference.js'
  * How `check` treats a warning composing a checked document raised (UC6.8). A `defect` is a fault
  * in the document itself, so it fails the `compose` check. An `environment` warning depends on what
  * is installed or chosen: it is passed on and never fails a check. A `project-section` warning is
- * about a project section, which `check` passes on and never checks against an interface (R118).
+ * about a project section, which `check` passes on and never checks against an interface (R118). An `override`
+ * warning is about a statement override or the list a file is laid over: whose file is wrong decides it (R281).
  */
-export type CheckWarningClass = 'defect' | 'environment' | 'project-section'
+export type CheckWarningClass = 'defect' | 'environment' | 'project-section' | 'override'
 
 export const checkWarningClass = {
 	'frontmatter-invalid': 'defect',
@@ -30,16 +31,17 @@ export const checkWarningClass = {
 	'extends-all-missing': 'environment',
 	'extends-not-used': 'environment',
 	'section-not-held': 'environment',
-	'extends-item-skipped': 'defect',
-	'extends-item-repeated': 'defect',
-	'extends-call-invalid': 'defect',
-	'extends-written-twice': 'defect',
+	'extends-item-skipped': 'override',
+	'extends-item-repeated': 'override',
+	'extends-call-invalid': 'override',
+	'extends-written-twice': 'override',
 	'extends-rest-not-used': 'environment',
-	'statement-unmatched': 'environment',
+	'statement-unmatched': 'override',
 	'statement-changed': 'environment',
+	'statement-unpinned': 'environment',
 	'statement-lost': 'environment',
 	'section-mixed': 'environment',
-	'citation-removed': 'environment',
+	'citation-removed': 'override',
 	'citation-unresolved': 'environment',
 	'default-not-selected': 'environment',
 	'plugin-not-selected': 'environment',
@@ -69,8 +71,19 @@ export const checkWarningClass = {
 	'repo-hides-user': 'environment',
 } as const satisfies Record<ReferenceWarningCode, CheckWarningClass>
 
+/** Whether a file is one whose mistakes the check is there to fail: the repository's, the user's, or the plugin's being checked. */
+const isOwnToFix = (layer: ReferenceLayer | undefined) =>
+	layer !== undefined && (isCustomizerTier(layer.tier) || layer.checked === true)
+
+/**
+ * Whether a warning about an override fails the check: a mistake that stands whatever the files below hold, in a file
+ * that is its own to fix (statement-override R281), or a citation of a statement such a file removes (R265, R298).
+ */
+const isOwnMistake = ({ layer, own, removedBy }: WarningOrigin = {}) =>
+	isOwnToFix(layer) && (own === true || isOwnToFix(removedBy))
+
 /** The warnings composing raised, split into the defects that fail `compose` and the ones passed on. */
-export function splitComposeWarnings(warnings: readonly ReferenceWarning[]): {
+export function splitComposeWarnings({ warnings, origins }: Pick<ResolvedReference, 'warnings' | 'origins'>): {
 	defects: ReferenceWarning[]
 	passed: ReferenceWarning[]
 } {
@@ -78,10 +91,33 @@ export function splitComposeWarnings(warnings: readonly ReferenceWarning[]): {
 	const passed: ReferenceWarning[] = []
 	for (const warning of warnings) {
 		const kind: CheckWarningClass = checkWarningClass[warning.code]
-		if (kind === 'defect') defects.push(warning)
-		else if (kind === 'environment') passed.push(warning)
+		if (kind === 'defect' || (kind === 'override' && isOwnMistake(origins?.get(warning)))) defects.push(warning)
+		else if (kind !== 'project-section') passed.push(warning)
 	}
 	return { defects, passed }
+}
+
+/**
+ * A warning for each statement of the author's an override replaces or removes without saying what it was written over,
+ * with the value to add (statement-override R275, R280). Only `check` raises it.
+ */
+export function unpinnedWarnings({ unpinned = [] }: ResolvedReference): ReferenceWarning[] {
+	const own = unpinned.filter(({ layer }) => isOwnToFix(layer))
+	const replaced = own
+		.filter(({ removes }) => !removes)
+		.map(
+			({ by, path, id, print }) =>
+				`${by}: it replaces ${id} in "${path}" and does not say what it was written over; add \`<!-- ail over: ${print} -->\` under ${id}`,
+		)
+	const removals = own.filter(({ removes }) => removes)
+	const places = [...new Set(removals.map(({ by, path }) => `${by}\n${path}`))]
+	const removed = places.map((place) => {
+		const all = removals.filter(({ by, path }) => `${by}\n${path}` === place)
+		const [by, path] = place.split('\n')
+		const ids = all.map(({ id }) => id).join(', ')
+		return `${by}: it removes ${ids} from "${path}" and does not say what ${all.length > 1 ? 'they were' : 'it was'} removed over; add \`over: ${all.map(({ print }) => print).join(', ')}\` beside that \`remove\``
+	})
+	return [...replaced, ...removed].map((message) => ({ code: 'statement-unpinned', message }))
 }
 
 type Display = (path: string) => string
