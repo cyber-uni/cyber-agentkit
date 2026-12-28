@@ -124,6 +124,13 @@ keeps it. A section with no marker takes its document's operation:
 An unknown `merge` value or marker is read as `patch`, with a warning. A marker that matches no section below warns
 `marker-unmatched`, and its text goes at the end.
 
+### One rule at a time
+
+When both files opt in to the [agent instruction language](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-955/instruction-language/) and the lower section
+holds labelled rules, `patch` merges that section rule by rule: a rule with a label the section below has takes that rule's
+place, and the others stay. A file that has not opted in still merges by section.
+[Changing one rule of a guide](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-955/reference-system/changing-one-rule/) shows it.
+
 ## What a contribution builds on: extends
 
 Frontmatter `extends` lists what a contribution builds on, bottom first. A step is a plugin by its manifest name, or
