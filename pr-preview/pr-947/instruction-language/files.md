@@ -15,6 +15,8 @@ The comment doesn't count in a file with front matter. There, only `metadata` op
 a [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-947/reference-system/) whose front matter holds only the keys of its record, such as `merge`
 or `extends`: the comment still works.
 
+A reference that opts in can also [change one rule](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-947/reference-system/changing-one-rule/) of the plugin's guide it is laid over.
+
 ## Skills
 
 A skill's front matter already has a place for this:
