@@ -2,18 +2,29 @@
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/cyber-uni/cyber-agentkit/blob/main/LICENSE)
 
-An agent-harness-agnostic toolkit. It provides the fundamental features agent tools need and makes
-each one work the same way across harnesses:
+**Engineer your agent instructions like software**
+
+AIL, the [agent instruction language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/),
+gives AGENTS.md and skills structure, so tools can catch broken references, trace what depends on a
+rule, and refactor safely. `cyber-agentkit` is the toolkit that implements it, and works the same way
+across harnesses.
+
+For people who write agent instructions:
+
+- **Instruction tooling.** Check, format, and restructure an instruction file that opts in to AIL, and
+  compare two wordings of an AGENTS.md section by running both.
+- **Skill tooling.** Create, check, and test agent skills, and vet a third-party skill.
+- **Customization.** Extend and override the guides a skill loads, without forking it.
+- **Prose updates.** Update prose a tool wrote without losing the owner's edits.
+
+For developers who build agent tools:
 
 - **Harness knowledge.** Detect which harness is running, and query what it holds: managed-policy
   locations, plugin storage, installed and enabled plugins, skill naming and directories, and how to
   run it headless.
 - **Plugin dependencies.** Check which plugins another plugin needs against what the harness has,
   from the library or with `cyber-agentkit dependency doctor`.
-- **Customization.** Load the guides an agent reads by name, which users and repositories can customize.
 - **Worktrees.** Lease git worktrees to concurrent agent sessions.
-- **Skill and instruction tooling.** Check, test, and examine agent skills, compare two wordings of
-  an AGENTS.md section, and update prose a tool wrote without losing the owner's edits.
 
 It depends on no other agent tool, so any of them can build on it. It ships as this library, as the
 `cyber-agentkit` command, and as an agent plugin of the same name.
