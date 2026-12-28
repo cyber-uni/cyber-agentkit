@@ -310,6 +310,12 @@ every same-file <code dir="auto">depends</code> edge that names that declaration
 and address name that declaration. <code dir="auto">instruction trace &lt;file&gt; &lt;id&gt; --also &lt;other&gt;</code> does the same read.</p>
 <p><code dir="auto">proposeInstructionInit(text, path)</code> proposes the opt-in and, when the file does not yet opt in, <code dir="auto">depends</code> from the relative links each section already has. It proposes no ids, since each heading has one. It returns the written text in canonical form.
 <code dir="auto">instruction init &lt;file&gt;</code> prints that proposal and writes nothing; <code dir="auto">instruction init --yes &lt;file&gt;</code> writes it.</p>
+<p><code dir="auto">completeInstructionText(text, path, offset)</code> answers what to suggest at an offset of one opted-in file, for an editor:
+the file’s ids after <code dir="auto">[#</code> and after <code dir="auto">#</code> in <code dir="auto">depends</code>, the keys an <code dir="auto">ail</code> comment or the front matter takes there, and the
+states after a bold ID. Each suggestion holds the range it replaces and the text to put there, and some a <code dir="auto">snippet</code> with
+tab stops and one more edit elsewhere in the file. Offsets count into the text as <code dir="auto">normalizeInstructionText</code> gives it. It
+reads no other file. <code dir="auto">completionTriggers</code> lists the characters after which to ask again. The
+<a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server">language server</a> is built on it.</p>
 <p><code dir="auto">renameInstructionId(text, path, address, nextId)</code> renames that declaration and rewrites every same-file <code dir="auto">depends</code> edge
 that named it. For a section named by its heading anchor, <code dir="auto">nextId</code> is the new heading text, or a bold ID to put in front
 of it. Every other character stays as written.
