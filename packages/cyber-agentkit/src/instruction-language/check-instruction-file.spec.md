@@ -2,6 +2,7 @@
 tests:
   - check-instruction-file.test.ts
   - missed-opt-in.test.ts
+  - laid-over.test.ts
 metadata:
   ail: "1.0"
   ail.implements.instruction-check: ../../.agents/spec/instruction-check/README.md
@@ -116,6 +117,8 @@ files are seen only through a lookup the caller passes.
   <!-- ail sdd.from: instruction-check#R1, instruction-model#R26, imports#R19 -->
 - **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
   <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
+- **E32** (derived) a list of `extends` that names a file twice, or a file whole and a section of it, and a call in it with no known function, no target, or a merge operation around another, are failing. A `remove` or an `over` with no effect is a warning, and an id `remove` names is not looked for.
+  <!-- ail sdd.from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
 
 ## Decision graph
 
@@ -126,4 +129,5 @@ flowchart TD
   A[a checked file] --> D{what holds}
   D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
   D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
+  D -->|"E32: a list repeats a file, or a call means nothing"| F([failing])
 ```

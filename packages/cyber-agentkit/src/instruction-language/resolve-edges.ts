@@ -6,6 +6,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
+import { isExtendsFunction } from './laid-over.js'
 import { fullRangeForm, noFullName } from './parse-target.js'
 import { matchAddress, namespaceHint } from './section-address.js'
 
@@ -131,7 +132,11 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 	}[edge.reason ?? 'missing-file']
 	const asset = edge.parsed.kind === 'asset' ? badAsset(edge) : undefined
 	const standsFor = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
-	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${asset ?? why}`
+	const call =
+		edge.relation === 'extends' && isExtendsFunction(edge.target)
+			? `, and \`${edge.target}\` is a function of a call: a call in a front matter list has brackets of its own, as in \`[[${edge.target}, house]]\``
+			: ''
+	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${asset ?? why}${call}`
 }
 
 /** Why an edge to an asset names none, when it is the asset's reason rather than a short key's. */

@@ -45957,6 +45957,26 @@
 							]
 						}
 					]
+				},
+				"E32": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#{R49, R50, R51}",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R49",
+								".agents/spec/instruction-check/README.md#R50",
+								".agents/spec/instruction-check/README.md#R51"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R68",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R68"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -48197,6 +48217,30 @@
 							"item": "instruction-model#R40",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R40"
+							]
+						}
+					]
+				},
+				"E71": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#{R67, R68, R69}",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R67",
+								".agents/spec/instruction-model/README.md#R68",
+								".agents/spec/instruction-model/README.md#R69"
+							]
+						}
+					]
+				},
+				"E72": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R68",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R68"
 							]
 						}
 					]

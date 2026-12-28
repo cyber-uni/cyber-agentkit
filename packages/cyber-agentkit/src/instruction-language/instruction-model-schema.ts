@@ -60,6 +60,17 @@ const edge = {
 				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, a path with an optional address, or an `asset:` asset (`kind: asset`).',
 			additionalProperties: true,
 		},
+		relation: {
+			type: 'string',
+			description:
+				"Known values: extends, for an item of the file's `extends`: these edges, in order, are the files it is laid over, lowest first.",
+		},
+		calls: {
+			type: 'array',
+			items: { type: 'string' },
+			description:
+				'The functions of the calls an item of `extends` stands in, outermost first. Known values: patch, combine, replace, remove, no-base.',
+		},
 		path: { type: 'string' },
 		reference: {
 			type: 'string',
@@ -146,6 +157,24 @@ export const instructionModelSchema = {
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					fromRanges: { ...keyRanges, description: 'Where `from` is written; present with `from`.' },
 					sealRanges: { ...keyRanges, description: 'Where `seal` is written; present with `seal`.' },
+					removes: {
+						type: 'array',
+						description:
+							'The statements of the file below that the section leaves out (the key `remove`), in order. Absent when there is none.',
+						items: {
+							type: 'object',
+							required: ['id', 'line', 'range', 'written'],
+							properties: {
+								id: { type: 'string' },
+								over: { type: 'string', description: 'The fingerprint of the text it was removed over.' },
+								line: { type: 'integer', minimum: 1 },
+								range,
+								written: { type: 'string', description: 'Known values: address, range.' },
+								overRange: range,
+							},
+							additionalProperties: true,
+						},
+					},
 					pluginRanges: { ...keyRanges, description: 'Where `plugin` is written; present with `namespace`.' },
 					idPath: {
 						type: 'string',
@@ -270,6 +299,11 @@ export const instructionModelSchema = {
 						type: 'string',
 						description: 'The fingerprint of its state and words now; only an entry that holds a `seal` has one.',
 					},
+					over: {
+						type: 'string',
+						description: 'The fingerprint of the text of the file below it was written over (the key `over`).',
+					},
+					overRanges: { ...keyRanges, description: 'Where `over` is written; present with `over`.' },
 					section: { type: 'integer', minimum: 0 },
 					line: { type: 'integer', minimum: 1 },
 					range,
@@ -307,7 +341,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, repeated-extends, invalid-extends-call, unusable-override, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

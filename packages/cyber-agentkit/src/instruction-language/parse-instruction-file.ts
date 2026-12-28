@@ -15,6 +15,7 @@ import {
 	frontMatterBlock,
 	frontMatterToolKeys,
 	repeatedDeclaration,
+	writtenLaidOver,
 } from './front-matter.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
@@ -29,10 +30,12 @@ import type {
 	InstructionOwnedRanges,
 	InstructionProblem,
 	InstructionRange,
+	InstructionRemoval,
 	InstructionSection,
 } from './instruction-model.js'
+import { type LaidOverItem, laidOverTargets, laidOverValue, parseLaidOverItem } from './laid-over.js'
 import { readMentions } from './parse-mentions.js'
-import { targetMembers } from './parse-target.js'
+import { parseTarget, targetMembers } from './parse-target.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
 import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
 import { addressSegment, headingAnchor, matchAddress, namespacePattern } from './section-address.js'
@@ -49,6 +52,7 @@ import {
 } from './short-keys.js'
 import {
 	fingerprint,
+	fingerprintPattern,
 	leadingStatePattern,
 	settledStates,
 	sourcedStates,
@@ -327,6 +331,98 @@ function readInstruction(
 		})
 	}
 
+	/** What the file is laid over, lowest first: each item is an edge of the whole file too (instruction-model R67, R68). */
+	const addExtends = (items: readonly LaidOverItem[], line: number) => {
+		const read = laidOverTargets(items)
+		for (const message of read.problems) problems.push({ code: 'invalid-extends-call', message, line })
+		for (const { target, start, calls } of read.targets)
+			edges.push({
+				kind: 'edge',
+				relation: 'extends',
+				...(calls.length === 0 ? {} : { calls }),
+				...namedBy(target, filePath, shortKeys),
+				line: start === undefined ? line : lineAt(start),
+				...(start === undefined ? {} : { range: rangeAt(start, start + target.length) }),
+			})
+	}
+	/** Reports each target of the list that repeats a file an earlier one names, whatever calls they stand in (statement-override R270, R290). */
+	const checkExtends = () => {
+		const seen: InstructionEdge[] = []
+		for (const edge of edges) {
+			if (edge.relation === undefined) continue
+			const file = ({ reference, path }: InstructionEdge) => reference ?? path
+			const first = seen.find(
+				(one) => file(one) === file(edge) && (one.id === edge.id || one.id === undefined || edge.id === undefined),
+			)
+			if (first === undefined) seen.push(edge)
+			else
+				problems.push({
+					code: 'repeated-extends',
+					message: `\`extends\` names \`${edge.target}\` after \`${first.target}\`, which is ${first.id === edge.id ? 'the same item' : 'the same file, once whole and once a section of it'}: the first place counts, so keep one`,
+					line: edge.line,
+				})
+		}
+	}
+
+	/** The `remove` and `over` keys under each heading, whose values pair up once all of them are read. */
+	const overrides = new Map<number, { key: AnnotationKey; ranges: InstructionKeyRanges; line: number }[]>()
+	const unusable = (message: string, line: number, section?: number) =>
+		problems.push({ code: 'unusable-override', message, ...(section === undefined ? {} : { section }), line })
+	/** Reads the statements each section removes, and what it removed them over (design D17). */
+	const readOverrides = () => {
+		for (const [section, keys] of overrides) {
+			const own = sections[section] as InstructionSection
+			const removes: InstructionRemoval[] = []
+			for (const { key, ranges, line } of keys.filter((one) => one.key.key === 'remove'))
+				key.items.forEach((item, index) => {
+					const from = (ranges.itemRanges[index] as InstructionRange).start
+					for (const { target, written, start, end } of targetMembers(item)) {
+						const parsed = parseTarget(target)
+						const address = parsed.kind === 'path' && parsed.file === '' ? parsed.address : undefined
+						const names = address === undefined || address.names.length === 0 || namesSection(own, address.names)
+						if (!address?.identifier || address.namespace !== undefined || !names) {
+							unusable(
+								`\`remove: ${target}\` names no statement of this section in the file below: write \`#\` and the bold ID, such as \`#R2\``,
+								line,
+								section,
+							)
+							continue
+						}
+						removes.push({
+							id: address.id,
+							line,
+							range: rangeAt(from + start, from + end),
+							written: written === 'range' ? 'range' : 'address',
+						})
+					}
+				})
+			const overs = keys
+				.filter((one) => one.key.key === 'over')
+				.flatMap(({ key, ranges, line }) =>
+					key.items.map((item, index) => ({ item, range: ranges.itemRanges[index] as InstructionRange, line })),
+				)
+			const first = overs[0]
+			if (first !== undefined) {
+				const problem =
+					removes.length === 0
+						? 'an `over` under a heading says what a `remove` beside it removed, and there is none: put it on the statement written over another'
+						: overs.length !== removes.length
+							? `\`over\` holds ${overs.length} values for the ${removes.length} statements \`remove\` names: write one for each, in order`
+							: overs.some(({ item }) => !fingerprintPattern.test(item))
+								? 'a value of `over` is not the eight letters and digits a `seal` holds'
+								: undefined
+				if (problem !== undefined) unusable(problem, first.line, section)
+				else
+					for (const [index, one] of removes.entries())
+						Object.assign(one, { over: overs[index]?.item, overRange: overs[index]?.range })
+			}
+			if (removes.length > 0) own.removes = removes
+		}
+	}
+	/** Whether the heading ids an address gives before a statement's id name this section. */
+	const namesSection = ({ idPath }: InstructionSection, names: readonly string[]) =>
+		`/${idPath ?? ''}`.endsWith(`/${names.join('/')}`)
+
 	let version: string | undefined
 	let optIn: InstructionModel['optIn'] = 'comment'
 	// The always-loaded profile (instruction-model R15, R39): an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment
@@ -376,6 +472,12 @@ function readInstruction(
 				entry,
 				ranges.itemRanges.map(({ start }) => start),
 			)
+		else if (annotation.key === 'extends' && section === undefined && entry === undefined)
+			addExtends(
+				annotation.items.map((item, index) => parseLaidOverItem(item, ranges.itemRanges[index]?.start)),
+				line,
+			)
+		else if (annotation.key === 'remove' || annotation.key === 'over') override(annotation, target, line, ranges)
 		else if (annotation.key === 'id' && (section !== undefined || entry !== undefined))
 			problems.push({
 				code: 'removed-id-key',
@@ -394,6 +496,36 @@ function readInstruction(
 		else if (annotation.key === 'plugin' && entry === undefined && section !== undefined)
 			claim(annotation.items, section, line, ranges)
 		else keys.push({ key: annotation.key, values: annotation.items, ...at, line, ...ranges })
+	}
+	/** A `remove` or an `over` where it stands: under a heading, or an `over` on a statement (design D17). */
+	const override = (
+		annotation: AnnotationKey,
+		{ section, entry }: Target,
+		line: number,
+		ranges: InstructionKeyRanges,
+	) => {
+		const { key, items } = annotation
+		const own = entry === undefined ? undefined : (entries[entry] as InstructionEntry)
+		if (own === undefined && section !== undefined) {
+			overrides.set(section, [...(overrides.get(section) ?? []), { key: annotation, ranges, line }])
+			return
+		}
+		if (own === undefined || key === 'remove')
+			unusable(
+				key === 'remove'
+					? '`remove` has no effect here: write it under the heading of the section it takes statements out of'
+					: '`over` has no effect here: write it on a statement with a bold ID, or beside a `remove`',
+				line,
+				section,
+			)
+		else if (own.id === undefined) unusable('`over` is on text with no bold ID, so it has no effect', line, section)
+		else if (own.over !== undefined || items.length !== 1 || !fingerprintPattern.test(items[0] as string))
+			unusable(
+				`the \`over\` of \`${own.id}\` is not one value, the eight letters and digits a \`seal\` holds`,
+				line,
+				section,
+			)
+		else Object.assign(own, { over: items[0], overRanges: ranges })
 	}
 	// The line of each bold ID and each claim, by where it must be unique.
 	const seen = new Map<string, number>()
@@ -619,6 +751,15 @@ function readInstruction(
 			return span?.text === item ? span.start : undefined
 		})
 		addEdges(items, undefined, at, undefined, starts)
+		if (meta['ail.extends'] !== undefined) {
+			const line = Math.max(1, front.raw.split('\n').findIndex((one) => /^\s+(["']?)ail\.extends\1\s*:/.test(one)) + 2)
+			const over = laidOverValue(meta['ail.extends'])
+			const text = writtenLaidOver(source)
+			// The text gives each item's place, when it writes the list as YAML reads it.
+			const words = (one: readonly LaidOverItem[]) =>
+				JSON.stringify(laidOverTargets(one).targets.map(({ target }) => target))
+			addExtends(words(over) === words(text) ? text : over, line)
+		}
 	} else {
 		if (optInComment) declare(commentDeclarations(optInComment.text, optInComment.start + 1))
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
@@ -646,6 +787,7 @@ function readInstruction(
 		}
 	}
 	if (version === undefined) return undefined
+	checkExtends()
 
 	/** At most one comment of the language for each block (design D16). */
 	function checkComments() {
@@ -1024,6 +1166,8 @@ function readInstruction(
 		const anchored = entry.section === undefined ? undefined : anchors[entry.section]
 		if (anchored && anchored !== above) entry.anchorPath = `${anchored}/${entry.id}`
 	}
+
+	readOverrides()
 
 	// The units: an anchor alone makes none, so a file's sections are told apart only where the author said to.
 	for (const index of [...labelled, ...claims.keys()]) (sections[index] as InstructionSection).unit = true

@@ -1,5 +1,6 @@
 import type { InstructionVersion } from './annotations.js'
 import type { DeclarationKind } from './declaration-keys.js'
+import type { InstructionExtendsFunction } from './laid-over.js'
 import type { InstructionTarget } from './parse-target.js'
 import type { InstructionKeyRanges, InstructionRange } from './source-text.js'
 import type { StatementState } from './states.js'
@@ -46,7 +47,23 @@ export type InstructionSection = {
 	pluginRanges?: InstructionKeyRanges
 	/** The fingerprint of the text its settled state covers now; only a section with a settled state has one. */
 	covered?: string
+	/** The statements of the file below that the section leaves out (the key `remove`), in order; absent when there is none. */
+	removes?: InstructionRemoval[]
 	range: InstructionRange
+}
+
+/** One statement of the file below that a section's `remove` names (design D17). It is no edge: the file does not hold it. */
+export type InstructionRemoval = {
+	/** The statement's id. */
+	id: string
+	/** The fingerprint of the text it was removed over, from the `over` beside the `remove`. */
+	over?: string
+	line: number
+	/** Where the item writes it: its address, or the range of a group that takes it in. */
+	range: InstructionRange
+	written: 'address' | 'range'
+	/** Where the value of `over` for it is written; present with `over`. */
+	overRange?: InstructionRange
 }
 
 export type InstructionEdgeStatus = 'resolved' | 'unresolved' | 'unchecked'
@@ -93,6 +110,10 @@ export type InstructionEntry = {
 	sealRanges?: InstructionKeyRanges
 	/** The fingerprint of its state and words now; only an entry that holds a `seal` has one. */
 	covered?: string
+	/** The fingerprint of the text of the file below it was written over (the key `over`); only an entry with an id holds one. */
+	over?: string
+	/** Where `over` is written; present with `over`. */
+	overRanges?: InstructionKeyRanges
 	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */
 	section?: number
 	/** The 1-based line its text starts on. */
@@ -105,6 +126,13 @@ export type InstructionEntry = {
 export type InstructionEdge = {
 	/** `edge` for a `depends` item, `mention` for a mention. */
 	kind: 'edge' | 'mention'
+	/**
+	 * Set for an item of the file's `extends`: a file, or a section of one, that this one is laid over (design D17). These
+	 * edges are the list, in its order, lowest first, and each is a dependency of the whole file too.
+	 */
+	relation?: 'extends'
+	/** For an item of `extends`: the known functions of the calls it stands in, outermost first; absent when it stands in none. */
+	calls?: InstructionExtendsFunction[]
 	/**
 	 * Where its target is written; for a member of a group, its address or the range that takes it in. Absent only where
 	 * the file's text does not write it: front matter given from outside the text, or a front matter value whose YAML
@@ -248,6 +276,12 @@ export type InstructionProblemCode =
 	| 'missing-declared-file'
 	/** Front matter that writes one declaration twice, so it cannot be read and the file has no model (instruction-model/imports R5). */
 	| 'repeated-declaration'
+	/** An error: `extends` names a file twice, or a whole file and a section of it (statement-override R270). */
+	| 'repeated-extends'
+	/** An error: a call in `extends` that means nothing (statement-override R291, R292). */
+	| 'invalid-extends-call'
+	/** A warning: a `remove` or an `over` that has no effect where it stands, or whose value cannot be read (instruction-model R68). */
+	| 'unusable-override'
 	/** A warning: a tool's key in the opt-in comment (instruction-model/imports R16). */
 	| 'misplaced-tool-key'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */

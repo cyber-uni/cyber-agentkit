@@ -42,9 +42,12 @@ export type {
 	InstructionProblem,
 	InstructionProblemCode,
 	InstructionRange,
+	InstructionRemoval,
 	InstructionSection,
 } from './instruction-model.js'
 export { instructionModelSchema } from './instruction-model-schema.js'
+export type { InstructionExtendsFunction } from './laid-over.js'
+export { extendsFunctions } from './laid-over.js'
 export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } from './merge-instruction-section.js'
 export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-instruction-section.js'
 export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'

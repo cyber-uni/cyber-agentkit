@@ -15,6 +15,7 @@ const layers = {
 		'declaration-keys',
 		'heading-annotation-run',
 		'identifier',
+		'laid-over',
 		'parse-target',
 		'record-keys',
 		'section-address',

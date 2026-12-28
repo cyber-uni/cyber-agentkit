@@ -43,3 +43,6 @@ export function fingerprint(text: string): string {
 	for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0
 	return hash.toString(16).padStart(8, '0')
 }
+
+/** A value `fingerprint` gives, as `seal` and `over` hold it. */
+export const fingerprintPattern = /^[0-9a-f]{8}$/
