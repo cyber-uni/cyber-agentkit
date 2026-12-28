@@ -209,3 +209,5 @@ instruction-check R52: the warning of a deprecated version fails neither the che
 ## E34
 
 instruction-model R70. Found by composing a repository file on `0.1` with a plugin file on `1.0` under a whole-file `merge: combine`: the result failed the check.
+
+Says which version counts, on the cold judge's finding at the gate of cyber-agentkit#950: the model keeps the first version, and `format` keeps that one.

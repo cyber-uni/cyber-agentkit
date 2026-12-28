@@ -58,11 +58,15 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R70; added sdd.from instruction-model#R1; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-model/README.md R1; imports entry instruction-model.
 
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
+
 ## E9
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R2)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-enhance#R2; removed sdd.from .agents/spec/instruction-enhance/README.md R2; imports entry instruction-enhance.
+
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
 
 ## E10
 
@@ -88,11 +92,15 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R88; added sdd.from instruction-format#R5; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R88; removed sdd.from .agents/spec/instruction-format/README.md R5; imports entry instruction-format.
 
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
+
 ## E13
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-enhance/amend/README.md R89, .agents/spec/instruction-model/README.md R42, .agents/spec/instruction-model/README.md R61)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R88; added sdd.from amend#R89; added sdd.from instruction-model#R42; added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R88; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R89; removed sdd.from .agents/spec/instruction-model/README.md R42; removed sdd.from .agents/spec/instruction-model/README.md R61.
+
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
 
 ## E14
 

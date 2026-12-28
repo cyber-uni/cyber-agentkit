@@ -26,7 +26,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   version, each heading as a section, each declared id, and each edge, including `metadata.ail.depends` as file edges.
   <!-- ail sdd.from: instruction-model#R2, instruction-model#R52 -->
 - **E3** (induced) a file without frontmatter opts in with the version in the annotation before
-  its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
+  its first heading, `<!-- ail 0.1 -->`, which may also carry file edges and other entries.
   <!-- ail sdd.from: instruction-model#R2, instruction-model#R51 -->
 - **E4** (induced) a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.

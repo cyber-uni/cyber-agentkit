@@ -20,6 +20,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R2,
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R2; added sdd.from instruction-model#R51; removed sdd.from .agents/spec/instruction-model/README.md R2; removed sdd.from .agents/spec/instruction-model/README.md R51.
 
+The example shows the version a new file declares, since cyber-agentkit#950 deprecates `1.0`.
+
 ## E4
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R32)
