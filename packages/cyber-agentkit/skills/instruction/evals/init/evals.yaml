@@ -6,5 +6,5 @@ outcome:
     criteria: [C12]
     checks:
       C12:
-        - script: 'grep -q "<!-- ail 1.0 -->" AGENTS.md && ! grep -q "ail id:" AGENTS.md && grep -q "Install the tool." AGENTS.md'
+        - script: 'grep -q "<!-- ail 0.1 -->" AGENTS.md && ! grep -q "ail id:" AGENTS.md && grep -q "Install the tool." AGENTS.md'
         - regex: '[Ii]nit|[Oo]pt(ed)? in|id'

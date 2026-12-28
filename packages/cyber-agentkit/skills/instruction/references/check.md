@@ -16,7 +16,8 @@ files and changes none.
      is declared twice, is not a valid name, or stands for anything but one whole target, or for a file or asset that is not
      there. A URL and a reference are not looked for.
    - Each `warning` line is a problem that does not fail the check, unless it ran with `--strict`: then each one
-     fails it, and counts as failing.
+     but `deprecated-version` fails it, and counts as failing. That one names a file that says `1.0`: it is read as
+     `0.1`, and the fix is to write `0.1` once each tool that reads the file knows it.
    - Each `info` line reports what the tool did, such as a managed region it left out of the section before it. It is
      not a problem to fix, and it fails nothing.
    - For one file, the last line gives `passed` or `failed` with the counts of problems. The warnings count includes the

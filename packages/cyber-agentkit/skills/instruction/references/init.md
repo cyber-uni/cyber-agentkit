@@ -6,8 +6,8 @@ written. Wording inside a section stays as written.
 
 1. Take the file the author names. When they name none, ask which file.
 2. Run `init <file>` without `--yes`. It prints the proposal and writes nothing.
-   - A file with front matter is proposed `metadata.ail: "1.0"`.
-   - A file without front matter is proposed `<!-- ail 1.0 -->` and gains no front matter.
+   - A file with front matter is proposed `metadata.ail: "0.1"`.
+   - A file without front matter is proposed `<!-- ail 0.1 -->` and gains no front matter.
    - When the file does not yet opt in, each section is proposed `depends` from the relative links it already has.
 3. Show the proposal: the opt-in form, and each proposed `depends` with its section's heading. When the
    status is `unchanged`, say a second run would change nothing.
