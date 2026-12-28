@@ -231,7 +231,11 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 - **R48** (assumed) The check fails an opted-in file with a statement that holds two seals that disagree, as it does for a section. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R52** (derived) The check warns of an opted-in file that declares a deprecated version of the language (instruction-model R70), on the line of the declaration, and the warning names the version to write instead. It fails neither the check nor the strict check (R35). (UC1.2)
+  <!-- ail from: cyber-agentkit#950, instruction-model#R70 -->
   <!-- ail sdd.from: cyber-agentkit#950, instruction-model#R70 -->
+- **R53** (derived) When a file declares a version the reader does not know (R25), the report names the current version, `0.1`, as the one to write, never the deprecated `1.0`. (UC1)
+  <!-- ail from: cyber-agentkit#950, R25 -->
+  <!-- ail sdd.from: cyber-agentkit#950, R25 -->
 
 ## Open questions
 

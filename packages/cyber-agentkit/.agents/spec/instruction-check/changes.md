@@ -855,3 +855,7 @@ For cyber-agentkit#931, on the spec judge's finding: two seals that disagree are
 ## R52
 
 cyber-agentkit#950: "`instruction check` warns that `1.0` is deprecated and names `0.1` as the replacement. The warning does not fail the check." The strict check is included because the issue keeps this repository's own files on `1.0` until a release reads `0.1`, and its own verification runs the strict check.
+
+## R53
+
+cyber-agentkit#950: "Any other version, such as `2.0`, is still an `unknown-version` error, and its message suggests `0.1`."
