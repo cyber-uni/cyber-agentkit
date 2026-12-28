@@ -34,7 +34,7 @@ export type InstructionPathSuggestion = {
 
 const skipped = new Set(['node_modules', '.git'])
 /** What an item cannot hold: the marks that part items and keys, and the end of the comment. */
-const unwritable = /[,;#{}\r\n]|-->|^\s|\s$|^(?:ref|asset):/
+const unwritable = /[,;#{}\r\n]|--!?>|^\s|\s$|^(?:ref|asset):/
 
 /** What follows the cursor of the name it is in. */
 const restOfName = /^(?:(?!-->)[^/\\,;#{}[\]"'\r\n])*/
