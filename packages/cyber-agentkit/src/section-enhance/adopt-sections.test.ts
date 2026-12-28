@@ -130,7 +130,7 @@ describe('adopt sections', () => {
 		expect((rule as { text: string }).text.startsWith('<!-- ail 0.1 -->\n\n---')).toBe(true)
 	})
 
-	it('E8: a nested section takes its last id under a tagged parent, and is left alone when the parent is not tagged', () => {
+	it('E8: a nested section takes a claim of its whole key under a tagged parent, and is left alone when the parent is not tagged', () => {
 		const nested = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
 		const done = adopt('# Project\n\n## Parent\nParent text.\n\n### Child\nChild text.\n', [], nested)
 		expect((done as { text: string }).text).toContain('### Child\n\n<!-- ail plugin: plug:a/b -->\n\nChild text.')
@@ -172,7 +172,7 @@ describe('adopt sections', () => {
 		expect(adopt(`---\na: [\n...\n${body}`)).toMatchObject({ status: 'refused', code: 'blocked' })
 	})
 
-	it('E12: each id comment is written in the canonical form, so format finds nothing to change', () => {
+	it('E12: each claim comment is written in the canonical form, so format finds nothing to change', () => {
 		const nested = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
 		for (const [text, list] of [
 			[`# Project\n\n## Commits\n${OLD}\n`, plugins],
@@ -188,7 +188,7 @@ describe('adopt sections', () => {
 		}
 	})
 
-	it('E13: the id joins the annotation under the heading as one comment, id first, so the annotation is still read and the file canonical', () => {
+	it('E13: the claim joins the annotation under the heading as one comment, so the annotation is still read and the file canonical', () => {
 		const run = '<!-- ail owner: me -->'
 		const merged = '<!-- ail plugin: plug:s; owner: me -->'
 		for (const [text, lead] of [
@@ -225,7 +225,7 @@ describe('adopt sections', () => {
 		expect(formatInstructionFile(written, 'AGENTS.md').status).toBe('canonical')
 	})
 
-	it("E13: another tool's comment after a blank line, with no annotation in its run, stays the section's text after the id", () => {
+	it("E13: another tool's comment after a blank line, with no annotation in its run, stays the section's text after the claim", () => {
 		const written = (
 			adopt(`# Project\n\n## Commits\n\n<!-- toc: false -->\n\n${OLD}\n`, ['plug:s']) as { text: string }
 		).text

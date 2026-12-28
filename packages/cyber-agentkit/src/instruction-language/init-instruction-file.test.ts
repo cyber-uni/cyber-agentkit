@@ -110,3 +110,8 @@ it("writes an underlined heading's edge under the underline, and reads no link i
 	expect(init.text).toContain('Setup\n-----\n\n<!-- ail depends: a.md -->\n\nSee')
 	expect(init.text.endsWith(text.slice(text.indexOf('See')))).toBe(true)
 })
+
+it('leaves a file on the deprecated version 1.0 as it is, in either form', () => {
+	for (const text of ['---\nname: s\nmetadata:\n  ail: "1.0"\n---\n\n# T\n', 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n'])
+		expect(proposeInstructionInit(text, 'AGENTS.md')).toMatchObject({ status: 'unchanged', text })
+})

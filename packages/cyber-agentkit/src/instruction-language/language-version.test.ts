@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest'
 import { checkInstructionFile } from './check-instruction-file.js'
 import { formatInstructionFile } from './format-instruction-file.js'
-import { proposeInstructionInit } from './init-instruction-file.js'
 
 const front = (ail: string) => `---\nname: s\nmetadata:\n  ail: ${ail}\n---\n\n# T\n`
 const comment = (version: string) => `Intro.\n\n<!-- ail ${version} -->\n\n# T\n`
@@ -51,17 +50,11 @@ it('E34: 1.0 and 0.1 on one file do not disagree, and format keeps the first; an
 		const { failing, warnings } = checked(two(first, second))
 		expect(failing).toEqual([])
 		expect(warnings).toContain('warning multiple-comments 3')
+		expect(warnings.includes('warning deprecated-version 1')).toBe(first === '1.0')
+		expect(warnings).toHaveLength(first === '1.0' ? 2 : 1)
 		expect(formatInstructionFile(two(first, second), 'AGENTS.md')).toMatchObject({
 			text: `<!-- ail ${first} -->\n\n# T\n`,
 		})
 	}
 	expect(checked(two('0.1', '2.0')).failing).toEqual(['error conflicting-annotation 3'])
-})
-
-it('a command that edits a file on 1.0 keeps its version', () => {
-	expect(formatInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')).toMatchObject({
-		text: '<!-- ail 1.0 -->\n\n# T\n',
-	})
-	for (const text of [front('"1.0"'), comment('1.0')])
-		expect(proposeInstructionInit(text, 'AGENTS.md')).toMatchObject({ status: 'unchanged', text })
 })

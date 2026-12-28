@@ -355,6 +355,13 @@ describe('refused files', () => {
 			expect(refused(text)).toEqual(['unplaced-annotation'])
 	})
 
+	it('E13: a file on the deprecated version 1.0 is formatted with the version it declares', () => {
+		expect(formatInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')).toMatchObject({
+			status: 'formatted',
+			text: '<!-- ail 1.0 -->\n\n# T\n',
+		})
+	})
+
 	it('E13: a canonical file answers canonical with its own text, a changed one formatted, the same each time', () => {
 		const canonical = `${head}## A\n\n<!-- ail owner: a -->\n\nBody.\n`
 		expect(format(canonical)).toEqual({ status: 'canonical', text: canonical })
