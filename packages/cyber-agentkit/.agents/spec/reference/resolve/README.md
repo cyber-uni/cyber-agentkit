@@ -138,7 +138,7 @@ IDs are shared across the parent and its children.
 - **Entry points:** Skill: the `reference` skill's Create and Update modes. Code: the contribution's frontmatter
   `extends` and `merge`.
 - **Inputs:** `extends`, steps bottom first, each a `<plugin>`, a `<plugin>/<name>`, or `default`, optionally with its own `merge` and `extends` and the sections it takes; the contribution's own `merge`.
-- **Outcome:** each step brings its own `extends` beneath it, recursively; a plugin both listed and brought in appears
+- **Outcome:** each step brings its own `extends` beneath it, recursively; a file both listed and brought in appears
   once, at its listed place. Each step applies with its own operation: the step's key, else the plugin's own `merge`,
   else `patch`. The contribution's body applies on top with its own `merge`. The highest written `extends` among the
   contributions used builds the stack: a managed contribution's, else the `local` one's, else the `repo` one's, else the
@@ -148,10 +148,9 @@ IDs are shared across the parent and its children.
 - Success (induced) a contribution builds on the ones it names, so the name resolves to the document its steps compose.
   <!-- ail sdd.from: UC7 -->
 - **Extensions:**
-  - **UC7.1** (assumed) A step cannot be used, a lower `extends` differs, or a plugin lists itself: the step is skipped or the entry
-    ignored, with a warning (R53, R54, R55).
+  - **UC7.1** (assumed) A step cannot be used, a lower `extends` differs, or a file lists itself: the step is skipped or the entry ignored, with a warning (R53, R54, R55, R248).
     <!-- ail -->
-  - **UC7.2** (assumed) The steps cannot be put in one order: as UC1.2 says. Repeats: as R54 says. A plugin brought in twice, or listed and brought in: as R8, R246, and R247 say.
+  - **UC7.2** (assumed) The steps cannot be put in one order: as UC1.2 says. Repeats: as R54 says. A file brought in twice, or listed and brought in: as R8, R246, and R247 say.
     <!-- ail -->
   - **UC7.3** (assumed) A malformed `extends`: as UC1.5 says; it counts as not written (R106).
     <!-- ail -->
@@ -328,16 +327,15 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Stack**
 
-- **R8** (assumed) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively; a plugin both listed and brought in appears once, at its listed place and in the way it is listed, and one that several steps bring in appears once, as R246 says. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` and the placement of R235 order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
+- **R8** (assumed) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively. A step names one file: `<plugin>/<name>` that plugin's file of that name, a bare `<plugin>` its file of the name whose `extends` lists it, and `default` the default of the name being loaded. Steps that name the same file are the same step. A file both listed and brought in appears once, at its listed place and in the way it is listed, and one that several steps bring in appears once, as R246 says. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` and the placement of R235 order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
   <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929 -->
-- **R53** (induced) A plugin or `default` left out of the highest written `extends` is `not used` and does not make the
-  name `ambiguous`. A lower contribution's `extends` that builds a different stack is `not used`, with a warning.
+- **R53** (derived) A plugin's file of the name, or the default, that the highest written `extends` leaves out is `not used`, also when a step names another file of that plugin (R8), and does not make the name `ambiguous`. A lower contribution's `extends` that builds a different stack is `not used`, with a warning.
+  <!-- ail from: UC1, UC7 -->
   <!-- ail sdd.from: UC1, UC7 -->
-- **R54** (assumed) A cycle only plugins wrote makes the name `ambiguous`, except where a lock holds those plugins back (R240). A plugin listed at two separate places in a front matter `extends` makes it `ambiguous`. A plugin that several bring in is no repeat (R246). A repeat otherwise resolves silently to one place; for one in a laid-over list, [statement-override](../statement-override/spec.md) R270 holds. A plugin listing itself has that entry ignored, with a warning.
+- **R54** (assumed) A cycle only plugins wrote makes the name `ambiguous`, except where a lock holds those plugins back (R240). A front matter `extends` that lists the same step (R8) at two separate places makes it `ambiguous`: `[house, default, house]` does, `[house, default, house/extra-rules]` does not. A file that several bring in is no repeat (R246). A repeat otherwise resolves silently to one place; for one in a laid-over list, [statement-override](../statement-override/spec.md) R270 holds. A file listing itself has that entry ignored, with a warning.
   <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929, cyber-agentkit#942 -->
-- **R55** (induced) A step not installed, or not holding the name, is skipped with what only it brings in, with a
-  warning, and the rest of the stack stands. When every step is missing, the `extends` counts as not written, with a
-  warning, and the stack falls through. A `default` step with nothing there is skipped without a warning.
+- **R55** (derived) A step whose plugin is not installed, or does not hold the file the step names (R8), is skipped with what only it brings in, with a warning, and the rest of the stack stands. When every step is missing, the `extends` counts as not written, with a warning, and the stack falls through. A `default` step with nothing there is skipped without a warning.
+  <!-- ail from: UC1 -->
   <!-- ail sdd.from: UC1 -->
 - **R113** (induced) When the `repo`, `local`, or `user` `extends` builds the stack, each plugin holding the name that the stack leaves out and that contribution does not decline (K35) is `not used`, with a warning naming the plugin and how to add it or leave it out. A declined plugin is `not used` with no warning. A managed `extends` that builds the stack raises no such warning, since a customizer cannot change it (R109). For a `user` `extends`, only the harness's enabled plugins count (R84). A written `extends` with no `declined` declines nothing.
   <!-- ail sdd.from: UC1 -->
@@ -521,8 +519,12 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-28 -->
 - **R247** (assumed) When those that bring a file in (R246) give one section of it different merge operations, the first of them that names the section decides, and gives the file's own operation when it gives none. The sections none of them names apply as the first that takes the file whole says. The file comes with all that any of them has it build on. (UC1, UC7)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R248** (derived) Only a step written in a managed, `local`, `repo`, or `user` file, at any depth, may name another reference than the one whose `extends` lists it. In a file of a plugin or a skill default such a step is skipped with a warning, and the rest of its `extends` stands. (UC7)
+  <!-- ail from: cyber-agentkit#309 -->
+  <!-- ail sdd.from: cyber-agentkit#309 -->
 
 ## Open questions
 
 - Q27: Does a repeat make a name `ambiguous` only in a front matter `extends` (R54)? It is assumed.
 - Q28: When several bring in one file, does the first that names a section decide its merge operation, does all that any of them builds on come in, and does a file listed and brought in apply at its listed place and in the way it is listed (R8, R247, UC7.2)? It is assumed.
+- Q29: Are two steps the same only when both the plugin and the name they give match (R8, R54), and does a step that may not name another reference count as one that cannot be used (UC7.1)? It is assumed.

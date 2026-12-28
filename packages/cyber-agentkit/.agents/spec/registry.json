@@ -33673,6 +33673,15 @@
 						}
 					]
 				},
+				"R248": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#309",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": [
 						{

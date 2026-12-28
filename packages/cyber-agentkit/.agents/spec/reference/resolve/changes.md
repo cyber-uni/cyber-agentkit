@@ -106,6 +106,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Ready round 7, commit b7a310570: names R248.
+
 ## UC7.2
 
 Record before 2026-12-23: (assumed)
@@ -115,6 +117,8 @@ Follows R246.
 Ready round 5, commit 25d77383: F1.
 
 Ready round 6, commit 8f10731b: B1.
+
+Ready round 7, commit b7a310570: a repeat is counted by file.
 
 ## UC7.3
 
@@ -332,9 +336,15 @@ Ready round 5, commit 25d77383: F1.
 
 Ready round 6, commit 8f10731b: B1: the listed place is back here from R246.
 
+Ready round 7, commit b7a310570: a step is told apart by plugin and name.
+
+Ready round 7, commit b7a310570: `default` is one file wherever it is listed.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
+
+Ready round 7, commit b7a310570: a step can name another file of the plugin.
 
 ## R54
 
@@ -348,9 +358,13 @@ Ready round 1, commit c66ee07e6: C7 with statement-override R270.
 
 Follows R246.
 
+Ready round 7, commit b7a310570: a repeat is counted by plugin and name.
+
 ## R55
 
 Record before 2026-12-23: (induced, UC1)
+
+Ready round 7, commit b7a310570: a step can name another file of the plugin.
 
 ## R113
 
@@ -587,6 +601,8 @@ Record before 2026-12-23: (induced, UC7) on the line "**Success:** a contributio
 Ready round 5, commit 25d77383: F8.
 
 Ready round 6, commit 8f10731b: M3.
+
+Ready round 7, commit b7a310570: the Outcome counts by file, as R8 does.
 
 ## UC10
 
@@ -1099,3 +1115,7 @@ Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples r
 ## R247
 
 cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options for one section taken twice: the first one's operation, the last one's, or both. The first: the file stands at the first one's place. A section named beats the file taken whole, as an operation given to a section wins over the file's (statement-override R294). What the file builds on follows the rule for its sections: nothing one of them asks for is lost.
+
+## R248
+
+Ready round 7, commit b7a310570: no statement said it. The accepted work of cyber-agentkit#309 did, and the loader does it.
