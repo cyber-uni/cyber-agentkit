@@ -1,8 +1,10 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { type InstructionModel, unusableOverride } from '../instruction-language/instruction-model.js'
 import { canonicalComposedText } from './canonical-composed-text.js'
+import { type Citations, type CitingFile, type GuideText, guideText } from './reference-citations.js'
 import type { WarnFn } from './reference-codes.js'
-import { trimLeadingBlank, withNewline } from './reference-compose.js'
+import { type LaidContribution, trimLeadingBlank, withNewline } from './reference-compose.js'
 import { type Contribution, layerNames, tryRead } from './reference-contribution.js'
 import {
 	applyContribution,
@@ -74,6 +76,8 @@ export type ProjectSectionOptions = {
 	cache?: ProjectFolderCache | undefined
 	/** The managed contribution, applied over each section with its merge operation. */
 	managed?: Contribution | undefined
+	/** How citations are written, and the managed contribution as it is laid over a section. */
+	laying?: SectionLaying | undefined
 	/** The main document's format, when there is one: a name whose main document is not Markdown gets no project sections. */
 	format?: ReferenceFormat | undefined
 	display: (path: string) => string
@@ -169,6 +173,9 @@ export function readProjectSections(name: string, options: ProjectSectionOptions
 	return result
 }
 
+/** What a project section's citations are written against, and the managed contribution as it is laid over one. */
+export type SectionLaying = { citations: Citations; guide: GuideText; managed: LaidContribution | undefined }
+
 type ReadContext = Omit<ProjectSectionOptions, 'older' | 'held'> & {
 	older: readonly string[]
 	dropping: ReturnType<typeof droppingOperation>
@@ -251,13 +258,13 @@ function readPluginSection(name: string, found: PluginHit, read: ReadContext, re
 	const kept = { ...metadata }
 	// `declined` belongs with a written `extends`, so it is a stack key too (K35).
 	for (const key of [...ignoredKeys, ...recordKeys, 'declined']) delete kept[key]
-	const applied = applyManaged(body, label, read.managed, read.warnAt, kept)
+	const applied = applyManaged({ body, metadata, name }, label, read, kept, undefined)
 	if (applied.sections) row.sections = applied.sections
 	result.sections.push({
 		folder: plugin.folder,
 		path: hit.path,
 		content: applied.content,
-		metadata: kept,
+		metadata: applied.metadata,
 		plugin: plugin.plugin,
 	})
 }
@@ -287,7 +294,7 @@ function readOwnSection(
 	result: ProjectSections,
 ): void {
 	const { trace, sections } = result
-	const { format, display, without, warnAt, catalog, older, listed, dropping, managed } = read
+	const { format, display, without, warnAt, catalog, older, listed, dropping } = read
 	// The name's own files answer first, then each older name's (R97).
 	if (!ignored) warnQualifiedOverrides(name, folder, read)
 	const filed = [name, ...older].map((as) => filesFor(folder, as, without))
@@ -357,7 +364,7 @@ function readOwnSection(
 		return
 	}
 	for (const key of recordKeys) delete kept[key]
-	const applied = applyManaged(body, label, managed, warnAt, kept)
+	const applied = applyManaged({ body, metadata, name }, label, read, kept, folder.folder)
 	if (applied.sections) row.sections = applied.sections
 	const check = catalog && checkGenerated(metadata, catalog, warnAt(label))
 	if (check) {
@@ -368,7 +375,7 @@ function readOwnSection(
 			warnAt(label)('reference-stale', staleMessage(name, check.sources))
 		}
 	}
-	sections.push({ folder: folder.folder, path: hit.path, content: applied.content, metadata: kept })
+	sections.push({ folder: folder.folder, path: hit.path, content: applied.content, metadata: applied.metadata })
 }
 
 /** A managed `replace` with a body, or a managed `remove`, drops every project section (UC10.4). */
@@ -379,29 +386,77 @@ function droppingOperation(managed: Contribution | undefined) {
 	return undefined
 }
 
-/** The section as written, or, when the managed contribution changes it, rendered with managed applied over it. */
+/**
+ * The keys of an opted-in section that say how a file is laid over another change nothing here, so each warns
+ * (statement-override R259).
+ */
+function warnOverrideKeys(model: InstructionModel, folder: string, warn: WarnFn): void {
+	const said = [
+		...(model.edges.some(({ relation }) => relation === 'extends') ? ['`ail.extends` is'] : []),
+		...model.sections.flatMap(({ removes }) => removes?.map(({ id }) => `the \`remove\` of ${id} is`) ?? []),
+		...(model.entries ?? []).flatMap(({ id, over }) => (over === undefined ? [] : [`the \`over\` of ${id} is`])),
+	]
+	for (const one of said)
+		warn(
+			'project-section-key-ignored',
+			`${one} ignored in the project section for ${folder}: a project section is laid over nothing`,
+		)
+	for (const { code, message } of model.problems)
+		if (code === unusableOverride) warn('project-section-key-ignored', message)
+}
+
+/**
+ * The section as written, or, when the managed contribution changes it, rendered with managed applied over it; with its
+ * citations of the main document written as that has what they name.
+ */
 function applyManaged(
-	body: string,
+	section: { body: string; metadata: Record<string, unknown>; name: string },
 	label: string,
-	managed: Contribution | undefined,
-	warnAt: (where: string) => WarnFn,
-	metadata: Record<string, unknown>,
-): { content: string; sections?: ReferenceTraceSection[] } {
-	const asWritten = withNewline(trimLeadingBlank(stripMergeMarkers(body)))
-	if (managed?.entry.outcome !== 'used' || !managed.hasBody || managed.whole) return { content: asWritten }
+	{ managed, laying, warnAt }: ReadContext,
+	kept: Record<string, unknown>,
+	folder: string | undefined,
+): { content: string; metadata: Record<string, unknown>; sections?: ReferenceTraceSection[] } {
+	const model = laying && modelOf(section.metadata, section.body)
+	if (model && folder !== undefined) warnOverrideKeys(model, folder, warnAt(label))
+	const file: CitingFile | undefined = model && { label, body: section.body, metadata: kept, model, apart: true }
+	const prepared = file && laying ? laying.citations.prepare(file) : undefined
+	const body = prepared?.body ?? section.body
+	const metadata = prepared?.metadata ?? kept
+	const settled = (text: string) => {
+		if (!laying || laying.citations.isEmpty) return { text, metadata }
+		const own = guideText(section.name, file ? [file] : [], { text, metadata }, [])
+		const beside = file ? { beside: { file, text: own } } : {}
+		return laying.citations.settle(text, metadata, { ...laying.guide, ...beside }, warnAt)
+	}
+	const asWritten = () => {
+		const { text, metadata: front } = settled(trimLeadingBlank(stripMergeMarkers(body)))
+		return { content: withNewline(text), metadata: front }
+	}
+	if (managed?.entry.outcome !== 'used' || !managed.hasBody || managed.whole) return asWritten()
 	const operation = managed.merge ?? 'patch'
-	if (operation === 'remove' || operation === 'replace') return { content: asWritten }
-	const below = applyContribution(emptyComposed(), body, 'patch', label, warnAt(label))
-	const over = applyContribution(below, managed.body, operation, managed.label, warnAt(managed.label), {
-		matchedOnly: true,
-	})
+	if (operation === 'remove' || operation === 'replace') return asWritten()
+	// The section is laid over nothing itself, so nothing is held for what it says of a file below.
+	const laid = file && laying ? { ...plainLaid, restore: (text: string) => laying.citations.restore(text) } : undefined
+	const below = applyContribution(emptyComposed(), body, 'patch', label, warnAt(label), { laid })
+	const over = applyContribution(
+		below,
+		laying?.managed?.contribution.body ?? managed.body,
+		operation,
+		managed.label,
+		warnAt(managed.label),
+		{ matchedOnly: true, laid: laying?.managed?.laid },
+	)
 	const rendered = renderComposed(over)
-	if (rendered === renderComposed(below)) return { content: asWritten }
+	if (rendered === renderComposed(below)) return asWritten()
+	const { text, metadata: front } = settled(rendered)
 	return {
-		content: canonicalComposedText(rendered, metadata),
+		content: canonicalComposedText(text, front),
+		metadata: front,
 		sections: composedSections(over).map(({ path, sources }) => ({ path, contributions: sources })),
 	}
 }
+
+const plainLaid = { personal: false, overrides: new Map(), ownOperation: false }
 
 /**
  * Every name a project section below the root answers, in a folder and file git does not ignore, and

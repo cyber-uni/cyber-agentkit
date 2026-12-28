@@ -128,6 +128,8 @@ export type StackEntry = {
 	/** The reference this entry's file answers: the name being resolved, or the one a `<plugin>/<reference>` step names. */
 	name: string
 	contribution: Contribution
+	/** The name another file cites this one by: `<plugin>/<name>`, or `default/<name>`. */
+	reference: string
 	operation: MergeOperation
 	from: OperationSource
 	/** The step's `sections`: only these top-level sections are contributed (R52). */
@@ -376,7 +378,13 @@ function expand(
 		for (const sub of uses.flatMap(({ builds }) => builds)) place(sub, false, [...chain, shown])
 		inProgress.delete(key)
 		if (result.ambiguous) return
-		const entry: StackEntry = { target: step.target, name, contribution: found, ...applied(uses, found) }
+		const entry: StackEntry = {
+			target: step.target,
+			name,
+			reference: `${step.target}/${name}`,
+			contribution: found,
+			...applied(uses, found),
+		}
 		if (mode === 'written' && result.entries.length > 0) entry.layered = true
 		result.entries.push(entry)
 		placed.add(key)
@@ -623,7 +631,7 @@ function defaultEntry(contribution: Contribution | undefined, name: string): Sta
 	if (!contribution) return []
 	const operation = contribution.merge ?? 'patch'
 	const from: OperationSource = contribution.merge ? 'contribution' : 'default'
-	return [{ target: 'default', name, contribution, operation, from }]
+	return [{ target: 'default', name, reference: `default/${name}`, contribution, operation, from }]
 }
 
 /**
@@ -664,7 +672,9 @@ function planFromPlugins(
 		warnChanged(owner, entries, written.get(owner), holders, without, ownership, name, warn)
 	} else if (defaultContribution && !names.some((plugin) => holders.get(plugin)?.steps?.some(namesDefaultStep))) {
 		const base = composedOutcome(defaultEntry(defaultContribution, name))
-		if (composedOutcome(entries) !== base) {
+		// A plugin the default's own `extends` names is below it, so it does not answer over it.
+		const isOver = entries.at(-1)?.target !== 'default'
+		if (isOver && composedOutcome(entries) !== base) {
 			const plugins = names.join(', ')
 			warn(
 				'default-not-selected',

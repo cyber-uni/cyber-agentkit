@@ -19,19 +19,20 @@ import {
 } from './front-matter.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
-import type {
-	InstructionDeclaration,
-	InstructionEdge,
-	InstructionEntry,
-	InstructionKey,
-	InstructionKeyRanges,
-	InstructionMention,
-	InstructionModel,
-	InstructionOwnedRanges,
-	InstructionProblem,
-	InstructionRange,
-	InstructionRemoval,
-	InstructionSection,
+import {
+	type InstructionDeclaration,
+	type InstructionEdge,
+	type InstructionEntry,
+	type InstructionKey,
+	type InstructionKeyRanges,
+	type InstructionMention,
+	type InstructionModel,
+	type InstructionOwnedRanges,
+	type InstructionProblem,
+	type InstructionRange,
+	type InstructionRemoval,
+	type InstructionSection,
+	unusableOverride,
 } from './instruction-model.js'
 import { type LaidOverItem, laidOverTargets, laidOverValue, parseLaidOverItem } from './laid-over.js'
 import { readMentions } from './parse-mentions.js'
@@ -367,7 +368,7 @@ function readInstruction(
 	/** The `remove` and `over` keys under each heading, whose values pair up once all of them are read. */
 	const overrides = new Map<number, { key: AnnotationKey; ranges: InstructionKeyRanges; line: number }[]>()
 	const unusable = (message: string, line: number, section?: number) =>
-		problems.push({ code: 'unusable-override', message, ...(section === undefined ? {} : { section }), line })
+		problems.push({ code: unusableOverride, message, ...(section === undefined ? {} : { section }), line })
 	/** Reads the statements each section removes, and what it removed them over (design D17). */
 	const readOverrides = () => {
 		for (const [section, keys] of overrides) {

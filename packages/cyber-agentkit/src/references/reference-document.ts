@@ -1,9 +1,22 @@
 import { parse } from 'yaml'
 import { parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
 import { readComment, readHeadingRun } from '../instruction-language/heading-annotation-run.js'
-import { mergeOptInDeclarations } from '../instruction-language/merge-declarations.js'
+import { boldIdentifierPattern } from '../instruction-language/identifier.js'
+import { mergeOptInDeclarations, splitOptIn } from '../instruction-language/merge-declarations.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
+import {
+	type Held,
+	heldBy,
+	joinHeld,
+	type Laying,
+	mergeStatements,
+	nothingHeld,
+	type RemovedStatement,
+	type SectionOverride,
+	type Unpinned,
+	warnUnused,
+} from './reference-statements.js'
 
 /**
  * How a contribution applies over what is below it. `replace` puts it in place of everything below;
@@ -202,6 +215,8 @@ export type Section = {
 	 * section has no run, or no text follows its run.
 	 */
 	gap?: boolean
+	/** The line of its heading in the body, from 0. */
+	line: number
 	children: Section[]
 }
 
@@ -365,6 +380,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				notes: 0,
 				pre: [],
 				post: [],
+				line: index,
 				children: [],
 			}
 			while ((stack.at(-1)?.level ?? 0) >= level) stack.pop()
@@ -475,6 +491,20 @@ export type ComposedSection = {
 	children: ComposedSection[]
 	/** Combined text was joined in this section's own text, so the notice goes before it (R5). */
 	joined?: boolean
+	/** Its text came from a file that opted in, so a section over it may merge by statement (statement-override R261). */
+	optsIn?: boolean
+	/** The labelled statements of its text, when that came from a file that opted in. */
+	held?: Held
+}
+
+/** A contribution that opted in to the instruction language, as it is laid over what is below (statement-override). */
+export type LaidText = {
+	/** A `user`, `local`, or managed file. */
+	personal: boolean
+	overrides: ReadonlyMap<number, SectionOverride>
+	restore: (text: string) => string
+	/** The file itself gives the operation it applies with, so a `remove` under it is wrong whatever the files below hold. */
+	ownOperation: boolean
 }
 
 export type RemovedSection = { path: string; by: string }
@@ -490,7 +520,16 @@ export type Composed = {
 	joined: boolean
 	/** Combined text was joined in the text before the first heading. */
 	preambleJoined: boolean
+	/** The labelled statements before the first heading, when its text came from a file that opted in. */
+	preambleHeld?: Held | undefined
+	/** The statements an override's `remove` took out. */
+	removedStatements: RemovedStatement[]
+	/** The statements an override replaces or removes without saying what it was written over. */
+	unpinned: Unpinned[]
 }
+
+/** The path a trace or a warning gives the text before the first heading. */
+export const preamblePath = '(before the first heading)'
 
 export function emptyComposed(): Composed {
 	return {
@@ -501,6 +540,8 @@ export function emptyComposed(): Composed {
 		removed: [],
 		joined: false,
 		preambleJoined: false,
+		removedStatements: [],
+		unpinned: [],
 	}
 }
 
@@ -510,6 +551,36 @@ type Apply = {
 	composed: Composed
 	/** Apply only over what the contribution matches: a section matching nothing is not added, and not warned about. */
 	matchedOnly: boolean
+	/** Set when the contribution opted in. */
+	laid?: LaidText | undefined
+}
+
+const noOverride: SectionOverride = { removes: [], overs: [] }
+
+const overrideOf = (section: Section, { laid }: Apply) => laid?.overrides.get(section.line) ?? noOverride
+
+/** The labelled statements a contribution's own text of a section holds, and that it opted in; nothing when it did not. */
+const ownStatements = (text: readonly string[], { laid, label }: Apply) =>
+	laid ? { optsIn: true, held: heldBy(text.join('\n'), { by: label, ...laid }) } : {}
+
+const layingAt = (path: string, { laid, label, warn, composed, matchedOnly }: Apply): Laying => ({
+	path,
+	by: label,
+	// Over a project section nothing is said of a statement: the main document's own warnings tell it (R295).
+	warn: matchedOnly ? () => {} : warn,
+	personal: laid?.personal === true,
+	restore: laid?.restore ?? ((text) => text),
+	unpinned: composed.unpinned,
+	removed: composed.removedStatements,
+})
+
+/**
+ * Warns of a `remove` or an `over` in a section that does not merge by statement (statement-override R257). A managed
+ * contribution over a project section says nothing of it (R295).
+ */
+function warnIdle(section: Section, path: string, why: string, apply: Apply, own = false): void {
+	if (apply.matchedOnly) return
+	warnUnused(overrideOf(section, apply), why, { path, warn: apply.warn }, own)
 }
 
 function pathOf(parent: string, title: string): string {
@@ -553,11 +624,22 @@ function place(
 ): ComposedSection {
 	const path = pathOf(parent, section.title)
 	const inherit = below !== undefined && section.marker !== 'replace'
+	if (!below) {
+		const operated = section.marker ?? (operation === 'patch' ? undefined : operation)
+		warnIdle(
+			section,
+			path,
+			operated ? `the section applies with ${operated}` : 'no section below matches it',
+			apply,
+			section.marker !== undefined || (operated !== undefined && apply.laid?.ownOperation === true),
+		)
+	}
 	const children = section.children.flatMap((child) => {
 		if (child.marker) warnUnmatched(child, path, apply)
 		if (child.marker === 'remove') return []
 		const key = sectionKey(child.title)
 		const under = inherit ? below.children.find((candidate) => sectionKey(candidate.title) === key) : undefined
+		if (under) warnIdle(child, pathOf(path, child.title), 'the section below holds no labelled statement', apply)
 		return [place(child, child.marker ?? operation, path, apply, under)]
 	})
 	const taken = takeNotes(section)
@@ -577,6 +659,7 @@ function place(
 		post: section.post,
 		...spacing(runGap, section.gap),
 		sources: body ? [{ contribution: apply.label, operation }] : [],
+		...ownStatements(text, apply),
 		children,
 	}
 }
@@ -594,6 +677,33 @@ function join(below: readonly string[], above: readonly string[]): string[] {
 	return below.length && above.length ? [...below, '', ...above] : [...below, ...above]
 }
 
+/** The bold ID a heading leads with. */
+const labelOf = (title: string) => boldIdentifierPattern.exec(title)?.[1]
+
+/**
+ * The section below that a section matches: between two files that opted in, the one that leads with the same bold ID,
+ * and otherwise the one with the same text (statement-override R254).
+ */
+function matchOf(base: readonly ComposedSection[], section: Section, { laid }: Apply): number {
+	const label = laid ? labelOf(section.title) : undefined
+	const labelled = label === undefined ? -1 : base.findIndex((one) => one.optsIn && labelOf(one.title) === label)
+	const key = sectionKey(section.title)
+	return labelled === -1 ? base.findIndex((one) => sectionKey(one.title) === key) : labelled
+}
+
+const holdsStatements = (section: ComposedSection): boolean =>
+	(section.optsIn && Boolean(section.held?.statements.length)) || section.children.some(holdsStatements)
+
+/** Warns of each labelled statement of a section's text that a text with none takes the place of (statement-override R253). */
+function warnLost(held: Held | undefined, path: string, { warn, matchedOnly }: Apply): void {
+	const ids = [...new Set(held?.statements.map(({ id }) => id))]
+	if (ids.length && !matchedOnly)
+		warn(
+			'statement-lost',
+			`its text of "${path}" has no labelled statement and replaces the section, so ${ids.join(', ')} ${ids.length > 1 ? 'are' : 'is'} lost; label its statements to keep the others`,
+		)
+}
+
 /** `inherited` is the operation an unmarked section at this level takes. */
 function applyChildren(
 	base: readonly ComposedSection[],
@@ -604,12 +714,12 @@ function applyChildren(
 ): ComposedSection[] {
 	const slots: (ComposedSection | undefined)[] = [...base]
 	const appended: ComposedSection[] = []
-	const matched = new Set<string>()
+	const matched = new Set<number>()
 	for (const section of sections) {
 		const operation = section.marker ?? inherited
-		const key = sectionKey(section.title)
-		const index = matched.has(key) ? -1 : base.findIndex((candidate) => sectionKey(candidate.title) === key)
-		matched.add(key)
+		const found = matchOf(base, section, apply)
+		const index = matched.has(found) ? -1 : found
+		matched.add(found)
 		if (index === -1) {
 			if (apply.matchedOnly) continue
 			if (section.marker) warnUnmatched(section, parent, apply)
@@ -619,6 +729,7 @@ function applyChildren(
 		const target = base[index] as ComposedSection
 		const path = pathOf(parent, target.title)
 		if (operation === 'remove') {
+			warnIdle(section, path, 'the section applies with remove', apply, true)
 			slots[index] = undefined
 			apply.composed.removed.push({ path, by: apply.label })
 			continue
@@ -631,10 +742,53 @@ function applyChildren(
 		// (R6).
 		const body = text.length > 0 || hasLead(section)
 		const passesThrough = !section.marker && !body
+		// A section with no marker, and one marked `patch`, takes the default operation, however deep it is.
+		const isPatch = section.marker === undefined ? inherited !== 'combine' : section.marker === 'patch'
+		const { removes } = overrideOf(section, apply)
+		const mine = apply.laid && isPatch && target.optsIn ? ownStatements(text, apply).held : undefined
+		const merges =
+			mine !== undefined &&
+			Boolean(target.held?.statements.length) &&
+			(mine.statements.length > 0 || (removes.length > 0 && text.length === 0))
 		// The run's layer is the upper one when it writes any annotation, otherwise the lower one (R195).
 		const runGap = own.length ? section.gap : target.runGap
 		const { runGap: _run, textGap: _text, ...lower } = target
-		if (operation === 'replace' && !passesThrough) {
+		if (merges) {
+			const merged = mergeStatements(
+				{ text: target.text.join('\n'), held: target.held ?? nothingHeld },
+				{ text: text.join('\n'), ...overrideOf(section, apply) },
+				layingAt(path, apply),
+			)
+			slots[index] = {
+				...lower,
+				text: merged.text === '' ? [] : merged.text.split('\n'),
+				held: merged.held,
+				notes,
+				...spacing(runGap, target.textGap),
+				pre: section.pre.length ? section.pre : target.pre,
+				post: section.post.length ? section.post : target.post,
+				sources: [...target.sources, { contribution: apply.label, operation: 'patch' }],
+				children: applyChildren(target.children, section.children, 'replace', path, apply),
+			}
+			continue
+		}
+		warnIdle(
+			section,
+			path,
+			!isPatch
+				? `the section applies with ${operation}`
+				: !target.optsIn
+					? 'the file below has not opted in to the instruction language'
+					: !target.held?.statements.length
+						? 'the section below holds no labelled statement'
+						: 'the section here holds text with no labelled statement, which replaces the section',
+			apply,
+			!isPatch && (section.marker !== undefined || apply.laid?.ownOperation === true),
+		)
+		if (mine && text.length) warnLost(target.held, path, apply)
+		// A section below with labelled statements in it keeps each part the override does not name, as a top one does.
+		const keeps = apply.laid !== undefined && section.marker === undefined && holdsStatements(target)
+		if (operation === 'replace' && !passesThrough && !keeps) {
 			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a
 			// patch of its text, so its annotation comments follow R173.
 			slots[index] = {
@@ -656,13 +810,14 @@ function applyChildren(
 				pre: [...target.pre, ...section.pre],
 				post: [...target.post, ...section.post],
 				sources: [...target.sources, ...source],
+				...joinedStatements(target, text, apply),
 				children: applyChildren(target.children, section.children, 'combine', path, apply),
 			}
 			continue
 		}
-		const { joined: _joined, ...kept } = lower
+		const { joined: _joined, optsIn: _optsIn, held: _held, ...kept } = lower
 		slots[index] = {
-			...(body ? kept : lower),
+			...(body ? { ...kept, ...ownStatements(text, apply) } : lower),
 			text: text.length ? text : target.text,
 			notes,
 			...spacing(runGap, text.length ? section.gap : target.textGap),
@@ -674,6 +829,52 @@ function applyChildren(
 	}
 	return [...slots.filter((slot): slot is ComposedSection => slot !== undefined), ...appended]
 }
+
+/** What a section two texts were joined in holds: it opted in when either file did, and it holds the statements of both. */
+function joinedStatements(target: ComposedSection, text: readonly string[], apply: Apply) {
+	const own = ownStatements(text, apply)
+	if (!target.optsIn && !own.optsIn) return {}
+	const below =
+		target.held ??
+		heldBy(target.text.join('\n'), {
+			by: target.sources.at(-1)?.contribution ?? '',
+			personal: false,
+			restore: (one) => one,
+		})
+	const above = own.held ?? heldBy(text.join('\n'), { by: apply.label, personal: false, restore: (one) => one })
+	return { optsIn: true, held: joinHeld(below, above) }
+}
+
+/**
+ * The text before the first heading of an opted-in contribution over one that opted in too: the comment that opts in is
+ * no text, so what is below stays unless the contribution writes other text there, and labelled statements merge.
+ */
+function layPreamble(base: Composed, above: readonly string[], apply: Apply): { lines: string[]; held: Held } {
+	const own = splitOptIn(above)
+	const lower = splitOptIn(base.preamble)
+	const text = trimBlank(own.rest)
+	const under = trimBlank(lower.rest)
+	const below = base.preambleHeld ?? nothingHeld
+	const mine = ownStatements(text, apply).held ?? nothingHeld
+	const override = apply.laid?.overrides.get(beforeHeadingsLine) ?? noOverride
+	const comment = own.comment.length ? own.comment : lower.comment
+	const withComment = (lines: readonly string[]) =>
+		comment.length && lines.length ? [...comment, '', ...lines] : [...comment, ...lines]
+	if (!text.length) return { lines: withComment(under), held: below }
+	if (mine.statements.length && below.statements.length) {
+		const merged = mergeStatements(
+			{ text: under.join('\n'), held: below },
+			{ text: text.join('\n'), ...override },
+			layingAt(preamblePath, apply),
+		)
+		return { lines: withComment(merged.text.split('\n')), held: merged.held }
+	}
+	warnLost(below, preamblePath, apply)
+	return { lines: [...above], held: mine }
+}
+
+/** The line that stands for the text before the first heading in `LaidText.overrides`. */
+const beforeHeadingsLine = -1
 
 /**
  * Applies one contribution's body over what is below it. `remove` and a body-less contribution are
@@ -687,12 +888,17 @@ export function applyContribution(
 	operation: Exclude<MergeOperation, 'remove'>,
 	label: string,
 	warn: WarnFn,
-	{ matchedOnly = false }: { matchedOnly?: boolean } = {},
+	{ matchedOnly = false, laid }: { matchedOnly?: boolean; laid?: LaidText | undefined } = {},
 ): Composed {
 	const tree = parseSections(body, warn)
 	const base = operation === 'replace' ? emptyComposed() : below
-	const composed: Composed = { ...base, removed: [...base.removed] }
-	const apply: Apply = { label, warn, composed, matchedOnly }
+	const composed: Composed = {
+		...base,
+		removed: [...base.removed],
+		removedStatements: [...below.removedStatements],
+		unpinned: [...below.unpinned],
+	}
+	const apply: Apply = { label, warn, composed, matchedOnly, laid }
 	warnRepeats(tree.children, '', apply)
 	const own = matchedOnly && !base.preamble.length ? [] : trimBlank(tree.preamble)
 	// The composed document has one set of short keys, the upper layer's where both declare one (instruction-model/imports R11).
@@ -704,11 +910,29 @@ export function applyContribution(
 		}
 		composed.preamble = join(lower, preamble)
 		if (preamble.length) composed.preambleSources = [...base.preambleSources, { contribution: label, operation }]
+		if (laid)
+			composed.preambleHeld = joinHeld(
+				base.preambleHeld ?? nothingHeld,
+				heldBy(splitOptIn(preamble).rest.join('\n'), { by: label, ...laid }),
+			)
+	} else if (preamble.length && laid && base.preambleHeld) {
+		const { lines, held } = layPreamble(base, preamble, apply)
+		const own = splitOptIn(preamble).rest.some((line) => line.trim())
+		composed.preamble = lines
+		composed.preambleHeld = held
+		if (own || !base.preambleSources.length) {
+			composed.preambleSources = [{ contribution: label, operation }]
+			composed.preambleJoined = false
+		}
 	} else if (preamble.length) {
 		composed.preamble = preamble
 		composed.preambleSources = [{ contribution: label, operation }]
 		composed.preambleJoined = false
+		composed.preambleHeld = laid ? heldBy(splitOptIn(preamble).rest.join('\n'), { by: label, ...laid }) : undefined
 	}
+	const early = laid?.overrides.get(beforeHeadingsLine)
+	if (early && !(operation === 'patch' && base.preambleHeld?.statements.length) && !matchedOnly)
+		warnUnused(early, 'no labelled statement stands there below', { path: preamblePath, warn }, false)
 	composed.top = base.top ?? tree.top
 	composed.children = applyChildren(base.children, tree.children, operation, '', apply)
 	return composed
@@ -755,8 +979,7 @@ export function renderComposed(composed: Composed): string {
 /** Each section of the composed document by heading path, with the contributions that supplied its text. */
 export function composedSections(composed: Composed): { path: string; sources: SectionSource[] }[] {
 	const rows: { path: string; sources: SectionSource[] }[] = []
-	if (composed.preambleSources.length)
-		rows.push({ path: '(before the first heading)', sources: composed.preambleSources })
+	if (composed.preambleSources.length) rows.push({ path: preamblePath, sources: composed.preambleSources })
 	const visit = (section: ComposedSection, parent: string) => {
 		const path = pathOf(parent, section.title)
 		rows.push({ path, sources: section.sources })

@@ -75,6 +75,30 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a file of which the `extends` or `ail.extends` building the stack takes only sections, and another step would bring in the rest (R246)',
 	},
+	'statement-unmatched': {
+		kind: 'warning',
+		when: 'a `remove` or an `over` with nothing to act on (statement-override R257)',
+	},
+	'statement-changed': {
+		kind: 'warning',
+		when: 'a statement that is not what an override was written over, or is gone (statement-override R273, R279)',
+	},
+	'statement-lost': {
+		kind: 'warning',
+		when: 'a labelled statement that goes with one an override changes, or with the whole text of a section (statement-override R253, R260)',
+	},
+	'section-mixed': {
+		kind: 'warning',
+		when: 'a section of an override with labelled statements and other text (statement-override R252)',
+	},
+	'citation-removed': {
+		kind: 'warning',
+		when: 'a citation of a statement a file of the guide removes (statement-override R265)',
+	},
+	'citation-unresolved': {
+		kind: 'warning',
+		when: 'a citation that names no place in the guide, or more than one (statement-override R266)',
+	},
 	'default-not-selected': {
 		kind: 'warning',
 		when: "a plugin answering over a standalone skill's default with no `extends` naming either, and no own `extends` of the plugin naming `default` (R56)",
@@ -307,6 +331,11 @@ export function referenceCodeExit(code: ReferenceCode): 0 | 1 | 2 | undefined {
 export type ReferenceWarning = { code: ReferenceWarningCode; message: string }
 
 /** What `check` asks of a warning about an override (statement-override R281): whose file is wrong, and whether it is so whatever the files below hold. */
-export type WarningOrigin = { layer?: ReferenceLayer; own?: boolean }
+export type WarningOrigin = {
+	layer?: ReferenceLayer | undefined
+	own?: boolean
+	/** For a citation of a removed statement: whose file removed it (statement-override R265, R298). */
+	removedBy?: ReferenceLayer | undefined
+}
 
 export type WarnFn = (code: ReferenceWarningCode, message: string, origin?: WarningOrigin) => void

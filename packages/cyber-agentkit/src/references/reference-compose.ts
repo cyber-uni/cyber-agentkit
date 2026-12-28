@@ -1,5 +1,7 @@
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
+import { unusableOverride } from '../instruction-language/instruction-model.js'
 import { commentMetadata, layMetadata } from '../instruction-language/merge-declarations.js'
+import { Citations, type CitingFile, type PreparedText } from './reference-citations.js'
 import type { WarnFn } from './reference-codes.js'
 import type { Contribution } from './reference-contribution.js'
 import { mergeDataText, mergesByKey } from './reference-data-merge.js'
@@ -9,10 +11,12 @@ import {
 	composedSections,
 	emptyComposed,
 	hasBody,
+	type LaidText,
 	type MergeOperation,
 	type PickedSection,
 	pickSections,
 } from './reference-document.js'
+import { forcedModel } from './reference-model.js'
 import type { OperationSource } from './resolve-reference.js'
 
 /** The outcome of a contribution left out because the document is a data file of another format. */
@@ -28,6 +32,8 @@ export type OrderedContribution = {
 	sections?: readonly PickedSection[] | undefined
 	/** The contribution applies whole, and `sections` only gives some of its sections an operation (R247). */
 	rest?: boolean | undefined
+	/** The name another file cites the contribution by, when one can. */
+	reference?: string | undefined
 	/** A stack entry that merges data over the one below it even when its file writes no `extends`. */
 	layered?: boolean | undefined
 }
@@ -69,8 +75,46 @@ function mergedWhole(
 	return { ...over, body: result.content }
 }
 
+/** Whether a contribution is of one person or managed, so a change it makes is no change of the author's (statement-override R278). */
+const isPersonal = ({ layer }: Contribution) =>
+	layer.tier === 'user' || layer.tier === 'local' || layer.tier === 'managed'
+
+/** A contribution that opted in, as it is laid over what is below, and as other files cite it. */
+export type LaidContribution = { contribution: Contribution; laid: LaidText; file: CitingFile }
+
+/**
+ * An opted-in contribution with its citations held, and its `extends`, `remove`, and `over` read and taken out;
+ * `undefined` for any other, which is read as it was before the instruction language had them.
+ */
+export function laidContribution(
+	original: Contribution,
+	cut: Contribution,
+	citations: Citations,
+	{ operation, reference }: Pick<OrderedContribution, 'operation' | 'reference'>,
+	warn: WarnFn,
+): LaidContribution | undefined {
+	const { model, label, layer, metadata, body } = original
+	if (!model || original.whole) return undefined
+	for (const { code, message } of model.problems)
+		if (code === unusableOverride) warn('statement-unmatched', message, { own: true })
+	const file: CitingFile = { label, layer, reference, body, metadata, model }
+	const prepared: PreparedText = citations.prepare(file, cut.body === body ? undefined : cut.body)
+	return {
+		contribution: { ...cut, body: prepared.body, metadata: prepared.metadata },
+		laid: {
+			personal: isPersonal(original),
+			overrides: prepared.overrides,
+			restore: (text) => citations.restore(text),
+			ownOperation: original.merge === operation,
+		},
+		file,
+	}
+}
+
 /** Applies the contributions bottom first, each with its operation, recording what each did to the trace. */
 export function composeOrder(order: readonly OrderedContribution[], warnAt: (where: string) => WarnFn) {
+	const citations = new Citations()
+	const laid = new Map<Contribution, LaidContribution>()
 	let composed: Composed = emptyComposed()
 	let applied: Contribution[] = []
 	let removedBy: Contribution | undefined
@@ -78,8 +122,13 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 	let whole: Contribution | undefined
 	for (const item of order) {
 		const { operation, from } = item
-		const contribution = picked(item, warnAt)
-		const { entry } = contribution
+		const cut = picked(item, warnAt)
+		const { entry } = cut
+		const warnHere: WarnFn = (code, message, origin) =>
+			warnAt(cut.label)(code, message, origin && { layer: cut.layer, ...origin })
+		const read = laidContribution(item.contribution, cut, citations, item, warnHere)
+		const contribution = read?.contribution ?? cut
+		if (read) laid.set(contribution, read)
 		if (contribution.whole && contribution.hasBody) {
 			const merged =
 				whole && (contribution.steps !== undefined || item.layered)
@@ -128,7 +177,6 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 		if (operation === 'remove') whole = undefined
 		entry.operation = operation
 		entry.operationFrom = from
-		const warnHere = warnAt(contribution.label)
 		if (operation === 'remove') {
 			if (contribution.hasBody)
 				warnHere('remove-body-ignored', 'a merge: remove contribution has a body; it is ignored')
@@ -153,14 +201,33 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 			for (const below of applied) below.entry.outcome = `shadowed by ${contribution.label} (replace)`
 			applied = []
 		}
-		composed = applyContribution(composed, contribution.body, operation, contribution.label, warnHere)
+		composed = applyContribution(composed, contribution.body, operation, contribution.label, warnHere, {
+			laid: read?.laid,
+		})
 		applied.push(contribution)
 		removedBy = undefined
 		entry.outcome = 'used'
 		used.push(contribution)
 	}
 
-	return { composed, applied, removedBy, used, whole }
+	/** The files the document was built from, bottom first, for a citation of one; a file that did not opt in can be cited too. */
+	const cited = applied.map(
+		(contribution): CitingFile => laid.get(contribution)?.file ?? plainFile(contribution, order),
+	)
+	return { composed, applied, removedBy, used, whole, citations, cited, laid: [...laid.values()] }
+}
+
+/** A file that did not opt in, as another one cites it: its headings and bold IDs are read as if it had. */
+function plainFile(contribution: Contribution, order: readonly OrderedContribution[]): CitingFile {
+	const { label, layer, path, body, metadata } = contribution
+	return {
+		label,
+		layer,
+		reference: order.find((item) => item.contribution.path === path)?.reference,
+		body,
+		metadata,
+		model: forcedModel(contribution.whole ? '' : body),
+	}
 }
 
 /** Keys that say how a contribution applies, how it was generated, or what a reader of the file should do (`notice`), not what it holds: `metadata` leaves them out (UC8). */

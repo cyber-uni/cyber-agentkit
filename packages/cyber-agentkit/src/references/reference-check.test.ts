@@ -382,6 +382,12 @@ interface:
 			[
 				'extends-step-missing',
 				'extends-rest-not-used',
+				'statement-unmatched',
+				'statement-changed',
+				'statement-lost',
+				'section-mixed',
+				'citation-removed',
+				'citation-unresolved',
 				'extends-all-missing',
 				'extends-not-used',
 				'section-not-held',

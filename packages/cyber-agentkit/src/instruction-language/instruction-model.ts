@@ -223,6 +223,9 @@ export type InstructionKey = {
 	line: number
 }
 
+/** The problem a `remove` or an `over` with no effect is reported as. */
+export const unusableOverride = 'unusable-override' as const
+
 export type InstructionProblemCode =
 	| 'duplicate-id'
 	| 'invalid-id'

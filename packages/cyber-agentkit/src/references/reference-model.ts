@@ -9,14 +9,18 @@ export function modelOf(metadata: Record<string, unknown>, body: string): Instru
 		: undefined
 }
 
+/** The model a text would have if it opted in, for an address of a file that did not. */
+export const forcedModel = (body: string): InstructionModel =>
+	parseInstructionFile(body, 'reference.md', { metadata: { ail: '1.0' } }) as InstructionModel
+
 /**
  * The line, from 0, of the section an address names in a contribution's text, opted in or not; `undefined` when it names
  * none, more than one, or a statement.
  */
 export function addressedLine(body: string, address: string): number | undefined {
-	const model = parseInstructionFile(body, 'reference.md', { metadata: { ail: '1.0' } })
-	const match = model && matchAddress(model, address.replace(/^#/, ''))
-	if (match?.status !== 'found' || match.kind !== 'section') return undefined
-	const line = model?.sections[match.index]?.range.startLine
+	const model = forcedModel(body)
+	const match = matchAddress(model, address.replace(/^#/, ''))
+	if (match.status !== 'found' || match.kind !== 'section') return undefined
+	const line = model.sections[match.index]?.range.startLine
 	return line === undefined ? undefined : line - 1
 }

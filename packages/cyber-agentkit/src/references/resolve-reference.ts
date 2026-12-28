@@ -9,6 +9,7 @@ import {
 	resolveAlias,
 	warnMisplacedAliases,
 } from './reference-aliases.js'
+import { guideText } from './reference-citations.js'
 import type { ReferenceStatusCode, ReferenceWarning, WarnFn, WarningOrigin } from './reference-codes.js'
 import {
 	composedMetadata,
@@ -36,6 +37,7 @@ import {
 	type ReferenceTraceProjectSection,
 	type ResolvedProjectSection,
 	readProjectSections,
+	type SectionLaying,
 } from './reference-project-sections.js'
 import { renameTable } from './reference-renames.js'
 import { checkGenerated, type ReferenceTraceSource, sourceCatalog, staleMessage } from './reference-sources.js'
@@ -49,6 +51,7 @@ import {
 	plan,
 	readDeclined,
 } from './reference-stack.js'
+import type { Unpinned } from './reference-statements.js'
 
 export { candidateFiles, contributionLabel, layerNames } from './reference-contribution.js'
 export type { ReferenceName } from './reference-name.js'
@@ -131,6 +134,8 @@ export type ReferenceTrace = {
 	removedBy?: string
 	/** Each project section found, in path order, delivered or not, and each one in a folder git ignores. */
 	projectSections: ReferenceTraceProjectSection[]
+	/** The statements an override replaces or removes without saying what it was written over, which `check` reports. */
+	unpinned?: Unpinned[]
 	/** An older name asked for: the alias followed to the name resolved (R98). */
 	alias?: { name: string; resolvedAs: string }
 }
@@ -433,7 +438,7 @@ export function resolveAdjusted(
 	}
 
 	// `where` reads only the layers below a file, which no project section is part of.
-	const sectionsOver = (format: ReferenceFormat | undefined): ProjectSections => {
+	const sectionsOver = (format: ReferenceFormat | undefined, laying: SectionLaying | undefined): ProjectSections => {
 		if (root === undefined || below !== undefined || !projectSections) return { sections: [], trace: [] }
 		const managed = tiered.find(({ layer }) => layer.tier === 'managed')
 		const catalog = sourceCatalog(source, { tier: 'project' })
@@ -441,6 +446,7 @@ export function resolveAdjusted(
 			root,
 			cache: projects,
 			managed,
+			laying,
 			format,
 			display,
 			without,
@@ -507,11 +513,13 @@ export function resolveAdjusted(
 			from: (contribution.merge ? 'contribution' : 'default') as OperationSource,
 		})),
 	]
-	const { composed, applied, removedBy, used, whole } = composeOrder(order, warnAt)
+	const { composed, applied, removedBy, used, whole, citations, cited, laid } = composeOrder(order, warnAt)
+	trace.unpinned = composed.unpinned
 	markStale(ref.name, used, source, warnAt)
 	trace.sections = composed.removed.map(({ path, by }) => ({ path, contributions: [], removedBy: by }))
 	if (!applied.length) {
-		const only = sectionsOver(undefined).sections
+		const none = guideText(ref.name, [], { text: '', metadata: {} }, [])
+		const only = sectionsOver(undefined, { citations, guide: none, managed: undefined }).sections
 		if (only.length) {
 			// No main document, but project sections answer (UC1.16).
 			return { ...result, status: 'found', content: '', format: 'markdown', metadata: {}, projectSections: only }
@@ -548,31 +556,42 @@ export function resolveAdjusted(
 		...composedSections(composed).map(({ path, sources }) => ({ path, contributions: sources })),
 		...trace.sections,
 	]
+	const layerOf = (label: string) => order.find(({ contribution }) => contribution.label === label)?.contribution.layer
+	const removals = composed.removedStatements.map((one) => ({ ...one, layer: layerOf(one.by) }))
+	/** The text for the agent: each citation written as the guide it is part of has what it names. */
+	const settle = (text: string, front: Record<string, unknown>) => {
+		const guide = guideText(ref.name, cited, { text, metadata: front }, removals)
+		return { guide, ...(citations.isEmpty ? { text, metadata: front } : citations.settle(text, front, guide, warnAt)) }
+	}
 	if (whole) {
-		sectionsOver(whole.format)
+		sectionsOver(whole.format, undefined)
 		return {
 			...result,
 			status: 'found',
 			content: whole.body,
 			format: whole.format,
 			// A data file's metadata is its metadata file's (R70), and a selection's above it.
-			metadata: composedMetadata(shown, warnAt),
+			metadata: settle('', composedMetadata(shown, warnAt)).metadata,
 		}
 	}
 	// One contribution with no marker reads as written; anything composed is rendered from its sections.
 	const single = applied.length === 1 && !composed.removed.length ? (applied[0] as Contribution).body : undefined
-	const metadata = composedMetadata(shown, warnAt)
-	const content =
-		single !== undefined && stripMergeMarkers(single) === single
-			? withNewline(trimLeadingBlank(single))
-			: canonicalComposedText(renderComposed(composed), metadata)
+	const isWhole = single !== undefined && stripMergeMarkers(single) === single
+	const { text, metadata, guide } = settle(
+		isWhole ? trimLeadingBlank(single) : renderComposed(composed),
+		composedMetadata(shown, warnAt),
+	)
 	return {
 		...result,
 		status: 'found',
-		content,
+		content: isWhole ? withNewline(text) : canonicalComposedText(text, metadata),
 		format: 'markdown',
 		metadata,
-		projectSections: sectionsOver('markdown').sections,
+		projectSections: sectionsOver('markdown', {
+			citations,
+			guide,
+			managed: laid.find(({ file }) => file.layer?.tier === 'managed'),
+		}).sections,
 	}
 }
 
