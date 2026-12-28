@@ -59,9 +59,9 @@ short-key-declaration = [ "ail." ] , ( "imports" | "implements" ) , "." , short-
 short-key  = name ;
 named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL; one target, so no ",", except in a URL with no whitespace after it; a ";" in a URL only in frontmatter, as it ends an item of a comment *)
 layer-list = [ "ail." ] , "extends" , ws , ":" , ws , layer , { ws , "," , ws , layer } ;   (* a key of the file, as a short-key declaration is (D17) *)
-layer      = ( short-key | "ref:" , ? a reference name ? ) , [ "#" , address ] ;   (* no path: a guide is loaded by name *)
+layer      = ( short-key | "ref:" , ? a reference name ? ) , [ "#" , address ] ;   (* no path: a guide is loaded by name; how a file says the way an item applies is open (D17) *)
 removal    = "remove" , ws , ":" , ws , "#" , addresses , { ws , "," , ws , "#" , addresses } ;   (* under a heading; ids of the file below (D17) *)
-over       = "over" , ws , ":" , ws , fingerprint , { ws , "," , ws , fingerprint } ;   (* one for each id "remove" names, in order; just one on a statement (D17) *)
+over       = "over" , ws , ":" , ws , fingerprint , { ws , "," , ws , fingerprint } ;   (* just one on a statement; beside "remove", one for each id it names, in order, which is assumed (D17) *)
 fingerprint = ? the value "seal" would have for that statement (D14) ? ;
 version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
@@ -788,10 +788,11 @@ When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this 
 | `implements` | I do what that document asks for |
 | `extends` | I am laid over these files, in this order |
 
-- **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section. A file listed twice fails the check.
+- **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply, unless a listed one builds on it. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section. Naming the same item twice, or a whole file and a section of it, fails the check; two sections of one file do not.
+- **An item can apply in its own way,** as a step of the older `extends:` line can: with a merge operation for the file, with one for the section it takes, or without the files its plugin builds on (decided 2026-12-27). How that is written is open, so the [grammar](#grammar) has no form for it.
 - **It counts as a dependency of the whole file.** `imports` does not, and citing a rule needs only `imports`.
 - **`remove` names statements of the file below** that this section leaves out, as `remove: #R2` or `remove: #{R2, R4}`. The ids stand in the file below, so the check of this file alone does not look for them.
-- **`over` records which text an override was written over.** It holds the value `seal` would have for the author's statement. `seal` is about a statement's own words and `over` about the words it replaced, so a statement can have both ([D14](#d14-a-statement-says-how-settled-it-is)). Beside a `remove` of several ids it holds one value for each, in their order.
+- **`over` records which text an override was written over.** It holds the value `seal` would have for the author's statement. `seal` is about a statement's own words and `over` about the words it replaced, so a statement can have both ([D14](#d14-a-statement-says-how-settled-it-is)). That `over` can also stand beside a `remove`, with one value for each id in their order, is assumed, not decided (statement-override R286).
 - **The older `extends:` line of a reference keeps working.** A file with both uses this list, with a warning.
 
 What composing the files gives, and when a load or a check warns, belongs to the reference system: [statement-override](../packages/cyber-agentkit/.agents/spec/reference/statement-override/spec.md).
