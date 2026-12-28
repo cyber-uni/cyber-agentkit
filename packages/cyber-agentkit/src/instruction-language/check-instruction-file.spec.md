@@ -106,7 +106,7 @@ files are seen only through a lookup the caller passes.
   `unresolved-edge` with the line of the key; an edge there that resolves is no problem.
   <!-- ail sdd.from: instruction-check#R31 -->
 - **E27** (induced) a file that does not opt in and has a comment that starts with `ail`, such as
-  `<!-- ail1.0 -->`, `<!-- ail: 1.0 -->`, `<!-- ail -->`, or `<!-- ail id: a -->`, is answered as not opted in, with a
+  `<!-- ail0.1 -->`, `<!-- ail: 0.1 -->`, `<!-- ail -->`, or `<!-- ail id: a -->`, is answered as not opted in, with a
   `missed-opt-in` warning at the first such comment. The message says how the file opts in: by the comment, or, in a file
   with front matter, by its key there.
   <!-- ail sdd.from: instruction-check#R42 -->

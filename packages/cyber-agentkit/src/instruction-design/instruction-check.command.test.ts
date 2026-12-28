@@ -52,7 +52,7 @@ describe('instruction check', () => {
 	})
 
 	it('E37: warns of ail comments in a file that does not opt in, and passes; with --strict it fails', async () => {
-		const file = write('AGENTS.md', '<!-- ail1.0 -->\n# T\n## A\n<!-- ail depends: #gone -->\n')
+		const file = write('AGENTS.md', '<!-- ail0.1 -->\n# T\n## A\n<!-- ail depends: #gone -->\n')
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toContain(`${file}:1: warning missed-opt-in`)
 		expect(printed()).toContain(`${file}: does not opt in to the instruction language`)

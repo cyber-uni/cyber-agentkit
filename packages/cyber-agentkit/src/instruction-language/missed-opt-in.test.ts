@@ -9,7 +9,7 @@ const missed = (text: string, path = 'AGENTS.md') => {
 
 describe('a file with ail comments that does not opt in (instruction-check R42)', () => {
 	it.each([
-		'<!-- ail1.0 -->',
+		'<!-- ail0.1 -->',
 		'<!-- ail: 0.1 -->',
 		'<!-- ail v0.1 -->',
 		'<!-- ail -->',
@@ -38,7 +38,7 @@ describe('a file with ail comments that does not opt in (instruction-check R42)'
 		['no comment', '# Rules\n\nail 0.1\n'],
 		['another comment', '<!-- toc: false -->\n\n# Rules\n'],
 		['a word that starts with ail', '<!-- ailments: 3 -->\n<!-- ail-tool: x -->\n\n# Rules\n'],
-		['an example in a code block', '# Rules\n\n```md\n<!-- ail1.0 -->\n```\n\n    <!-- ail 0.1 -->\n'],
+		['an example in a code block', '# Rules\n\n```md\n<!-- ail0.1 -->\n```\n\n    <!-- ail 0.1 -->\n'],
 		['an example in a code span', '# Rules\n\nWrite `<!-- ail 0.1 -->` first.\n'],
 		['the untagged forms from before the tag (R19)', '<!-- instruction-lang: 1.0 -->\n\n# Rules\n\n<!-- id: a -->\n'],
 	])('E28: says nothing of a file with %s', (_, text) => {

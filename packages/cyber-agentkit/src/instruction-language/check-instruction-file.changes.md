@@ -172,6 +172,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R42
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-check#R42; removed sdd.from .agents/spec/instruction-check/README.md R42.
 
+The misspelled opt-in examples show version 0.1, the one version. Council 2026-12-28: "change every instance of 1.0 to 0.1".
+
 ## E28
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R42, .agents/spec/instruction-check/README.md R19)
