@@ -114,6 +114,8 @@ Follows R246.
 
 Ready round 5, commit 25d77383: F1.
 
+Ready round 6, commit 8f10731b: B1.
+
 ## UC7.3
 
 Record before 2026-12-23: (assumed)
@@ -327,6 +329,8 @@ Revised from cyber-agentkit#929: an added plugin with no `extends` is now ordere
 Adds R246.
 
 Ready round 5, commit 25d77383: F1.
+
+Ready round 6, commit 8f10731b: B1: the listed place is back here from R246.
 
 ## R53
 
@@ -581,6 +585,8 @@ Record before 2026-12-23: (induced, UC3) on the line "**Success:** the person fi
 Record before 2026-12-23: (induced, UC7) on the line "**Success:** a contribution builds on the ones it…"
 
 Ready round 5, commit 25d77383: F8.
+
+Ready round 6, commit 8f10731b: M3.
 
 ## UC10
 
@@ -1088,7 +1094,7 @@ Added after a review of the cyber-agentkit#929 change. The wording is an agent's
 
 ## R246
 
-Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples run on today's loader, where the first one's sections were kept and the others' dropped with no warning, to the proposal that the file is placed once, underneath both, with every section either plugin asked for, for both the new list and the old line: "yes". Ready round 5, commit 25d77383: F1: how much applies of a file that is also listed was not said for the front matter form. Right before the "yes", the Council was told: "If you list a section yourself, as in `strict, house#rollback`, your choice still wins: only Rollback comes from `house`, with a warning about the rest".
+Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples run on today's loader, where the first one's sections were kept and the others' dropped with no warning, to the proposal that the file is placed once, underneath both, with every section either plugin asked for, for both the new list and the old line: "yes". Ready round 5, commit 25d77383: F1: how much applies of a file that is also listed was not said for the front matter form. Right before the "yes", the Council was told: "If you list a section yourself, as in `strict, house#rollback`, your choice still wins: only Rollback comes from `house`, with a warning about the rest". Ready round 6, commit 8f10731b: B1: where a listed file stands was not in what the Council was told, so R8 says it.
 
 ## R247
 

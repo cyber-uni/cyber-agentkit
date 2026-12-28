@@ -14,6 +14,8 @@ Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defin
 
 Ready round 5, commit 25d77383: F6: an item can name another reference.
 
+Ready round 6, commit 8f10731b: M3.
+
 ## K52
 
 cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence. Council 2026-12-28, to the proposal that an item can be a call such as `[combine, house]`: "yes". It adds the last words. Ready round 2, commit 6ab3a0bf: C7 with R268: the words "takes only that section" are about the file the item names.
@@ -114,6 +116,8 @@ Ready round 4, commit 422a7525: C7, C6 F3 and F4: R296 is removed.
 
 Ready round 5, commit 25d77383: F4: the same gap as N32, for an ID. The Council was told of the heading only, so this is the agent's reading.
 
+Ready round 6, commit 8f10731b: M2.
+
 ## R246
 
 cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation. Ready round 2, commit 6ab3a0bf: C7 with R253: that case is excepted.
@@ -169,6 +173,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: say n
 Ready round 1, commit c66ee07e6: C7, C6: one answer for each way a `remove` or `over` misses; a section that matches nothing below is otherwise added as today.
 
 Ready round 5, commit 25d77383: F3, with R278: a personal or managed file causes no warning.
+
+Ready round 6, commit 8f10731b: M1: when such a file replaces the whole section, the section no longer merges, and the load warns; "removed it" could be read either way.
 
 ## R258
 
@@ -282,6 +288,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: compa
 
 Ready round 1, commit c66ee07e6: C7 with K51: which text counts when several files are below.
 
+Ready round 6, commit 8f10731b: M1, with R257: that an ID is missing is for R257 to say.
+
 ## R279
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: fail the check, as for an unknown ID without `over`, or treat it as a changed text. As a changed text: the record shows the ID was once there, so the author renamed or dropped it, which is the case the comment gives `over` for. A plugin's update alone should not fail a repository's check (interfaces UC6.8).
@@ -346,6 +354,8 @@ cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), 
 
 cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to UC41, or name it. Named: R279 decides a path of its own.
 
+Ready round 6, commit 8f10731b: M2, with UC41.1.
+
 ## R287
 
 Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." The three are what a front matter step can say today, and the default is the one it has today; N31, which left the operation out, was removed.
@@ -383,6 +393,8 @@ Ready round 3, commit 4761e23c: C7 with R268, R269, and resolve R8. Options: app
 Ready round 4, commit 422a7525: C6 F1: how much of a file that two items bring in applies was not said; resolve R246 says it, for the front matter form too.
 
 Ready round 5, commit 25d77383: F1: resolve R246 now says it for both forms.
+
+Ready round 6, commit 8f10731b: B1.
 
 ## R294
 

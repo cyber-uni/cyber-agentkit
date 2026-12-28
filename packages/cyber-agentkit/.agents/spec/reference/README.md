@@ -77,7 +77,7 @@ Shared terms: [glossary](../glossary.md).
   <!-- ail -->
 - **K14** (assumed) **stack**: the plugin and default contributions of a name, applied bottom first, each with its merge operation. Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **K15** (assumed) **step**: one entry of `extends`: a plugin or `default`, optionally with the keys (`merge`, `extends`) to use for that contribution in place of its own, and the sections it takes (`sections`).
+- **K15** (assumed) **step**: one entry of `extends`: a plugin, a `<plugin>/<name>`, or `default`, optionally with the keys (`merge`, `extends`) to use for that contribution in place of its own, and the sections it takes (`sections`).
   <!-- ail -->
 - **K16** (assumed) **selection**: a `repo`, `local`, or `user` contribution with `extends` and no body. It records the customizer's pick of the stack, with the plugins it left out (K35), and changes nothing else.
   <!-- ail -->

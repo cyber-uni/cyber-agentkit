@@ -23,7 +23,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 
 - **K50** (assumed) **labelled statement**: a list item or paragraph of an opted-in file that declares a bold ID, as [seal](../../instruction-model/seal/spec.md) K1 says.
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **K51** (assumed) **override**: a contribution (K10) that is applied over another one of the same name, or of the name an item of its list gives, so the other is below it: a plugin's, `user`, `repo`, `local`, or managed one. **The author** is whoever wrote the file below. This is the one definition of an override, for the across-files specs too.
+- **K51** (assumed) **override**: a contribution (K10) that is applied over another one of the same name, or of the name an item of its list or a step of its `extends` gives, so the other is below it: a plugin's, `user`, `repo`, `local`, or managed one. **The author** is whoever wrote the file below. This is the one definition of an override, for the across-files specs too.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K52** (decided) **laid-over list** (`extends`): an ordered list, for the whole file, of the files this one is laid over, lowest first. An item is a short key from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. An item with an address, such as `house#checklist`, takes only that section of its file (R293). An item can also say how it applies (R287), as a call (R289).
   <!-- ail from: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
@@ -126,9 +126,9 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Success (assumed) the person is told which statement of the override no longer stands over the text it was written for.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - Extensions:
-  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add (R275). Until it is added, nothing tells when the author renames or moves the ID of a replaced statement.
+  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add (R275). Until it is added, nothing tells when the author renames, moves, or drops a replaced statement.
     <!-- ail sdd.from: cyber-agentkit#942 -->
-  - **UC41.2** (assumed) The author no longer has the statement: the person is told, and the guide still loads (R279).
+  - **UC41.2** (assumed) The override says what it was written over, and the author no longer has the statement: the person is told, and the guide still loads (R279).
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC42** — See which file each statement came from (A2.1)
@@ -180,7 +180,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R256** (assumed) The guide the agent gets holds no `extends`, `remove`, or `over`, and the composed front matter ([reference](../README.md) K49) holds no laid-over list, also when the override alone supplies the guide. (UC38, UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R257** (assumed) A `remove` or `over` that has nothing to act on changes nothing, and the load warns of it. That is so when the section below does not hold the ID, no section below matches, the section does not merge by statement, the override's section also writes the ID it removes, or the key stands where it has no effect or cannot be read. There is no warning for an ID that is missing only because a `user`, `local`, or managed file removed it. (UC38.3)
+- **R257** (assumed) A `remove` or `over` that has nothing to act on changes nothing, and the load warns of it. That is so when the section below does not hold the ID, no section below matches, the section does not merge by statement, the override's section also writes the ID it removes, or the key stands where it has no effect or cannot be read. There is no warning for an ID that is missing only because the `remove` of a `user`, `local`, or managed file names it. (UC38.3)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R258** (assumed) A section under any other operation than `patch`, set by a marker, for the whole file, or by an item of the list, does not merge by statement. So `combine` keeps both texts, and a statement both files hold appears twice; an override above that replaces or removes that ID does so for each. (UC38.4)
   <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -234,7 +234,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - **R277** (decided) One statement can hold both a seal of its own words and the record of the words it replaced, as two separate records. (UC41)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R278** (assumed) The text an override was written over is the statement it replaced, without what a `user`, `local`, or managed file changed in it and with citations as they were written. So a change by the author or by a plugin between them is noticed, and a personal file causes no warning. (UC41)
+- **R278** (assumed) The text an override was written over is the statement it replaced, without what a `user`, `local`, or managed file changed in it and with citations as they were written. So a change by the author or by a plugin between them is noticed, and a personal or managed file causes no warning that the text changed. (UC41)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R279** (assumed) When an override says what it was written over and the author no longer has that ID in the section, that is a change as R273 and R274 say: a replacement is added as a new statement, and a removal removes nothing. (UC41.2)
   <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -268,7 +268,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R292** (assumed) When a call names no function of the set, the load warns and its targets apply as if they stood without it. When a call has no target, the load warns and nothing applies for it. (UC40.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R293** (assumed) An item that takes one section still brings in all that its plugin builds on, as a step of the front matter `extends` does, and `no-base` leaves it out. How a file applies that several items bring in, or that the list also names, and when the load warns of that, is as resolve R246 and R247 say. (UC40, UC40.1)
+- **R293** (assumed) An item that takes one section still brings in all that its plugin builds on, as a step of the front matter `extends` does, and `no-base` leaves it out. How a file applies that several items bring in, or that the list also names, and when the load warns of that, is as resolve R8, R246, and R247 say. (UC40, UC40.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R294** (assumed) A merge operation given to an item that takes a section applies to that section alone, and wins over a marker the author put on the section. One given to a whole file leaves such markers as they are (resolve R42). With none given, the file's own `merge` acts as it does for the whole file, so a `replace` there drops everything below. (UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->

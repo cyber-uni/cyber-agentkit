@@ -130,6 +130,8 @@ Record before 2026-12-23: (assumed)
 
 Ready round 5, commit 25d77383: F8.
 
+Ready round 6, commit 8f10731b: M3.
+
 ## K16
 
 Record before 2026-12-23: (assumed)
