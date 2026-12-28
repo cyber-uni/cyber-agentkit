@@ -26,7 +26,7 @@ A skill's front matter already has a place for this:
 name: release-notes
 description: Draft release notes from the pull requests merged since the last tag.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 ```
 
