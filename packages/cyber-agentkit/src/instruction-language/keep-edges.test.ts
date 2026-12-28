@@ -8,7 +8,7 @@ import { renameInstructionId, renameInstructionIdAcross } from './rename-instruc
 import { resolveInstructionEdges } from './resolve-edges.js'
 import { splitInstructionSectionAcross } from './split-instruction-section.js'
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -27,7 +27,7 @@ const home = `<!-- ail 1.0 -->
 
 const other = {
 	path: 'other.md',
-	text: `<!-- ail 1.0 -->
+	text: `<!-- ail 0.1 -->
 # Other
 
 ## Reader
@@ -46,7 +46,7 @@ type Rewrite = ReturnType<
 function targets(rewrite: Rewrite): { home: string[]; other: string[] } | Rewrite {
 	if (rewrite?.status !== 'rewritten') return rewrite
 	const homeModel = parseInstructionFile(rewrite.text, 'home.md') as InstructionModel
-	const otherText = rewrite.others[0]?.text ?? '<!-- ail 1.0 -->\n# Other\n'
+	const otherText = rewrite.others[0]?.text ?? '<!-- ail 0.1 -->\n# Other\n'
 	const otherModel = resolveInstructionEdges(parseInstructionFile(otherText, 'other.md') as InstructionModel, () => ({
 		model: homeModel,
 	}))
@@ -103,7 +103,7 @@ describe('every edge still names its declaration', () => {
 	})
 })
 
-const twins = `<!-- ail 1.0 -->
+const twins = `<!-- ail 0.1 -->
 # Example
 
 ## A
@@ -144,7 +144,7 @@ it('puts a section moved to the file root under no other section', () => {
 })
 
 it('splits at a heading of the file root that already has the new id', () => {
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## Setup

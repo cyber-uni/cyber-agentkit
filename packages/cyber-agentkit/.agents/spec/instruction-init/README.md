@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.instruction-format: ../instruction-format/README.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.imports: ../instruction-model/imports/spec.md
@@ -51,12 +51,13 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 ## Use cases
 
 ### **UC1** (directed) — An author opts a skill file in and gives its sections ids (A1, A2, A3)
-<!-- ail -->
+
+<!-- ail sdd.decided-by: Council 2026-12-28 -->
 
 - **Trigger:** the author asks to init a `SKILL.md` that does not opt in, whose section links to a reference file.
 - **Entry points:** command `instruction init`, primary; library call that builds the proposal.
 - **Inputs:** the file path.
-- **Success:** the author sees the proposal; after it is accepted, `SKILL.md` declares `metadata.ail` as `"1.0"`, the section has an id and a `depends` edge to that reference, the wording is unchanged, and the file parses to a model with those ids and edges.
+- **Success:** the author sees the proposal; after it is accepted, `SKILL.md` declares `metadata.ail` as `"0.1"`, the section has an id and a `depends` edge to that reference, the wording is unchanged, and the file parses to a model with those ids and edges.
 - **Extensions:**
   - **UC1.1** (directed) The author does not accept the proposal: the file is unchanged.
     <!-- ail -->
@@ -64,12 +65,13 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
     <!-- ail -->
 
 ### **UC2** (directed) — An author opts an `AGENTS.md` in without adding frontmatter (A1, A2)
-<!-- ail -->
+
+<!-- ail sdd.decided-by: Council 2026-12-28 -->
 
 - **Trigger:** the author asks to init an `AGENTS.md` that has no frontmatter.
 - **Entry points:** command `instruction init`, primary.
 - **Inputs:** the file path.
-- **Success:** the declaration is the comment `<!-- ail 1.0 -->` before the first heading, and the top of the file is otherwise as it was.
+- **Success:** the declaration is the comment `<!-- ail 0.1 -->` before the first heading, and the top of the file is otherwise as it was.
 - **Extensions:** none, a file without frontmatter keeps that form.
 
 ### **UC3** (directed) — An author inits a file that already opts in (A1)
@@ -89,8 +91,8 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 
 - **R1** (directed) Init shows the proposal, and writes nothing until the author accepts it. (UC1, UC1.1, A2)
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
-- **R2** (directed) A file with frontmatter that does not opt in is proposed `metadata.ail` as the string `"1.0"`. A file without frontmatter is proposed the comment `<!-- ail 1.0 -->` before the first heading, and does not gain frontmatter. (UC1, UC2)
-  <!-- ail sdd.from: instruction-model#K2; sdd.decided-by: cyber-agentkit#703 -->
+- **R2** (directed) A file with frontmatter that does not opt in is proposed `metadata.ail` as the string `"0.1"`. A file without frontmatter is proposed the comment `<!-- ail 0.1 -->` before the first heading, and does not gain frontmatter. (UC1, UC2)
+  <!-- ail sdd.from: instruction-model#K2; sdd.decided-by: cyber-agentkit#703, Council 2026-12-28 -->
 - **R3** (directed) Each section that lacks an id is proposed one. A section that already declares an id keeps it. Ids are proposed for sections only: a paragraph or a list item keeps the id it already declares and is proposed none. (UC1, UC3)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 - **R4** (directed) Each section is proposed a `depends` edge for a link it already has to another file or section, when that edge is not already declared. The link is a Markdown link to a relative file path, a `#address` in the same file, or `path#address`; an `http`, `https`, or `mailto` URL, or a link inside a fenced code block, adds no edge. (UC1)

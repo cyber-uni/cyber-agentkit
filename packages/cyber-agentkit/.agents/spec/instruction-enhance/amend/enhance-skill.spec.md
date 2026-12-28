@@ -2,7 +2,7 @@
 tests:
   - ../../../../skills/enhance/evals/evals.yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-enhance: ../README.md
   ail.implements.amend: ./README.md
 ---

@@ -51,9 +51,9 @@ If `customize` refuses with `body-not-generated`, the target holds a body writte
 
 ### Change one statement
 
-Prefer a statement delta when the request changes, adds, or drops single statements, and the text below has opted in to the instruction language and labels them with bold IDs, such as `**R3**`. It has opted in when the base opens with `<!-- ail 1.0`, or when the trace shows `ail` under `metadata` for the file that holds the section. The author's other statements then stay, and keep their later changes. When the text below has not opted in, or the section has no labels, write a section delta.
+Prefer a statement delta when the request changes, adds, or drops single statements, and the text below has opted in to the instruction language and labels them with bold IDs, such as `**R3**`. It has opted in when the base opens with `<!-- ail 0.1`, or when the trace shows `ail` under `metadata` for the file that holds the section. The author's other statements then stay, and keep their later changes. When the text below has not opted in, or the section has no labels, write a section delta.
 
-- The draft must open with `<!-- ail 1.0 -->`, whichever way the file below opted in. Without it the draft replaces the whole section, with no warning.
+- The draft must open with `<!-- ail 0.1 -->`, whichever way the file below opted in. Without it the draft replaces the whole section, with no warning.
 - Write no `over`: `customize` adds it for each statement the draft replaces or removes. It records which text the change was written over.
 - After the write, each statement you did not change must still show the file below in the trace, and `load` must give no `statement-` or `section-mixed` warning.
 - For a file written by hand, edit it in Update mode in the same form. Then run `check <name>`, and add each `over` that a `statement-unpinned` warning gives for a statement you changed.
@@ -87,7 +87,7 @@ Give the generator subagent this prompt, followed by the base and the request:
 > - Apply the request to the base. Change only what the request asks for.
 > - Write one concise document of instructions an agent follows. Leave out rationale and history.
 > - Keep every heading path you use exactly as the base has it, so later loads match it. Add a new section only when the request needs one.
-> - For a statement delta, open with the line `<!-- ail 1.0 -->`. Under each section's heading path from the base, write only the statements you change, each with its bold ID from the base, and no other text. Give a new statement an ID the base does not use. To drop statements, write `<!-- ail remove: #R2 -->` under the heading, or `#{R2, R4}` for several.
+> - For a statement delta, open with the line `<!-- ail 0.1 -->`. Under each section's heading path from the base, write only the statements you change, each with its bold ID from the base, and no other text. Give a new statement an ID the base does not use. To drop statements, write `<!-- ail remove: #R2 -->` under the heading, or `#{R2, R4}` for several.
 > - For a section delta, write only the sections you change, each under its heading path from the base. To drop a section, write its heading followed by `<!-- merge: remove -->`.
 > - For a whole document, write every section, in the base's order.
 > - For a project section, write only what differs for work in that folder.

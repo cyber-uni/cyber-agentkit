@@ -4,7 +4,7 @@ import { deleteInstructionId, deleteInstructionIdAcross } from './delete-instruc
 const skill = 'skills/example/AGENTS.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -21,7 +21,7 @@ notes in a fence
 ## Setup
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -44,7 +44,7 @@ it('R7: with no other file named, the rewrite is the same-file delete', () => {
 })
 
 it('R1, R2: deleting removes the declaration and leaves named other files unchanged', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 notes is named in prose.
@@ -69,7 +69,7 @@ it('R3, R4, R10: the same-file refusals still hold', () => {
 	expect(deleteInstructionIdAcross(optedIn, skill, 'missing', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## A
@@ -113,7 +113,7 @@ it('R8: a named other file that does not opt in adds no dependent', () => {
 })
 
 it('R9: a whole-file depends edge is not a dependent of a section', () => {
-	const whole = `<!-- ail 1.0; depends: ../AGENTS.md -->
+	const whole = `<!-- ail 0.1; depends: ../AGENTS.md -->
 # Notes
 `
 	const deleted = deleteInstructionIdAcross(optedIn, skill, 'notes', [{ text: whole, path: notes }])
@@ -121,7 +121,7 @@ it('R9: a whole-file depends edge is not a dependent of a section', () => {
 })
 
 it('R11: look-alike text in a named other file is not a dependent', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 notes is named in prose.

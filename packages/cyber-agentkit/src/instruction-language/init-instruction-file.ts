@@ -2,15 +2,13 @@ import { formatInstructionFile } from './format-instruction-file.js'
 import { frontMatterBlock } from './front-matter.js'
 import { withHeadingComment } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
+import { isKnownVersion, optInKey, optInMarker } from './language-version.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { isUrl } from './parse-target.js'
 import { readLinks } from './read-markdown.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { pathFrom } from './resolve-edges.js'
 import { asWritten, normalizedText } from './source-text.js'
-
-/** The opt-in comment written to a file that has no front matter. */
-export const initOptInMarker = '<!-- ail 1.0 -->'
 
 /** One section init would add `depends` to: its heading's id, and the items. */
 export type InstructionInitSection = {
@@ -39,12 +37,12 @@ function optedSource(text: string): {
 	blocked?: string
 } {
 	const plain = normalizedText(text)
-	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0')
+	if (isKnownVersion(parseInstructionFile(plain, 'AGENTS.md')?.version))
 		return { source: plain, already: true, optIn: 'already' }
 	const repeated = findRepeatedDeclaration(plain)
 	if (repeated) return { source: plain, already: false, optIn: 'frontmatter', blocked: repeated.message }
 	const front = frontMatterBlock(plain)
-	if (!front) return { source: `${initOptInMarker}\n\n${plain}`, already: false, optIn: 'comment' }
+	if (!front) return { source: `${optInMarker}\n\n${plain}`, already: false, optIn: 'comment' }
 	const raw = front.raw
 	const blocked = (why: string) => ({
 		source: plain,
@@ -61,10 +59,9 @@ function optedSource(text: string): {
 	const inMetadata = metadata !== null && typeof metadata === 'object' && !Array.isArray(metadata)
 	if ('ail' in top || (inMetadata && 'ail' in (metadata as object)))
 		return blocked('already names the key, with a value the language does not read')
-	const key = 'ail: "1.0"'
 	const lines = raw === '' ? [] : raw.split('\n')
 	let next: string[]
-	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${key}`]
+	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${optInKey}`]
 	else {
 		const at = lines.findIndex((line) => /^metadata[ \t]*:[ \t]*(#.*)?$/.test(line))
 		const first = lines.slice(at + 1).find((line) => line.trim() !== '' && !/^\s*#/.test(line)) ?? ''
@@ -73,7 +70,7 @@ function optedSource(text: string): {
 			return blocked(
 				'holds a `metadata` that is flow-style, has a quoted key, is an alias, or is no map, so the key is added only to a block map',
 			)
-		next = [...lines.slice(0, at + 1), `${indent}${key}`, ...lines.slice(at + 1)]
+		next = [...lines.slice(0, at + 1), `${indent}${optInKey}`, ...lines.slice(at + 1)]
 	}
 	const open = plain.indexOf('\n') + 1
 	const source = `${plain.slice(0, open)}${next.join('\n')}${raw === '' ? '\n' : ''}${plain.slice(open + raw.length)}`

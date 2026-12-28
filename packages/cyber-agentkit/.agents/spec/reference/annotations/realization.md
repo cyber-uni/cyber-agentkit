@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.annotations: ./README.md
   ail.imports.reference-document: ../../../../src/references/reference-document.ts
   ail.imports.resolve-reference: ../../../../src/references/resolve-reference.ts

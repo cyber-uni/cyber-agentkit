@@ -20,6 +20,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R2,
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R2; added sdd.from instruction-model#R51; removed sdd.from .agents/spec/instruction-model/README.md R2; removed sdd.from .agents/spec/instruction-model/README.md R51.
 
+The example shows the version a new file declares, since cyber-agentkit#950 deprecates `1.0`.
+
 ## E4
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R32)
@@ -351,6 +353,10 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R62
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#755; added sdd.decided-by cyber-agentkit#755.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R62; removed sdd.from .agents/spec/instruction-model/README.md R62.
+
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
 
 ## E67
 

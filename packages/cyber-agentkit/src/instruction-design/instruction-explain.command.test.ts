@@ -42,7 +42,7 @@ const clear = () => {
 	stderr.mockClear()
 }
 
-const head = '<!-- ail 1.0 -->\n'
+const head = '<!-- ail 0.1 -->\n'
 const write = (name: string, text: string) => {
 	mkdirSync(dirname(join(root, name)), { recursive: true })
 	writeFileSync(join(root, name), text)
@@ -871,8 +871,8 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/demo.front.default.md': referenceSkillFiles(true)
-					['references/demo.front.default.md']?.replace('metadata:\n  ail: "1.0"\n', '')
-					.replace('# Front guide', '<!-- ail 1.0 -->\n# Front guide') as string,
+					['references/demo.front.default.md']?.replace('metadata:\n  ail: "0.1"\n', '')
+					.replace('# Front guide', '<!-- ail 0.1 -->\n# Front guide') as string,
 			},
 			'reference-comment',
 		)
@@ -887,9 +887,9 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/layer.md':
-					'---\nname: layer\n---\n<!-- ail 1.0 -->\n# Layer\n\n## One\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #one -->\n',
+					'---\nname: layer\n---\n<!-- ail 0.1 -->\n# Layer\n\n## One\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #one -->\n',
 				'references/optin.md':
-					'---\nname: optin\nmetadata:\n  ail: "1.0"\n---\n# Opt\n\n## One\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #one -->\n',
+					'---\nname: optin\nmetadata:\n  ail: "0.1"\n---\n# Opt\n\n## One\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #one -->\n',
 			},
 			'reference-demo',
 		)
@@ -905,9 +905,9 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/noted.md':
-					'---\nnotice: "Generated."\n---\n<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #tone -->\n',
+					'---\nnotice: "Generated."\n---\n<!-- ail 0.1 -->\n# Guide\n\n## Tone\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #tone -->\n',
 				'references/described.md':
-					'---\nnotice: "Generated."\ndescription: d\n---\n<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #tone -->\n',
+					'---\nnotice: "Generated."\ndescription: d\n---\n<!-- ail 0.1 -->\n# Guide\n\n## Tone\n<!-- section -->\n\nText.\n\nNames the units.\n<!-- ail depends: #tone -->\n',
 			},
 			'reference-demo',
 		)

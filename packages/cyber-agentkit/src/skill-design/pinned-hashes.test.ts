@@ -46,26 +46,26 @@ Text with no id. Follow Style.
 
 const references = {
 	'references/write.md':
-		'---\ndescription: Writes.\nmetadata:\n  # a note\n  ail: "1.0"\n  ail.depends: ../SKILL.md#style, missing.md\n  sdd.state: x\n---\n\n# Write\n\nFollow [the style guide](style.md).\n',
-	'references/audit.md': '<!-- ail 1.0; sdd.state: x; depends: shared.md#b -->\n\n# Audit\n\nStyle.\n',
+		'---\ndescription: Writes.\nmetadata:\n  # a note\n  ail: "0.1"\n  ail.depends: ../SKILL.md#style, missing.md\n  sdd.state: x\n---\n\n# Write\n\nFollow [the style guide](style.md).\n',
+	'references/audit.md': '<!-- ail 0.1; sdd.state: x; depends: shared.md#b -->\n\n# Audit\n\nStyle.\n',
 	'references/style.md': '# Style\r\n\r\nNot opted in.\r\n',
-	'references/plain.md': '\uFEFF<!--  ail 1.0;depends: style.md  -->\r\n# Plain\r\n\r\n## P\r\n<!-- ail id: p -->\r\n',
+	'references/plain.md': '\uFEFF<!--  ail 0.1;depends: style.md  -->\r\n# Plain\r\n\r\n## P\r\n<!-- ail id: p -->\r\n',
 	'references/guide.md':
-		'---\nname: guide\ndescription: A guide.\nmetadata: { ail: "1.0", other: imports.ctl }\n---\n# Guide\n\n## One\n<!-- ail id: one; imports.ctl: x.md -->\n\nFirst.\n',
+		'---\nname: guide\ndescription: A guide.\nmetadata: { ail: "0.1", other: imports.ctl }\n---\n# Guide\n\n## One\n<!-- ail id: one; imports.ctl: x.md -->\n\nFirst.\n',
 	'references/shared.md':
-		'<!-- toc: false -->\n<!-- ail 1.0 -->\n<!-- ail sdd.state: y -->\n\n# Shared\n\n## A\n<!-- ail id: a -->\n\nText.\n\n## B\n<!-- ail id: b -->\n\nMore.\n',
+		'<!-- toc: false -->\n<!-- ail 0.1 -->\n<!-- ail sdd.state: y -->\n\n# Shared\n\n## A\n<!-- ail id: a -->\n\nText.\n\n## B\n<!-- ail id: b -->\n\nMore.\n',
 }
 
 const voice = {
 	front:
-		'---\ndescription: Voice.\nimplements: a.b@1\nmetadata:\n  ail: "1.0"\n  x: y\n---\n\n# Voice\n\n## Tone\n<!-- ail id: tone -->\n\nTone.\n',
-	comment: '<!-- ail 1.0; depends: #tone -->\n# Voice\n\n## Tone\n<!-- ail id: tone -->\n\nTone.\n',
+		'---\ndescription: Voice.\nimplements: a.b@1\nmetadata:\n  ail: "0.1"\n  x: y\n---\n\n# Voice\n\n## Tone\n<!-- ail id: tone -->\n\nTone.\n',
+	comment: '<!-- ail 0.1; depends: #tone -->\n# Voice\n\n## Tone\n<!-- ail id: tone -->\n\nTone.\n',
 	plain: '# Voice\n\nSee [the linked](linked.md).\n\n## Tone\n\nTone.\n',
 }
 
 const skillFront = {
-	metadata: `---\nname: release-notes\ndescription: Notes.\nmetadata:\n  ail: "1.0"\n  ail.depends: "#style"\n  references: voice.guide\n---\n`,
-	comment: '<!-- ail 1.0; depends: #style -->\n',
+	metadata: `---\nname: release-notes\ndescription: Notes.\nmetadata:\n  ail: "0.1"\n  ail.depends: "#style"\n  references: voice.guide\n---\n`,
+	comment: '<!-- ail 0.1; depends: #style -->\n',
 	none: '---\nname: release-notes\ndescription: Notes.\nmetadata:\n  references: voice.guide\n---\n',
 }
 
@@ -76,12 +76,12 @@ const hashed = (front: keyof typeof skillFront, reference: keyof typeof voice) =
 		'evals/evals.yaml': evals,
 		'evals/write/evals.yaml': writeEvals,
 		'evals/audit/evals.yaml': auditEvals,
-		'evals/write/shared.md': '<!-- ail 1.0 -->\n# In the eval folder\n',
+		'evals/write/shared.md': '<!-- ail 0.1 -->\n# In the eval folder\n',
 	})
 	// The folder a run resolves the reference from, whose linked file opts in.
 	const folder = join(tempFolder('pinned-'), 'references')
 	mkdirSync(dirname(join(folder, 'linked.md')), { recursive: true })
-	writeFileSync(join(folder, 'linked.md'), '---\nmetadata:\n  ail: "1.0"\n---\n# Linked\n')
+	writeFileSync(join(folder, 'linked.md'), '---\nmetadata:\n  ail: "0.1"\n---\n# Linked\n')
 	const options: InputOptions = {
 		...runReference('voice.guide', () => voice[reference]),
 		folderOf: () => folder,
@@ -101,91 +101,91 @@ describe('hashes of files with no short key', () => {
 		).toMatchInlineSnapshot(`
 			{
 			  "comment, reference comment": {
-			    "audit": "sha256:5d62157b58e733f70ec2b5635173f4018726a41170a6a28088a472e3bd1b28bd",
+			    "audit": "sha256:a382ad98cc07182162b53b76f5af3d16e6d25ebd84f194d5aa1bd16cd6fb2599",
 			    "outside": {
-			      "audit": "sha256:5c94e7172a1e9608ee00a526b521eaef40678e7b20f19803d9ba555ebe7f6125",
-			      "root": "sha256:186bfbee49b530e415d4545e506ccbe755a8a9e6bc466c53bc0ced0b85057939",
-			      "write": "sha256:1859a92d859a64616618f22897e0d64c340553cb764087e9d24923b744f9d643",
+			      "audit": "sha256:508d62b44ab77c3b06222414fd2550a116c6e3723ebff3a6d7ce8d7eac6a5860",
+			      "root": "sha256:fdfdc526a1fab13d931ddaa13ecf1e2827e3d5a10c25bac4fd7eb59ed59b5d6a",
+			      "write": "sha256:512e589db9066d17f90d1d2a09d4f53608f0d60656015b7ffc28434d11af0340",
 			    },
-			    "root": "sha256:5a19853d1397d5b8246ed68a78f114065b6056b20d7c50f1b687b8fbce61a4a7",
+			    "root": "sha256:2d0e1d15deca562dbf608a71a79fd43cb67978d67e60735c9c7256aecffbca78",
 			    "trigger": "sha256:bb18f1fffbb097b6fa22852ce2c0b26ec69a9a5c1a660bf347cb09e918565b5c",
-			    "write": "sha256:4e00d74c2f007d021e3b10e6163eeea1e183389a1761af454ca57f7addc65f01",
+			    "write": "sha256:50763b8ae8df4587b27c4b86ed111a938b71d7eeb8b463fa312dce28f455f2b6",
 			  },
 			  "comment, reference front": {
-			    "audit": "sha256:ec428edede385d5c845ccfc096105b8b11cb80613bd772b09081b5ebfb935689",
+			    "audit": "sha256:3f593d6a36436b8a95a3da32ff21dc12c73c89b47a6c385e14eab42526668a2d",
 			    "outside": {
-			      "audit": "sha256:2678ca131cb4bfb165723cf9e5ce8be4da323464563565c354ef56c14a485986",
-			      "root": "sha256:b93b2c2498f09c78edde7b741f218e6d759cec46fa1dce75a1e8371c4a2c96e5",
-			      "write": "sha256:f4bba0a02d8e05f7c833ec275f2cc45b6d7689869ee73ed7ba0a779eca4cd0e9",
+			      "audit": "sha256:221a5744595f01965e4b63dd89a134a9c938fa665130901350e10eb19ba67da5",
+			      "root": "sha256:c3868211cacc91b65d37075739624fa551c02bb89bd070a0b9b215f7da3f18bc",
+			      "write": "sha256:7770bc73ac0c37d5ef27a9a0cb5bdb196b8db82cdd47adba859a2b29ad8c00d3",
 			    },
-			    "root": "sha256:3b5ff8913e22894d0d10b2fa3dbc935beecf466b734cf425d528eea6359e5f04",
+			    "root": "sha256:2f6fa19fb68e457eaca22609aa4566e2a3e5b3925466a4f6135a25123c4fe771",
 			    "trigger": "sha256:bb18f1fffbb097b6fa22852ce2c0b26ec69a9a5c1a660bf347cb09e918565b5c",
-			    "write": "sha256:a887cd5879c88da5baa39d96effdbd423e5b1a58c549bf421d0085362fa12636",
+			    "write": "sha256:aae53c375025470abe06c605450bfb64f26b8544cd3277677fdf8df8c1296aca",
 			  },
 			  "comment, reference plain": {
-			    "audit": "sha256:a1246c620a773c1704fb2cce99a897b18018505ebd25b52c7cb51caedd2e4340",
+			    "audit": "sha256:6edb8e7dc8054d0b46486c261de00b2022ae47755a06a367a8e8731f0d8b7819",
 			    "outside": {
-			      "audit": "sha256:9a5e6d545d8ce704fb4432ea3d6bcce34b4f1c9116b4c8fd78352d7fd70e9d59",
-			      "root": "sha256:d22f147667c5d0c19775db790ac442ac2d4b6cf343def23b38ffdf7595b289e5",
-			      "write": "sha256:774d7c8c08c006eb6b253aeb77afee3464744d3d5f63b3292ae1e7957429deac",
+			      "audit": "sha256:ab4a01b43a9341f4e89a9ce39fe728302935f5b7eaf063d5f89a88f39efb984b",
+			      "root": "sha256:68dff1500f35378c26475c482d5122160c46a493b27cabebffe36b83024bb638",
+			      "write": "sha256:91d9eebc61ec4bb3194f07fc5ee5e90c7d24208f328578accad0eda7be14b947",
 			    },
-			    "root": "sha256:84e94908bf2cd0afc4a8f6b5df4d1a3c1e51386f14f826e24535fbb0f4307f1f",
+			    "root": "sha256:fad62bb42514aa5001ea4a70989eccd588dba6408b3c7316dcf34c3ca8132edb",
 			    "trigger": "sha256:bb18f1fffbb097b6fa22852ce2c0b26ec69a9a5c1a660bf347cb09e918565b5c",
-			    "write": "sha256:4f43765fc26c235e8fc12779885dfe77a3c25db40ce495d365824692c68056c3",
+			    "write": "sha256:2dd454613b15bf9c38f556cd2947ba958e85e5593112ba9112c792fb7c839b28",
 			  },
 			  "metadata, reference comment": {
-			    "audit": "sha256:1795b7e5a386607892bcbc8315b449ab239e2fac29465f9dc059b65b6193075f",
+			    "audit": "sha256:45a474a3ac95060922ef116412518dda2dac975df8632b5f4cbb6688821b383c",
 			    "outside": {
-			      "audit": "sha256:04524109c28e507403580442dc5bb1586596522ce406571536a0a93f8f029d23",
-			      "root": "sha256:f96766551f5921b7c9c0ab69ac18b2c3a0f9c0c7ed74a3ab3f59dd5cd913d1f3",
-			      "write": "sha256:0ad0c50cd0670661a18e2efc91bd2d35e8c2924aab9c087800fb27e22d67a814",
+			      "audit": "sha256:c7dbd91759f491e9cc45115090204bee3e2f648edf7cc429f1b358ad587ca78c",
+			      "root": "sha256:01e38e3594ea74190b8ad018eddcfa93fec6959832228921e559dc5a536ecd7a",
+			      "write": "sha256:44583744d8e28538879c15d59061acd3e6005631802b959545f5145d6df33fee",
 			    },
-			    "root": "sha256:50cac7ef1fc1205f9f48d557aed4fba6b66b6ecf7038eddfe007bc5719ca29e9",
+			    "root": "sha256:6f8490ea8a4965161760b02c4000b97918a7f541fa122b00628c63b59dc311f0",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:825ce7f3627a5305e009a36be63a02fb265e29545f3313be8c0d78b7c1f51060",
+			    "write": "sha256:3d2645c1c19b804dbbbc6985b0175fbede31d7f9dd9801ab7b0beea4e6a96097",
 			  },
 			  "metadata, reference front": {
-			    "audit": "sha256:9bca58c55689774ef0a02d12502523c9fda7c9c0aebe7dcb0b05137ba779c236",
+			    "audit": "sha256:fca4d7263c92fe93f588864d3fb73bdd04135d4a99aa35d87f5bf805734938ec",
 			    "outside": {
-			      "audit": "sha256:04524109c28e507403580442dc5bb1586596522ce406571536a0a93f8f029d23",
-			      "root": "sha256:f96766551f5921b7c9c0ab69ac18b2c3a0f9c0c7ed74a3ab3f59dd5cd913d1f3",
-			      "write": "sha256:0ad0c50cd0670661a18e2efc91bd2d35e8c2924aab9c087800fb27e22d67a814",
+			      "audit": "sha256:c7dbd91759f491e9cc45115090204bee3e2f648edf7cc429f1b358ad587ca78c",
+			      "root": "sha256:01e38e3594ea74190b8ad018eddcfa93fec6959832228921e559dc5a536ecd7a",
+			      "write": "sha256:44583744d8e28538879c15d59061acd3e6005631802b959545f5145d6df33fee",
 			    },
-			    "root": "sha256:e28180ecf18f8c8ad138ff94db5c7181fe1936ea521c7132260d332f3d1d0cc9",
+			    "root": "sha256:856f9dc2730208264e332b6e014b5d40f7ad2cb2b746fcf43fd1c038760d8ef5",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:fc8cf8cb0e556daa8f887c22cf2ff98dec31dc4930111ea1cc7a00e6c7fcaa49",
+			    "write": "sha256:96f025312ef327d47d6f00eebf6fa138c8c85e487aac4e87cefae2a98d992b35",
 			  },
 			  "metadata, reference plain": {
-			    "audit": "sha256:8b50e98685d5830ea36f1a49eeb17f275ffa6eab66d2a0f2e7a2b347ff128889",
+			    "audit": "sha256:cc05ff231aa1c87d6d3fb2db9da3a7866b272a1d03a97608532bf2c8de794c26",
 			    "outside": {
-			      "audit": "sha256:9a5e6d545d8ce704fb4432ea3d6bcce34b4f1c9116b4c8fd78352d7fd70e9d59",
-			      "root": "sha256:d22f147667c5d0c19775db790ac442ac2d4b6cf343def23b38ffdf7595b289e5",
-			      "write": "sha256:774d7c8c08c006eb6b253aeb77afee3464744d3d5f63b3292ae1e7957429deac",
+			      "audit": "sha256:ab4a01b43a9341f4e89a9ce39fe728302935f5b7eaf063d5f89a88f39efb984b",
+			      "root": "sha256:68dff1500f35378c26475c482d5122160c46a493b27cabebffe36b83024bb638",
+			      "write": "sha256:91d9eebc61ec4bb3194f07fc5ee5e90c7d24208f328578accad0eda7be14b947",
 			    },
-			    "root": "sha256:743d367c89be624a50c605a85c97fd723818dd00e1a7336c114e8a825e07d02f",
+			    "root": "sha256:4fa7987dbe8e4ac32bc809a32692b54b786ddd1a2d5548f759a5ef25334957e1",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:4d8eb63350cc9dfc1f0471eb9389c5a4dcec85a966fe8871660ddf9948211f62",
+			    "write": "sha256:3840a5bdb34157d2a8090f11f79c7f1fdd174cf7c10c4880a8464daee08f2fd0",
 			  },
 			  "none, reference comment": {
-			    "audit": "sha256:89b8c22f34a8aff4bc39b824f27aca5f1e5b8c6bcfc14e417312a0e43f523081",
+			    "audit": "sha256:fa65187df86b86a716447145bb53e2c133f29cf1a7b56de2f55945fb218104d3",
 			    "outside": undefined,
-			    "root": "sha256:7eebfe9fb15ddf3d8a50d3766ced416b19c8b2f5d8fc3732f708017a6fa1cdb2",
+			    "root": "sha256:156f5928b0cde6a5be4719041abdb375faf2e739d191b6c3e1631f4e02642d89",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:f194e46264fbb103886963ee5910021b98894008747def4e51f261e4eddb098b",
+			    "write": "sha256:984e8adaa90b9e8f1e421e386ba1e3ed928d9c9e0c9e4cb1e9d73abafd291895",
 			  },
 			  "none, reference front": {
-			    "audit": "sha256:4458b9ede3cff27c6eb4ec17f86b28e2131522826e9e9719bb92a2bd16350344",
+			    "audit": "sha256:aefd8bdae20fcb191b952afd8ece57b744115eaf597d0a3c1ecd1cb231702cee",
 			    "outside": undefined,
-			    "root": "sha256:958381b3746e731e0ff3a491e2ad5aca0870859f71399ff8429755dd90b66849",
+			    "root": "sha256:ee3140e4b3c2a585fb19115db3e2741d230e13092fdaf85c212de46813f40bf9",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:dfe5d7baf17643f4afc865c45feacb94fb05de3f3046eb4fd0a2b038b0737f62",
+			    "write": "sha256:4572f00505c6bffd5d8993af961331927825a3e878041fe15094678601f18d60",
 			  },
 			  "none, reference plain": {
-			    "audit": "sha256:c919aaf1cb92bad6e544dc4b9563b63e73c80cb50198edd74843aa4e0d91fe3c",
+			    "audit": "sha256:d256a8bfda2675d4885bc2fdf287d2ee07793a042078cbdb8d4b77813dafec63",
 			    "outside": undefined,
-			    "root": "sha256:cafe13fd6b530332ac3f12e795c9dd75f4b212378dea8c2eab55983e73cf8cb3",
+			    "root": "sha256:d9cb4c1fa8da7cb2596fee9f63ffe839f2abf8e84fb09882d051b55d25591f79",
 			    "trigger": "sha256:4230cd62cbd5bb1a770e36aaf2b040e68a70296e45baf49244f57a4dd654ab9b",
-			    "write": "sha256:75a90bee55e0e69e90cb2a69ee2be09ac734020c9f32c4469355a7fd848d2c1a",
+			    "write": "sha256:2483b3961870a405e4db666a4034682bd824dbb10994fd23553bae8a8c661a56",
 			  },
 			}
 		`)

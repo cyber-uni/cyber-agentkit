@@ -16,6 +16,7 @@ const layers = {
 		'heading-annotation-run',
 		'identifier',
 		'laid-over',
+		'language-version',
 		'parse-target',
 		'record-keys',
 		'section-address',

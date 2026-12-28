@@ -90,7 +90,7 @@ describe('contractExcerpt', () => {
 	})
 
 	const opted = {
-		metadata: { ail: '1.0' },
+		metadata: { ail: '0.1' },
 		contract: { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] },
 	}
 	const optedBody = '## Delegator\n\nbrief it\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n'

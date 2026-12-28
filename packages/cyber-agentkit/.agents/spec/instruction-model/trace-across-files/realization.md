@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.trace-across-files: ./README.md
   ail.imports.overrides: ../../../../src/instruction-language/overrides.ts
   ail.imports.reference-place: ../../../../src/references/reference-place.ts

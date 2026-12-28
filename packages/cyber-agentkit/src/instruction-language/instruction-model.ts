@@ -259,7 +259,7 @@ export type InstructionProblemCode =
 	| 'trailing-text'
 	/** A warning: a bare version after a heading or an entry, where the language reads none (instruction-model R51). */
 	| 'unplaced-version'
-	/** An error: `metadata.ail` is not the string `"1.0"`, the one version the reader knows (instruction-model R2). */
+	/** An error: the opt-in holds no version the reader knows, or front matter holds it as something other than a string (instruction-model R62). */
 	| 'unknown-version'
 	/** A warning: a tagged comment that follows nothing it can describe, so it is skipped (instruction-model R43). */
 	| 'unplaced-annotation'
@@ -318,7 +318,7 @@ export type InstructionOwnedRanges = { root: InstructionRange[]; sections: Instr
 export type InstructionModel = {
 	/** The file's path, as given to the reader. */
 	path: string
-	/** The declared language version, such as `1.0`. */
+	/** The declared language version, such as `0.1`. */
 	version: string
 	/** The version read as dotted numbers. Absent when the written version is not one, such as `null`. */
 	parsedVersion?: InstructionVersion

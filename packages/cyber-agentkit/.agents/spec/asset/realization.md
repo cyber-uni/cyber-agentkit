@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.asset: ./README.md
   ail.imports.asset-name: ../../../src/assets/asset-name.ts
   ail.imports.link-location: ../../../src/assets/link-location.ts

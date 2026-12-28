@@ -4,7 +4,7 @@ import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 
-const agents = `<!-- ail 1.0 -->
+const agents = `<!-- ail 0.1 -->
 # Project
 
 Intro.
@@ -56,7 +56,7 @@ it('E4: an unknown id and a file that does not opt in are told apart from a sect
 	expect(findInstructionSection('# Plain\n\n## A\n', 'AGENTS.md', 'a')).toEqual({
 		status: 'not-opted-in',
 	})
-	const empty = findInstructionSection('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md', 't')
+	const empty = findInstructionSection('<!-- ail 0.1 -->\n# T\n', 'AGENTS.md', 't')
 	expect(empty.status).toBe('found')
 })
 
@@ -71,14 +71,14 @@ it('E5: a duplicated id finds the first section, and the model still reports the
 })
 
 it('E6: a CLAUDE.md that opts in with the comment gets a model, and its ids are found', () => {
-	const claude = '<!-- ail 1.0 -->\n# CLAUDE.md\n\n## Style\n\nBe brief.\n'
+	const claude = '<!-- ail 0.1 -->\n# CLAUDE.md\n\n## Style\n\nBe brief.\n'
 	expect(parseInstructionFile(claude, 'CLAUDE.md')).toMatchObject({ optIn: 'comment' })
 	const found = findInstructionSection(claude, 'CLAUDE.md', 'style')
 	expect(found).toMatchObject({ status: 'found', heading: 'Style' })
 })
 
 it('E7: the range and the text are of the file as it is, with a BOM and with CRLF line ends', () => {
-	const plain = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- note -->\n\nOne.\n\n## B\n\nTwo.\n'
+	const plain = '<!-- ail 0.1 -->\n# T\n\n## A\n<!-- note -->\n\nOne.\n\n## B\n\nTwo.\n'
 	for (const text of [`\uFEFF${plain}`, plain.replace(/\n/g, '\r\n'), `\uFEFF${plain.replace(/\n/g, '\r\n')}`]) {
 		const found = findInstructionSection(text, 'AGENTS.md', 'a')
 		if (found.status !== 'found') throw new Error('not found')
@@ -92,7 +92,7 @@ it('E7: the range and the text are of the file as it is, with a BOM and with CRL
 	expect(model?.sections[1]?.range.start).toBe(plain.indexOf('## A'))
 })
 
-const scoped = `<!-- ail 1.0 -->
+const scoped = `<!-- ail 0.1 -->
 # Project
 
 ## Commit Discipline
@@ -163,9 +163,9 @@ it("E12: an address with no namespace finds the one match or the owner's own sec
 	})
 	const own = findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'other-plugin:delegation')
 	expect(own).toMatchObject({ status: 'found', id: 'delegation' })
-	const two = '<!-- ail 1.0 -->\n# T\n\n## D\n<!-- ail plugin: a:d -->\n\n## D\n<!-- ail plugin: b:d -->\n'
+	const two = '<!-- ail 0.1 -->\n# T\n\n## D\n<!-- ail plugin: a:d -->\n\n## D\n<!-- ail plugin: b:d -->\n'
 	expect(findInstructionSection(two, 'AGENTS.md', 'd')).toEqual({ status: 'ambiguous', paths: ['a:d', 'b:d'] })
-	const one = '<!-- ail 1.0 -->\n# T\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nBody.\n'
+	const one = '<!-- ail 0.1 -->\n# T\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nBody.\n'
 	expect(findInstructionSection(one, 'AGENTS.md', 'delegation')).toMatchObject({
 		status: 'found',
 		idPath: 'plug:delegation',
@@ -192,7 +192,7 @@ it('E14: a file with no namespaces finds exactly as before: the same sections, i
 })
 
 const withEntries = [
-	'<!-- ail 1.0 -->',
+	'<!-- ail 0.1 -->',
 	'# T',
 	'',
 	'## Use cases',
@@ -240,7 +240,7 @@ it("E15: an entry's range is of the file as it is, with a BOM and CRLF line ends
 })
 
 it('E16: an address ambiguous for an edge is ambiguous for find, and one nothing matches finds nothing (R57, instruction-model#UC9.7)', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n\n## **X1** X\n\n## A\n\n**X1** Text.\n'
+	const text = '<!-- ail 0.1 -->\n# T\n\n## **X1** X\n\n## A\n\n**X1** Text.\n'
 	const model = parseInstructionFile(text, 'AGENTS.md')
 	expect(model?.entries?.map((entry) => entry.idPath)).toEqual(['t/a/X1'])
 	expect(findInstructionSection(text, 'AGENTS.md', 'X1')).toEqual({ status: 'ambiguous', paths: ['t/X1', 't/a/X1'] })

@@ -2,7 +2,7 @@
 tests:
   - section-history.command.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
   ail.implements.history: ../../.agents/spec/instruction-enhance/history/README.md
 ---

@@ -2,7 +2,7 @@
 tests:
   - format-instruction-file.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
   ail.imports.heading-block: ../../.agents/spec/instruction-model/heading-block/README.md
   ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md

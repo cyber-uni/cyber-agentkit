@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.imports: ./spec.md
   ail.imports.short-keys: ../../../../src/instruction-language/short-keys.ts
   ail.imports.asset-target: ../../../../src/assets/asset-target.ts

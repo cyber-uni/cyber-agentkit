@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.history: history/README.md
   ail.imports.prose-update: ../prose-update/README.md
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md

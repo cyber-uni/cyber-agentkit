@@ -32,10 +32,10 @@ const edit = (skill: { folder: string }, path: string, from: string, to: string)
 	expect(text).toContain(from)
 	writeFileSync(file, text.replace(from, to))
 }
-const version = '  ail: "1.0"\n'
+const version = '  ail: "0.1"\n'
 const declared = `${version}  ail.imports.ctl: references/audit.md\n  ail.implements.rec: ref:other@1\n`
-const comment = '<!-- ail 1.0 -->'
-const declaredComment = '<!-- ail 1.0; imports.ctl: audit.md; implements.rec: ref:other@1 -->'
+const comment = '<!-- ail 0.1 -->'
+const declaredComment = '<!-- ail 0.1; imports.ctl: audit.md; implements.rec: ref:other@1 -->'
 
 describe('declarations of short keys are no input (skill-design/test R224, R226, R236, R238, R253 to R257)', () => {
 	it('E14: leaves the scopes of a skill that opts in as they were, for a declaration in SKILL.md (R224, R226, R253)', () => {
@@ -51,7 +51,7 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 		const skill = optedInSkill()
 		const before = read(skill)
 		edit(skill, 'references/guide.md', comment, declaredComment)
-		edit(skill, 'references/write.md', '<!-- ail 1.0; depends', '<!-- ail 1.0; imports.ctl: audit.md; depends')
+		edit(skill, 'references/write.md', '<!-- ail 0.1; depends', '<!-- ail 0.1; imports.ctl: audit.md; depends')
 		const after = read(skill)
 		expect(after.scopes).toEqual(before.scopes)
 		expect(after.outside?.['root']).not.toBe(before.outside?.['root'])
@@ -72,7 +72,7 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 			return inputHashes(read, criteria) as InputHashes
 		}
 		const before = hashed(comment)
-		const after = hashed('<!-- ail 1.0; imports.ctl: references/audit.md -->')
+		const after = hashed('<!-- ail 0.1; imports.ctl: references/audit.md -->')
 		expect(Object.keys(before.scopes)).toContain('root')
 		expect(after.scopes).toEqual(before.scopes)
 	})
@@ -96,13 +96,13 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 	it('E14: makes the cases that read a file stale once for a last declaration beside a stray `;` (R253)', () => {
 		const hashed = (opened: string) =>
 			read(optedInSkill({ 'references/write.md': `${opened}\n# Write\n\nText.\n` })).scopes['write']
-		const first = hashed('<!-- ail 1.0; imports.a: a.md; -->')
-		expect(first).not.toBe(hashed('<!-- ail 1.0; -->'))
-		const before = '<!-- ail 1.0; depends: notes.md; -->'
+		const first = hashed('<!-- ail 0.1; imports.a: a.md; -->')
+		expect(first).not.toBe(hashed('<!-- ail 0.1; -->'))
+		const before = '<!-- ail 0.1; depends: notes.md; -->'
 		expect(hashed(before.replace('depends', 'imports.a: a.md; depends'))).toBe(hashed(before))
 		// Only that once: it reads as the comment `instruction format` writes, and another declaration changes nothing.
-		expect(first).toBe(hashed('<!-- ail 1.0 -->'))
-		expect(first).toBe(hashed('<!-- ail 1.0; imports.a: a.md; imports.b: b.md; -->'))
+		expect(first).toBe(hashed('<!-- ail 0.1 -->'))
+		expect(first).toBe(hashed('<!-- ail 0.1; imports.a: a.md; imports.b: b.md; -->'))
 	})
 
 	it('E14: counts what looks like a declaration where it declares nothing (R253, R256)', () => {
@@ -183,7 +183,7 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 
 describe('front matter that writes a declaration twice (instruction-model/imports R5)', () => {
 	const twice = (first: string, second = 'b.md') =>
-		`  ail: "1.0"\n  ail.imports.ctl: ${first}\n  ail.imports.ctl: ${second}\n`
+		`  ail: "0.1"\n  ail.imports.ctl: ${first}\n  ail.imports.ctl: ${second}\n`
 
 	it('E17: hashes a file as one that does not opt in, with every declaration in it counted (R5)', () => {
 		const guide = (keys: string) =>

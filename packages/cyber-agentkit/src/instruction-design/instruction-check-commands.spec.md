@@ -2,7 +2,7 @@
 tests:
   - instruction-check.command.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-check: ../../.agents/spec/instruction-check/README.md
   ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md

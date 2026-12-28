@@ -7,14 +7,14 @@ A guide can give each of its rules a label, such as `**R3**`. You can then chang
 stay the author's, and keep getting the author's updates.
 
 This needs [AIL](/cyber-agentkit/instruction-language/), the agent instruction language, in both files: the guide and
-yours. A file opts in with the line `<!-- ail 1.0 -->` at its top.
+yours. A file opts in with the line `<!-- ail 0.1 -->` at its top.
 
 ## Change one rule
 
 The plugin `acme-release` ships `release-checklist`:
 
 ```md
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 
@@ -29,7 +29,7 @@ Your team may tag on a Friday, but not late in the day. Write only that rule in 
 under the same heading and with the same label:
 
 ```md
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 
@@ -43,7 +43,7 @@ npx -y cyber-agentkit reference load release-checklist
 ```
 
 ```text
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 
@@ -72,7 +72,7 @@ A label the author's section does not have adds a rule, after the last one. `rem
 leaves out a rule of the author's:
 
 ```md
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 
@@ -83,7 +83,7 @@ leaves out a rule of the author's:
 ```
 
 ```text
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 
@@ -139,7 +139,7 @@ Give the author's guide a [short key](/cyber-agentkit/instruction-language/refer
 brackets:
 
 ```md
-<!-- ail 1.0; imports.base: ref:acme-release/release-checklist -->
+<!-- ail 0.1; imports.base: ref:acme-release/release-checklist -->
 
 ## Release
 
@@ -156,7 +156,7 @@ When several plugins ship the guide, `extends` lists the ones to use, lowest fir
 ```md
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.base: ref:acme-release/release-checklist
   ail.imports.house: ref:house-style/release-checklist
   ail.extends: "base, house#announce"
@@ -180,7 +180,7 @@ does not apply, unless a listed one builds on it.
 | `[combine, house]` | The file, with a [merge operation](/cyber-agentkit/reference-system/resolution/#merge-operations): `patch`, `combine`, `replace`, or `remove` |
 | `[no-base, house]` | The file, without what its plugin builds on |
 
-Without front matter, the list goes in the opt-in line: `<!-- ail 1.0; extends: base, [combine, house] -->`.
+Without front matter, the list goes in the opt-in line: `<!-- ail 0.1; extends: base, [combine, house] -->`.
 
 You need not write the list by hand. This writes it in your file, when that file has opted in, or when it is new and the
 guide has:
@@ -203,7 +203,7 @@ the load warns, and `reference check` fails.
 | `reference load <name> --trace` | Shows which file each rule came from, and which rules were removed |
 | `reference check <name>` | Reports a missing `over`, a rule that changed, and mistakes in your file |
 
-For `customize`, begin the body with `<!-- ail 1.0 -->`, or it replaces the whole section. The file it writes also records
+For `customize`, begin the body with `<!-- ail 0.1 -->`, or it replaces the whole section. The file it writes also records
 the plugin's version, so a load warns `reference-stale` after each new version, whether or not your rule changed.
 
 For the example with R2 removed, the trace has these lines:

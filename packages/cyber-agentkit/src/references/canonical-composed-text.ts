@@ -1,7 +1,8 @@
 import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
+import { isKnownVersion, optInKey } from '../instruction-language/language-version.js'
 
-const optInFront = '---\nmetadata:\n  ail: "1.0"\n---\n'
+const optInFront = `---\nmetadata:\n  ${optInKey}\n---\n`
 
 /**
  * The text composed from several layers as `instruction format` writes it, when it opts in to the instruction language,
@@ -11,7 +12,7 @@ const optInFront = '---\nmetadata:\n  ail: "1.0"\n---\n'
  */
 export function canonicalComposedText(text: string, metadata: Record<string, unknown>): string {
 	const own = effectiveFrontMatter(metadata)?.metadata as Record<string, unknown> | undefined
-	const front = own?.ail === '1.0' ? optInFront : ''
+	const front = isKnownVersion(own?.ail) ? optInFront : ''
 	const formatted = formatInstructionFile(`${front}${text}`, 'reference.md')
 	return formatted.status === 'formatted' ? formatted.text.slice(front.length) : text
 }

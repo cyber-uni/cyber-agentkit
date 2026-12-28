@@ -58,7 +58,7 @@ describe('whereReference', () => {
 		const { root, plugin, layers } = setup()
 		write(plugin, 'guide.md', '## Setup\n')
 		write(plugin, 'strict.md', '## Strict\n')
-		write(join(root, '.agents', 'references'), 'guide.md', '<!-- ail 1.0; extends: ref:a/strict, ref:a/guide -->\n')
+		write(join(root, '.agents', 'references'), 'guide.md', '<!-- ail 0.1; extends: ref:a/strict, ref:a/guide -->\n')
 
 		const report = whereReference('guide', layers, { root })
 

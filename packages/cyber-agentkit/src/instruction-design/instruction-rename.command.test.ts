@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## **N1** Notes
@@ -102,7 +102,7 @@ describe('instruction rename', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n\nnotes stays in prose.\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n\nnotes stays in prose.\n',
 		)
 		expect(await run(['rename', file, 'N1', 'N2', '--also', also])).toBe(0)
 		expect(printed()).toMatch(/renamed N1 to N2/)
@@ -113,7 +113,7 @@ describe('instruction rename', () => {
 
 	it('writes none of the named files when the rename is refused', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
 		expect(await run(['rename', file, 'N1', 'S1', '--also', also])).toBe(1)
 		expect(errors()).toMatch(/duplicate-id/)
 		expect(read(file)).toBe(optedIn)
@@ -125,7 +125,7 @@ describe('instruction rename over a seal (cyber-agentkit#933)', () => {
 	const sealed = async () => {
 		const file = write(
 			'AGENTS.md',
-			'<!-- ail 1.0 -->\n\n- **R1** rows are newest first\n\n- **R2** sort as [#R1] says\n',
+			'<!-- ail 0.1 -->\n\n- **R1** rows are newest first\n\n- **R2** sort as [#R1] says\n',
 		)
 		expect(await run(['seal', file, 'R2', '--yes'])).toBe(0)
 		stdout.mockClear()

@@ -2,7 +2,7 @@
 tests:
   - test-rounds.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.test: ../../.agents/spec/skill-design/test/README.md
   ail.imports.test-rounds: ./test-rounds.ts
 ---

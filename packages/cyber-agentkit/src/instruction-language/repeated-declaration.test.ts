@@ -10,8 +10,8 @@ import { renameInstructionId, renameInstructionIdAcross } from './rename-instruc
 import { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
 import { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
 
-const home = '<!-- ail 1.0 -->\n\n# H\n\n## A\n\n<!-- c -->\n\n### More\n\nx\n\n## B\n\n<!-- c -->\n\nx\n'
-const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: home.md\n  ail.imports.k: home.md\n'
+const home = '<!-- ail 0.1 -->\n\n# H\n\n## A\n\n<!-- c -->\n\n### More\n\nx\n\n## B\n\n<!-- c -->\n\nx\n'
+const twice = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: home.md\n  ail.imports.k: home.md\n'
 const other = { path: 'o.md', text: `${twice}  ail.depends: "k#a"\n---\n\n# O\n` }
 /** `home`, with front matter that writes a declaration twice. */
 const broken = `${twice}---\n\n${home}`
@@ -38,7 +38,7 @@ describe('a file whose front matter writes a declaration twice, in the library (
 	})
 
 	it('E28: refuses a change and a trace when another named file has none that reads, and names that file', () => {
-		const ok = { path: 'ok.md', text: '<!-- ail 1.0; depends: home.md#a -->\n\n# K\n' }
+		const ok = { path: 'ok.md', text: '<!-- ail 0.1; depends: home.md#a -->\n\n# K\n' }
 		const others = [ok, other]
 		for (const answer of [
 			traceInstructionIdAcross(home, 'home.md', 'a', others),

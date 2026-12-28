@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 import { matchSection } from './section-address.js'
 
-const text = (depends: string) => `<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail depends: ${depends} -->\n`
+const text = (depends: string) => `<!-- ail 0.1 -->\n# T\n\n## A\n<!-- ail depends: ${depends} -->\n`
 const parse = (depends: string, path = 'skills/s/SKILL.md') => parseInstructionFile(text(depends), path)!
 
 it('E1: a #id edge resolves against the file own ids', () => {
@@ -92,7 +92,7 @@ it('E7: a ref: edge is found by name, never by path, and stays unchecked without
 	expect(found.problems.filter((problem) => problem.code === 'unresolved-edge')).toHaveLength(3)
 })
 
-const scoped = `<!-- ail 1.0 -->
+const scoped = `<!-- ail 0.1 -->
 # T
 
 ## Commit Discipline
@@ -155,7 +155,7 @@ it('E9: an ambiguous address is reported through path#address and ref:name#addre
 it('E10: an id-less section in the middle is skipped, and the ambiguous reason survives resolving again', () => {
 	// a heading with no letter in it has no anchor, so it has no id
 	const model = parseInstructionFile(
-		'<!-- ail 1.0 -->\n## A\n### 1.\n#### Deep\n## B\n### Deep\n<!-- ail depends: #a/deep, #b/deep, #deep, #1/deep -->\n',
+		'<!-- ail 0.1 -->\n## A\n### 1.\n#### Deep\n## B\n### Deep\n<!-- ail depends: #a/deep, #b/deep, #deep, #1/deep -->\n',
 		'skills/s/AGENTS.md',
 	)!
 	expect(model.edges.map((edge) => [edge.target, edge.status, edge.reason])).toEqual([
@@ -177,7 +177,7 @@ it('E11: every edge of a file valid before resolves as before', () => {
 })
 
 it('E12: an edge that leaves out a namespace resolves on one match and is ambiguous on two, keeping its address', () => {
-	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const head = '<!-- ail 0.1 -->\n# T\n\n'
 	const one = parseInstructionFile(`${head}## A\n<!-- ail plugin: plug:a; depends: #a, #plug:a -->\n`, 'AGENTS.md')
 	expect(one?.edges.map((edge) => [edge.id, edge.status])).toEqual([
 		['a', 'resolved'],
@@ -205,7 +205,7 @@ it('E12: an edge that leaves out a namespace resolves on one match and is ambigu
 })
 
 it("E12: an edge from another opted-in file to the owner's section resolves with a namespaced sibling present", () => {
-	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const head = '<!-- ail 0.1 -->\n# T\n\n'
 	const agents = parseInstructionFile(
 		`${head}## D\n<!-- ail plugin: plug:delegation -->\n\n## Delegation\n`,
 		'AGENTS.md',
@@ -232,7 +232,7 @@ it('E13: a namespaced address in a skill or core file, or after ref:name#, is a 
 
 it("E14: an edge names a section or an entry by the same address, and an entry's edge keeps its entry", () => {
 	const text = [
-		'<!-- ail 1.0 -->',
+		'<!-- ail 0.1 -->',
 		'# T',
 		'',
 		'## A',

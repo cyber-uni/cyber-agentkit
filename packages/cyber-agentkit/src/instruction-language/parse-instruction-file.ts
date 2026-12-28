@@ -35,6 +35,7 @@ import {
 	unusableOverride,
 } from './instruction-model.js'
 import { type LaidOverItem, laidOverTargets, laidOverValue, parseLaidOverItem } from './laid-over.js'
+import { isKnownVersion, optInKey, optInMarker } from './language-version.js'
 import { readMentions } from './parse-mentions.js'
 import { parseTarget, targetMembers } from './parse-target.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
@@ -153,8 +154,10 @@ function trailingRegions(
 	}
 }
 
-/** The language versions this reader reads (instruction-model R2): `metadata.ail` holds one as a string, the opt-in comment as its bare version. */
-const knownVersions: readonly unknown[] = ['1.0']
+/** The message for a version the reader does not know: what the file says, and what to write. */
+function unknownVersion(where: string, version: unknown, fix: string): string {
+	return `${where} is ${JSON.stringify(version)}, which is not a version this reader knows, so the file is not read as the instruction language; write ${fix}`
+}
 
 /** The version as written, for a `metadata.ail` value: a string as it is, any other value as its text (`1` for a number). */
 function writtenVersion(value: unknown): string {
@@ -425,6 +428,7 @@ function readInstruction(
 		`/${idPath ?? ''}`.endsWith(`/${names.join('/')}`)
 
 	let version: string | undefined
+	let versionLine = 1
 	let optIn: InstructionModel['optIn'] = 'comment'
 	// The always-loaded profile (instruction-model R15, R39): an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment
 	// form or with the key in its frontmatter. Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
@@ -698,16 +702,16 @@ function readInstruction(
 		const ail = typeof meta.ail === 'object' && meta.ail !== null ? undefined : meta.ail
 		if (ail !== undefined) version = writtenVersion(ail)
 		optIn = 'frontmatter'
-		// Only the string `"1.0"` is a version this reader knows. Any other `metadata.ail` (`"2.0"`, `1`, empty, `null`) is
-		// reported, and the model carries the version as written, so no caller reads the file as 1.0 without a word.
-		if (ail !== undefined && !knownVersions.includes(ail)) {
-			const ailLine = front.raw.split('\n').findIndex((line) => /^\s+ail\s*:/.test(line)) + 2
+		const writtenAil = frontMatterAil(source)
+		if (writtenAil?.versionKey !== undefined) versionLine = lineAt(writtenAil.versionKey.start)
+		// Only a string names a version this reader knows. Any other `metadata.ail` (`"2.0"`, the number `0.1`, empty, `null`)
+		// is reported, and the model carries the version as written, so no caller reads the file as a known one without a word.
+		if (ail !== undefined && !isKnownVersion(ail))
 			problems.push({
 				code: 'unknown-version',
-				message: `\`metadata.ail\` is ${JSON.stringify(ail)}, but the only version this reader knows is "1.0", so the file is not read as 1.0; write \`ail: "1.0"\` (quoted, as a string)`,
-				line: Math.max(1, ailLine),
+				message: unknownVersion('`metadata.ail`', ail, `\`${optInKey}\` (quoted, as a string)`),
+				line: versionLine,
 			})
-		}
 		// The file opted in through front matter, so a tagged comment before the first heading follows no heading and
 		// describes nothing: it is skipped and the check warns of it (instruction-model R43, instruction-check R21).
 		for (const { comment } of read.filter((item) => item.file))
@@ -730,7 +734,6 @@ function readInstruction(
 						}),
 			})
 		const implementsLine = front.raw.split('\n').findIndex((line) => /^(["']?)implements\1\s*:/.test(line)) + 2
-		const writtenAil = frontMatterAil(source)
 		declare(
 			[
 				...frontMatterDeclarations(meta, writtenAil?.declarations ?? [], lineAt),
@@ -767,11 +770,12 @@ function readInstruction(
 			// The first version opts the file in, and it is held to the versions this reader knows, as `metadata.ail` is.
 			if (version === undefined && annotation.version !== undefined) {
 				version = annotation.version
-				if (!knownVersions.includes(version))
+				versionLine = comment.start + 1
+				if (!isKnownVersion(version))
 					problems.push({
 						code: 'unknown-version',
-						message: `the opt-in comment has the version ${JSON.stringify(version)}, but the only version this reader knows is 1.0, so the file is not read as 1.0; write \`<!-- ail 1.0 -->\``,
-						line: comment.start + 1,
+						message: unknownVersion('the version of the opt-in comment', version, `\`${optInMarker}\``),
+						line: versionLine,
 					})
 			}
 			if (comment === optInComment) {

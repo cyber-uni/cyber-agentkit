@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.resolve: ../resolve/README.md
   ail.imports.write: ../write/README.md
   ail.imports.skill-design: ../../skill-design/README.md

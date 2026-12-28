@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: ready
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.labels: ../labels/README.md
   ail.imports.instruction-model: ../README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
@@ -108,8 +108,8 @@ Today a heading's id is read from its text in a form the reader does not share w
 
 **Opt-in** (UC3)
 
-- **R8** (directed) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 1.0 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
-  <!-- ail sdd.from: instruction-model#R33 -->
+- **R8** (directed) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 0.1 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
+  <!-- ail sdd.from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
 
 ## Open questions
 

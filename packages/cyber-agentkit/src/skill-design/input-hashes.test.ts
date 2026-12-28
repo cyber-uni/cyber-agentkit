@@ -309,7 +309,7 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 
 	it('E7: leaves the scope fresh for an edit to the description in a linked opted-in file (R233)', () => {
 		const skill = optedInSkill()
-		const front = (description: string) => `---\ndescription: ${description}\nmetadata:\n  ail: "1.0"\n---\n\n# Guide\n`
+		const front = (description: string) => `---\ndescription: ${description}\nmetadata:\n  ail: "0.1"\n---\n\n# Guide\n`
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('One.'))
 		const before = read(skill)
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('Two.'))
@@ -350,7 +350,7 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 		const plain = read(
 			optedInSkill({
 				'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
-					.replace('  ail: "1.0"\n', '')
+					.replace('  ail: "0.1"\n', '')
 					.replace(/<!-- ail depends: #\w+ -->\n/g, ''),
 			}),
 		)
@@ -511,7 +511,7 @@ describe('runInputOptions (instruction-explain R22)', () => {
 		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
 		const options = await runInputOptions(layers, skill.folder, { harness: 'codex', installed: async () => [] })
 		expect(options.resolve?.('demo.front')).not.toMatch(/^\s*ail:/m)
-		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { ail: '1.0' } })
+		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { ail: '0.1' } })
 		expect(runMetadata(layers, skill.folder)('no.such')).toBeUndefined()
 	})
 

@@ -2,7 +2,7 @@
 tests:
   - plan-enhance.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
   ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
   ail.imports.judge: ../../.agents/spec/instruction-enhance/judge/README.md

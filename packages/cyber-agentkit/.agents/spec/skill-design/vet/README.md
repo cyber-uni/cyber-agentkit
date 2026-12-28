@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.skill-vet: ../../../../skills/skill/references/vet.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---

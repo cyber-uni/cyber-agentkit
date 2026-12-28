@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-check: ./README.md
   ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
   ail.imports.check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
@@ -291,6 +291,13 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - **R51.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
   <!-- ail sdd.from: laid-over -->
+
+## R53
+
+- **R53.1** (induced) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/language-version.test.ts#E22`.
+  <!-- ail sdd.from: check-instruction-file -->
+- **R53.2** (induced) caller -> commands: integration test `src/instruction-design/instruction-version.command.test.ts` `R53: a version the reader does not know fails the check, and the report says to write 0.1`.
+  <!-- ail sdd.from: instruction-command -->
 
 ## Untraced
 

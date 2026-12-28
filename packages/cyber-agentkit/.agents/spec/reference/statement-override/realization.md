@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.statement-override: ./spec.md
   ail.imports.reference-check-warnings: ../../../../src/references/reference-check-warnings.ts
   ail.imports.reference-citations: ../../../../src/references/reference-citations.ts

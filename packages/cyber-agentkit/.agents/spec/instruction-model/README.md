@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.mentions: ./mentions/README.md
   ail.imports.labels: ./labels/README.md
@@ -56,8 +56,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K1** (induced) **instruction file**: a Markdown file an agent reads as
   instructions, such as a skill's `SKILL.md` or a reference file under a skill.
   <!-- ail sdd.from: agent-instruction-language -->
-- **K2** (induced) **opted in**: the file declares it is written in the language with the version, in one of the two tagged forms of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in): the file annotation (K15) before the first heading of a file with no front matter (K11), or the language's opt-in key in front matter (R33). No other sign counts: the untagged forms that came before the tag (UC4.5) are not read. For example, a file with no front matter opts in with `<!-- ail 1.0 -->`.
-  <!-- ail sdd.from: agent-instruction-language; sdd.why: “Q28: O62.”, meaning unchanged, the form left to the design; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 Q45, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53 -->
+- **K2** (derived) **opted in**: the file declares it is written in the language with the version, in one of the two tagged forms of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in): the file annotation (K15) before the first heading of a file with no front matter (K11), or the language's opt-in key in front matter (R33). No other sign counts: the untagged forms that came before the tag (UC4.5) are not read. For example, a file with no front matter opts in with `<!-- ail 0.1 -->`.
+  <!-- ail from: agent-instruction-language, cyber-agentkit#950 -->
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 Q45, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53; sdd.why: “Q28: O62.”, meaning unchanged, the form left to the design -->
 - **K3** (induced) **annotation**: an HTML comment whose text starts with the language's tag, as the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) writes it, followed by keys (K16). Before the first heading the keys may be preceded by a version (K15). A comment without the tag is never an annotation and is not read. For example, `<!-- ail id: impl-notes; depends: #setup -->`.
   <!-- ail sdd.from: agent-instruction-language; sdd.why: “An annotation starts with the lowercase word `ail` and a space, with no symbol in front”; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, cyber-agentkit#738 {Q28, O62}, cyber-agentkit#726 {Q58, O112} -->
 - **K4** (induced) **section id**: a name a file declares for one of its sections, in the section's annotation or through a bold leading label on its heading ([heading-labels](heading-labels/README.md) K1), so the section
@@ -92,9 +93,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K14** (approved) **bare key, prefixed key**: a bare key has no dot and belongs to the language, whether or not the reader knows it yet. Everything under the language's own name in front matter, and everything in the opt-in comment, which is the file annotation (K15) that carries the version, belongs to the language too, with a dot or without. In any other annotation a key with a dot is a prefixed key: it carries a tool's name in front, in the form of the design's [D4](../../../../../docs/agent-instruction-language.md#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool), and belongs to that tool. For example, `sdd.from` is a prefixed key.
   <!-- ail from: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738, cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738, cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
-- **K15** (approved) **file annotation**: the annotation before the first heading, which may carry a version, keys (K16), or both, the version first, in the form of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in). The bare version is allowed only there. For example, `<!-- ail 1.0; depends: references/api.md -->`.
+- **K15** (approved) **file annotation**: the annotation before the first heading, which may carry a version, keys (K16), or both, the version first, in the form of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in). The bare version is allowed only there. For example, `<!-- ail 0.1; depends: references/api.md -->`.
   <!-- ail from: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
-  <!-- ail sdd.from: K16; sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
+  <!-- ail sdd.from: K16; sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62}, Council 2026-12-28 -->
 - **K16** (approved) **key**: one part of an annotation that pairs a key's name with its value, in the form of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar); the model field is `keys`, of type `InstructionKey`. For example, `depends: #setup`. Where earlier text called these "entries", it now says keys: "entry" is a paragraph or list item only, as K12 defines it.
   <!-- ail from: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
@@ -456,8 +457,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#731 {Q4, O8}, cyber-agentkit#738 {Q13, O27} -->
 - **R52** (directed) A file with front matter declares its opt-in and its file-wide edges in its front matter as flat string keys, at the place the design's D6 writes them, and the file-wide edges key replaces the earlier file-wide one. The rule that the comment form stops counting in a file with front matter stays (R33). (UC2, UC5)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#738 {Q13, O27, Q26, O58} -->
-- **R62** (induced) The front matter opt-in (R33) takes one value: the language version the reader knows, as a string. Any other single value is reported in the model as a version the reader does not know, and the model carries the version as written, so the file is not read as the known version. A map or a list there holds no version and does not opt the file in. A version in the opt-in of the comment form that the reader does not know is reported the same way. (UC1, UC2)
-  <!-- ail sdd.from: R52; sdd.why: “approve”; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q13, O27}, Council 2026-12-22 {Q12, O8} -->
+- **R62** (derived) The front matter opt-in (R33) takes one value: the language version the reader knows (R70), as a string. Any other single value is reported in the model as a version the reader does not know, and the model carries that value as text, as the front matter reads it (an unquoted `0.1` is a number), so the file is not read as the known version. A map or a list there holds no version and does not opt the file in. A version in the opt-in of the comment form that the reader does not know is reported the same way. (UC1, UC2)
+  <!-- ail from: R52, cyber-agentkit#950 -->
+  <!-- ail sdd.from: R52, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q13, O27}, Council 2026-12-22 {Q12, O8}; sdd.why: “approve” -->
 - **R53** (directed) The untagged opt-in forms that came before the tag, the untagged comment and the untagged front matter key that K2 and UC4.5 name, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated or falls back to them. (UC4.5)
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q13, O27} -->
 - **R56** (approved) An entry id is unique among all the entries that share an address prefix, may contain a dot, and the entry is found by its entry address (K13). Two entries that would get the same address are reported in the model as a duplicate, and the file still parses. (UC9, UC9.1, UC9.5)
@@ -498,6 +500,12 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R69** (assumed) The list (R67) reads the same in each form the design gives it: a list in front matter, a string in front matter written as in the comment, and the opt-in comment. (UC2)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+
+### Language version (UC1, UC2)
+
+- **R70** (derived) The reader knows one language version, `0.1`, and the model carries the version as the file writes it. (UC1, UC2)
+  <!-- ail from: cyber-agentkit#950 -->
+  <!-- ail sdd.from: cyber-agentkit#950 -->
 
 ## Open questions
 

@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -51,7 +51,7 @@ it('R5: an address that names nothing is not rewritten', () => {
 })
 
 it('R6: two sections that do not share a parent are not rewritten', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup

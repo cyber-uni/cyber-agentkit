@@ -63,14 +63,14 @@ folders, or in the other plugins that are enabled or that your project depends o
 A dependency that every part of the file has goes in the opt-in:
 
 ```markdown
-<!-- ail 1.0; depends: docs/glossary.md -->
+<!-- ail 0.1; depends: docs/glossary.md -->
 ```
 
 In a file with front matter, it goes beside the version:
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: "docs/glossary.md, #setup"
 ```
 
@@ -80,7 +80,7 @@ When a file names the same target often, give the target a short key once, and u
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.style: docs/style.md
   ail.depends: "style#tone"
 ```
@@ -88,7 +88,7 @@ metadata:
 In a file without front matter, the key goes in the opt-in comment, without `ail.`:
 
 ```markdown
-<!-- ail 1.0; imports.style: docs/style.md; depends: style#tone -->
+<!-- ail 0.1; imports.style: docs/style.md; depends: style#tone -->
 ```
 
 After that, `style#tone` works in every `depends` of the file, and `[style#tone]` in its text.

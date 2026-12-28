@@ -22,7 +22,7 @@ const edit = (skill: { folder: string }, path: string, from: string, to: string)
 	expect(text).toContain(from)
 	writeFileSync(file, text.replace(from, to))
 }
-const version = '  ail: "1.0"\n'
+const version = '  ail: "0.1"\n'
 
 describe('a dependency written with a short key adds what it stands for (skill-design/test R255)', () => {
 	const writeMd = optedInSkillFiles['references/write.md'] as string
@@ -78,11 +78,11 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 	})
 
 	it('E24: goes stale when a key is pointed at another target the scope reads already, and no other scope does (R255)', () => {
-		const x = '<!-- ail 1.0 -->\n# X\n\n## S\n<!-- ail id: s -->\n\nX.\n'
+		const x = '<!-- ail 0.1 -->\n# X\n\n## S\n<!-- ail id: s -->\n\nX.\n'
 		const files = (q: string, use: string) => ({
 			'references/x.md': x,
 			'references/y.md': x.replace('# X', '# Y'),
-			'references/write.md': `<!-- ail 1.0; imports.q: ${q}; depends: ${use} -->\n# Write\n\nRead [x](x.md#s) and [y](y.md#s).\n`,
+			'references/write.md': `<!-- ail 0.1; imports.q: ${q}; depends: ${use} -->\n# Write\n\nRead [x](x.md#s) and [y](y.md#s).\n`,
 		})
 		for (const use of ['q', 'q#s']) {
 			const all = (q: string) => read(optedInSkill(files(q, `x.md, y.md, x.md#s, y.md#s, ${use}`))).scopes
@@ -100,9 +100,9 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 		const files = (one: string, two: string) =>
 			read(
 				optedInSkill({
-					'references/write.md': '<!-- ail 1.0; depends: one.md, two.md -->\n# Write\n',
-					'references/one.md': `<!-- ail 1.0; imports.k: ${one}; depends: k -->\n# One\n`,
-					'references/two.md': `<!-- ail 1.0; imports.k: ${two}; depends: k -->\n# Two\n`,
+					'references/write.md': '<!-- ail 0.1; depends: one.md, two.md -->\n# Write\n',
+					'references/one.md': `<!-- ail 0.1; imports.k: ${one}; depends: k -->\n# One\n`,
+					'references/two.md': `<!-- ail 0.1; imports.k: ${two}; depends: k -->\n# Two\n`,
 				}),
 			).scopes['write']
 		expect(files('notes.md', 'shared.md')).not.toBe(files('shared.md', 'notes.md'))
@@ -151,7 +151,7 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 
 	it('E23: goes stale when a declaration that cannot be used names another target (R255)', () => {
 		const front = (value: string, use = 'k') =>
-			`---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: ${value}\n  ail.depends: ${use}\n---\n# Write\n\nText.\n`
+			`---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: ${value}\n  ail.depends: ${use}\n---\n# Write\n\nText.\n`
 		const hash = (value: string, use?: string) =>
 			read(optedInSkill({ 'references/write.md': front(value, use) })).scopes['write']
 		for (const [one, two] of [
@@ -178,9 +178,9 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 	})
 
 	it('E25: notes that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
-		const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# B\n'
+		const twice = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# B\n'
 		const skill = optedInSkill({
-			'references/write.md': '<!-- ail 1.0; depends: b.md#x -->\n# Write\n',
+			'references/write.md': '<!-- ail 0.1; depends: b.md#x -->\n# Write\n',
 			'references/b.md': twice,
 		})
 		const note = read(skill).unresolvedEdges?.find((line) => line.includes('b.md#x'))
@@ -191,7 +191,7 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 	it('E23: adds none for a skill that does not opt in (R178, R255)', () => {
 		const skill = (target: string) =>
 			scopedSkill({
-				'references/write.md': `<!-- ail 1.0; imports.web: ${target}; depends: web -->\n# Write\n\nText.\n`,
+				'references/write.md': `<!-- ail 0.1; imports.web: ${target}; depends: web -->\n# Write\n\nText.\n`,
 			})
 		expect(read(skill('https://example.com/a')).scopes).toEqual(read(skill('https://example.com/b')).scopes)
 	})

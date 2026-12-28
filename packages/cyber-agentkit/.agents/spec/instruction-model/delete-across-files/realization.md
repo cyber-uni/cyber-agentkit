@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.delete-across-files: ./README.md
   ail.imports.delete-instruction-text: ../../../../src/instruction-language/delete-instruction-text.ts
   ail.imports.overrides: ../../../../src/instruction-language/overrides.ts

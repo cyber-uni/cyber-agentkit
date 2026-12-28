@@ -5,7 +5,7 @@ import { splitInstructionSection, splitInstructionSectionAcross } from './split-
 const skill = 'skills/example/SKILL.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -25,7 +25,7 @@ setup stays in prose.
 \`\`\`
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -77,7 +77,7 @@ it('R1, R2, R3, R4: splitting remaps the depends edges in named files', () => {
 })
 
 it('R3: a rewritten other-file edge is the chosen part full id path', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -89,7 +89,7 @@ Install the package.
 #### Configure
 Write the config.
 `
-	const otherNested = `<!-- ail 1.0 -->
+	const otherNested = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -108,7 +108,7 @@ Write the config.
 })
 
 it('R16: an other-file edge that named a declaration in the second part follows its new id path', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -117,7 +117,7 @@ it('R16: an other-file edge that named a declaration in the second part follows 
 
 #### Extra
 `
-	const otherNested = `<!-- ail 1.0 -->
+	const otherNested = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -172,7 +172,7 @@ it('R11: a named other file that does not opt in is left as written', () => {
 })
 
 it('R12: a whole-file depends edge is left as written', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 0.1; depends: ../SKILL.md -->
 # Notes
 `
 	const split = splitInstructionSectionAcross(optedIn, skill, 'setup', choice, [
@@ -184,7 +184,7 @@ it('R12: a whole-file depends edge is left as written', () => {
 })
 
 it('R14: look-alike text in a named other file stays as written', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 setup is named in prose.

@@ -24,7 +24,7 @@ it("R2, R3, R4: a SKILL.md is proposed metadata.ail and a depends edge from its 
 			expect.objectContaining({ heading: 'Route a command', id: 'route-a-command', depends: ['references/api.md'] }),
 		]),
 	)
-	expect(proposed.text).toContain('ail: "1.0"')
+	expect(proposed.text).toContain('ail: "0.1"')
 	expect(proposed.text).toContain('<!-- ail depends: references/api.md -->')
 	expect(proposed.text).toContain('See [api](references/api.md).')
 	const model = parseInstructionFile(proposed.text, 'skills/release-notes/SKILL.md')
@@ -36,15 +36,15 @@ it('R2: an AGENTS.md without frontmatter is proposed the comment form and gains 
 	expect(proposed.status).toBe('proposed')
 	if (proposed.status !== 'proposed') return
 	expect(proposed.proposal.optIn).toBe('comment')
-	expect(proposed.text.startsWith('<!-- ail 1.0 -->')).toBe(true)
+	expect(proposed.text.startsWith('<!-- ail 0.1 -->')).toBe(true)
 	expect(proposed.text.startsWith('---')).toBe(false)
 	// a heading has its anchor, so no section is given anything
 	expect(proposed.proposal.sections).toEqual([])
-	expect(proposed.text).toBe('<!-- ail 1.0 -->\n\n# Notes\n\n## Setup\n\nText.\n')
+	expect(proposed.text).toBe('<!-- ail 0.1 -->\n\n# Notes\n\n## Setup\n\nText.\n')
 })
 
 it('R7: a file that already opts in is given nothing: a section has its id, and its edges are its author’s', () => {
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 
 # Notes
 

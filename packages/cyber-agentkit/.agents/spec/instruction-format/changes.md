@@ -138,6 +138,8 @@ Record before 2026-12-23: (approved, cyber-agentkit#660 Q35: "The file's own com
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q35; added sdd.decided-by cyber-agentkit#660 Q35.
 
+1.0 becomes 0.1, nothing else changes. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## R3
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q36: "one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`")

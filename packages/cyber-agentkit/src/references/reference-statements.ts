@@ -1,4 +1,5 @@
 import { boldIdentifierPattern } from '../instruction-language/identifier.js'
+import { optInMarker } from '../instruction-language/language-version.js'
 import { parseInstructionFile, readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
 import { fingerprint } from '../instruction-language/states.js'
 import type { WarnFn } from './reference-codes.js'
@@ -11,7 +12,7 @@ import type { WarnFn } from './reference-codes.js'
 /** A labelled list item or paragraph of a section's text; `start` and `end` are offsets into that text. */
 export type Statement = { id: string; start: number; end: number }
 
-const opened = '<!-- ail 1.0 -->\n\n'
+const opened = `${optInMarker}\n\n`
 const listMarker = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+/
 
 /** The start of the line `at` is on, when only blanks stand before it, so an item is read with its indent. */

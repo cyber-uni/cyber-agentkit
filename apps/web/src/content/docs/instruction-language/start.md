@@ -51,7 +51,7 @@ cyber-agentkit instruction init AGENTS.md --yes
 The file now opts in, and the section with a dependency has a comment under its heading:
 
 ```markdown title="AGENTS.md"
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # AGENTS.md
 
@@ -107,5 +107,5 @@ not in the standard layout. [Checking and editing](/cyber-agentkit/instruction-l
 
 ## Opt out
 
-Delete the opening `<!-- ail 1.0 -->` comment, or the `ail` line in the front matter. The other `ail` comments then mean
+Delete the opening `<!-- ail 0.1 -->` comment, or the `ail` line in the front matter. The other `ail` comments then mean
 nothing to any tool, and you can delete them when you like.

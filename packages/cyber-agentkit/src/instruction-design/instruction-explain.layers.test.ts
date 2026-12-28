@@ -57,10 +57,10 @@ const write = (path: string, text: string) => {
 	return path
 }
 
-const comment = '<!-- ail 1.0 -->\n'
+const comment = '<!-- ail 0.1 -->\n'
 const body =
 	'# Probe\n\nRoot text.\n\n## Tone\n<!-- section -->\n\nTone text.\n\nNames the units.\n<!-- ail depends: #tone -->\n'
-const optedIn = 'metadata:\n  ail: "1.0"'
+const optedIn = 'metadata:\n  ail: "0.1"'
 
 /**
  * A plugin `probeplug` holding the skill `probe-demo`, which loads `probe.ref` by name and depends on its `#tone`
@@ -136,7 +136,7 @@ describe('instruction explain <file> and a run agree on the opt-in of a referenc
 			const run = await runReads(skill)
 			expect(run.bySections).toBe(opts)
 			expect(run.whole).toBe(!opts)
-			expect(run.front).toBe(text.includes('ail: "1.0"'))
+			expect(run.front).toBe(text.includes('ail: "0.1"'))
 			const shown = await explain(join(skill.folder, 'SKILL.md'), '--case', 'overview')
 			expect(shown.out).toContain(opts ? '  reference probe.ref [root only]\n' : '  reference probe.ref [whole]\n')
 		})
@@ -149,7 +149,7 @@ describe('instruction explain <file> and a run agree on the opt-in of a referenc
 			const run = await runReads(skill)
 			expect(run.bySections).toBe(opts)
 			expect(run.whole).toBe(!opts)
-			expect(run.front).toBe(text.includes('ail: "1.0"'))
+			expect(run.front).toBe(text.includes('ail: "0.1"'))
 		})
 })
 
@@ -207,7 +207,7 @@ describe('instruction explain on a layer of a composed reference (instruction-ex
 		expect(data.composed).toEqual({
 			reference: 'demo.guide',
 			layers: ['plugin demo', 'repository'],
-			version: '1.0',
+			version: '0.1',
 			optInFrom: 'plugin demo',
 		})
 		// Only the opt-in is composed: the ranges are those of the file itself.

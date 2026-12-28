@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.prose-update-skill: ../../../../skills/prose-update/SKILL.md
 ---
 

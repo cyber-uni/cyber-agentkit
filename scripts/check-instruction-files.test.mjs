@@ -17,7 +17,7 @@ describe('check-instruction-files', () => {
 		mkdirSync(dirname(join(root, name)), { recursive: true })
 		writeFileSync(join(root, name), text)
 	}
-	const head = '<!-- ail 1.0 -->\n\n# T\n\n'
+	const head = '<!-- ail 0.1 -->\n\n# T\n\n'
 	const good = `${head}## A\n\nText.\n`
 
 	it('passes files that opt in and hold no problem, files that do not opt in, and a repository with none', () => {

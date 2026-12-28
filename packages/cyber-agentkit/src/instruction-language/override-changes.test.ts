@@ -16,9 +16,9 @@ const referenceOf: InstructionReferenceOf = (path) =>
 			? { name: 'guide', tier: 'repo' }
 			: undefined
 
-const list = '<!-- ail 1.0; extends: ref:acme/guide -->'
+const list = '<!-- ail 0.1; extends: ref:acme/guide -->'
 /** The same list by a short key. */
-const keyed = '<!-- ail 1.0; imports.base: ref:acme/guide; extends: base -->'
+const keyed = '<!-- ail 0.1; imports.base: ref:acme/guide; extends: base -->'
 type Named = { path: string; text: string }
 type Answer = { status: string; text?: string; others?: Named[] }
 const textOf = (answer: Answer, path: string) => answer.others?.find((one) => one.path === path)?.text
@@ -30,7 +30,7 @@ const printOf = (text: string, id: string) => {
 const also = (text: string, ...more: Named[]) => [{ path: repo, text }, ...more]
 
 describe('instruction-model/rename-across-files', () => {
-	const author = `<!-- ail 1.0 -->
+	const author = `<!-- ail 0.1 -->
 # Guide
 
 ## Steps
@@ -51,7 +51,7 @@ describe('instruction-model/rename-across-files', () => {
 - **R1** Run the unit tests.   
 - **R9** As [ref:acme/guide#R1] and [#R1] say; R1 in prose stays.
 `
-		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee [.agents/references/guide.md#R1].\n'
+		const citing = '<!-- ail 0.1 -->\n# Notes\n\nSee [.agents/references/guide.md#R1].\n'
 		const renamed = rename('R1', 'R7', also(override, { path: notes, text: citing }))
 		expect(renamed).toMatchObject({ status: 'rewritten', text: author.replaceAll('R1', 'R7') })
 		expect(textOf(renamed, repo)).toBe(`${list}
@@ -137,7 +137,7 @@ describe('instruction-model/rename-across-files', () => {
 
 	it('R19: names a file it could not tell of, and leaves it', () => {
 		const strict = 'strict/references/guide.md'
-		const text = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+		const text = '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
 		const place: InstructionReferenceOf = (path) =>
 			path === strict ? { name: 'guide', tier: 'plugin', plugin: 'strict' } : referenceOf(path)
 		expect(
@@ -147,7 +147,7 @@ describe('instruction-model/rename-across-files', () => {
 })
 
 describe('instruction-model/move-across-files', () => {
-	const author = `<!-- ail 1.0 -->
+	const author = `<!-- ail 0.1 -->
 # Guide
 
 ## Build
@@ -178,7 +178,7 @@ Our own words.
 - **R1** Run the unit tests.
 - **R3** Also lint.
 `
-		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee [.agents/references/guide.md#build/checks/R3].\n'
+		const citing = '<!-- ail 0.1 -->\n# Notes\n\nSee [.agents/references/guide.md#build/checks/R3].\n'
 		const moved = move('checks', 'release', also(override, { path: notes, text: citing }))
 		const after = printOf((moved as { text: string }).text, 'R2')
 		expect(after).not.toBe(printOf(author, 'R2'))
@@ -198,7 +198,7 @@ Our own words.
 		expect(textOf(moved, notes)).toBe(citing.replace('build/', 'release/'))
 		const words = (text: string) => text.split('\n').filter((line) => line !== '')
 		expect(words((moved as { text: string }).text)).toEqual([
-			'<!-- ail 1.0 -->',
+			'<!-- ail 0.1 -->',
 			'# Guide',
 			'## Build',
 			'## Release',
@@ -241,7 +241,7 @@ Our own words.
 	})
 
 	it('R22: a section that keeps other text stays, and an item of its list names the new place', () => {
-		const override = `<!-- ail 1.0; extends: ref:acme/guide#build/checks -->
+		const override = `<!-- ail 0.1; extends: ref:acme/guide#build/checks -->
 # Guide
 
 ## Build
@@ -258,7 +258,7 @@ Read this first.
 `
 		expect(
 			textOf(move('checks', 'release', also(override)), repo),
-		).toBe(`<!-- ail 1.0; extends: ref:acme/guide#release/checks -->
+		).toBe(`<!-- ail 0.1; extends: ref:acme/guide#release/checks -->
 # Guide
 
 ## Build
@@ -277,7 +277,7 @@ Read this first.
 
 	it('R22: an emptied heading that a named file cites stays', () => {
 		const override = `${list}\n# Guide\n\n## Build\n\n### Checks\n\n- **R1** Mine.\n`
-		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee [.agents/references/guide.md#build].\n'
+		const citing = '<!-- ail 0.1 -->\n# Notes\n\nSee [.agents/references/guide.md#build].\n'
 		const moved = move('checks', 'release', also(override, { path: notes, text: citing }))
 		expect(textOf(moved, repo)).toBe(`${list}\n# Guide\n\n## Build\n\n## Release\n\n### Checks\n\n- **R1** Mine.\n`)
 	})
@@ -303,7 +303,7 @@ Read this first.
 })
 
 describe('instruction-model/split-across-files', () => {
-	const author = `<!-- ail 1.0 -->
+	const author = `<!-- ail 0.1 -->
 # Guide
 
 ## Steps
@@ -382,7 +382,7 @@ describe('instruction-model/split-across-files', () => {
 
 - **R9** Said after.
 `
-		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee   [.agents/references/guide.md#steps/after/R9].\n'
+		const citing = '<!-- ail 0.1 -->\n# Notes\n\nSee   [.agents/references/guide.md#steps/after/R9].\n'
 		const made = split([
 			{ path: repo, text },
 			{ path: notes, text: citing },
@@ -422,7 +422,7 @@ describe('instruction-model/split-across-files', () => {
 })
 
 describe('instruction-model/merge-across-files', () => {
-	const author = `<!-- ail 1.0 -->
+	const author = `<!-- ail 0.1 -->
 # Guide
 
 ## Build
@@ -441,7 +441,7 @@ describe('instruction-model/merge-across-files', () => {
 		mergeInstructionSectionAcross(author, guide, 'build', 'checks', others, undefined, [], referenceOf)
 
 	it('R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one', () => {
-		const override = `<!-- ail 1.0; extends: ref:acme/guide#checks/slow -->
+		const override = `<!-- ail 0.1; extends: ref:acme/guide#checks/slow -->
 # Guide
 
 ## Checks
@@ -452,7 +452,7 @@ Our words.
 - **R4** Added.
 `
 		const merged = merge(also(override))
-		expect(textOf(merged, repo)).toBe(`<!-- ail 1.0; extends: ref:acme/guide#build/checks/slow -->
+		expect(textOf(merged, repo)).toBe(`<!-- ail 0.1; extends: ref:acme/guide#build/checks/slow -->
 # Guide
 
 ## Build
@@ -511,7 +511,7 @@ ${lead}# Slow
 
 - **R4** Added.
 `
-		const citing = '<!-- ail 1.0 -->\n# Notes\n\nSee   [.agents/references/guide.md#checks/R4].\n'
+		const citing = '<!-- ail 0.1 -->\n# Notes\n\nSee   [.agents/references/guide.md#checks/R4].\n'
 		const merged = merge(also(override, { path: notes, text: citing }))
 		expect(textOf(merged, repo)).toBe(`${keyed}
 # Guide

@@ -36,7 +36,7 @@ code --user-data-dir /tmp/ail-data --extensions-dir /tmp/ail-extensions .
 On WSL, `code` opens the Windows installation. Download the Linux build and use its `bin/code`, with
 `DONT_PROMPT_WSL_INSTALL=1` set.
 
-In a file that starts with `<!-- ail 1.0 -->`, type `[#R9]`: the line is underlined at once, and is clean again when you
+In a file that starts with `<!-- ail 0.1 -->`, type `[#R9]`: the line is underlined at once, and is clean again when you
 remove it. To try the install command, also give VS Code a `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `COPILOT_HOME` of
 its own, so that no harness of yours changes. Keep them out of `/tmp`, where Codex will not run.
 

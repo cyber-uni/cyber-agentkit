@@ -9,7 +9,7 @@ import { renameInstructionIdAcross } from './rename-instruction-id.js'
 import { splitInstructionSectionAcross } from './split-instruction-section.js'
 import { traceInstructionIdAcross } from './trace-instruction-id.js'
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 
 # Home
 
@@ -39,9 +39,9 @@ Text.
 const users = (depends: string, text: string) => [
 	{
 		path: 'docs/front.md',
-		text: `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ../home.md\n  ail.depends: "${depends}"\n---\n\n# F\n\n${text}\n`,
+		text: `---\nmetadata:\n  ail: "0.1"\n  ail.imports.ctl: ../home.md\n  ail.depends: "${depends}"\n---\n\n# F\n\n${text}\n`,
 	},
-	{ path: 'comment.md', text: `<!-- ail 1.0; depends: ${depends}; implements.ctl: ./home.md -->\n\n# C\n\n${text}\n` },
+	{ path: 'comment.md', text: `<!-- ail 0.1; depends: ${depends}; implements.ctl: ./home.md -->\n\n# C\n\n${text}\n` },
 ]
 const swapped = (files: { path: string; text: string }[], from: string, to: string) =>
 	files.map((file) => ({ ...file, text: file.text.replaceAll(from, to) }))
@@ -59,7 +59,7 @@ describe('changes to a declaration a use through a short key names (instruction-
 	})
 
 	it('E22: rename rewrites a use of a key a file declares for itself', () => {
-		const text = home.replace('<!-- ail 1.0 -->', '<!-- ail 1.0; imports.me: home.md; depends: me#setup/tools -->')
+		const text = home.replace('<!-- ail 0.1 -->', '<!-- ail 0.1; imports.me: home.md; depends: me#setup/tools -->')
 		expect(renameInstructionIdAcross(text, 'home.md', 'setup', 'install')).toMatchObject({
 			status: 'rewritten',
 			text: text.replace('me#setup/tools', 'me#install/tools').replace('## Setup', '## install'),
@@ -121,7 +121,7 @@ describe('changes to a declaration a use through a short key names (instruction-
 	})
 
 	it('E23: a key of the same name in a file that declares it for another target is no use', () => {
-		const other = [{ path: 'x.md', text: '<!-- ail 1.0; imports.ctl: y.md; depends: ctl#other -->\n\n# X\n' }]
+		const other = [{ path: 'x.md', text: '<!-- ail 0.1; imports.ctl: y.md; depends: ctl#other -->\n\n# X\n' }]
 		expect(traceInstructionIdAcross(home, 'home.md', 'other', other)).toMatchObject({ dependents: [] })
 	})
 })
@@ -132,25 +132,25 @@ describe('format on short keys (instruction-model/imports R22)', () => {
 
 	it('E24: keeps each declaration and each use as written, in both forms', () => {
 		const comment =
-			'<!-- ail 1.0; depends: ctl#{x, y}, web; imports.ctl: ref:controller; implements.web: https://example.com/a,b?c=1,2#b -->'
+			'<!-- ail 0.1; depends: ctl#{x, y}, web; imports.ctl: ref:controller; implements.web: https://example.com/a,b?c=1,2#b -->'
 		expect(formatted(`${comment}${rest}`)).toMatchObject({ status: 'canonical' })
-		const front = `---\nmetadata:\n  ail.imports.ctl:   'ref:controller'\n  ail: "1.0"\n---\n\n# T\n\n## A\n\n<!--   ail depends: ctl#x -->\n`
+		const front = `---\nmetadata:\n  ail.imports.ctl:   'ref:controller'\n  ail: "0.1"\n---\n\n# T\n\n## A\n\n<!--   ail depends: ctl#x -->\n`
 		expect(formatted(front)).toEqual({ status: 'formatted', text: front.replace('<!--   ail', '<!-- ail') })
 		// A part the reader cannot use is never dropped.
-		expect(formatted(`<!-- ail 1.0;  imports.a.b: x.md -->${rest}`)).toMatchObject({ status: 'refused' })
+		expect(formatted(`<!-- ail 0.1;  imports.a.b: x.md -->${rest}`)).toMatchObject({ status: 'refused' })
 	})
 
 	it('E24: never merges a comment with a tool key into the opt-in comment', () => {
-		const text = `<!-- ail 1.0; depends: #a -->\n\n<!-- ail sdd.state: draft -->${rest}`
+		const text = `<!-- ail 0.1; depends: #a -->\n\n<!-- ail sdd.state: draft -->${rest}`
 		expect(formatted(text)).toEqual({ status: 'canonical', text })
 		// Each is still written in canonical form, in its place, and one with no tool key is merged as before.
 		expect(
-			formatted(`<!--ail 1.0-->\n<!--  ail sdd.state: draft;sdd.from: x -->\n<!-- ail depends: #a -->${rest}`),
+			formatted(`<!--ail 0.1-->\n<!--  ail sdd.state: draft;sdd.from: x -->\n<!-- ail depends: #a -->${rest}`),
 		).toEqual({
 			status: 'formatted',
-			text: `<!-- ail 1.0; depends: #a -->\n\n<!-- ail sdd.state: draft; sdd.from: x -->${rest}`,
+			text: `<!-- ail 0.1; depends: #a -->\n\n<!-- ail sdd.state: draft; sdd.from: x -->${rest}`,
 		})
-		const before = `Text.\n\n<!-- ail sdd.state: draft -->\n\n<!-- ail 1.0 -->${rest}`
+		const before = `Text.\n\n<!-- ail sdd.state: draft -->\n\n<!-- ail 0.1 -->${rest}`
 		expect(formatted(before)).toEqual({ status: 'canonical', text: before })
 	})
 })
@@ -208,7 +208,7 @@ See [the part](ctl.md#a), [the file](ctl.md), and [another](x.md).
 describe('the syntax tree on short keys (instruction-model/imports R18, R19)', () => {
 	it('E26: gives a URL with a comma as one target, with no separator in it (R6)', () => {
 		const url = 'https://example.com/a,b?c=1,2'
-		const tree = parseInstructionTree(`<!-- ail 1.0; imports.web: ${url}; depends: x.md, web -->\n# T\n`, 'a.md')
+		const tree = parseInstructionTree(`<!-- ail 0.1; imports.web: ${url}; depends: x.md, web -->\n# T\n`, 'a.md')
 		const nodes = [tree?.root, ...(tree?.root.children ?? [])]
 		const keys = nodes.flatMap((node) => node?.ail?.annotation?.keys ?? [])
 		expect(keys.map(({ commas, items }) => [commas.length, items])).toEqual([
@@ -219,7 +219,7 @@ describe('the syntax tree on short keys (instruction-model/imports R18, R19)', (
 
 	it('E26: gives an address on a key for a URL beside the URL, in either place and in a group (R7)', () => {
 		const url = 'https://example.com/spec#Key_Terms'
-		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#a_b"\n---\n\n# T\n\n<!-- ail depends: web#{c_d, R1..R2}, web -->\n`
+		const text = `---\nmetadata:\n  ail: "0.1"\n  ail.imports.web: ${url}\n  ail.depends: "web#a_b"\n---\n\n# T\n\n<!-- ail depends: web#{c_d, R1..R2}, web -->\n`
 		const tree = parseInstructionTree(text, 'a.md')
 		const nodes = [tree?.root, ...(tree?.root.children ?? [])]
 		const written = [
@@ -243,7 +243,7 @@ describe('the syntax tree on short keys (instruction-model/imports R18, R19)', (
 	})
 
 	it('E26: gives a target written with a short key what the key stands for, and each declaration its place', () => {
-		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail depends: ctl#{b, c}, x.md -->\n`
+		const text = `---\nmetadata:\n  ail: "0.1"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail depends: ctl#{b, c}, x.md -->\n`
 		const tree = parseInstructionTree(text, 'a.md')
 		const front = tree?.root.ail?.frontMatter
 		const [one] = front?.declarations ?? []

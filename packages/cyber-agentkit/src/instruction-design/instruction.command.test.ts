@@ -118,7 +118,7 @@ async function compare(root: string, run: PromptfooRun, ...extra: string[]) {
 
 describe('instruction compare, naming a wording by section address', () => {
 	const opted = (heading: string) =>
-		`<!-- ail 1.0 -->\n# AGENTS.md\n\n## **C1** ${heading}\n\nCommit each unit.\n\n## **R1** Refs A\n\nx\n\n## Other\n\n### **R1** Refs B\n\ny\n`
+		`<!-- ail 0.1 -->\n# AGENTS.md\n\n## **C1** ${heading}\n\nCommit each unit.\n\n## **R1** Refs A\n\nx\n\n## Other\n\n### **R1** Refs B\n\ny\n`
 	const forRoot = (heading: string) => {
 		const root = repo(null)
 		writeFileSync(join(root, 'AGENTS.md'), opted(heading))
@@ -143,7 +143,7 @@ describe('instruction compare, naming a wording by section address', () => {
 		const root = repo(null)
 		writeFileSync(
 			join(root, 'AGENTS.md'),
-			'<!-- ail 1.0 -->\n# AGENTS.md\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n',
+			'<!-- ail 0.1 -->\n# AGENTS.md\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n',
 		)
 		const dir = join(root, '.agents', 'instruction-design', 'cases')
 		mkdirSync(join(dir, '@plug', 'files', 'repo'), { recursive: true })

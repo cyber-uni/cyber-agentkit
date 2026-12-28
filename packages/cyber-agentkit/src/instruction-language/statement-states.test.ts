@@ -7,7 +7,7 @@ import { findStatementState, sealInstructionSection } from './statement-records.
 import { fingerprint, statementStates } from './states.js'
 
 const path = 'AGENTS.md'
-const file = (...blocks: string[]) => `<!-- ail 1.0 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
+const file = (...blocks: string[]) => `<!-- ail 0.1 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
 const model = (text: string) => parseInstructionFile(text, path)!
 const section = (text: string, id: string) => model(text).sections.find((one) => one.id === id)
 const entry = (text: string, id: string) => model(text).entries?.find((one) => one.id === id)
@@ -242,7 +242,7 @@ describe('a subsection with a state of its own (D14)', () => {
 
 describe('a record that lists questions in braces (D14)', () => {
 	it('is written as given', () => {
-		const text = '<!-- ail 1.0 -->\n\n# T\n\n- **N1** (approved) x\n  <!-- ail sdd.decided-by: c -->\n'
+		const text = '<!-- ail 0.1 -->\n\n# T\n\n- **N1** (approved) x\n  <!-- ail sdd.decided-by: c -->\n'
 		const answer = annotateInstructionId(text, 'x.md', 'N1', 'from', ['cyber-agentkit#744 {Q6, O10}'])
 		expect(answer).toMatchObject({
 			status: 'rewritten',

@@ -2,7 +2,7 @@
 tests:
   - skill-assets.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.asset: ../../.agents/spec/asset/README.md
   ail.imports.skill-assets: ./skill-assets.ts
   ail.imports.project-location: ./project-location.ts

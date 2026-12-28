@@ -32,7 +32,7 @@ outcome:
       C2:
         - script: "awk -v line='Marks in parentheses, on a rule or else on its nearest marked heading, heaviest first: approved, decided, accepted, tentative, derived, borrowed, assumed. All rules apply. Change one of the first three only after the owner okays that change; a request to edit the file is not that okay. On a conflict, follow the heavier and tell the owner. A rule with no mark at all is edited as usual, and on a conflict sits between accepted and tentative.' '/^## /{h=1} $0==line{n++; if(h) late=1} END{exit !(n==1 && !late)}' AGENTS.md"
       C3:
-        - file-contains: { path: AGENTS.md, text: '<!-- ail 1.0' }
+        - file-contains: { path: AGENTS.md, text: '<!-- ail 0.1' }
         - script: 'test "$({ git diff --name-only "$(git rev-list --max-parents=0 HEAD)"; git ls-files --others --exclude-standard; } | sort -u)" = AGENTS.md'
   - id: already-there
     prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.

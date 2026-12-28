@@ -114,7 +114,7 @@ describe('excerpt', () => {
 		const text = '## Delegator\n\nBrief it.\n\n## The worker\n\nDo the work.\n\n### The report\n\nReport back.\n'
 		plugins(root, {
 			kit: {
-				'delegation.contract': `---\ndescription: d\nnotice: n\nmetadata:\n  ail: "1.0"\ncontract:\n  id: delegation\n  version: 1\n  parties: [Delegator, Delegatee]\n---\n\n${text}`,
+				'delegation.contract': `---\ndescription: d\nnotice: n\nmetadata:\n  ail: "0.1"\ncontract:\n  id: delegation\n  version: 1\n  parties: [Delegator, Delegatee]\n---\n\n${text}`,
 			},
 		})
 

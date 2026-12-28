@@ -36,7 +36,7 @@ describe('SHP-22: a shared section makes one edit re-run every scope (#417)', ()
 		const files = scopedSkillFiles['SKILL.md'] as string
 		const skill = scopedSkill({
 			'SKILL.md': files
-				.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+				.replace('description:', 'metadata:\n  ail: "0.1"\ndescription:')
 				.replace(
 					'| Command | File |',
 					'## Commands\n\n<!-- ail id: commands; depends: references/write.md, references/audit.md -->\n\n| Command | File |',

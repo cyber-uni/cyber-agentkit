@@ -1,10 +1,11 @@
 ---
 tests:
   - check-instruction-file.test.ts
+  - language-version.test.ts
   - missed-opt-in.test.ts
   - laid-over.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-check: ../../.agents/spec/instruction-check/README.md
   ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.imports.instruction-format: ../../.agents/spec/instruction-format/README.md
@@ -88,9 +89,9 @@ files are seen only through a lookup the caller passes.
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
   <!-- ail sdd.from: instruction-format#R17, instruction-check#R1, instruction-check#R2 -->
-- **E22** (induced) `metadata.ail` that is not the string `"1.0"`
-  is a failing `unknown-version` problem.
-  <!-- ail sdd.from: instruction-check#R25, instruction-model#R62; sdd.decided-by: cyber-agentkit#755 -->
+- **E22** (derived) `metadata.ail` that is not the string `"0.1"`, such as `"2.0"`, `"1.0"`, or the number `0.1`, is a failing `unknown-version` problem, and so is another version in the opt-in comment. Its message names `0.1` as the version to write.
+  <!-- ail from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950 -->
+  <!-- ail sdd.from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755 -->
 - **E23** (induced) two entries that would get the same address fail the check
   however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
   address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
@@ -106,7 +107,7 @@ files are seen only through a lookup the caller passes.
   `unresolved-edge` with the line of the key; an edge there that resolves is no problem.
   <!-- ail sdd.from: instruction-check#R31 -->
 - **E27** (induced) a file that does not opt in and has a comment that starts with `ail`, such as
-  `<!-- ail1.0 -->`, `<!-- ail: 1.0 -->`, `<!-- ail -->`, or `<!-- ail id: a -->`, is answered as not opted in, with a
+  `<!-- ail0.1 -->`, `<!-- ail: 0.1 -->`, `<!-- ail -->`, or `<!-- ail id: a -->`, is answered as not opted in, with a
   `missed-opt-in` warning at the first such comment. The message says how the file opts in: by the comment, or, in a file
   with front matter, by its key there.
   <!-- ail sdd.from: instruction-check#R42 -->

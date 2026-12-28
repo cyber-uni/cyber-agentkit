@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -44,7 +44,7 @@ it('R5: an address that names nothing is not rewritten', () => {
 })
 
 it('R6: a destination under the moved section is not rewritten', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -55,7 +55,7 @@ it('R6: a destination under the moved section is not rewritten', () => {
 })
 
 it('R7: a move that would duplicate an id under the new parent is not rewritten', () => {
-	const clash = `<!-- ail 1.0 -->
+	const clash = `<!-- ail 0.1 -->
 # Example
 
 ## Extra

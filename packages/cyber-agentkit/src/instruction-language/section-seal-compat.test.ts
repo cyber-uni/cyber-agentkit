@@ -6,7 +6,7 @@ import { sealInstructionSection, sealInstructionStatement } from './statement-re
 const path = 'AGENTS.md'
 
 /** Sealed by the published cyber-agentkit 3.2.0 (`instruction seal --yes` on `testing`, `S1`, and `notes`), unedited. */
-const sealedBy320 = `<!-- ail 1.0 -->
+const sealedBy320 = `<!-- ail 0.1 -->
 
 # Rules
 

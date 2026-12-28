@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.skill-enhance: ../../../../skills/skill/references/enhance.md
 ---
 

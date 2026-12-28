@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
   ail.imports.skill-assets: ../../../src/assets/skill-assets.ts
   ail.imports.link-location: ../../../src/assets/link-location.ts

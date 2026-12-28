@@ -5,7 +5,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 const skill = 'skills/example/SKILL.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -28,7 +28,7 @@ configure stays in prose.
 <!-- ail depends: #configure -->
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -86,7 +86,7 @@ it('R6, R7, R8, R12: a refused merge rewrites no named file', () => {
 	const others = [{ text: other, path: notes }]
 	expect(mergeInstructionSectionAcross(optedIn, skill, 'setup', 'missing', others)).toEqual({ status: 'not-found' })
 	expect(mergeInstructionSectionAcross(optedIn, skill, 'setup', 'setup', others)).toEqual({ status: 'invalid-merge' })
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -108,7 +108,7 @@ it('R10: a named other file that does not opt in is left as written', () => {
 })
 
 it('R11: a whole-file depends edge is left as written', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 0.1; depends: ../SKILL.md -->
 # Notes
 `
 	const merged = mergeInstructionSectionAcross(optedIn, skill, 'setup', 'configure', [{ text: whole, path: notes }])
@@ -118,7 +118,7 @@ it('R11: a whole-file depends edge is left as written', () => {
 })
 
 it('R13: look-alike text in a named other file stays as written', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 configure is named in prose.

@@ -3,7 +3,7 @@ tests:
   - parse-instruction-file.test.ts
   - laid-over.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
   ail.imports.heading-comments: ../../.agents/spec/instruction-model/heading-comments/README.md
@@ -27,7 +27,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   version, each heading as a section, each declared id, and each edge, including `metadata.ail.depends` as file edges.
   <!-- ail sdd.from: instruction-model#R2, instruction-model#R52 -->
 - **E3** (induced) a file without frontmatter opts in with the version in the annotation before
-  its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
+  its first heading, `<!-- ail 0.1 -->`, which may also carry file edges and other entries.
   <!-- ail sdd.from: instruction-model#R2, instruction-model#R51 -->
 - **E4** (induced) a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.
@@ -269,13 +269,9 @@ a heading-like line or comment inside it is read as one.
   skipped, not a stop. A heading's comments continue across blank lines. A paragraph's and a list item's comments stay
   on consecutive lines, so a tagged comment after a blank line that ends those runs annotates nothing.
   <!-- ail sdd.from: heading-comments#R4, instruction-model#R61, instruction-model#R42, instruction-model#R58 -->
-- **E61** (induced) a file opts in through front matter only when `metadata.ail` is the
-  string `"1.0"`. Any other value (`"2.0"`, a number such as `1`, empty, `null`) is an `unknown-version` error problem,
-  and the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a
-  list holds no version and does not opt in, as before. The version that opts a
-  file in through the comment form is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` error problem on
-  the line of the comment.
-  <!-- ail sdd.from: instruction-model#R62; sdd.decided-by: cyber-agentkit#755 -->
+- **E61** (derived) a file opts in through front matter only when `metadata.ail` is the string `"0.1"`. Any other value (`"2.0"`, `"1.0"`, a number such as `1` or `0.1`, empty, `null`) is an `unknown-version` error problem whose message says to write `0.1`, and the model carries the value as text, as the front matter reads it (`1` for an unquoted `1.0`), so the file is not read as the known version. That problem is on the line that declares the version. A `metadata.ail` that is a map or a list holds no version and does not opt in, as before. The version that opts a file in through the comment form is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` error problem on the line of the comment.
+  <!-- ail from: instruction-model#{R62, R70} -->
+  <!-- ail sdd.from: instruction-model#{R62, R70}; sdd.decided-by: cyber-agentkit#755 -->
 - **E67** (induced) a CommonMark renderer that does not read the language renders an
   opted-in file, its comment opt-in and its annotations of a heading, a paragraph, and a list item, as it renders the
   file without them, apart from the HTML comments themselves. In front matter the opt-in adds only string values under

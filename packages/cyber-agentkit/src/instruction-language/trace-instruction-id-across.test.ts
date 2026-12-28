@@ -4,7 +4,7 @@ import { traceInstructionId, traceInstructionIdAcross } from './trace-instructio
 const skill = 'skills/example/SKILL.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -13,7 +13,7 @@ const optedIn = `<!-- ail 1.0 -->
 <!-- ail depends: #notes -->
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -54,7 +54,7 @@ it('R3, R4, R5: the same-file refusals still hold when other files are named', (
 	expect(traceInstructionIdAcross(optedIn, skill, 'missing', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## A
@@ -80,7 +80,7 @@ it('R8: a named other file that does not opt in adds no dependent', () => {
 })
 
 it('R9: a whole-file depends edge is not a dependent of a section id', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 0.1; depends: ../SKILL.md -->
 # Notes
 `
 	const trace = traceInstructionIdAcross(optedIn, skill, 'notes', [{ text: whole, path: notes }])
@@ -90,7 +90,7 @@ it('R9: a whole-file depends edge is not a dependent of a section id', () => {
 })
 
 it('R10: look-alike text in a named other file is not a dependent', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 notes is named in prose.

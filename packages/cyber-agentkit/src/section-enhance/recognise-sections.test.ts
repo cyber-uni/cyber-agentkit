@@ -6,7 +6,7 @@ import { recogniseSections } from './recognise-sections.js'
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const marker = '<!-- ail 1.0 -->\n'
+const marker = '<!-- ail 0.1 -->\n'
 
 const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: string }>): DeclaredSections => ({
 	plugin: 'plug',
@@ -107,7 +107,7 @@ describe('recognise sections', () => {
 			const found = find(text, plugins)
 			expect(found.recognised.length > 0).toBe(recognisedByText)
 			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- ail plugin: plug:s -->\n')
-			const verdict = judgeSections({ text: `<!-- ail 1.0 -->\n${tagged}`, path: 'AGENTS.md', plugins }).verdicts[0]
+			const verdict = judgeSections({ text: `<!-- ail 0.1 -->\n${tagged}`, path: 'AGENTS.md', plugins }).verdicts[0]
 			expect(verdict?.verdict === 'current' || verdict?.verdict === 'outdated').toBe(recognisedByText)
 		}
 	})

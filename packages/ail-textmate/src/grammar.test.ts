@@ -14,13 +14,13 @@ const shortKey = (text: string): [string, string] => [text, 'variable.other.shor
 
 describe('comments', () => {
 	it('colors the opt-in comment and its version', () => {
-		expect(colored('<!-- ail 1.0 -->\n# AGENTS.md')).toEqual([tag, version('1.0')])
+		expect(colored('<!-- ail 0.1 -->\n# AGENTS.md')).toEqual([tag, version('0.1')])
 	})
 
 	it('colors a comment on one line, with several keys', () => {
-		expect(colored('<!-- ail 1.0; depends: references/api.md, #setup -->')).toEqual([
+		expect(colored('<!-- ail 0.1; depends: references/api.md, #setup -->')).toEqual([
 			tag,
-			version('1.0'),
+			version('0.1'),
 			key('depends'),
 			target('references/api.md'),
 			address('setup'),
@@ -91,9 +91,9 @@ describe('targets', () => {
 	})
 
 	it.each(['imports', 'implements'])('colors a short key of %s in the opt-in comment', (word) => {
-		expect(colored(`<!-- ail 1.0; ${word}.ctl: references/controller.md -->`)).toEqual([
+		expect(colored(`<!-- ail 0.1; ${word}.ctl: references/controller.md -->`)).toEqual([
 			tag,
-			version('1.0'),
+			version('0.1'),
 			key(word),
 			shortKey('ctl'),
 			target('references/controller.md'),
@@ -101,10 +101,10 @@ describe('targets', () => {
 	})
 
 	it('keeps a comma in the URL a short key names, and reads a reference version', () => {
-		expect(colored('<!-- ail 1.0; imports.map: https://example.com/?at=1,2 -->').at(-1)).toEqual(
+		expect(colored('<!-- ail 0.1; imports.map: https://example.com/?at=1,2 -->').at(-1)).toEqual(
 			url('https://example.com/?at=1,2'),
 		)
-		expect(colored('<!-- ail 1.0; implements.recipe: ref:scaffold.recipe@1 -->').slice(-3)).toEqual([
+		expect(colored('<!-- ail 0.1; implements.recipe: ref:scaffold.recipe@1 -->').slice(-3)).toEqual([
 			prefix('ref:'),
 			target('scaffold.recipe'),
 			version('1'),
@@ -210,13 +210,13 @@ describe('front matter', () => {
 	const file = (...lines: string[]) => ['---', 'name: x', 'metadata:', ...lines, '---', '# Title'].join('\n')
 
 	it('colors the version', () => {
-		expect(colored(file('  ail: "1.0"'))).toEqual([key('ail'), version('1.0')])
+		expect(colored(file('  ail: "0.1"'))).toEqual([key('ail'), version('0.1')])
 	})
 
 	it('colors the edges of the file', () => {
-		expect(colored(file('  ail: "1.0"', '  ail.depends: "ctl#setup, ref:a, b.md"  # why'))).toEqual([
+		expect(colored(file('  ail: "0.1"', '  ail.depends: "ctl#setup, ref:a, b.md"  # why'))).toEqual([
 			key('ail'),
-			version('1.0'),
+			version('0.1'),
 			key('ail'),
 			key('depends'),
 			target('ctl'),
@@ -245,15 +245,15 @@ describe('front matter', () => {
 	})
 
 	it('leaves the Markdown after the front matter to the other rules', () => {
-		expect(colored(file('  ail: "1.0"') + '\n\n- **R1** text')).toContainEqual(id('R1'))
+		expect(colored(file('  ail: "0.1"') + '\n\n- **R1** text')).toContainEqual(id('R1'))
 	})
 
 	it.each([
 		'  other: "1.0"',
-		'ail: "1.0"',
+		'ail: "0.1"',
 		'  ailment: x',
-		'description: "[#R4] and **R1** and <!-- ail 1.0 -->"',
-		'  # ail: "1.0"',
+		'description: "[#R4] and **R1** and <!-- ail 0.1 -->"',
+		'  # ail: "0.1"',
 	])('leaves %j uncolored', (line) => {
 		expect(ailTokens(file(line))).toEqual([])
 	})
@@ -265,11 +265,11 @@ describe('what stays uncolored', () => {
 		['a comment whose first word only starts with ail', '<!-- ailment: x -->'],
 		['a tag further down in another comment', '<!--\n  a note\n  ail depends: a.md\n-->'],
 		['an ordinary comment that quotes ids', '<!-- see [#R4] and **R1** -->'],
-		['inline code', 'write `<!-- ail 1.0 -->`, `**R1**`, or `[#R4]`'],
-		['a fenced block', '```markdown\n<!-- ail 1.0 -->\n- **R1** (approved) [#R4]\n(approved)\n```'],
-		['a tilde fence', '~~~\n<!-- ail 1.0 -->\n~~~'],
+		['inline code', 'write `<!-- ail 0.1 -->`, `**R1**`, or `[#R4]`'],
+		['a fenced block', '```markdown\n<!-- ail 0.1 -->\n- **R1** (approved) [#R4]\n(approved)\n```'],
+		['a tilde fence', '~~~\n<!-- ail 0.1 -->\n~~~'],
 		['a fence in a list item', '- item\n\n  ```\n  [#R4]\n  ```'],
-		['an indented code block', 'text\n\n    <!-- ail 1.0 -->\n    [#R4]'],
+		['an indented code block', 'text\n\n    <!-- ail 0.1 -->\n    [#R4]'],
 		['bare and backticked ids', 'R1 and `R1` and - `UC2` and #R4'],
 		['issue numbers', '[name#123] and name#123'],
 	])('%s', (_, source) => {
@@ -297,7 +297,7 @@ describe('ordinary Markdown', () => {
 		'',
 		'[z]: https://example.com',
 		'```ts',
-		'const a = "<!-- ail 1.0 -->"',
+		'const a = "<!-- ail 0.1 -->"',
 		'```',
 	].join('\n')
 
@@ -306,7 +306,7 @@ describe('ordinary Markdown', () => {
 	})
 
 	it('keeps them around the syntax of the language too', () => {
-		const added = '# **S1** T\n\n- **R1** (approved) see [#R4]\n\n<!-- ail 1.0 -->'
+		const added = '# **S1** T\n\n- **R1** (approved) see [#R4]\n\n<!-- ail 0.1 -->'
 		const without = (scopes: string[]) => scopes.filter((scope) => !scope.includes('.ail'))
 		const structure = (tokens: { scopes: string[] }[]) =>
 			new Set(tokens.flatMap(({ scopes }) => without(scopes).filter((s) => /^markup\.(heading|list)/.test(s))))

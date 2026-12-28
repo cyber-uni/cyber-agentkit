@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ./README.md
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
@@ -539,6 +539,11 @@ compose real reference files on disk and compare with `instruction explain <file
   <!-- ail sdd.from: laid-over -->
 - **R69.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R69: front matter given from outside the text gives the same list, with no place`.
   <!-- ail sdd.from: laid-over -->
+
+## R70
+
+- **R70.1** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E61`.
+  <!-- ail sdd.from: parse-instruction-file -->
 
 ## Untraced
 

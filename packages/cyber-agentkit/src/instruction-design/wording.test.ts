@@ -95,7 +95,7 @@ describe('comparisonName', () => {
 })
 
 const scoped = [
-	'<!-- ail 1.0 -->',
+	'<!-- ail 0.1 -->',
 	'# AGENTS.md',
 	'',
 	'## **C1** Commit Discipline',
@@ -202,7 +202,7 @@ describe('naming a wording by section address', () => {
 
 	it('E8: a namespaced section is named under a top folder @<plugin>, with no segment holding a colon', () => {
 		const text =
-			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n\n## Delegation\n\nOwn.\n'
+			'<!-- ail 0.1 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n\n## Delegation\n\nOwn.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).toBe('@plug/delegation')
@@ -212,7 +212,7 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E8: the results folder of a namespaced section is results/@<plugin>/<bare path>/', () => {
-		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n'
+		const text = '<!-- ail 0.1 -->\n# A\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n\n### Rules\n\nTwo.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		const name = comparisonName(read('AGENTS.md#plug:delegation/rules', dir))
@@ -226,7 +226,7 @@ describe('naming a wording by section address', () => {
 		for (const space of ['acme.tools', 'my_plugin', '2fa']) {
 			writeFileSync(
 				join(dir, 'AGENTS.md'),
-				`<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: ${space}:delegation -->\n\nOne.\n`,
+				`<!-- ail 0.1 -->\n# A\n\n## D\n<!-- ail plugin: ${space}:delegation -->\n\nOne.\n`,
 			)
 			const name = comparisonName(read(`AGENTS.md#${space}:delegation`, dir))
 			expect(name).toBe(`@${space}/delegation`)
@@ -235,7 +235,7 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E3: an address that differs only by namespace is told to add the namespace', () => {
-		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail plugin: a:d -->\n\n## D\n<!-- ail plugin: b:d -->\n'
+		const text = '<!-- ail 0.1 -->\n# A\n\n## D\n<!-- ail plugin: a:d -->\n\n## D\n<!-- ail plugin: b:d -->\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(readWording('AGENTS.md#d', dir)).toMatchObject({

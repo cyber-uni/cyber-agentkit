@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.update: ../../prose-update/update/README.md
   ail.imports.instruction-model: ../../instruction-model/README.md
   ail.imports.enhance: ../../../../skills/enhance/SKILL.md
@@ -193,8 +193,8 @@ parent and its children.
   <!-- ail sdd.from: R64, R82, enhance; sdd.decided-by: cyber-agentkit#696 -->
 - **R86** (induced) The plan reports each tag and each confirmation at the line of the file as it is, before any opt-in. (UC4.13, UC4.15)
   <!-- ail sdd.from: R64, R67, enhance; sdd.decided-by: cyber-agentkit#696 -->
-- **R87** (directed) When `enhance` adds the opt-in marker or an annotation, it writes the tagged forms: `<!-- ail 1.0 -->` before the first heading of a file with no front matter, `metadata.ail` under the front matter of one that has it, and `<!-- ail id: ... -->` after a section's heading; it never writes the untagged comment or `metadata.instruction-lang`. (UC4.13, UC4.20)
-  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q55, O105} -->
+- **R87** (directed) When `enhance` adds the opt-in marker or an annotation, it writes the tagged forms: `<!-- ail 0.1 -->` before the first heading of a file with no front matter, `metadata.ail` under the front matter of one that has it, and `<!-- ail plugin: ... -->` after a section's heading; it never writes the untagged comment or `metadata.instruction-lang`. (UC4.13, UC4.20)
+  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q55, O105}, Council 2026-12-28 -->
 - **R88** (induced) `enhance` reads a section's annotation on the first non-blank line after its heading, as instruction-model R42 says, so a section in the canonical form of [instruction-format](../../instruction-format/README.md) R5 is accepted, not refused; and when it writes a section's id comment (adopt or add), it writes that canonical form of R5. (UC4.13, UC4.20)
   <!-- ail sdd.from: R87; sdd.why: .agents/spec/instruction-model/README.md R42 reads a heading's annotation on the first non-blank line after it, .agents/spec/instruction-format/README.md R5 writes one blank line between a heading and its annotation and one after it, and enhance refused a section in that form while its adopt and add wrote the id comment with no blank line, so `format --check` failed after each enhance write; sdd.decided-by: cyber-agentkit#660 {Q70, O143}, cyber-agentkit#660 {Q71, O146} -->
 - **R89** (induced) When `enhance` adopts a section's id, it writes the id first in the section's annotation, so a tagged comment already there stays read: when the run of comments under the heading already holds an `ail` annotation, the id goes into it as one `ail` comment with `id` first, then `depends`, then the other keys in the order written (instruction-format R1), never as a second comment beside it, except as R92 says; it leaves one blank line between the run and the body. The result passes `instruction format --check`. A write that would leave a tagged comment of the run unread is refused, with the code `not-accepted`, and nothing is written. (UC4.13)

@@ -4,7 +4,7 @@ import { formatInstructionFile, type InstructionFormat } from './format-instruct
 import { prettierRuns, prettierVersion } from './format-prettier.fixture.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
-const head = '<!-- ail 1.0 -->\n\n# T\n\n'
+const head = '<!-- ail 0.1 -->\n\n# T\n\n'
 const format = (text: string, path = 'AGENTS.md') => formatInstructionFile(text, path)
 const textOf = (result: InstructionFormat) => ('text' in result ? result.text : `<${result.status}>`)
 const formatted = (text: string, path?: string) => textOf(format(text, path))
@@ -46,7 +46,7 @@ describe('canonical form', () => {
 			`${head}## A\n\n<!-- ail owner: a -->\nBody\n`,
 		)
 		// a version on a section's annotation is kept and written first (R31)
-		expect(formatted(`${head}## A\n<!--ail 1.0;owner:a-->\n`)).toBe(`${head}## A\n\n<!-- ail 1.0; owner: a -->\n`)
+		expect(formatted(`${head}## A\n<!--ail 0.1;owner:a-->\n`)).toBe(`${head}## A\n\n<!-- ail 0.1; owner: a -->\n`)
 	})
 
 	it('E1: a comment that is not an annotation stays where it is, and the merged annotation takes the place of the first', () => {
@@ -68,27 +68,27 @@ describe('canonical form', () => {
 	})
 
 	it('E2: the file annotation is one comment, version first, the first line with a blank line after, or right before the heading', () => {
-		expect(formatted('\n\n<!-- ail 1.0 -->\n# T\n')).toBe('<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('<!-- ail depends: a.md -->\n<!-- ail 1.0; owner: f -->\n# T\n')).toBe(
-			'<!-- ail 1.0; depends: a.md; owner: f -->\n\n# T\n',
+		expect(formatted('\n\n<!-- ail 0.1 -->\n# T\n')).toBe('<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('<!-- ail depends: a.md -->\n<!-- ail 0.1; owner: f -->\n# T\n')).toBe(
+			'<!-- ail 0.1; depends: a.md; owner: f -->\n\n# T\n',
 		)
 		// then the other keys, as written
-		expect(formatted('<!-- ail 1.0; sdd.state: draft; depends: a.md; owner: f; sdd.owner: me -->\n# T\n')).toBe(
-			'<!-- ail 1.0; depends: a.md; sdd.state: draft; owner: f; sdd.owner: me -->\n\n# T\n',
+		expect(formatted('<!-- ail 0.1; sdd.state: draft; depends: a.md; owner: f; sdd.owner: me -->\n# T\n')).toBe(
+			'<!-- ail 0.1; depends: a.md; sdd.state: draft; owner: f; sdd.owner: me -->\n\n# T\n',
 		)
 		// with text before the heading, the comment goes right before it, followed by one blank line (R23)
-		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('Intro.\n<!-- ail 1.0 -->\n\n# T\n')).toBe('Intro.\n<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('<!-- ail 1.0 -->\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('<!-- ail 1.0 -->\n\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
+		expect(formatted('Intro.\n\n<!-- ail 0.1 -->\n\n\n# T\n')).toBe('Intro.\n\n<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('Intro.\n\n<!-- ail 0.1 -->\n# T\n')).toBe('Intro.\n\n<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('Intro.\n<!-- ail 0.1 -->\n\n# T\n')).toBe('Intro.\n<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('<!-- ail 0.1 -->\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('<!-- ail 0.1 -->\n\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 0.1 -->\n\n# T\n')
 		// a comment between two lines of text leaves them apart
-		expect(formatted('A.\n<!-- ail 1.0 -->\n\nB.\n# T\n')).toBe('A.\n\nB.\n<!-- ail 1.0 -->\n\n# T\n')
-		expect(formatted('Just text.\n<!-- ail 1.0 -->\n')).toBe('<!-- ail 1.0 -->\n\nJust text.\n')
+		expect(formatted('A.\n<!-- ail 0.1 -->\n\nB.\n# T\n')).toBe('A.\n\nB.\n<!-- ail 0.1 -->\n\n# T\n')
+		expect(formatted('Just text.\n<!-- ail 0.1 -->\n')).toBe('<!-- ail 0.1 -->\n\nJust text.\n')
 		// a file that opts in through front matter keeps its front matter as written
-		const skill = '---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n<!-- ail   owner: a -->\n'
+		const skill = '---\nname: s\nmetadata:\n  ail: "0.1"\n---\n# S\n## A\n<!-- ail   owner: a -->\n'
 		expect(formatted(skill, 'skills/s/SKILL.md')).toBe(
-			'---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n\n<!-- ail owner: a -->\n',
+			'---\nname: s\nmetadata:\n  ail: "0.1"\n---\n# S\n## A\n\n<!-- ail owner: a -->\n',
 		)
 	})
 
@@ -218,25 +218,25 @@ describe('canonical form', () => {
 	})
 
 	it("E9: a byte order mark and the lines' own endings are kept; lines format writes take the file's first ending", () => {
-		expect(formatted('\uFEFF<!-- ail 1.0 -->\r\n# T\r\n## A\r\n<!--ail owner: a-->\r\nBody\r\n')).toBe(
-			'\uFEFF<!-- ail 1.0 -->\r\n\r\n# T\r\n## A\r\n\r\n<!-- ail owner: a -->\r\nBody\r\n',
+		expect(formatted('\uFEFF<!-- ail 0.1 -->\r\n# T\r\n## A\r\n<!--ail owner: a-->\r\nBody\r\n')).toBe(
+			'\uFEFF<!-- ail 0.1 -->\r\n\r\n# T\r\n## A\r\n\r\n<!-- ail owner: a -->\r\nBody\r\n',
 		)
 		// mixed endings: the untouched lines keep theirs, the written ones take the first found
-		expect(formatted('<!-- ail 1.0 -->\n\n# T\r\n## A\r\n<!--ail owner: a-->\r\nBody')).toBe(
-			'<!-- ail 1.0 -->\n\n# T\r\n## A\r\n\n<!-- ail owner: a -->\nBody\n',
+		expect(formatted('<!-- ail 0.1 -->\n\n# T\r\n## A\r\n<!--ail owner: a-->\r\nBody')).toBe(
+			'<!-- ail 0.1 -->\n\n# T\r\n## A\r\n\n<!-- ail owner: a -->\nBody\n',
 		)
 	})
 
 	it('E9: a written line takes \\n when the file has no line ending at all', () => {
-		expect(formatted('<!--ail 1.0-->')).toBe('<!-- ail 1.0 -->\n')
+		expect(formatted('<!--ail 0.1-->')).toBe('<!-- ail 0.1 -->\n')
 	})
 
 	it("E10: formatting twice gives the bytes once gives, the model is unchanged, and so for each of the design's examples", () => {
 		// a fragment of the design, which has no opt-in of its own, is read after the opt-in comment, as the reader's tests read it
-		const opted = (text: string) => (/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`)
+		const opted = (text: string) => (/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`)
 		const inputs = [
 			...designExamples().map(({ text }) => opted(text)),
-			'Intro.\n<!-- ail 1.0; depends: a.md -->\n# T\n## A\n<!--ail depends: #b-->\n<!-- toc -->\n<!--ail owner: a-->\nText.\n<!--ail owner: p-->\n\n- one\n\n  <!--ail owner: one; sdd.state: induced-->\n## B\n\n<!-- ail owner: b -->\n\n\n',
+			'Intro.\n<!-- ail 0.1; depends: a.md -->\n# T\n## A\n<!--ail depends: #b-->\n<!-- toc -->\n<!--ail owner: a-->\nText.\n<!--ail owner: p-->\n\n- one\n\n  <!--ail owner: one; sdd.state: induced-->\n## B\n\n<!-- ail owner: b -->\n\n\n',
 		]
 		for (const input of inputs) {
 			const path = input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md'
@@ -261,7 +261,7 @@ describe('canonical form', () => {
 		const runs = prettierRuns.filter(({ name }) => name.startsWith('design: '))
 		expect(runs.map(({ name }) => name)).toEqual(examples.map(({ section }) => `design: ${section}`))
 		examples.forEach(({ text }, index) => {
-			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`
 			expect(runs[index]?.input, 'the recorded run is of this example').toBe(input)
 			const once = format(input, input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md')
 			expect(textOf(once), input).toBe(runs[index]?.prettierOfFormatted)
@@ -319,16 +319,16 @@ describe('refused files', () => {
 		])
 		expect(refused(`${head}## A\n<!-- ail owner: a; oops -->\n`)).toEqual(['malformed-annotation'])
 		expect(
-			refused('---\nmetadata:\n  ail: "1.0"\n---\n<!-- ail depends: x.md -->\n# S\n', 'skills/s/SKILL.md'),
+			refused('---\nmetadata:\n  ail: "0.1"\n---\n<!-- ail depends: x.md -->\n# S\n', 'skills/s/SKILL.md'),
 		).toEqual(['unplaced-annotation'])
 		expect(refused(`${head}## A\n<!-- ail owner: a -->\n<!-- ail owner: a -->\n`)).toEqual(['repeated-key'])
-		expect(refused('<!-- ail 1.0 -->\n<!-- ail 2.0 -->\n# T\n')).toContain('conflicting-annotation')
+		expect(refused('<!-- ail 0.1 -->\n<!-- ail 2.0 -->\n# T\n')).toContain('conflicting-annotation')
 		// an edge to another file is resolved through the lookup, as the check resolves it
 		const other = `${head}## A\n\n<!-- ail depends: x.md#y; owner: a -->\n`
 		expect(formatInstructionFile(other, 'AGENTS.md', () => undefined)).toMatchObject({ status: 'refused' })
 		// ...and a file the lookup finds, with that id, does not refuse it
 		const found = formatInstructionFile(other, 'AGENTS.md', (target) => {
-			const model = parseInstructionFile('<!-- ail 1.0 -->\n\n# X\n\n## Y\n', target)
+			const model = parseInstructionFile('<!-- ail 0.1 -->\n\n# X\n\n## Y\n', target)
 			return model ? { model } : undefined
 		})
 		expect(found).toEqual({ status: 'canonical', text: other })
@@ -367,7 +367,7 @@ describe('refused files', () => {
 
 	it('E14: a rendering that would change the model is refused as unsafe-format', () => {
 		// moving the file annotation from between a paragraph and `---` would make the paragraph a setext heading
-		const text = 'Intro\n<!-- ail 1.0 -->\n---\n# T\n'
+		const text = 'Intro\n<!-- ail 0.1 -->\n---\n# T\n'
 		expect(parseInstructionFile(text, 'AGENTS.md')?.sections.map((section) => section.heading)).toEqual(['T'])
 		expect(format(text)).toMatchObject({
 			status: 'refused',
@@ -378,7 +378,7 @@ describe('refused files', () => {
 
 describe('asset targets (instruction-format#K2)', () => {
 	it('E12: refuses a file that names an asset the lookup of assets does not find', () => {
-		const text = '<!-- ail 1.0; depends: asset:x.md -->\n# T\n'
+		const text = '<!-- ail 0.1; depends: asset:x.md -->\n# T\n'
 		const given = (held: boolean) => formatInstructionFile(text, 'AGENTS.md', undefined, () => held)
 		expect(given(false)).toMatchObject({ status: 'refused', problems: [{ code: 'unresolved-edge' }] })
 		expect(given(true).status).not.toBe('refused')
@@ -388,7 +388,7 @@ describe('asset targets (instruction-format#K2)', () => {
 
 describe('a comment that writes from before seal', () => {
 	it('is reordered, not refused', () => {
-		const text = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail from: me; seal: 00000000 -->\n\n(approved)\n\nx\n'
+		const text = '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail from: me; seal: 00000000 -->\n\n(approved)\n\nx\n'
 		expect(formatInstructionFile(text, 'AGENTS.md')).toEqual({
 			status: 'formatted',
 			text: text.replace('from: me; seal: 00000000', 'seal: 00000000; from: me'),

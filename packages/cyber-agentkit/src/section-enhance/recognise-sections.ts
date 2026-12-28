@@ -1,13 +1,11 @@
 import { frontMatterBlock } from '../instruction-language/front-matter.js'
+import { isKnownVersion, optInKey, optInMarker } from '../instruction-language/language-version.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { parseHistory } from '../prose-update/history.js'
 import type { DeclaredSections } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
 import { comparable, verdictOf } from '../section-judge/judge-sections.js'
-
-/** The opt-in marker written to a file that does not opt in: the comment form, the default of an `AGENTS.md` (R70). */
-export const optInMarker = '<!-- ail 1.0 -->'
 
 /** A section of the file that `enhance` recognises as a plugin's, and has no id yet (instruction-enhance K8). */
 export type RecognisedSection = {
@@ -57,8 +55,10 @@ function headingOf(wording: string): string | undefined {
  */
 export function sourceOf(text: string): { source: string; optedIn: boolean; shift: number; blocked?: string } {
 	const plain = normalizeText(text)
-	// Only `"1.0"` opts a file in (#755). A model with any other `metadata.ail` is an unknown-version file, not an opted-in one.
-	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0') return { source: plain, optedIn: true, shift: 0 }
+	// Only a version the reader knows opts a file in (#755). A model with any
+	// other `metadata.ail` is an unknown-version file, not an opted-in one.
+	if (isKnownVersion(parseInstructionFile(plain, 'AGENTS.md')?.version))
+		return { source: plain, optedIn: true, shift: 0 }
 	// the front matter is found and read by the parser's own functions, so enhance and the parser always agree (R81)
 	const front = frontMatterBlock(plain)
 	if (!front) return { source: `${optInMarker}\n\n${plain}`, optedIn: false, shift: 2 }
@@ -74,10 +74,9 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 	const inMetadata = metadata !== null && typeof metadata === 'object' && !Array.isArray(metadata)
 	if ('ail' in top || (inMetadata && 'ail' in (metadata as object)))
 		return blocked('already names the key, with a value the language does not read')
-	const key = 'ail: "1.0"'
 	const lines = raw === '' ? [] : raw.split('\n')
 	let next: string[]
-	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${key}`]
+	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${optInKey}`]
 	else {
 		const at = lines.findIndex((line) => /^metadata[ \t]*:[ \t]*(#.*)?$/.test(line))
 		// the indent of the map's first key, skipping blank and comment lines
@@ -87,7 +86,7 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 			return blocked(
 				'holds a `metadata` that is flow-style, has a quoted key, is an alias, or is no map, so the key is added only to a block map',
 			)
-		next = [...lines.slice(0, at + 1), `${indent}${key}`, ...lines.slice(at + 1)]
+		next = [...lines.slice(0, at + 1), `${indent}${optInKey}`, ...lines.slice(at + 1)]
 	}
 	const open = plain.indexOf('\n') + 1
 	const source = `${plain.slice(0, open)}${next.join('\n')}${raw === '' ? '\n' : ''}${plain.slice(open + raw.length)}`

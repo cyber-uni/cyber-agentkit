@@ -8,7 +8,7 @@ import { splitInstructionSection } from './split-instruction-section.js'
 import { sealInstructionSection, sealInstructionStatement } from './statement-records.js'
 
 const path = 'AGENTS.md'
-const file = (...blocks: string[]) => `<!-- ail 1.0 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
+const file = (...blocks: string[]) => `<!-- ail 0.1 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
 
 /** The lines of the seals `check` reports broken. */
 const broken = (text: string, at = path) => {

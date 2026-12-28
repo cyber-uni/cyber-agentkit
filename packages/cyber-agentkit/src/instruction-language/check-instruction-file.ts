@@ -46,7 +46,7 @@ export type InstructionCheck =
 	| { optedIn: false; missed?: InstructionCheckProblem }
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
-/** `strict` makes a warning fail the check too; an `info` problem asks nothing of the author, and never does. */
+/** `strict` makes a warning fail the check too, except one of a deprecated version; an `info` problem asks nothing of the author, and never does. */
 export type InstructionCheckOptions = {
 	strict?: boolean | undefined
 	/** Without it an edge to an asset stays unchecked. */

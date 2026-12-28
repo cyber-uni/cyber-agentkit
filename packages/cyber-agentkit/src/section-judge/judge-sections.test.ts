@@ -17,7 +17,7 @@ afterEach(() => {
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const head = '<!-- ail 0.1 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) =>
 	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 
@@ -146,7 +146,7 @@ describe('judge plugin sections', () => {
 	})
 
 	it('E23: says that a file whose front matter writes a declaration twice cannot be read, not that it did not opt in', () => {
-		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: [b.md]\n---\n\n# P\n'
+		const text = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: a.md\n  ail.imports.k: [b.md]\n---\n\n# P\n'
 		expect(judgeSections({ text, path: 'AGENTS.md', plugins: [] })).toMatchObject({
 			status: 'repeated-declaration',
 			line: 5,
@@ -176,7 +176,7 @@ describe('judge plugin sections', () => {
 
 	it('E22: an AGENTS.md that opts in through frontmatter is judged, and a section before a managed region at the end is judged as without it', async () => {
 		const root = plugin(withHistory)
-		const front = `---\nmetadata:\n  ail: "1.0"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
+		const front = `---\nmetadata:\n  ail: "0.1"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
 		expect(verdict(await both(agents(front), root))).toBe('outdated')
 		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
 		const judged = await both(agents(head + block('plug:s', 'A', OLD) + region), root)
@@ -336,7 +336,7 @@ describe('judge plugin sections', () => {
 	it('E20: a section whose id comment follows a blank line under its heading is judged on its text alone', async () => {
 		const root = plugin(withHistory)
 		const canonical = (body: string) =>
-			`<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n${body}\n`
+			`<!-- ail 0.1 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n${body}\n`
 		expect((await both(agents(canonical(OLD)), root)).verdicts[0]).toMatchObject({ verdict: 'outdated', found: OLD })
 		expect(verdict(await both(agents(canonical(NEW)), root))).toBe('current')
 	})
@@ -355,7 +355,7 @@ describe('judge plugin sections', () => {
 
 	it('E21: a toc comment after a blank line under an annotated heading is left out of the found text', async () => {
 		const root = plugin({ 'refs/s.md': sectionFile(`## Whatever\n\n${NEW}\n`) })
-		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n<!-- toc: false -->\n\n${NEW}\n`
+		const file = `<!-- ail 0.1 -->\n\n# Project\n\n## A\n\n<!-- ail plugin: plug:s -->\n\n<!-- toc: false -->\n\n${NEW}\n`
 		expect(verdict(await both(agents(file), root))).toBe('current')
 	})
 })

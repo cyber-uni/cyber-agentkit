@@ -13,7 +13,7 @@ vi.mock('./parse-instruction-file.js', async (load) => {
 const parses = () =>
 	vi.mocked(parser.readInstructionLayout).mock.calls.length + vi.mocked(parser.parseInstructionFile).mock.calls.length
 
-const ail = '<!-- ail 1.0 -->\n\n'
+const ail = '<!-- ail 0.1 -->\n\n'
 const over = (at: number) => at.toString(16).padStart(8, '0')
 const record = (section: number, id: string, at: number, removes = false) => ({ section, id, over: over(at), removes })
 

@@ -2,7 +2,7 @@
 tests:
   - select-asset.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.asset: ../../.agents/spec/asset/README.md
   ail.imports.select-asset: ./select-asset.ts
 ---

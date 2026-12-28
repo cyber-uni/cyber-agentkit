@@ -70,9 +70,9 @@ describe('backtest (#537)', () => {
 		const writing = scopedSkillFiles['references/write.md'] ?? ''
 		const repo = repoWith([
 			{
-				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "1.0"\n'),
+				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "0.1"\n'),
 				'assets/note.md': 'one\n',
-				'references/write.md': `<!-- ail 1.0; depends: asset:note.md -->\n${writing}`,
+				'references/write.md': `<!-- ail 0.1; depends: asset:note.md -->\n${writing}`,
 			},
 			{ 'assets/note.md': 'two\n' },
 		])
@@ -87,9 +87,9 @@ describe('backtest (#537)', () => {
 		// An asset of the plugin, which a commit touches alone.
 		const shared = repoWith([
 			{
-				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "1.0"\n'),
+				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "0.1"\n'),
 				'../../assets/shared.md': 'one\n',
-				'references/write.md': `<!-- ail 1.0; depends: asset:pl/shared.md -->\n${writing}`,
+				'references/write.md': `<!-- ail 0.1; depends: asset:pl/shared.md -->\n${writing}`,
 			},
 			{ '../../assets/shared.md': 'two\n' },
 		])

@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.agents: ../../../AGENTS.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.test: ../skill-design/test/README.md

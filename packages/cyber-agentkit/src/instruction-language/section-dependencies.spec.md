@@ -2,7 +2,7 @@
 tests:
   - section-dependencies.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
   ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit

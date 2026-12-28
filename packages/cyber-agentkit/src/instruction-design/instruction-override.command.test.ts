@@ -44,11 +44,11 @@ function files() {
 	write('acme/.claude-plugin/plugin.json', '{ "name": "acme" }')
 	const guide = write(
 		'acme/references/guide.md',
-		'<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Run the tests.\n- **R2** Write a changeset.\n',
+		'<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R1** Run the tests.\n- **R2** Write a changeset.\n',
 	)
 	const repo = write(
 		'repo/.agents/references/guide.md',
-		'<!-- ail 1.0; extends: ref:acme/guide -->\n# Guide\n\n## Steps\n<!-- ail remove: #R2 -->\n\n- **R1** Run the unit tests.\n',
+		'<!-- ail 0.1; extends: ref:acme/guide -->\n# Guide\n\n## Steps\n<!-- ail remove: #R2 -->\n\n- **R1** Run the unit tests.\n',
 	)
 	return { guide, repo }
 }
@@ -63,7 +63,7 @@ describe('instruction-model across files, with an override', () => {
 	it('trace R15: the command says which file it could not tell of', async () => {
 		const { guide } = files()
 		write('strict/.claude-plugin/plugin.json', '{ "name": "strict" }')
-		const other = write('strict/references/guide.md', '<!-- ail 1.0 -->\n# Guide\n')
+		const other = write('strict/references/guide.md', '<!-- ail 0.1 -->\n# Guide\n')
 		expect(await run(['trace', guide, 'R1', '--also', other])).toBe(0)
 		expect(printed()).toContain(`${other}: could not tell whether it is an override of ${guide}`)
 	})
@@ -74,7 +74,7 @@ describe('instruction-model across files, with an override', () => {
 		try {
 			for (const folder of ['home/.agents', 'repo/.git/cyber-agentkit']) {
 				const { guide } = files()
-				const own = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+				const own = '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
 				const other = write(`${folder}/references/guide.md`, own)
 				stdout.mockClear()
 				expect(await run(['trace', guide, 'R1', '--also', other])).toBe(0)
@@ -101,7 +101,7 @@ describe('instruction-model across files, with an override', () => {
 		expect(await run(['rename', guide, 'R1', 'R7', '--also', repo])).toBe(0)
 		expect(printed()).toContain(`${repo}: rewritten`)
 		expect(read(repo)).toContain('**R7** Run the unit tests.')
-		write('repo/.agents/references/guide.md', '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R9** Ours.\n')
+		write('repo/.agents/references/guide.md', '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R9** Ours.\n')
 		const before = [read(guide), read(repo)]
 		expect(await run(['rename', guide, 'R7', 'R9', '--also', repo])).toBe(1)
 		expect(errors()).toMatch(/broken-override/)
@@ -110,8 +110,8 @@ describe('instruction-model across files, with an override', () => {
 	})
 
 	it('move, split, merge R19 to R29: each command changes the override', async () => {
-		const guide = '<!-- ail 1.0 -->\n# Guide\n\n## A\n\n### In\n\n- **R1** One.\n\n## B\n\n- **R2** Two.\n'
-		const own = '<!-- ail 1.0 -->\n# Guide\n\n## A\n\n### In\n\n- **R1** Mine.\n'
+		const guide = '<!-- ail 0.1 -->\n# Guide\n\n## A\n\n### In\n\n- **R1** One.\n\n## B\n\n- **R2** Two.\n'
+		const own = '<!-- ail 0.1 -->\n# Guide\n\n## A\n\n### In\n\n- **R1** Mine.\n'
 		const each = async (args: string[]) => {
 			write('acme/.claude-plugin/plugin.json', '{ "name": "acme" }')
 			const file = write('acme/references/guide.md', guide)
@@ -122,7 +122,7 @@ describe('instruction-model across files, with an override', () => {
 		}
 		expect(await each(['move', 'in', '--to', 'b'])).toContain('## B\n\n### In\n\n- **R1** Mine.')
 		expect(await each(['split', 'a', '--at', 'In', '--next-id', 'in'])).toBe(
-			'<!-- ail 1.0 -->\n# Guide\n\n## In\n\n- **R1** Mine.\n',
+			'<!-- ail 0.1 -->\n# Guide\n\n## In\n\n- **R1** Mine.\n',
 		)
 		expect(await each(['merge', 'b', 'a'])).toContain('## B\n\n### A\n\n#### In\n\n- **R1** Mine.')
 	})
@@ -130,7 +130,7 @@ describe('instruction-model across files, with an override', () => {
 	it('rename R19: the command warns of a file it could not tell of', async () => {
 		const { guide } = files()
 		write('strict/.claude-plugin/plugin.json', '{ "name": "strict" }')
-		const other = write('strict/references/guide.md', '<!-- ail 1.0 -->\n# Guide\n')
+		const other = write('strict/references/guide.md', '<!-- ail 0.1 -->\n# Guide\n')
 		expect(await run(['rename', guide, 'R1', 'R7', '--also', other])).toBe(0)
 		expect(errors()).toContain(`override-unclear: ${other}`)
 	})

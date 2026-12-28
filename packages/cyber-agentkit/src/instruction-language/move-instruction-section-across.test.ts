@@ -5,7 +5,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 const skill = 'skills/example/SKILL.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -24,7 +24,7 @@ references stays in prose.
 <!-- ail depends: #references -->
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -67,7 +67,7 @@ it('R1, R2, R3, R4: moving updates the section and the depends edges in named fi
 })
 
 it('R3: an edge that named a subsection or an entry of the moved text follows the new id path', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -78,7 +78,7 @@ it('R3: an edge that named a subsection or an entry of the moved text follows th
 
 - **E1** (induced) one.
 `
-	const otherNested = `<!-- ail 1.0 -->
+	const otherNested = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -99,7 +99,7 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 	expect(moveInstructionSectionAcross(optedIn, skill, 'missing', 'api', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -109,7 +109,7 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 	expect(moveInstructionSectionAcross(nested, skill, 'api', 'references', [{ text: other, path: notes }])).toEqual({
 		status: 'invalid-destination',
 	})
-	const clash = `<!-- ail 1.0 -->
+	const clash = `<!-- ail 0.1 -->
 # Example
 
 ## Extra
@@ -121,7 +121,7 @@ it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named 
 	expect(moveInstructionSectionAcross(clash, skill, 'api/extra', undefined, [{ text: other, path: notes }])).toEqual({
 		status: 'duplicate-id',
 	})
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## A
@@ -148,7 +148,7 @@ it('R10: a named other file that does not opt in is left as written', () => {
 })
 
 it('R11: a whole-file depends edge is left as written', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 0.1; depends: ../SKILL.md -->
 # Notes
 `
 	const moved = moveInstructionSectionAcross(optedIn, skill, 'references', 'api', [{ text: whole, path: notes }])
@@ -158,7 +158,7 @@ it('R11: a whole-file depends edge is left as written', () => {
 })
 
 it('R13: look-alike text in a named other file stays as written', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 references is named in prose.

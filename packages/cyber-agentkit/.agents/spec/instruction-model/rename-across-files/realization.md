@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.rename-across-files: ./README.md
   ail.imports.follow-overrides: ../../../../src/instruction-language/follow-overrides.ts
   ail.imports.reference-place: ../../../../src/references/reference-place.ts

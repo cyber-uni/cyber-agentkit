@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -85,7 +85,7 @@ describe('instruction split', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n\nsetup stays in prose.\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n\nsetup stays in prose.\n',
 		)
 		expect(
 			await run(
@@ -115,7 +115,7 @@ describe('instruction split', () => {
 		process.chdir(root)
 		try {
 			const file = write('AGENTS.md', optedIn)
-			const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
+			const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 			expect(
 				await run(
 					'split',
@@ -141,7 +141,7 @@ describe('instruction split', () => {
 
 	it('refuses an --edge file that is not named with --also and writes nothing', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 		expect(
 			await run(
 				'split',
@@ -168,7 +168,7 @@ describe('instruction split', () => {
 
 	it('restores the home file when a later named file cannot be written', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const alsoText = '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n'
+		const alsoText = '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n'
 		const also = write('notes.md', alsoText)
 		let writes = 0
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
@@ -212,7 +212,7 @@ describe('instruction split', () => {
 
 	it('writes none of the named files when an other-file edge has no chosen part', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 		expect(
 			await run(
 				'split',

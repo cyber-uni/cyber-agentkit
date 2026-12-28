@@ -82,6 +82,10 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
 
+The example shows the version a new file declares. cyber-agentkit#950: "A new file opts in with `ail: "0.1"` or `<!-- ail 0.1 -->`."
+
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## K3
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Grammar; revised by the Council 2026-12-16, cyber-agentkit#726 Q40 Q50 O83, cyber-agentkit#726 Q51 O89 and Q58 O112: "An annotation starts with the lowercase word `ail` and a space, with no symbol in front"; reworded to the outcome by the Council 2026-12-17, cyber-agentkit#738 Q28 O62 — "Q28: O62.", meaning unchanged, the form left to the design)
@@ -173,6 +177,8 @@ Revised by the Council 2026-12-22, cyber-agentkit#795 Q12 O37: "what about in th
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#726 Q45: "Before the first heading, the comment is `<!-- ail [version][; entries] -->`... The bare version is allowed only there."; "entries" there are the keys of K16, by the Council 2026-12-16, cyber-agentkit#726 Q58 O112; reworded to the outcome by the Council 2026-12-17, cyber-agentkit#738 Q28 O62: "Q28: O62.", meaning unchanged, the form left to the design)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q45; removed sdd.from cyber-agentkit#726 Q58 O112; removed sdd.from cyber-agentkit#738 Q28 O62; added sdd.decided-by cyber-agentkit#726 Q45; added sdd.decided-by cyber-agentkit#726 Q58; added sdd.decided-by cyber-agentkit#726 O112; added sdd.decided-by cyber-agentkit#738 Q28; added sdd.decided-by cyber-agentkit#738 O62.
+
+1.0 becomes 0.1, nothing else changes. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
 
 ## K16
 
@@ -655,6 +661,10 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, cyber-agentkit#755; R52's quoted `"1.0"`; worded as the outcome 2026-12-22, meaning unchanged, the literal values left to the design Opt-in, as the Council's cyber-agentkit#738 Q13 O27 did for R52; widened to the comment form by the Council 2026-12-22, Q12 O8: "approve")
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#755; removed sdd.from cyber-agentkit#738 Q13 O27; added sdd.decided-by cyber-agentkit#755; added sdd.decided-by cyber-agentkit#738 Q13; added sdd.decided-by cyber-agentkit#738 O27.
+
+The reader knows more than one version, so the value is a version it knows and no longer the one version. cyber-agentkit#950: "A file that declares `1.0` is read under the same rules as `0.1`".
+
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
 
 ## R53
 
@@ -1699,3 +1709,13 @@ Follows the Council's answer of 2026-12-28 that an item can be a call.
 ## R69
 
 cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: read only a list in front matter, or a string too. A string too: every other key of the file is a string there, and a list with no call is then written as `depends` is.
+
+## R70
+
+cyber-agentkit#950: "A file that declares `1.0` is read under the same rules as `0.1`", and "treats `1.0` as a deprecated alias of `0.1`". The model already carries the version as written (R62).
+
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
+## R70.1
+
+Derived with R70: the parser reads both versions.

@@ -138,7 +138,7 @@ describe('package plugins (R115, UC21)', () => {
 
 	it('R215: counts a plugin its laid-over list names, whichever of its files, with no warning', async () => {
 		const root = repo()
-		const list = '<!-- ail 1.0; extends: ref:jira/other -->\n\n## House\n\nhouse\n'
+		const list = '<!-- ail 0.1; extends: ref:jira/other -->\n\n## House\n\nhouse\n'
 		packageDependencies(root, 'app', {
 			house: { manifest: 'house', documents: { tracker: list } },
 			'jira-plugin': { manifest: 'jira', documents: { tracker: jira } },

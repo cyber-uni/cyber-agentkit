@@ -5,7 +5,7 @@ import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 
 const files: Record<string, string> = {
-	'references/controller.md': '<!-- ail 1.0 -->\n# C\n\n## Setup\n<!-- c -->\n\n- **R1** one\n- **R2** two\n',
+	'references/controller.md': '<!-- ail 0.1 -->\n# C\n\n## Setup\n<!-- c -->\n\n- **R1** one\n- **R2** two\n',
 	'references/plain.md': '# Plain\n',
 	ctl: 'a file with the name of a short key\n',
 }
@@ -23,8 +23,8 @@ const forms = (
 	const read = (text: string) =>
 		resolveInstructionEdges(parseInstructionFile(text, 'SKILL.md') as InstructionModel, lookup)
 	return {
-		front: read(`---\nmetadata:\n  ail: "1.0"\n${front.join('')}---\n${body}`),
-		comment: read(`<!-- ail 1.0${comment.join('')} -->\n${body}`),
+		front: read(`---\nmetadata:\n  ail: "0.1"\n${front.join('')}---\n${body}`),
+		comment: read(`<!-- ail 0.1${comment.join('')} -->\n${body}`),
 	}
 }
 const each = (keys: Record<string, string>, body: string | undefined, check: (model: InstructionModel) => void) => {
@@ -76,7 +76,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 
 	it('E1: whatever order the comment writes its keys in, and for a reference by name (R1)', () => {
 		const model = parseInstructionFile(
-			'<!-- ail 1.0; depends: ctl#setup, voice#tone; imports.ctl: references/controller.md; implements.voice: ref:voice.guide@2 -->\n# T\n',
+			'<!-- ail 0.1; depends: ctl#setup, voice#tone; imports.ctl: references/controller.md; implements.voice: ref:voice.guide@2 -->\n# T\n',
 			'SKILL.md',
 		)
 		expect(model?.edges.map(({ standsFor, path, reference, id }) => [standsFor, path, reference, id])).toEqual([
@@ -113,7 +113,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 
 	it('E1: starts from the folder a dependency starts from, in a file read by its path (R23)', () => {
 		const model = parseInstructionFile(
-			'<!-- ail 1.0; imports.ctl: controller.md; depends: ctl#setup, controller.md#setup -->\n# T\n',
+			'<!-- ail 0.1; imports.ctl: controller.md; depends: ctl#setup, controller.md#setup -->\n# T\n',
 			'references/write.md',
 		) as InstructionModel
 		const { edges, declarations } = resolveInstructionEdges(model, lookup)
@@ -127,7 +127,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 	it('E1: is seen by no other file, and declared by no key elsewhere in the file (R10, R24)', () => {
 		const model = resolveInstructionEdges(
 			parseInstructionFile(
-				'<!-- ail 1.0 -->\n<!-- ail imports.b: references/plain.md -->\n# T\n<!-- ail imports.ctl: references/controller.md; depends: ctl#setup, b -->\n',
+				'<!-- ail 0.1 -->\n<!-- ail imports.b: references/plain.md -->\n# T\n<!-- ail imports.ctl: references/controller.md; depends: ctl#setup, b -->\n',
 				'SKILL.md',
 			) as InstructionModel,
 			(path) => (path === 'ctl' || path === 'b' ? undefined : lookup(path)),
@@ -169,7 +169,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	})
 
 	it('E3: carries the line it is on in a comment of several lines (R18)', () => {
-		const model = parseInstructionFile('<!-- ail 1.0;\n  imports.a: a.md;\n  imports.1b: b.md -->\n# T\n', 'x.md')
+		const model = parseInstructionFile('<!-- ail 0.1;\n  imports.a: a.md;\n  imports.1b: b.md -->\n# T\n', 'x.md')
 		expect(model?.declarations?.map(({ line }) => line)).toEqual([2])
 		expect(model?.problems).toMatchObject([{ code: 'invalid-short-key', line: 3 }])
 	})
@@ -188,7 +188,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			expect(codes(model)).toEqual(['duplicate-short-key'])
 			expect(model.edges[0]?.path).toBe('references/controller.md')
 		})
-		const twice = parseInstructionFile('<!-- ail 1.0; imports.a: a.md; imports.a: b.md -->\n# T\n', 'x.md')
+		const twice = parseInstructionFile('<!-- ail 0.1; imports.a: a.md; imports.a: b.md -->\n# T\n', 'x.md')
 		expect(twice?.problems).toMatchObject([{ code: 'duplicate-short-key', line: 1 }])
 	})
 
@@ -203,11 +203,11 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			})
 		}
 		for (const value of ['', '[a.md, b.md]', '1', '{ a: b }', '""']) {
-			const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ${value}\n---\n# T\n`
+			const text = `---\nmetadata:\n  ail: "0.1"\n  ail.imports.ctl: ${value}\n---\n# T\n`
 			expect(parseInstructionFile(text, 'x.md')?.problems).toMatchObject([{ code: 'invalid-declaration', line: 4 }])
 		}
 		for (const part of ['imports.ctl', 'imports.ctl:'])
-			expect(codes(parseInstructionFile(`<!-- ail 1.0; ${part} -->\n# T\n`, 'x.md') as InstructionModel)).toEqual([
+			expect(codes(parseInstructionFile(`<!-- ail 0.1; ${part} -->\n# T\n`, 'x.md') as InstructionModel)).toEqual([
 				'invalid-declaration',
 			])
 	})
@@ -238,8 +238,8 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 				for (const kind of ['comment', 'front matter'] as const) {
 					const text =
 						kind === 'comment'
-							? `<!-- ail 1.0; imports.web: ${url}; depends: web#${other} -->\n# T\n`
-							: `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#${other}"\n---\n# T\n`
+							? `<!-- ail 0.1; imports.web: ${url}; depends: web#${other} -->\n# T\n`
+							: `---\nmetadata:\n  ail: "0.1"\n  ail.imports.web: ${url}\n  ail.depends: "web#${other}"\n---\n# T\n`
 					const model = resolveInstructionEdges(parseInstructionFile(text, 'x.md') as InstructionModel)
 					expect(codes(model), `${kind} ${other}`).toEqual(['unresolved-edge'])
 					expect(model.edges).toMatchObject([{ target: `web#${other}`, standsFor: url, reason: 'invalid-url-address' }])
@@ -270,7 +270,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	})
 
 	it('E7: takes any URL written in a dependency itself (R7)', () => {
-		const text = '<!-- ail 1.0; depends: https://github.com/x/y/issues/123, https://example.com/a#/guide -->\n# T\n'
+		const text = '<!-- ail 0.1; depends: https://github.com/x/y/issues/123, https://example.com/a#/guide -->\n# T\n'
 		const model = parseInstructionFile(text, 'x.md') as InstructionModel
 		expect(codes(model)).toEqual([])
 		expect(model.edges.map(({ path, status }) => [path, status])).toEqual([
@@ -292,11 +292,11 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		// A `;` ends an item of the comment, so a URL that holds one goes in front matter or is written with `%3B` (R31).
 		const semicolon = 'https://example.com/a;b'
 		const inFront = parseInstructionFile(
-			`---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${semicolon}\n---\n# T\n`,
+			`---\nmetadata:\n  ail: "0.1"\n  ail.imports.web: ${semicolon}\n---\n# T\n`,
 			'x.md',
 		)
 		expect(inFront?.declarations?.[0]?.target).toBe(semicolon)
-		const inComment = (url: string) => parseInstructionFile(`<!-- ail 1.0; imports.web: ${url} -->\n# T\n`, 'x.md')
+		const inComment = (url: string) => parseInstructionFile(`<!-- ail 0.1; imports.web: ${url} -->\n# T\n`, 'x.md')
 		expect(inComment(semicolon)?.declarations?.[0]?.target).toBe('https://example.com/a')
 		expect(inComment(semicolon)?.problems.map(({ code }) => code)).toEqual(['malformed-annotation'])
 		expect(inComment('https://example.com/a%3Bb')?.declarations?.[0]?.target).toBe('https://example.com/a%3Bb')
@@ -314,7 +314,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 				expect(model.declarations?.map(({ status }) => status)).toEqual(['unresolved', 'unchecked', 'unchecked'])
 			},
 		)
-		const unchecked = parseInstructionFile('<!-- ail 1.0; imports.a: gone.md -->\n# T\n', 'x.md') as InstructionModel
+		const unchecked = parseInstructionFile('<!-- ail 0.1; imports.a: gone.md -->\n# T\n', 'x.md') as InstructionModel
 		expect([unchecked.declarations?.[0]?.status, unchecked.problems]).toEqual(['unchecked', []])
 		// Resolved a second time, with the file there, it is a problem no more.
 		const again = resolveInstructionEdges(
@@ -342,7 +342,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			expect(codes(model)).toEqual(['import-version']),
 		)
 		const model = parseInstructionFile(
-			'<!-- ail 1.0; imports.a: docs/a@1.md; implements.b: docs/b@2; imports.c: https://x.example/@me -->\n# T\n',
+			'<!-- ail 0.1; imports.a: docs/a@1.md; implements.b: docs/b@2; imports.c: https://x.example/@me -->\n# T\n',
 			'x.md',
 		)
 		expect(model?.problems).toEqual([])
@@ -367,7 +367,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 
 	it("E11: lists the reference system's own line as an implements without a key (R14)", () => {
 		const read = (line: string) =>
-			parseInstructionFile(`---\n${line}\nmetadata:\n  ail: "1.0"\n---\n# T\n`, 'scaffold.recipe.md')
+			parseInstructionFile(`---\n${line}\nmetadata:\n  ail: "0.1"\n---\n# T\n`, 'scaffold.recipe.md')
 		expect(read('implements: scaffold.recipe@1')?.declarations).toEqual([
 			{
 				kind: 'implements',
@@ -380,7 +380,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			},
 		])
 		expect(read('"implements": scaffold.recipe@1')?.declarations?.[0]?.line).toBe(2)
-		const after = `---\nname: x\n'implements': scaffold.recipe@1\nmetadata:\n  ail: "1.0"\n---\n# T\n`
+		const after = `---\nname: x\n'implements': scaffold.recipe@1\nmetadata:\n  ail: "0.1"\n---\n# T\n`
 		expect(parseInstructionFile(after, 'x.md')?.declarations?.[0]?.line).toBe(3)
 		// A line of any other form gives no declaration and no problem (R25).
 		for (const value of ['scaffold.recipe', 'scaffold.recipe@', 'scaffold.recipe@v1', '"@1"', 'scaffold.recipe@1.2']) {
@@ -394,16 +394,16 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 
 	it("E12: warns of a tool's key in the opt-in comment, and of none in a comment of its own (R16)", () => {
 		const read = (text: string) => parseInstructionFile(text, 'x.md') as InstructionModel
-		const model = read('<!-- ail 1.0; sdd.state: ready; imports.a: a.md -->\n# T\n')
+		const model = read('<!-- ail 0.1; sdd.state: ready; imports.a: a.md -->\n# T\n')
 		expect(model.problems).toMatchObject([
 			{ code: 'misplaced-tool-key', message: expect.stringMatching(/`sdd\.state`.*comment of its own/) },
 		])
 		expect(model.keys.map(({ key }) => key)).toEqual(['sdd.state'])
-		expect(read('<!-- ail 1.0 -->\n<!-- ail sdd.state: ready -->\n# T\n<!-- ail sdd.x: y -->\n').problems).toEqual([])
+		expect(read('<!-- ail 0.1 -->\n<!-- ail sdd.state: ready -->\n# T\n<!-- ail sdd.x: y -->\n').problems).toEqual([])
 	})
 
 	it('E13: is not looked for in a reference loaded by name, where a use that names a file does not resolve (R23)', () => {
-		const text = '<!-- ail 1.0; imports.a: a.md; imports.web: https://x.example; depends: a#x, web#y -->\n# T\n'
+		const text = '<!-- ail 0.1; imports.a: a.md; imports.web: https://x.example; depends: a#x, web#y -->\n# T\n'
 		const model = resolveInstructionEdges(
 			parseInstructionFile(text, 'ref:voice.guide') as InstructionModel,
 			() => undefined,
@@ -416,9 +416,9 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 
 describe('front matter that writes one declaration twice (instruction-model R36, imports R5)', () => {
 	it('E14: yields no model, even beside an opt-in comment', () => {
-		const file = (lines: string) => `---\nmetadata:\n${lines}---\n<!-- ail 1.0 -->\n# T\n`
+		const file = (lines: string) => `---\nmetadata:\n${lines}---\n<!-- ail 0.1 -->\n# T\n`
 		for (const lines of [
-			'  ail: "1.0"\n  ail.imports.a: a.md\n  ail.imports.a: b.md\n',
+			'  ail: "0.1"\n  ail.imports.a: a.md\n  ail.imports.a: b.md\n',
 			'  ail.implements.a: a.md\n  "ail.implements.a": a.md\n',
 			'  ail.imports.a: a.md\nmetadata:\n  ail.imports.a: a.md\n',
 		])
@@ -429,7 +429,7 @@ describe('front matter that writes one declaration twice (instruction-model R36,
 })
 
 describe('findRepeatedDeclaration', () => {
-	const front = (lines: string) => `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# T\n`
+	const front = (lines: string) => `---\nmetadata:\n  ail: "0.1"\n${lines}---\n\n# T\n`
 
 	it('E15: finds the second of two equal declarations and its line, whatever the line ends (imports R5)', () => {
 		const text = front('  ail.imports.ctl: a.md\n  "ail.imports.ctl": b.md\n')
@@ -449,7 +449,7 @@ describe('findRepeatedDeclaration', () => {
 					message,
 				})
 			}
-		const braces = '---\nmetadata: { ail: "1.0", ail.imports.my key: a, "ail.imports.my key": b }\n---\n\n# T\n'
+		const braces = '---\nmetadata: { ail: "0.1", ail.imports.my key: a, "ail.imports.my key": b }\n---\n\n# T\n'
 		expect(findRepeatedDeclaration(braces)).toMatchObject({ line: 2 })
 		const maps = '---\nmetadata:\n  ail.imports.my key: a\nname: x\nmetadata:\n  ail.imports.my key: a\n---\n\n# T\n'
 		expect(findRepeatedDeclaration(maps)).toMatchObject({ line: 6 })

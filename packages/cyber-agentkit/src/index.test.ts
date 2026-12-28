@@ -26,7 +26,7 @@ describe('detectHarness', () => {
 
 describe('the answer for a file whose front matter writes a declaration twice', () => {
 	it('has a type a caller can name, one of the reasons a file has no model', () => {
-		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n# T\n'
+		const text = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n# T\n'
 		const answer = renameInstructionIdAcross(text, 'a.md', 'a', 'b', [])
 		if (answer.status !== 'repeated-declaration') throw new Error(answer.status)
 		const repeated: InstructionRepeatedDeclaration = answer

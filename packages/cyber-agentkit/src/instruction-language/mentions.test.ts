@@ -10,7 +10,7 @@ import { resolveInstructionEdges } from './resolve-edges.js'
 import { splitInstructionSection } from './split-instruction-section.js'
 import { traceInstructionIdAcross } from './trace-instruction-id.js'
 
-const opted = (body: string) => `<!-- ail 1.0 -->
+const opted = (body: string) => `<!-- ail 0.1 -->
 # T
 
 ## Rules
@@ -50,7 +50,7 @@ describe('where a mention is read', () => {
 	])('not in %s', (_, body) => expect(mentions(body)).toBeUndefined())
 
 	it('not in front matter', () => {
-		const text = '---\ndescription: about [#R9]\nmetadata:\n  ail: "1.0"\n---\n\n# T\n\n[#R8]\n'
+		const text = '---\ndescription: about [#R9]\nmetadata:\n  ail: "0.1"\n---\n\n# T\n\n[#R8]\n'
 		expect(parseInstructionFile(text, 'a.md')?.mentions).toMatchObject([{ target: '#R8', line: 9 }])
 	})
 })
@@ -99,7 +99,7 @@ it('warns about a mention Markdown reads as a link or a link definition', () => 
 
 describe('a change to the declaration', () => {
 	const home = opted('[#R1] and [#rules/R1], [#{R2, notes}], [#rules].')
-	const verdicts = { path: 'verdicts.md', text: '<!-- ail 1.0 -->\n# V\n\n| [spec.md#R1] | pass |\n| - | - |\n' }
+	const verdicts = { path: 'verdicts.md', text: '<!-- ail 0.1 -->\n# V\n\n| [spec.md#R1] | pass |\n| - | - |\n' }
 
 	it('is traced to its mentions', () => {
 		expect(traceInstructionIdAcross(home, 'spec.md', 'R1', [verdicts, verdicts])).toMatchObject({

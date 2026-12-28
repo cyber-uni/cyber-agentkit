@@ -18,7 +18,7 @@ export type AdoptResult =
 			text: string
 			/** Whether the opt-in marker was added. */
 			optedIn: boolean
-			/** The keys given an id, in file order. */
+			/** The keys whose section was given a claim, in file order. */
 			tagged: string[]
 	  }
 	| { status: 'refused'; code: AdoptRefusalCode; message: string }
@@ -32,7 +32,7 @@ const afterHeading = (lines: string[], at: number) =>
 			: at + 1
 
 /**
- * Writes `comment` as the id comment under the heading whose next line is `from`, in `lines` in place, as
+ * Writes `comment` as the claim comment under the heading whose next line is `from`, in `lines` in place, as
  * `withHeadingComment` does, but over only the lines the write reaches: the run under the heading, the blank lines after
  * it, and the line of text that follows.
  */

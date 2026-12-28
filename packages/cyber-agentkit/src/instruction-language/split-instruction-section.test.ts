@@ -4,7 +4,7 @@ import { splitInstructionSection } from './split-instruction-section.js'
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -96,7 +96,7 @@ it('R7: a new id that would duplicate a sibling is not rewritten', () => {
 })
 
 it('R10: an edge that named a declaration in the second part follows its new id path', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup

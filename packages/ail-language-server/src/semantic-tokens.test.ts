@@ -64,10 +64,10 @@ describe('a file that does not opt in', () => {
 
 describe('punctuation', () => {
 	it('colors the marks of a comment and of its parts', async () => {
-		expect(await pairs('<!-- ail 1.0; depends: a.md#{R1, R2}, ref:b@2 -->')).toEqual([
+		expect(await pairs('<!-- ail 0.1; depends: a.md#{R1, R2}, ref:b@2 -->')).toEqual([
 			['<!--', 'comment'],
 			['ail', 'keyword'],
-			['1.0', 'number'],
+			['0.1', 'number'],
 			[';', 'operator'],
 			['depends', 'property'],
 			[':', 'operator'],
@@ -88,24 +88,24 @@ describe('punctuation', () => {
 	})
 
 	it('colors a part it cannot read as a comment', async () => {
-		expect(await pairs('<!-- ail 1.0; nothing -->')).toContainEqual(['nothing', 'comment'])
+		expect(await pairs('<!-- ail 0.1; nothing -->')).toContainEqual(['nothing', 'comment'])
 	})
 })
 
 describe('positions', () => {
 	it('marks an id, and no other token, as a declaration', async () => {
-		const found = await tokensOf('<!-- ail 1.0 -->\n# T\n\n- **R1** [#R1]\n')
+		const found = await tokensOf('<!-- ail 0.1 -->\n# T\n\n- **R1** [#R1]\n')
 		expect(found?.filter((one) => one.declaration).map((one) => [one.text, one.line, one.character])).toEqual([
 			['R1', 3, 4],
 		])
 	})
 
 	it('counts lines and characters as the editor does, past a byte order mark, `\\r\\n`, and wide characters', async () => {
-		const found = await tokensOf('\uFEFF<!-- ail 1.0 -->\r\n# 😀\r\n\r\n- **R1** 😀 [a.md#x]\r\n')
+		const found = await tokensOf('\uFEFF<!-- ail 0.1 -->\r\n# 😀\r\n\r\n- **R1** 😀 [a.md#x]\r\n')
 		expect(found?.map((one) => [one.text, one.line, one.character])).toEqual([
 			['<!--', 0, 1],
 			['ail', 0, 6],
-			['1.0', 0, 10],
+			['0.1', 0, 10],
 			['-->', 0, 14],
 			['R1', 3, 4],
 			['a.md', 3, 13],
@@ -115,14 +115,14 @@ describe('positions', () => {
 	})
 
 	it('keeps each token on one line', async () => {
-		const found = await tokensOf('<!-- ail 1.0 -->\n# T\n\n<!-- ail nothing\nat all; depends: #t -->\n')
+		const found = await tokensOf('<!-- ail 0.1 -->\n# T\n\n<!-- ail nothing\nat all; depends: #t -->\n')
 		expect(found?.filter((one) => one.line === 3 || one.line === 4).map((one) => one.text)).toContain('nothing')
 		expect(found?.every((one) => one.text.length > 0 && !one.text.includes('\n'))).toBe(true)
 	})
 })
 
 it('answers for a document that is no file', async () => {
-	await client.open('untitled:Untitled-1', '<!-- ail 1.0 -->\n')
+	await client.open('untitled:Untitled-1', '<!-- ail 0.1 -->\n')
 	expect((await client.tokens('untitled:Untitled-1'))?.map((one) => one.text)).toContain('ail')
 	await client.close('untitled:Untitled-1')
 })

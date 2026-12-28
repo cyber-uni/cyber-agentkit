@@ -4,7 +4,7 @@ tests:
   - short-key-inputs.test.ts
   - asset-inputs.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.test: ../../.agents/spec/skill-design/test/README.md
   ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
   ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md

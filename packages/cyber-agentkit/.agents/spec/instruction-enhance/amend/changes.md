@@ -400,6 +400,8 @@ Record before 2026-12-23: (directed, the Council 2026-12-16, cyber-agentkit#726 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q55 O105; added sdd.decided-by cyber-agentkit#726 Q55; added sdd.decided-by cyber-agentkit#726 O105.
 
+1.0 becomes 0.1, and the state stays. The tag under a heading reads `ail plugin:`, not `ail id:`, which corrects a known mistake the code already contradicts. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## R88
 
 Record before 2026-12-23: (induced, R87; the Council's cyber-agentkit#660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping." and Q71 O146 (the fan-out goes in this PR), 2026-12-17; evidence: .agents/spec/instruction-model/README.md R42 reads a heading's annotation on the first non-blank line after it, .agents/spec/instruction-format/README.md R5 writes one blank line between a heading and its annotation and one after it, and enhance refused a section in that form while its adopt and add wrote the id comment with no blank line, so `format --check` failed after each enhance write; it revises R87's placement "after a section's heading" only in making it exact, and keeps its words)

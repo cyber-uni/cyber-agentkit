@@ -6,7 +6,7 @@ export const skillWithFrontmatter = `---
 name: example-skill
 description: ...
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: references/shared.md
 ---
 # Example
@@ -18,7 +18,7 @@ metadata:
 `
 
 /** A reference file under a skill, opted in with the comment form, with file-level edges in the opt-in comment. */
-export const referenceFile = `<!-- ail 1.0; depends: ../SKILL.md#intent -->
+export const referenceFile = `<!-- ail 0.1; depends: ../SKILL.md#intent -->
 # API reference
 
 ## Endpoints
@@ -34,7 +34,7 @@ description: ...
 <!-- ail id: not-read -->
 `
 
-export const nonAnnotationComment = `<!-- ail 1.0 -->
+export const nonAnnotationComment = `<!-- ail 0.1 -->
 # Title
 
 ## Notes
@@ -42,21 +42,21 @@ export const nonAnnotationComment = `<!-- ail 1.0 -->
 <!-- ail sdd.note: kept -->
 `
 
-export const unknownKey = `<!-- ail 1.0 -->
+export const unknownKey = `<!-- ail 0.1 -->
 # Title
 
 ## Notes
 <!-- ail owner: team-a, team-b -->
 `
 
-export const reservedSyntax = `<!-- ail 1.0 -->
+export const reservedSyntax = `<!-- ail 0.1 -->
 # Title
 
 ## Notes
 <!-- ail depends: "my file.md"; x-tool: on; vendor.key: 1 -->
 `
 
-export const duplicateId = `<!-- ail 1.0 -->
+export const duplicateId = `<!-- ail 0.1 -->
 # Title
 
 ## **S1** One
@@ -66,14 +66,14 @@ Text.
 ## **S1** Two
 `
 
-export const unresolvedEdge = `<!-- ail 1.0 -->
+export const unresolvedEdge = `<!-- ail 0.1 -->
 # Title
 
 ## One
 <!-- ail depends: #missing -->
 `
 
-export const fencedAnnotation = `<!-- ail 1.0 -->
+export const fencedAnnotation = `<!-- ail 0.1 -->
 # Title
 
 \`\`\`markdown
@@ -83,7 +83,7 @@ export const fencedAnnotation = `<!-- ail 1.0 -->
 `
 
 /** An always-loaded file with a plugin's sections: two plugins and the owner each keep a `delegation` section. */
-export const namespacedAgents = `<!-- ail 1.0 -->
+export const namespacedAgents = `<!-- ail 0.1 -->
 # Agents
 
 ## Delegation
@@ -98,7 +98,7 @@ export const namespacedAgents = `<!-- ail 1.0 -->
 `
 
 /** A file whose paragraphs and list items declare ids by a bold label and carry edges, and another tool's prefixed keys. */
-export const entriesFile = `<!-- ail 1.0 -->
+export const entriesFile = `<!-- ail 0.1 -->
 # Title
 
 ## Use cases

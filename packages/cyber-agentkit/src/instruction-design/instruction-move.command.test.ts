@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -57,7 +57,7 @@ describe('instruction move', () => {
 		const escaped = `---
 name: s
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: "AGENTS.md\\u0023references"
 ---
 # S
@@ -99,7 +99,7 @@ metadata:
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n\nreferences stays in prose.\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n\nreferences stays in prose.\n',
 		)
 		expect(await run('move', file, 'references', '--to', 'api', '--also', also)).toBe(0)
 		expect(printed()).toMatch(/moved references to api/)
@@ -112,7 +112,7 @@ metadata:
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n',
 		)
 		expect(await run('move', file, 'missing', '--to', 'api', '--also', also)).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)

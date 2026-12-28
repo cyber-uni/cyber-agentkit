@@ -126,7 +126,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 ### Opt-in
 
-A file opts in by declaring `ail` with a version (currently `"1.0"`). The profile decides where the declaration goes:
+A file opts in by declaring `ail` with a version (currently `"0.1"`, see [Language versions](#language-versions)). The profile decides where the declaration goes:
 
 - **A file with frontmatter** declares it under `metadata`. Hosts such as the Agent Skills specification reject unknown top-level frontmatter keys but allow anything under `metadata`:
 
@@ -135,7 +135,7 @@ A file opts in by declaring `ail` with a version (currently `"1.0"`). The profil
   name: example-skill
   description: ...
   metadata:
-    ail: "1.0"
+    ail: "0.1"
   ---
   ```
 
@@ -144,13 +144,13 @@ A file opts in by declaring `ail` with a version (currently `"1.0"`). The profil
 - **A file without frontmatter**, such as `AGENTS.md`, declares it in an HTML comment before its first heading:
 
   ```markdown
-  <!-- ail 1.0 -->
+  <!-- ail 0.1 -->
   # AGENTS.md
   ```
 
-  The comment before the first heading is the file's annotation, `<!-- ail [version][; keys] -->`. It may carry keys too, such as `<!-- ail 1.0; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
+  The comment before the first heading is the file's annotation, `<!-- ail [version][; keys] -->`. It may carry keys too, such as `<!-- ail 0.1; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
 
-In frontmatter the one version the reader knows is the string `"1.0"`. Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `1`, empty, `null`) is an `unknown-version` problem that fails the check: the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)). The version that opts a file in through the comment is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` problem too.
+In frontmatter the version is the string `"0.1"`. Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `0.1` without quotes, empty, `null`) is an `unknown-version` problem that fails the check and says to write `"0.1"` ([Language versions](#language-versions)): the model carries the version as written, so the file is not read as a known version. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)). The version that opts a file in through the comment is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` problem too.
 
 A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
@@ -204,7 +204,7 @@ An edge to a section reaches its whole subtree: its own text and every subsectio
 A section declares what it depends on in the same comment, or in another tagged comment in the run of comments under its heading. An entry declares its edges the same way. The example is a whole opted-in file: it declares `#setup`, and `references/api.md` and `src/client.ts` are files:
 
 ```markdown
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # Notes
 
@@ -226,7 +226,7 @@ Several sections or entries of one file can share the path as a group, `spec.md#
 
 An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An address that ends in an entry id names the entry. An edge whose address matches no section or entry, or more than one, resolves to nothing.
 
-A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
+A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 0.1; depends: references/api.md -->`.
 
 ### Short keys
 
@@ -234,13 +234,13 @@ A file can give a target a short key, once, and write the key wherever a depende
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.ctl: references/controller.md
   ail.implements.recipe: ref:scaffold.recipe@1
   ail.depends: "ctl#setup"
 ```
 
-In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 1.0; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
+In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 0.1; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
 
 `imports` only names the target. `implements` also says that the file fulfils what the target asks for. A file that is laid over the target says so with `extends`, which can use the key ([D17](#d17-one-file-is-laid-over-another)). Neither `imports` nor `implements` is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. An `asset:` target names the file of exactly that name ([D8](#d8-an-edge-can-name-a-reference)). One that is missing, or that two plugins hold, fails the check, whether a declaration names it or a `depends` does, and a `#` on one fails too, in `depends` or in a mention.
 
@@ -283,7 +283,7 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 ### Opt-in
 
-Use `metadata.ail` in `SKILL.md` frontmatter. File-wide edges go in `metadata.ail.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the `<!-- ail 1.0 -->` comment when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
+Use `metadata.ail` in `SKILL.md` frontmatter. File-wide edges go in `metadata.ail.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the `<!-- ail 0.1 -->` comment when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
 File-wide edges reach every command's scope. For files that only the root scope reads, such as a list of links, put `depends` on a section that is not a unit and sits under none instead: no unit owns its text, so only the root scope follows its edges. Added 2026-12-22 ([cyber-agentkit#763](https://github.com/cyber-uni/cyber-agentkit/issues/763)).
 
@@ -423,13 +423,13 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D6. The opt-in key and its form
 
-**Decision.** A file without frontmatter opts in with the comment `<!-- ail 1.0 -->` before its first heading, and opting in never adds frontmatter to it. A file with frontmatter opts in with the key `ail` under `metadata`, as a flat string key with a quoted version, `ail: "1.0"`, and carries its file-wide edges in the flat key `ail.depends` beside it. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the key was `instruction-lang`, and the comment had no tag.
+**Decision.** A file without frontmatter opts in with the comment `<!-- ail 0.1 -->` before its first heading, and opting in never adds frontmatter to it. A file with frontmatter opts in with the key `ail` under `metadata`, as a flat string key with a quoted version, `ail: "0.1"`, and carries its file-wide edges in the flat key `ail.depends` beside it. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the key was `instruction-lang`, and the comment had no tag.
 
 **Why.**
 
-- **An agent reads the key cold.** `ail` is the name of the language, and the tagged comment `<!-- ail 1.0 -->` is the same tag every annotation carries, so one word marks both the file and its annotations.
+- **An agent reads the key cold.** `ail` is the name of the language, and the tagged comment `<!-- ail 0.1 -->` is the same tag every annotation carries, so one word marks both the file and its annotations.
 - **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them. The name `ail` is the language's, and a tool that writes to `metadata` follows D4 and prefixes its own keys.
-- **Flat string keys, because Agent Skills `metadata` maps strings to strings.** A nested map such as `metadata.ail: { version: "1.0", depends: ... }` would break a validator that checks the type. So the version is the string `"1.0"`, quoted so YAML does not read it as a number, and the file's edges are the separate string key `ail.depends`, a comma-separated list.
+- **Flat string keys, because Agent Skills `metadata` maps strings to strings.** A nested map such as `metadata.ail: { version: "0.1", depends: ... }` would break a validator that checks the type. So the version is the string `"0.1"`, quoted so YAML does not read it as a number, and the file's edges are the separate string key `ail.depends`, a comma-separated list.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
 - **The comment form is needed anyway,** for a section of a global instruction file and for reference files that have no frontmatter. Allowing frontmatter as well would give one kind of file two ways to opt in. For the same reason the comment does not count in a file that has frontmatter, a reference file included: such a file opts in only under `metadata`. Frontmatter that holds only the reference record keys, which the `reference` commands write, counts as none. (User said, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9, Q15, Q17: "For those that should be in frontmatter, keep them in frontmatter".)
 
@@ -536,7 +536,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D3 lenient parsing | Decided |
 | D4 bare keys belong to the language, prefixed keys to a tool; quoting reserved | Decided, quoting reserved |
 | D5 edge key `depends` | Decided |
-| D6 opt-in `<!-- ail 1.0 -->` without frontmatter, `metadata.ail` and `metadata.ail.depends` with it | Decided |
+| D6 opt-in `<!-- ail 0.1 -->` without frontmatter, `metadata.ail` and `metadata.ail.depends` with it | Decided |
 | D7 an edge reaches the whole subtree | Decided |
 | D8 an edge can name a reference | Decided |
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
@@ -565,14 +565,14 @@ Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a headi
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.recipe: ref:scaffold.recipe@1
   ail.imports.ctl: references/controller.md
   ail.imports.template: asset:issue-template.md
   ail.imports.sdd: https://github.com/cyberuni/cyber-sdd
 ```
 
-A file without frontmatter declares the same keys in its opt-in comment: `<!-- ail 1.0; imports.ctl: references/controller.md -->`. After that, `depends: ctl#setup` and the mention `[ctl#R4]` name a section and an entry of `references/controller.md`.
+A file without frontmatter declares the same keys in its opt-in comment: `<!-- ail 0.1; imports.ctl: references/controller.md -->`. After that, `depends: ctl#setup` and the mention `[ctl#R4]` name a section and an entry of `references/controller.md`.
 
 - `imports` names a target, and says nothing else about it.
 - `implements` names a target too, and says that this file fulfils what the target asks for. Whether it does is for the tool that owns the target to check.
@@ -766,7 +766,7 @@ When a block has two, both are read, the check warns, and `instruction format` m
 ```markdown
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.base: ref:acme-release/release-checklist
   ail.extends: "base"
 ---
@@ -802,14 +802,14 @@ When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this 
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.base: ref:acme-release/release-checklist
   ail.imports.house: ref:house-style/release-checklist
   ail.imports.team: ref:team-rules/release-checklist
   ail.extends: [base, [combine, [no-base, house]], [replace, team#checklist, team#rollback]]
 ```
 
-This starts from `base`, adds the text of `house` without what its plugin builds on, and then takes two sections of `team` in place of the ones so far. The opt-in comment writes the same without the outer brackets: `<!-- ail 1.0; extends: base, [combine, house] -->`.
+This starts from `base`, adds the text of `house` without what its plugin builds on, and then takes two sections of `team` in place of the ones so far. The opt-in comment writes the same without the outer brackets: `<!-- ail 0.1; extends: base, [combine, house] -->`.
 
 - **The functions are a fixed set.** `patch`, `combine`, `replace`, and `remove` are the merge operations, and `no-base` gives a file without what its plugin builds on. A call can take several targets, and calls nest.
 - **The form comes from [just-func](https://github.com/justland/just-func),** where code is lists whose first item is the function. The language borrows only the form: it does not run just-func or depend on it. The key `extends` plays the function's part for the outer list, so its first item is a target.
@@ -828,12 +828,19 @@ What composing the files gives, and when a load or a check warns, belongs to the
 
 **Why.** Overriding one rule by copying its whole section loses every later change the author makes to the others. The author's statements already have ids, so an override can name the one it means.
 
+## Language versions
+
+The version is `0.1`, because the language is experimental ([cyber-agentkit#950](https://github.com/cyber-uni/cyber-agentkit/issues/950)). Two rules say what the number promises:
+
+- **While the language is `0.x`, a breaking syntax change raises the minor number:** `0.1` becomes `0.2`. An addition that breaks no existing file, such as a new key, does not.
+- **`1.0` means we stop making changes that break existing files.**
+
 ## Compatibility and migration
 
 - A file that does not opt in is unaffected.
 - The forms before the tag, the untagged comments such as `<!-- id: x -->`, `<!-- instruction-lang: 1.0 -->`, and `metadata.instruction-lang`, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated. The user decided this on 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)), replacing the plan to read them for a while.
-- Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
-- Opting in a skill means two edits: add `metadata.ail: "1.0"`, and add `depends` where a section depends on another file or section. A bold ID goes on a section whose id must survive rewording.
+- Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares ([Language versions](#language-versions)).
+- Opting in a skill means two edits: add `metadata.ail: "0.1"`, and add `depends` where a section depends on another file or section. A bold ID goes on a section whose id must survive rewording.
 - A file written with the key `id` still opts in, and a check warns of each one. `instruction format` takes them out ([D15](#d15-every-id-is-visible)): it drops an id equal to the heading's anchor, writes `<plugin>:<name>` as `plugin`, writes an Identifier as a bold ID, and rewrites the file's own references to any other id to the anchor. A file that names another by a removed id is not rewritten.
 
 ## Delivery

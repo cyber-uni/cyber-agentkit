@@ -7,12 +7,12 @@ import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
 const shared = (branches = 'Name them.', other = 'More.') =>
-	`<!-- ail 1.0 -->\n\n# Shared\n\n## Branches\n\n${branches}\n\n## Other\n\n${other}\n`
+	`<!-- ail 0.1 -->\n\n# Shared\n\n## Branches\n\n${branches}\n\n## Other\n\n${other}\n`
 
 /** The root scope's hash of a skill whose only edge is `target`, as it is and after each of the two edits. */
 function hashes(target: string) {
 	const skill = makeSkill({
-		'SKILL.md': `---\nname: s\ndescription: S.\nmetadata:\n  ail: "1.0"\n  ail.depends: ${target}\n---\n\n# S\n`,
+		'SKILL.md': `---\nname: s\ndescription: S.\nmetadata:\n  ail: "0.1"\n  ail.depends: ${target}\n---\n\n# S\n`,
 		'references/shared.md': shared(),
 		'evals/evals.yaml': 'outcome:\n  - { id: one, prompt: go }\n',
 	})
@@ -39,12 +39,12 @@ describe('a depends on an anchor in another file (D15)', () => {
 
 describe("a bare name that the owner's section and a plugin's claim share (D10)", () => {
 	const agents = (own = 'Ours.', theirs = 'Theirs.') =>
-		`<!-- ail 1.0 -->\n\n# Shared\n\n## Shipping\n\n<!-- ail plugin: plug:releases -->\n\n${theirs}\n\n## Releases\n\n${own}\n`
+		`<!-- ail 0.1 -->\n\n# Shared\n\n## Shipping\n\n<!-- ail plugin: plug:releases -->\n\n${theirs}\n\n## Releases\n\n${own}\n`
 
 	it("reads the owner's section for an eval case's inputs", () => {
 		const skill = makeSkill({
 			'SKILL.md':
-				'---\nname: s\ndescription: S.\nmetadata:\n  ail: "1.0"\n  ail.depends: references/AGENTS.md#releases\n---\n\n# S\n',
+				'---\nname: s\ndescription: S.\nmetadata:\n  ail: "0.1"\n  ail.depends: references/AGENTS.md#releases\n---\n\n# S\n',
 			'references/AGENTS.md': agents(),
 			'evals/evals.yaml': 'outcome:\n  - { id: one, prompt: go }\n',
 		})

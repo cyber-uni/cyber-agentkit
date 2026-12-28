@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { makeSkill } from '../skill-design/skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 
-const head = '<!-- ail 1.0 -->\n'
+const head = '<!-- ail 0.1 -->\n'
 
 /**
  * A skill that opts in, for `instruction explain`: the front matter depends on `#commands`, so the root scope reads it,
@@ -19,7 +19,7 @@ name: explain-demo
 description: Route a demo request to one command. Not for anything else.
 argument-hint: "[command]"
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   references: demo.guide
   ail.depends: "#commands"
 ---
@@ -132,7 +132,7 @@ export const titledSkillFiles: Record<string, string> = {
 name: titled-demo
 description: Route a titled demo request to one command. Not for anything else.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Titled demo
@@ -175,7 +175,7 @@ Names the units.
 	'references/guide.md': `---
 description: The guide of the titled demo.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Guide
@@ -251,7 +251,7 @@ export function referenceSkillFiles(optIn: boolean): Record<string, string> {
 name: reference-demo
 description: Route a reference demo request. Not for anything else.
 metadata:
-${optIn ? '  ail: "1.0"\n' : ''}  references: demo.guide demo.flat demo.links demo.front
+${optIn ? '  ail: "0.1"\n' : ''}  references: demo.guide demo.flat demo.links demo.front
 ---
 
 # Reference demo
@@ -296,7 +296,7 @@ Names the units.
 description: A guide with front matter.
 merge: patch
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Front guide
@@ -334,7 +334,7 @@ export const definitionSkillFiles: Record<string, string> = {
 name: definition-demo
 description: Route a definition demo request to one command. Not for anything else.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Definition demo
@@ -404,7 +404,7 @@ export const nestedSkillFiles: Record<string, string> = {
 name: outer
 description: Explain a skill's files. Not for anything else.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Outer
@@ -426,7 +426,7 @@ rubrics:
 name: inner
 description: Route an inner request. Not for anything else.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Inner

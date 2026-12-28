@@ -3,7 +3,7 @@ tests:
   - wording.test.ts
   - instruction.command.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-compare: ../../.agents/spec/instruction-compare/README.md
 ---
 

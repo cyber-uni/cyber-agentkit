@@ -71,9 +71,9 @@ describe('checkLayout', () => {
 	})
 
 	describe('SHP-8 on declared paths (instruction-model/imports R17)', () => {
-		const declares = (target: string) => `<!-- ail 1.0; imports.up: ${target} -->\n\n# A\n`
+		const declares = (target: string) => `<!-- ail 0.1; imports.up: ${target} -->\n\n# A\n`
 		const front = (target: string) =>
-			goodSkillMd.replace('description:', `metadata:\n  ail: "1.0"\n  ail.imports.up: ${target}\ndescription:`)
+			goodSkillMd.replace('description:', `metadata:\n  ail: "0.1"\n  ail.imports.up: ${target}\ndescription:`)
 		const shp8 = (files: Record<string, string>) =>
 			byId(checkLayout(skillAt('skills', files, { 'docs/guide.md': 'x', 'skills/other.md': 'x' })))['SHP-8']
 
@@ -93,7 +93,7 @@ describe('checkLayout', () => {
 				[`${goodSkillMd}\nRead \`references/a.md\`.\n`, { 'references/a.md': outside }],
 				[
 					`${goodSkillMd}\nRead [b](references/b.md).\n`,
-					{ 'references/b.md': '<!-- ail 1.0; imports.x: a.md; depends: x -->\n\n# B\n', 'references/a.md': outside },
+					{ 'references/b.md': '<!-- ail 0.1; imports.x: a.md; depends: x -->\n\n# B\n', 'references/a.md': outside },
 				],
 				[
 					goodSkillMd.replace('description:', 'metadata:\n  references: demo.guide\ndescription:'),
@@ -116,14 +116,14 @@ describe('checkLayout', () => {
 				['https://example.com/docs/guide.md', '', undefined],
 			] as const) {
 				const files = (text: string) => ({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': text })
-				const written = shp8(files(`<!-- ail 1.0; depends: ${target}${address} -->${lines}`))
-				expect(shp8(files(`<!-- ail 1.0; imports.k: ${target}; depends: k${address} -->${lines}`)), target).toEqual(
+				const written = shp8(files(`<!-- ail 0.1; depends: ${target}${address} -->${lines}`))
+				expect(shp8(files(`<!-- ail 0.1; imports.k: ${target}; depends: k${address} -->${lines}`)), target).toEqual(
 					written,
 				)
 				expect(written?.message ?? '').toContain(points ?? '')
 				expect(written?.status).toBe(points === undefined ? 'pass' : 'fail')
 			}
-			const mention = `<!-- ail 1.0; imports.k: ../../other.md -->${lines}\nSee [k#x].\n`
+			const mention = `<!-- ail 0.1; imports.k: ../../other.md -->${lines}\nSee [k#x].\n`
 			expect(shp8({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': mention })).toMatchObject({ status: 'fail' })
 		})
 
@@ -298,7 +298,7 @@ describe('checkLayout links with a stray percent sign (#821)', () => {
 
 	it('SHP-8 still follows the other links of a file a run loads to a declared path', () => {
 		const md = `${goodSkillMd}\nSee [x](100%.md), then [a](references/a.md).\n`
-		const a = '<!-- ail 1.0; imports.up: ../../other.md -->\n\n# A\n'
+		const a = '<!-- ail 0.1; imports.up: ../../other.md -->\n\n# A\n'
 		expect(shp8({ 'SKILL.md': md, 'references/a.md': a })).toMatchObject({ status: 'fail', file: 'references/a.md' })
 	})
 })

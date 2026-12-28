@@ -9,7 +9,7 @@ import { traceInstructionIdAcross } from './trace-instruction-id.js'
 /** `link.md` and `docs/link.md` are other names of `real/s.md`. */
 const realPath = (path: string) => (/(^|\/)link\.md$/.test(path) ? 'real/s.md' : path)
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -25,7 +25,7 @@ intro
 last
 `
 
-const text = (target: string) => `<!-- ail 1.0 -->\n# Notes\n\nSee [link.md#${target}].\n`
+const text = (target: string) => `<!-- ail 0.1 -->\n# Notes\n\nSee [link.md#${target}].\n`
 const other = { path: 'vl.md', text: text('references') }
 const twice = { path: 'link.md', text: home }
 const choice = { at: 'Extra', nextId: 'extra', edges: { api: 'extra' } }
@@ -91,8 +91,8 @@ it('reads the links of the changed file from each name it is given by', () => {
 
 it('answers another file named by two names once, by the first', () => {
 	const others = [
-		{ path: 'a/link.md', text: '<!-- ail 1.0 -->\n# Notes\n\nSee [../x.md#references].\n' },
-		{ path: 'b/link.md', text: '<!-- ail 1.0 -->\n# Notes\n\nSee [../x.md#references].\n' },
+		{ path: 'a/link.md', text: '<!-- ail 0.1 -->\n# Notes\n\nSee [../x.md#references].\n' },
+		{ path: 'b/link.md', text: '<!-- ail 0.1 -->\n# Notes\n\nSee [../x.md#references].\n' },
 	]
 	const renamed = renameInstructionIdAcross(home, 'x.md', 'references', 'sources', others, realPath)
 	expect(renamed.status === 'rewritten' && renamed.others.map(({ path }) => path)).toEqual(['a/link.md'])
@@ -107,7 +107,7 @@ it('trace lists a dependent that reaches the file by its other name, and the use
 })
 
 it('delete is refused while a mention reaches the file by its other name', () => {
-	const declared = '<!-- ail 1.0 -->\n# Example\n\n- **R4** One.\n'
+	const declared = '<!-- ail 0.1 -->\n# Example\n\n- **R4** One.\n'
 	const deleted = deleteInstructionIdAcross(
 		declared,
 		'real/s.md',

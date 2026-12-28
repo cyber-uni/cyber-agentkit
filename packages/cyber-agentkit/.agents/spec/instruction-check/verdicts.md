@@ -34,6 +34,7 @@
 | R38 | holds | edges R38.1, R38.2; tests instruction-check.command E10, E35, E34; instruction-short-keys.command E38 passed | 2026-12-23 | 3e32ebcf5 |  | instruction-check/README.md#R38@0bbd61a1b09a; instruction-check/realization.md#R38@b91509dfd6d7 |
 | R43 | holds | edges R43.1; tests instruction-short-keys.command E38, E40 passed | 2026-12-23 | 3e32ebcf5 |  | instruction-check/README.md#R43@9aae4b687170; instruction-check/realization.md#R43@da3923724a20 |
 | R44 | holds | edges R44.1; tests instruction-short-keys.command E39 passed | 2026-12-23 | 3e32ebcf5 |  | instruction-check/README.md#R44@136d7d4a86b8; instruction-check/realization.md#R44@ebda80e38b2f |
+| R53 | holds | edges R53.1, R53.2; tests language-version E22; instruction-version.command R53 | 2026-12-28 | d848761b3 |  | .agents/spec/instruction-check/README.md#R53@2aaf9acf884f; .agents/spec/instruction-check/realization.md#R53@0540fc1beb7b |
 
 ## Readiness
 
@@ -47,6 +48,7 @@
 | Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | README.md | 2, 0 |  | claude-opus-5-6 (same-model) |  |  | C7 K1: lists R49 as a failing problem, and its definition does not cover a list that names a file twice; C5 R49: whether two sections of one file in the list name that file twice has two readings |  |  | 293544beb94b | 2026-12-28 | f3abdf0ee |
+| README.md | 0 |  | claude-sonnet-5-6 |  |  |  |  |  | 38dcd8b51ca8 | 2026-12-28 | d848761b3 |
 
 ## Reader runs
 

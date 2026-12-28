@@ -78,6 +78,8 @@ No entry was written when this statement was added. Git holds it from commit 705
 
 No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703, instruction-model K2`. This entry dates from 2026-12-24.
 
+1.0 becomes 0.1, and the state stays. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## R5
 
 No entry was written when this statement was added. Git holds it from commit 70515e1eb (2026-12-20), as (directed), annotated `ail sdd.from: #703`. This entry dates from 2026-12-24.
@@ -98,9 +100,13 @@ No entry was written when this statement was added. Git holds it from commit 705
 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 70515e1eb (2026-12-20). Its heading had the state (directed) there, with no source named.
 
+Success: 1.0 becomes 0.1, and the state stays. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## UC2
 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 70515e1eb (2026-12-20). Its heading had the state (directed) there, with no source named.
+
+Success: 1.0 becomes 0.1, and the state stays. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
 
 ## UC3
 

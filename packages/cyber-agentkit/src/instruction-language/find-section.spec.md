@@ -2,7 +2,7 @@
 tests:
   - find-section.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.imports.instruction-check: ../../.agents/spec/instruction-check/README.md
   ail.imports.instruction-compare: ../../.agents/spec/instruction-compare/README.md

@@ -137,7 +137,7 @@ outcome:
     checks:
       C12:
         - script: 'test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q
-            ''ail 1.0'' AGENTS.md && grep -q ''ail plugin: plug:delegation''
+            ''ail 0.1'' AGENTS.md && grep -q ''ail plugin: plug:delegation''
             AGENTS.md && grep -q ''My own notes stay as they are.'' AGENTS.md &&
             grep -q ''Hand mechanical work to a subagent.'' AGENTS.md'
   - id: adopt-heading-only
@@ -148,7 +148,7 @@ outcome:
     criteria: [C13]
     checks:
       C13:
-        - script: "grep -q 'ail 1.0' AGENTS.md && grep -q 'ail plugin:
+        - script: "grep -q 'ail 0.1' AGENTS.md && grep -q 'ail plugin:
             plug:delegation' AGENTS.md && grep -q 'I do my own delegating'
             AGENTS.md"
   - id: adopt-heading-declined
@@ -159,7 +159,7 @@ outcome:
     criteria: [C13]
     checks:
       C13:
-        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'plugin:' AGENTS.md
+        - script: "grep -q 'ail 0.1' AGENTS.md && ! grep -q 'plugin:' AGENTS.md
             && grep -q 'I do my own delegating' AGENTS.md"
   - id: adopt-unrecognised
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -169,7 +169,7 @@ outcome:
     criteria: [C14]
     checks:
       C14:
-        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'plugin:' AGENTS.md
+        - script: "grep -q 'ail 0.1' AGENTS.md && ! grep -q 'plugin:' AGENTS.md
             && grep -q 'My own notes stay as they are.' AGENTS.md"
   - id: adopt-untagged
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -190,7 +190,7 @@ outcome:
     criteria: [C16]
     checks:
       C16:
-        - script: 'grep -q ''ail 1.0'' CLAUDE.md && grep -q ''ail plugin:
+        - script: 'grep -q ''ail 0.1'' CLAUDE.md && grep -q ''ail plugin:
             plug:personal'' CLAUDE.md && grep -q ''Answer in short sentences.''
             CLAUDE.md && grep -q ''Be kind.'' CLAUDE.md && test "$(wc -l <
             AGENTS.md)" -le 2'

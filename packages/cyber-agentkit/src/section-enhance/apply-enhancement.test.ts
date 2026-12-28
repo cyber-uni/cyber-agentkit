@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { applyEnhancement } from './apply-enhancement.js'
 
-const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const head = '<!-- ail 0.1 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) =>
 	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 const path = 'AGENTS.md'
 /** The opening of a file in format's canonical form. */
-const canon = '<!-- ail 1.0 -->\n\n# Project\n\n'
+const canon = '<!-- ail 0.1 -->\n\n# Project\n\n'
 const written = (result: ReturnType<typeof applyEnhancement>) => {
 	if (result.status !== 'written') throw new Error(`${result.code}: ${result.message}`)
 	return result.text

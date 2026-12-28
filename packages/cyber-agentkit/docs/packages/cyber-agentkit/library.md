@@ -143,7 +143,7 @@ The agent instruction language and the `instruction` commands are experimental. 
 `parseInstructionFile(text, path)` reads an agent instruction file that opted in to the
 [agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
-with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` comment before its
+with `metadata.ail: "0.1"` in its frontmatter, or with an `<!-- ail 0.1 -->` comment before its
 first heading. The model keeps that version as written and, when it is dotted numbers, as those numbers. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, its id, which is the heading's anchor or a bold ID in the heading, and whether it is a `unit`), each paragraph or list item that carries an annotation or starts with a bold ID (an entry, in `entries`, with its source range and, when it has a bold ID, its id, found by `<section path>/<entry id>`), each `depends` edge (the item as written, and that item read as a URL, a `ref:` reference, or a path with an optional address; a group such as `spec.md#{R1, R3..R5}` is one edge per id, each with the `group` it is written in), the text each unit owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
 does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). A key is a bare name or exactly one `tool.key`; a key with more than one dot is a malformed part and is not kept. `parseKey` reads a key into that one name, or into the tool name and the key name, and `formatKey` writes it back. The syntax tree keeps each of those names with its source range. The reader is lenient: it never throws on content, and a duplicate id, an
 edge or a mention that names nothing, or reserved syntax is a problem in the model.
@@ -312,8 +312,8 @@ path, when more than one matches. Namespaces are part of the experimental langua
 
 `cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
 an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
-it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own `<!-- ail 1.0 -->` goes before the first
-heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
+it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own opt-in comment, such as `<!-- ail 0.1 -->`, goes before
+the first heading with the version it declares; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
 markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
 does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
 two annotations of one element (other than `depends`, `plugin`, `seal`, and `from`, which are merged) is left as it is,

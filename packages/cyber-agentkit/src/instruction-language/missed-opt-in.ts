@@ -1,4 +1,5 @@
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
+import { optInKey, optInMarker } from './language-version.js'
 import { readBlocks } from './read-markdown.js'
 
 /** The first comment written for the instruction language in a file that does not opt in, and how the file would opt in. */
@@ -27,8 +28,8 @@ export function findMissedOptIn(text: string): MissedOptIn | undefined {
 	const first = comments.find((comment) => looksTagged(comment.text))
 	if (!first) return undefined
 	const fix = effectiveFrontMatter(front?.value)
-		? 'write `metadata.ail: "1.0"` in its front matter'
-		: 'write `<!-- ail 1.0 -->` before the first heading'
+		? `write \`metadata.${optInKey}\` in its front matter`
+		: `write \`${optInMarker}\` before the first heading`
 	return {
 		line: first.start + 1,
 		message: `the file has an \`ail\` comment but does not opt in to the instruction language, so nothing in it is checked; to opt in, ${fix}`,

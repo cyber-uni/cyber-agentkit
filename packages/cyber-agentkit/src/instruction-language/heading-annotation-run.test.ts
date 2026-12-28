@@ -3,7 +3,7 @@ import { formatInstructionFile } from './format-instruction-file.js'
 import { readHeadingRun, withHeadingComment } from './heading-annotation-run.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
 
-const optIn = '<!-- ail 1.0 -->\n\n'
+const optIn = '<!-- ail 0.1 -->\n\n'
 
 /** The start line of each comment the parser anchors to the heading on line `heading` of `body`, counted in `body`. */
 function parserRun(body: string, heading: number): number[] {

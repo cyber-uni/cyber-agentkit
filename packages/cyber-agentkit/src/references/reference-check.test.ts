@@ -709,7 +709,7 @@ describe("checking a plain name's default (R116)", () => {
 })
 
 describe('checking a statement override (statement-override R265, R266, R273 to R275, R279 to R281, R286, R298, UC41)', () => {
-	const ail = '<!-- ail 1.0 -->\n\n'
+	const ail = '<!-- ail 0.1 -->\n\n'
 	const statements = '- **R1** Test.\n- **R2** Email.\n- **R3** See [#R1].\n'
 	const author = `${ail}## Release\n\n${statements}`
 	const checked = (tiers: Partial<Record<ReferenceLayer['tier'], string>>, base = author) => {
@@ -803,13 +803,13 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 				failure: expect.stringContaining('statement-unmatched'),
 				codes: [],
 			})
-		expect(checked({ repo: '<!-- ail 1.0; extends: ./x.md, ref:acme/x -->\n' }).failure).toContain(
+		expect(checked({ repo: '<!-- ail 0.1; extends: ./x.md, ref:acme/x -->\n' }).failure).toContain(
 			'extends-item-skipped',
 		)
-		expect(checked({ repo: '<!-- ail 1.0; extends: ref:acme/x, ref:acme/x -->\n' }).failure).toContain(
+		expect(checked({ repo: '<!-- ail 0.1; extends: ref:acme/x, ref:acme/x -->\n' }).failure).toContain(
 			'extends-item-repeated',
 		)
-		expect(checked({ repo: '<!-- ail 1.0; extends: [mix, ref:acme/x] -->\n' }).failure).toContain(
+		expect(checked({ repo: '<!-- ail 0.1; extends: [mix, ref:acme/x] -->\n' }).failure).toContain(
 			'extends-call-invalid',
 		)
 	})
@@ -817,7 +817,7 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 	it.each([
 		[
 			'the list beside the older line',
-			'---\nextends: [acme]\n---\n\n<!-- ail 1.0; extends: ref:acme/x -->\n',
+			'---\nextends: [acme]\n---\n\n<!-- ail 0.1; extends: ref:acme/x -->\n',
 			'extends-written-twice',
 		],
 		['a key that has no effect', `${ail}## Release\n\n- **R9** x\n  <!-- ail remove: #R1 -->\n`, 'statement-unmatched'],
@@ -882,7 +882,7 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 			status: 'passed',
 			codes: ['statement-unmatched'],
 		})
-		const section = '<!-- ail 1.0; extends: ref:acme/x#gone, ref:acme/x#release -->\n'
+		const section = '<!-- ail 0.1; extends: ref:acme/x#gone, ref:acme/x#release -->\n'
 		expect(checked({ repo: section }).status).toBe('passed')
 		const pinned = `${ail}## Release\n\n- **R2** Post.\n  <!-- ail over: ${printOf('- **R2** Email.')} -->\n`
 		const nests = author.replace('- **R2** Email.\n', '- **R2** Email.\n  - **R2.1** All.\n')

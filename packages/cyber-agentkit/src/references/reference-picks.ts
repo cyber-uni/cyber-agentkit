@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { withKey, withoutKey } from '../instruction-language/annotations.js'
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
+import { languageVersion } from '../instruction-language/language-version.js'
 import { readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
 import { editFrontmatter } from './create-reference.js'
 import { candidateFiles, tryRead } from './reference-contribution.js'
@@ -22,7 +23,6 @@ const isMap = (value: unknown): value is Record<string, unknown> =>
 const listKey = 'ail.extends'
 
 /** What a file that opts in for its picks alone says. */
-const version = '1.0'
 
 /**
  * Steps as a laid-over list in the comment's form, or `undefined` when a step says what a list has no form for: a list of
@@ -121,7 +121,7 @@ export function withPicks(
 	const edited = editFrontmatter(
 		text,
 		{ extends: list === undefined ? values : undefined, ...keys },
-		{ ...(inFront === undefined || isOptedIn ? {} : { ail: version }), [listKey]: inFront },
+		{ ...(inFront === undefined || isOptedIn ? {} : { ail: languageVersion }), [listKey]: inFront },
 	)
 	return isInComment ? withListInComment(edited, list) : edited
 }

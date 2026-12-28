@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.instruction-format: ../instruction-format/README.md
@@ -237,6 +237,9 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R51** (assumed) A file whose list of files it is laid over holds a call with no known function, a call with no target, or a merge operation around another ([statement-override](../reference/statement-override/spec.md) R291, R292) fails the check. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R53** (derived) When a file declares a version the reader does not know (R25), the report names the version, `0.1`, as the one to write. (UC1)
+  <!-- ail from: cyber-agentkit#950, R25 -->
+  <!-- ail sdd.from: cyber-agentkit#950, R25 -->
 
 ## Open questions
 

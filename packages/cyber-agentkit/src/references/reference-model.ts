@@ -1,4 +1,5 @@
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
+import { languageVersion } from '../instruction-language/language-version.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 
@@ -11,7 +12,7 @@ export function modelOf(metadata: Record<string, unknown>, body: string): Instru
 
 /** The model a text would have if it opted in, for an address of a file that did not. */
 export const forcedModel = (body: string): InstructionModel =>
-	parseInstructionFile(body, 'reference.md', { metadata: { ail: '1.0' } }) as InstructionModel
+	parseInstructionFile(body, 'reference.md', { metadata: { ail: languageVersion } }) as InstructionModel
 
 /**
  * The line, from 0, of the section an address names in a contribution's text, opted in or not; `undefined` when it names
