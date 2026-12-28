@@ -35,15 +35,16 @@ why the version is `0.1`: see [what the number promises](https://cyber-uni.githu
 
 ## How you use it
 
-1. **Install the [editor extension](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/start/).** It colors AIL in your Markdown files
-   and, from version 0.2.0, underlines mistakes as you type. The stores still carry 0.1.0, which only colors.
+1. **Install the [editor extension](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/start/).** It colors AIL in your Markdown files.
+   From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, and states. The stores
+   still carry 0.1.0, which only colors.
 2. **Ask your agent for the rest.** It adds the comments, checks the file, and renames or moves sections. For example:
    - "Opt AGENTS.md in to the instruction language."
    - "Check AGENTS.md for broken references."
    - "Rename the Commit discipline section to Commit rules."
    - "What depends on the Commit discipline section?"
 
-You don't need to learn a command. Auto-completion in the editor is not available yet.
+You don't need to learn a command.
 
 ## Who runs the commands
 
