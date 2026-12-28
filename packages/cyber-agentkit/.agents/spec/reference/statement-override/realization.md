@@ -104,6 +104,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R257.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R257: an ID that the repository or a plugin removed warns`.
   <!-- ail sdd.from: reference-statements -->
+- **R257.5** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R257: an over warns too where %s`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R258
 
@@ -251,6 +253,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-picks -->
 - **R276.2** (induced) customizer -> picks: integration test `src/references/reference-customize-statements.command.test.ts` `R276: it corrects a value the body holds, and marks the right one of two sections that share an ID`.
   <!-- ail sdd.from: reference-picks -->
+- **R276.3** (induced) customizer -> picks: integration test `src/references/reference-customize-statements.command.test.ts` `R276, R278: it records the author’s text, not what a user file made of it`.
+  <!-- ail sdd.from: reference-picks -->
 
 ## R277
 
@@ -262,6 +266,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 - **R278.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R278: a personal or managed change causes no warning, and a plugin between them does`.
   <!-- ail sdd.from: reference-statements -->
 - **R278.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R278: it is the text with its citations as they were written`.
+  <!-- ail sdd.from: reference-statements -->
+- **R278.3** (induced) document -> statements: integration test `src/references/reference-customize-statements.command.test.ts` `R276, R278: it records the author’s text, not what a user file made of it`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R279

@@ -33,6 +33,8 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-statements -->
 - **R6.5** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `adds a section that matches nothing at the end, with no warning`.
   <!-- ail sdd.from: reference-statements -->
+- **R6.6** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `adds a subsection that matches nothing at the end of its parent section`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R8
 
