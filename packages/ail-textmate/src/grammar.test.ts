@@ -13,8 +13,8 @@ const version = (text: string): [string, string] => [text, 'constant.numeric.ver
 const shortKey = (text: string): [string, string] => [text, 'variable.other.short-key']
 
 describe('comments', () => {
-	it('colors the opt-in comment and its version', () => {
-		expect(colored('<!-- ail 1.0 -->\n# AGENTS.md')).toEqual([tag, version('1.0')])
+	it.each(['0.1', '1.0'])('colors the opt-in comment and its version %s', (written) => {
+		expect(colored(`<!-- ail ${written} -->\n# AGENTS.md`)).toEqual([tag, version(written)])
 	})
 
 	it('colors a comment on one line, with several keys', () => {
@@ -209,8 +209,8 @@ describe('mentions', () => {
 describe('front matter', () => {
 	const file = (...lines: string[]) => ['---', 'name: x', 'metadata:', ...lines, '---', '# Title'].join('\n')
 
-	it('colors the version', () => {
-		expect(colored(file('  ail: "1.0"'))).toEqual([key('ail'), version('1.0')])
+	it.each(['0.1', '1.0'])('colors the version %s', (written) => {
+		expect(colored(file(`  ail: "${written}"`))).toEqual([key('ail'), version(written)])
 	})
 
 	it('colors the edges of the file', () => {

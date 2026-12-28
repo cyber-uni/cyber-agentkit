@@ -118,7 +118,7 @@ describe('the server in the .vsix, alone in a folder', () => {
 			const plain = client.uriOf(join(root, 'README.md'))
 			await client.open(plain, '# Title\n\nSee [#R9].\n\n<!-- ail depends: #nowhere -->\n')
 			const uri = client.uriOf(join(root, 'AGENTS.md'))
-			const text = '<!-- ail 1.0 -->\n\n# T\n\n- **R1** One.\n\nSee [#R1].\n'
+			const text = '<!-- ail 0.1 -->\n\n# T\n\n- **R1** One.\n\nSee [#R1].\n'
 			await client.open(uri, text)
 			await client.change(uri, text.replace('[#R1]', '[#R9]'))
 			expect(await client.diagnosticsAfter(0, uri)).toMatchObject([

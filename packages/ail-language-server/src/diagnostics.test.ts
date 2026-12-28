@@ -49,7 +49,7 @@ async function served(text: string, name = 'AGENTS.md') {
 }
 
 const broken = [
-	'<!-- ail 1.0; imports.gone: gone.md; frob: x -->',
+	'<!-- ail 0.1; imports.gone: gone.md; frob: x -->',
 	'',
 	'# Title',
 	'',
@@ -75,7 +75,7 @@ function files() {
 	mkdirSync(join(root, '.agents', 'assets'), { recursive: true })
 	write('.agents/assets/have.md', 'x\n')
 	write('plain.md', '# Plain\n\n## x\n')
-	write('other.md', '<!-- ail 1.0 -->\n\n# Other\n')
+	write('other.md', '<!-- ail 0.1 -->\n\n# Other\n')
 }
 
 describe('a file that opts in', () => {
@@ -89,14 +89,29 @@ describe('a file that opts in', () => {
 	})
 
 	it('gets them for a declaration its front matter writes twice', async () => {
-		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.a: x.md\n  ail.imports.a: y.md\n---\n# T\n'
+		const text = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.a: x.md\n  ail.imports.a: y.md\n---\n# T\n'
 		const expected = checked(write('AGENTS.md', text))
 		expect(expected.map((one) => one[1])).toEqual(['repeated-declaration'])
 		expect(await served(text)).toEqual(expected)
 	})
 
+	it('gets an error for a version it does not know, a warning for the deprecated 1.0, and nothing for 0.1', async () => {
+		const text = (version: string) => `<!-- ail ${version} -->\n\n# T\n`
+		expect(await served(text('2.0'))).toEqual([['error', 'unknown-version', 1, expect.stringContaining('0.1')]])
+		const uri = client.uriOf(join(root, 'AGENTS.md'))
+		const typed = async (version: string) => {
+			const seen = client.published.length
+			await client.change(uri, text(version))
+			return client.diagnosticsAfter(seen, uri)
+		}
+		expect(await typed('1.0')).toMatchObject([
+			{ code: 'deprecated-version', severity: 2, message: expect.stringContaining('0.1') },
+		])
+		expect(await typed('0.1')).toEqual([])
+	})
+
 	it('is checked as typed, before it is saved, and cleared when fixed', async () => {
-		const fine = '<!-- ail 1.0 -->\n\n# T\n'
+		const fine = '<!-- ail 0.1 -->\n\n# T\n'
 		const uri = client.uriOf(write('AGENTS.md', fine))
 		await client.open(uri, fine)
 		let seen = client.published.length
@@ -115,14 +130,14 @@ describe('a file that opts in', () => {
 	})
 
 	it('reads another open file as the editor holds it, and checks again when it changes', async () => {
-		const other = client.uriOf(write('other.md', '<!-- ail 1.0 -->\n\n# Other\n'))
+		const other = client.uriOf(write('other.md', '<!-- ail 0.1 -->\n\n# Other\n'))
 		const uri = client.uriOf(join(root, 'AGENTS.md'))
-		const text = '<!-- ail 1.0 -->\n\n# T\n\n<!-- ail depends: other.md#added -->\n'
+		const text = '<!-- ail 0.1 -->\n\n# T\n\n<!-- ail depends: other.md#added -->\n'
 		let seen = client.published.length
 		await client.open(uri, text)
 		expect(await client.diagnosticsAfter(seen, uri)).toHaveLength(1)
 		seen = client.published.length
-		await client.open(other, '<!-- ail 1.0 -->\n\n# Other\n\n## Added\n')
+		await client.open(other, '<!-- ail 0.1 -->\n\n# Other\n\n## Added\n')
 		expect(await client.diagnosticsAfter(seen, uri)).toEqual([])
 		// Closed without a save, the file on disk answers again.
 		seen = client.published.length
@@ -132,12 +147,12 @@ describe('a file that opts in', () => {
 
 	it('has its errors taken away when it closes, and when it opts out', async () => {
 		const uri = client.uriOf(join(root, 'AGENTS.md'))
-		const text = '<!-- ail 1.0 -->\n\n# T\n\n<!-- ail depends: #nowhere -->\n'
+		const text = '<!-- ail 0.1 -->\n\n# T\n\n<!-- ail depends: #nowhere -->\n'
 		let seen = client.published.length
 		await client.open(uri, text)
 		await client.diagnosticsAfter(seen, uri)
 		seen = client.published.length
-		await client.change(uri, text.replace('<!-- ail 1.0 -->', ''))
+		await client.change(uri, text.replace('<!-- ail 0.1 -->', ''))
 		expect(await client.diagnosticsAfter(seen, uri)).toEqual([])
 		seen = client.published.length
 		await client.change(uri, text)
@@ -152,7 +167,7 @@ it('says nothing of a file that does not opt in, its `ail` comments included', a
 	const uri = client.uriOf(join(root, 'README.md'))
 	await client.open(uri, '# Title\n\n<!-- ail depends: #nowhere -->\n')
 	// A later file's answer shows the first has had its turn.
-	expect(await served('<!-- ail 1.0 -->\n\n# T\n\n<!-- ail depends: #nowhere -->\n')).toHaveLength(1)
+	expect(await served('<!-- ail 0.1 -->\n\n# T\n\n<!-- ail depends: #nowhere -->\n')).toHaveLength(1)
 	expect(client.published.filter((one) => one.uri === uri)).toEqual([])
 })
 

@@ -9,12 +9,12 @@ This package is not published on npm yet.
 
 | Form | Example |
 | --- | --- |
-| `ail` comments, on one line or several, with the version and keys | `<!-- ail 1.0; depends: ctl#setup -->` |
+| `ail` comments, on one line or several, with the version and keys | `<!-- ail 0.1; depends: ctl#setup -->` |
 | Targets in a comment: paths, URLs, `ref:`, `asset:`, short keys, groups, ranges | `spec.md#{R1..R4, UC2}` |
 | A bold ID that leads a heading, a list item, or a paragraph | `- **R1** Name files.` |
 | A state after a bold ID, or alone on a line | `**R1** (approved)` |
 | A mention | `[spec.md#R4]` |
-| `ail`, `ail.depends`, `ail.imports.<key>`, and `ail.implements.<key>` in front matter | `ail: "1.0"` |
+| `ail`, `ail.depends`, `ail.imports.<key>`, and `ail.implements.<key>` in front matter | `ail: "0.1"` |
 
 The scope names are standard ones, such as `keyword.control`, so each theme colors them its own way.
 

@@ -10,7 +10,7 @@ out.
 `AGENTS.md`, with one error: the mention `#R9` on its last line.
 
 ````markdown
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # AGENTS.md
 
@@ -31,7 +31,7 @@ See [#R9].
 `notes.md`:
 
 ````markdown
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # Notes
 
@@ -84,7 +84,7 @@ nvim 0.13.0  colorscheme=nil  termguicolors=false background=dark
   raw semanticTokens/full reply from ail: 24 tokens
      1:0   comment                 "<!--"
      1:5   keyword                 "ail"
-     1:9   number                  "1.0"
+     1:9   number                  "0.1"
      1:13  comment                 "-->"
      7:0   comment                 "<!--"
      7:5   keyword                 "ail"

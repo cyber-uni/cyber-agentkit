@@ -62,7 +62,7 @@ away.
 ![A mention of a missing ID, underlined and listed in the Problems panel](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/check-error.png)
 
 These are the errors and warnings that `cyber-agentkit instruction check` reports. Only a file that opts in to AIL, with
-`<!-- ail 1.0 -->` or `ail: "1.0"` in its front matter, is checked. The extension reports nothing in any other file.
+`<!-- ail 0.1 -->` or `ail: "0.1"` in its front matter, is checked. The extension reports nothing in any other file.
 
 - **In VS Code for the web**, such as vscode.dev and github.dev, files are colored but not checked. The checker needs
   the desktop app or a remote machine.
