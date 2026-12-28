@@ -224,6 +224,8 @@ Ready round 1, commit c66ee07e6: C7: rename's rule for `over`. C6: an override w
 
 Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds.
 
+Ready round 3, commit 4761e23c: C7: what an override writes under the split heading had two answers.
+
 ## R29
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: write the rest and warn, leave the override as it was, or refuse. Refused: the author can change the override first, and a half-done change would be noticed only when an agent reads the guide.
@@ -231,6 +233,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: write
 Ready round 1, commit c66ee07e6: C6: the extension; that no file is written is R13's.
 
 Ready round 2, commit 6ab3a0bf: C6: a list item that takes a section had no answer when the command changes what that section holds.
+
+Ready round 3, commit 4761e23c: C7 with R28: text that replaces only the text above the split heading stays with the part that keeps the id, so it is no reason to refuse.
 
 ## UC1.8
 

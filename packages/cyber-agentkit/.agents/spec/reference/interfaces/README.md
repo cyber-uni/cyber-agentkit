@@ -179,7 +179,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC15, cyber-agentkit#929 -->
 - **R112** (induced) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
   <!-- ail sdd.from: UC6 -->
-- **R116** (derived) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails it, whether it is a plain document, an interface document, or an implementation; any other warning is passed on. That an override does not say what it was written over, or that the author's text has changed since, is no such defect ([statement-override](../statement-override/spec.md) R274, R275). A plain document passes when composing it raises no defect.
+- **R116** (derived) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails it, whether it is a plain document, an interface document, or an implementation; any other warning is passed on. For an override's statements and the list it is laid over, [statement-override](../statement-override/spec.md) R265, R274, R275, R280, R281, and R296 say what fails and what only warns. A plain document passes when composing it raises no defect.
   <!-- ail from: UC6, cyber-agentkit#942 -->
   <!-- ail sdd.from: UC6, cyber-agentkit#942 -->
 - **R117** (induced) A checked name that is `missing`, `ambiguous`, or `invalid` fails, except a name a `remove` turned

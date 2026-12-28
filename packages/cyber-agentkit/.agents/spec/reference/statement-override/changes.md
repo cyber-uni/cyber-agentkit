@@ -94,11 +94,15 @@ Ready round 1, commit c66ee07e6: C6: follows R269 and R271.
 
 Follows R291 and R292.
 
+Adds the warning of R293.
+
 ## UC41.1
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: warn at load too, or only in the check. The comment puts it on the check: "For an override written by hand without it, `reference check` warns, does not fail, and gives the value to add." Replaced the line of UC41: "- Extensions (assumed) extensions: none, listed below".
 
 Adds R296.
+
+Follows R296.
 
 ## R246
 
@@ -198,7 +202,7 @@ Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-importe
 
 ## R265
 
-cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state. Ready round 2, commit 6ab3a0bf: C7 R281: an installed plugin's override is not the reader's to mend, so R281 (assumed) says for which files a mistake fails.
+cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state.
 
 ## R266
 
@@ -221,6 +225,8 @@ cyber-agentkit#942, the design comment: "The list is the choice: a plugin it lea
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: give the list rules of its own, or those of `extends`. Those of `extends`: it is the same choice written in the language, and a second set of rules would make a guide depend on which form a file uses.
 
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: apply all sections of a file at one place, or each at its own. Its own: the Council said two sections of one file are no repeat, and the list is an order (R267). This is beyond what the front matter `extends` can say.
+
+Ready round 3, commit 4761e23c: C6 K52, R293: where such a section goes was not said. The heading keeps it from reading as part of another section.
 
 ## R270
 
@@ -283,6 +289,8 @@ Ready round 1, commit c66ee07e6: C7 with interfaces UC6.8: a plugin update alone
 Council 2026-12-27 on project sections (R265); R259 warns there too, and interfaces R118 never fails a name for it. R270 no longer needs its own word: a repeat is the override's own mistake, so the check fails on it as `instruction check` does.
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7: a mistake in an installed plugin's override both failed and never failed. Options: fail for every file, or only for those the reader can edit. Those the reader can edit, as R280 has it. A plugin's author still gets the failure: `reference check --plugin <folder>` already checks a source folder apart from installed plugins.
+
+Ready round 3, commit 4761e23c: Oracle R265: until the Council answers Q21 and Q22, this statement does not reach a citation of a removed statement.
 
 ## R282
 
@@ -348,6 +356,8 @@ cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C7 K52 with R268. Options: bring in the other files whole, only their section of that name, or not at all. Whole: a run of today's loader, with a step that takes one section of a plugin built on another, gave the other plugin's sections too, and the Council wants the same capability (R287).
 
+Ready round 3, commit 4761e23c: C7 with R268, R269, and resolve R8. Options: apply the whole file, or only the section the list takes. Only the section: today's loader gives that, by a run of it, and the list is the choice. It warns, since the item that builds on the file may count on the rest.
+
 ## R294
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C5 R287 with resolve R42. Options: the item's operation wins over the author's marker, or the marker wins. Both as a front matter step does today, by a run of the loader: the operation of a `sections` entry wins, the operation of the step does not.
@@ -361,6 +371,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 ## R296
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R254, R275, UC41.1. Options: warn of every section that matches nothing, only of one whose IDs stand elsewhere below, or never. Only of that one: a new section is no mistake, and one whose IDs the author has under another heading most likely lost its heading. With `over`, R279 already tells.
+
+Ready round 3, commit 4761e23c: C6: a statement moved to another section, its old heading kept, went unnoticed. So whether the section matches one below no longer matters.
 
 ## R297
 
