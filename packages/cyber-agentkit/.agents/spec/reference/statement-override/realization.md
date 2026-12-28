@@ -346,6 +346,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-picks -->
 - **R285.7** (induced) customizer -> picks: integration test `src/references/reference-customize-statements.command.test.ts` `R285: a generated body given picks holds them in its list`.
   <!-- ail sdd.from: reference-picks -->
+- **R285.8** (induced) customizer -> picks: integration test `src/references/reference-customize-statements.command.test.ts` `R285: setting and removing the list leaves every other byte of a hand-written front matter`.
+  <!-- ail sdd.from: reference-picks -->
 
 ## R286
 

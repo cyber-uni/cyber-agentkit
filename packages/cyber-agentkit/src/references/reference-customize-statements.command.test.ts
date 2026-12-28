@@ -112,6 +112,26 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		expect(readSansNotice(file(root))).toBe(`${ail}## Mine\n\nm\n`)
 	})
 
+	it('R285: setting and removing the list leaves every other byte of a hand-written front matter', async () => {
+		const root = repo()
+		plugins(root, { a: { name: guide } })
+		const front = (list: string) =>
+			`---\n# Ours.\ntitle: 'Release' # quoted\nmetadata:\n  # The language.\n  ail: "1.0"\n${list}  # Kept for the site.\n  other: 1.0 # a version\n  owners: [ops, "web"]\n  nested:\n    at: 0x10\nlast: 2.50\n---\n\n## Mine\n\nm\n`
+		// What the command itself records beside the picks.
+		const withoutOwn = (text: string) => text.replace(/^(?:declined|notice): .*\n/gm, '')
+		const list = '  ail.extends: ref:b/name # ours\n'
+		write(root, '.agents/references/name.md', front(list))
+
+		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
+		expect(withoutOwn(readSansNotice(file(root)))).toBe(front(list.replace('ref:b', 'ref:a')))
+		expect(await customize('name', { root, extends: ['none'] })).toBe(0)
+		expect(withoutOwn(readSansNotice(file(root)))).toBe(front(''))
+		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
+		const added = withoutOwn(readSansNotice(file(root)))
+		expect(added).toContain('  ail.extends: ref:a/name\n')
+		expect(added.replace('  ail.extends: ref:a/name\n', '')).toBe(front(''))
+	})
+
 	it('reference/write R114: a step that names another file of a plugin does not place its file of the name (K35)', async () => {
 		const root = repo()
 		plugins(root, {

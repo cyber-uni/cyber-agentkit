@@ -114,17 +114,15 @@ export function withPicks(
 	{ list, values, keys = {} }: { list?: string | undefined; values?: unknown; keys?: Record<string, unknown> },
 ): string {
 	const { metadata, body } = parseDocument(text, () => {})
-	const inner = isMap(metadata['metadata']) ? metadata['metadata'] : {}
-	const optIn = modelOf(metadata, body)?.optIn
-	const { [listKey]: held, ...rest } = inner
-	const isInComment = optIn === 'comment'
-	const written = list === undefined || isInComment ? rest : { ail: version, ...rest, [listKey]: list }
-	const isChanged = held !== undefined || (list !== undefined && !isInComment)
-	const edited = editFrontmatter(text, {
-		extends: list === undefined ? values : undefined,
-		...keys,
-		...(isChanged ? { metadata: Object.keys(written).length ? written : undefined } : {}),
-	})
+	const inner = metadata['metadata']
+	const isInComment = modelOf(metadata, body)?.optIn === 'comment'
+	const inFront = isInComment ? undefined : list
+	const isOptedIn = isMap(inner) && 'ail' in inner
+	const edited = editFrontmatter(
+		text,
+		{ extends: list === undefined ? values : undefined, ...keys },
+		{ ...(inFront === undefined || isOptedIn ? {} : { ail: version }), [listKey]: inFront },
+	)
 	return isInComment ? withListInComment(edited, list) : edited
 }
 

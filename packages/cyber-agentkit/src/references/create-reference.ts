@@ -80,16 +80,21 @@ export function hasDescription({ metadata }: Pick<Template, 'metadata'>): boolea
 }
 
 /**
- * Sets or removes frontmatter keys and keeps the rest of the file as written: other keys, comments,
- * the body, and a byte order mark. A file left with no key and no body is empty.
+ * Sets or removes frontmatter keys, and with `inner` keys of its `metadata` map, and keeps the rest of the file as
+ * written: other keys, comments, the body, and a byte order mark. A `metadata` left with no key goes, and a file left
+ * with no key and no body is empty.
  */
-export function editFrontmatter(raw: string, keys: Record<string, unknown>): string {
+export function editFrontmatter(
+	raw: string,
+	keys: Record<string, unknown>,
+	inner: Record<string, unknown> = {},
+): string {
 	const text = withoutMark(raw)
-	const edited = editText(text, keys)
+	const edited = editText(text, keys, inner)
 	return text === raw || !edited ? edited : `\uFEFF${edited}`
 }
 
-function editText(raw: string, keys: Record<string, unknown>): string {
+function editText(raw: string, keys: Record<string, unknown>, inner: Record<string, unknown>): string {
 	const match = frontmatterPattern.exec(raw)
 	const body = match ? raw.slice(match[0].length) : raw
 	const doc = parseYaml(match ? (match[1] as string) : '')
@@ -109,6 +114,14 @@ function editText(raw: string, keys: Record<string, unknown>): string {
 			const node = doc.createNode(value, { flow })
 			doc.set(key, node)
 		}
+	}
+	for (const [key, value] of Object.entries(inner)) {
+		const root = doc.value instanceof YAMLMap ? doc.value : undefined
+		const held = root?.get('metadata')
+		if (value === undefined) {
+			if (held instanceof YAMLMap && held.delete(key) && held.size === 0) root?.delete('metadata')
+		} else if (held instanceof YAMLMap) held.set(key, value)
+		else doc.set('metadata', doc.createNode({ [key]: value }))
 	}
 	if (doc.value instanceof YAMLMap && doc.value.size === 0) return body.replace(/^(?:[ \t]*\r?\n)+/, '')
 	const gap = !match && body.trim() ? '\n' : ''
