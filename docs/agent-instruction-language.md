@@ -54,12 +54,15 @@ part       = keyed | version ;   (* a version only first, and only before the fi
 keyed      = key , ws , ":" , ws , value ;
 key        = name , [ "." , name ] ;   (* a bare key has no "."; a prefixed key is its tool's name, one ".", and the key's name (D4) *)
 value      = item , { ws , "," , ws , item } ;
-item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", trimmed ? ;
+item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", or for the key "extends" inside "[" and "]", trimmed ? ;
 short-key-declaration = [ "ail." ] , ( "imports" | "implements" ) , "." , short-key , ws , ":" , ws , named-target ;   (* a key of the file: "ail." in front in frontmatter, none in the opt-in comment (D13) *)
 short-key  = name ;
 named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL; one target, so no ",", except in a URL with no whitespace after it; a ";" in a URL only in frontmatter, as it ends an item of a comment *)
-layer-list = [ "ail." ] , "extends" , ws , ":" , ws , layer , { ws , "," , ws , layer } ;   (* a key of the file, as a short-key declaration is (D17) *)
-layer      = ( short-key | "ref:" , ? a reference name ? ) , [ "#" , address ] ;   (* no path: a guide is loaded by name; how a file says the way an item applies is open (D17) *)
+layer-list = [ "ail." ] , "extends" , ws , ":" , ws , layer , { ws , "," , ws , layer } ;   (* a key of the file, as a short-key declaration is; in frontmatter also a YAML list of the same layers, a call being a list in it (D17) *)
+layer      = layer-target | call ;
+layer-target = ( short-key | "ref:" , ? a reference name ? ) , [ "#" , address ] ;   (* no path: a guide is loaded by name; no group: a call takes several targets *)
+call       = "[" , ws , function , ws , "," , ws , layer , { ws , "," , ws , layer } , ws , "]" ;   (* a merge operation around another means nothing (D17) *)
+function   = "patch" | "combine" | "replace" | "remove" | "no-base" ;
 removal    = "remove" , ws , ":" , ws , "#" , addresses , { ws , "," , ws , "#" , addresses } ;   (* under a heading; ids of the file below (D17) *)
 over       = "over" , ws , ":" , ws , fingerprint , { ws , "," , ws , fingerprint } ;   (* just one on a statement; beside "remove", one for each id it names, in order, which is assumed (D17) *)
 fingerprint = ? the value "seal" would have for that statement (D14) ? ;
@@ -111,7 +114,7 @@ A file with frontmatter puts its file-level keys under `metadata` instead: `ail`
 
 An annotation that follows none of these places describes nothing, and the parser skips it as an ordinary comment.
 
-**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
+**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)); the one exception is a call in the value of `extends` ([D17](#d17-one-file-is-laid-over-another)). Every bare key belongs to the language, now and later. The parser keeps an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
 
 **Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.from` or `sdd.why`: the tool's name, one `.`, and the key's name. A key with more than one `.` is not a key, so the reader leaves that part out, and a check warns of it as `malformed-annotation` when the comment has another part the reader can read. The parser keeps a prefixed key in the model, and no check calls it unknown. In the comment that opts a file in, and under `ail.` in frontmatter, every key is the language's, so a check warns of a tool's key in the opt-in comment (`misplaced-tool-key`): it goes in a comment of its own ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
 
@@ -380,7 +383,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model. Every annotation starts with the tag `ail`, the lowercase word and a space, with no symbol in front, so a comment without it is never ours. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)).
 
-**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker was once the one exception, because a criterion is a list item that readers see; it is SDD's, not the language's, and the language dropped it ([cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
+**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker was once the one exception, because a criterion is a list item that readers see; it is SDD's, not the language's, and the language dropped it ([cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). A call in the value of `extends` is the one exception now, because a key for each mode would lose the order of the list ([D17](#d17-one-file-is-laid-over-another), 2026-12-28).
 
 **Why a tag.** Before the tag, any comment that read as `key: value` right after a heading counted as ours, so another tool's `<!-- toc: false -->` landed in the model with an unknown-key warning. The tag makes the claim explicit. The options for the tag:
 
@@ -789,11 +792,37 @@ When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this 
 | `extends` | I am laid over these files, in this order |
 
 - **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply, unless a listed one builds on it. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section. Naming the same item twice, or a whole file and a section of it, fails the check; two sections of one file do not.
-- **An item can apply in its own way,** as a step of the older `extends:` line can: with a merge operation for the file, with one for the section it takes, or without the files its plugin builds on (decided 2026-12-27). How that is written is open, so the [grammar](#grammar) has no form for it.
+- **An item can be a call,** a list whose first item is a function and whose others are its targets, as `[combine, house]` (accepted 2026-12-28). A target on its own uses the file's own `merge`, else `patch`. See [Calls](#calls-in-extends).
 - **It counts as a dependency of the whole file.** `imports` does not, and citing a rule needs only `imports`.
 - **`remove` names statements of the file below** that this section leaves out, as `remove: #R2` or `remove: #{R2, R4}`. The ids stand in the file below, so the check of this file alone does not look for them.
 - **`over` records which text an override was written over.** It holds the value `seal` would have for the author's statement. `seal` is about a statement's own words and `over` about the words it replaced, so a statement can have both ([D14](#d14-a-statement-says-how-settled-it-is)). That `over` can also stand beside a `remove`, with one value for each id in their order, is assumed, not decided (statement-override R286).
 - **The older `extends:` line of a reference keeps working.** A file with both uses this list, with a warning.
+
+#### Calls in `extends`
+
+```yaml
+metadata:
+  ail: "1.0"
+  ail.imports.base: ref:acme-release/release-checklist
+  ail.imports.house: ref:house-style/release-checklist
+  ail.imports.team: ref:team-rules/release-checklist
+  ail.extends: [base, [combine, [no-base, house]], [replace, team#checklist, team#rollback]]
+```
+
+This starts from `base`, adds the text of `house` without what its plugin builds on, and then takes two sections of `team` in place of the ones so far. The opt-in comment writes the same without the outer brackets: `<!-- ail 1.0; extends: base, [combine, house] -->`.
+
+- **The functions are a fixed set.** `patch`, `combine`, `replace`, and `remove` are the merge operations, and `no-base` gives a file without what its plugin builds on. A call can take several targets, and calls nest.
+- **The form comes from [just-func](https://github.com/justland/just-func),** where code is lists whose first item is the function. The language borrows only the form: it does not run just-func or depend on it. The key `extends` plays the function's part for the outer list, so its first item is a target.
+- **A lone call in frontmatter keeps the outer brackets:** `ail.extends: [[combine, house]]`. With one pair, `[combine, house]` is a list of two files.
+- **In frontmatter the list can also be a string in the comment's form,** `ail.extends: "base, [combine, house]"` (assumed).
+- **Some calls mean nothing** (assumed): one with no known function or no target, or a merge operation around another. They fail the check, and a load goes on with a warning.
+
+| Form not chosen | Why |
+| --- | --- |
+| A key for each mode, `ail.extends.combine: "house"` | It looks like a declared name, as in `imports`, and the order of the list is lost |
+| A word before the item, `combine house` | Nothing shows what applies to what once words add up, and a later setting has no clear place |
+| Parentheses, `combine(house)` or `house (combine)` | A YAML tool cannot read the nesting, and a word in parentheses is already a state ([D14](#d14-a-statement-says-how-settled-it-is)) |
+| A colon, `house:combine` | `house#checklist:combine` already reads as an address with a namespace |
 
 What composing the files gives, and when a load or a check warns, belongs to the reference system: [statement-override](../packages/cyber-agentkit/.agents/spec/reference/statement-override/spec.md).
 
