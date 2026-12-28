@@ -24,7 +24,7 @@ const adopt = (text: string, confirm: string[] = [], list = plugins) =>
 	adoptSections({ text, path: 'AGENTS.md', plugins: list, confirm })
 
 describe('adopt sections', () => {
-	it('E1: a file that does not opt in gets the marker and an id, with the plugin namespace, on a section recognised by its text', () => {
+	it("E1: a file that does not opt in gets the marker, and a claim with the plugin's name on a section recognised by its text", () => {
 		const text = `# Project\n\n## Commits\n${OLD}\n`
 		const done = adopt(text)
 		expect(done).toMatchObject({ status: 'written', optedIn: true, tagged: ['plug:s'] })
@@ -47,7 +47,7 @@ describe('adopt sections', () => {
 		})
 	})
 
-	it('E5: a file on the deprecated version 1.0 keeps it, in either form, and takes only the ids', () => {
+	it('E5: a file on the deprecated version 1.0 keeps it, in either form, and takes only the claims', () => {
 		for (const head of ['<!-- ail 1.0 -->\n\n', '---\nmetadata:\n  ail: "1.0"\n---\n\n']) {
 			const done = adopt(`${head}# Project\n\n## Commits\n${OLD}\n`)
 			expect(done).toMatchObject({ status: 'written', optedIn: false, tagged: ['plug:s'] })
@@ -139,7 +139,7 @@ describe('adopt sections', () => {
 		expect(left).toMatchObject({ status: 'written', tagged: [] })
 	})
 
-	it('E9: a setext heading takes the id after its underline, and the same input gives the same result', () => {
+	it('E9: a setext heading takes the claim after its underline, and the same input gives the same result', () => {
 		const text = `Commits\n-------\n${NEW}\n`
 		const first = adopt(text)
 		expect((first as { text: string }).text).toBe(

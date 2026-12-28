@@ -34,7 +34,7 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
   <!-- ail sdd.from: amend#R66, amend#UC4.16 -->
 - **E4** (induced) with no section recognised, the marker alone is added.
   <!-- ail sdd.from: amend#R71, amend#UC4.18 -->
-- **E5** (derived) a file that already opts in gets no marker, only the ids, and keeps the version it declares; one with nothing to tag comes back as it was.
+- **E5** (derived) a file that already opts in gets no marker, only the claims, and keeps the version it declares; one with nothing to tag comes back as it was.
   <!-- ail from: amend#R68, amend#UC4.17 -->
   <!-- ail sdd.from: amend#R68, amend#UC4.17 -->
 - **E6** (induced) a leading BOM and CRLF line endings are kept.

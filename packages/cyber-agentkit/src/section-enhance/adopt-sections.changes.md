@@ -38,6 +38,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
 
+Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
+
 ## E6
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/history/README.md R26)
