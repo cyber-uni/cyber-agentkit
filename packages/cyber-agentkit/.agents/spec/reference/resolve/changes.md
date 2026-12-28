@@ -1157,3 +1157,7 @@ Ready round 2 of the new count, commit 488bb31ac: the clause that handed the war
 Ready round 7, commit b7a310570: no statement said it. The accepted work of cyber-agentkit#309 did, and the loader does it.
 
 The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): `default` in house's `extra-rules` file, while another name loads, is skipped with a warning, because a plugin's file may not pull in a different guide. The loader does so, with and without a default.
+
+## R300
+
+[cyber-agentkit#954](https://github.com/cyber-uni/cyber-agentkit/pull/954) lowered the version to 0.1 and listed as a known limit that `reference load` merges a file on 1.0 and says nothing; only `instruction check` reported it. A warning that never fails `check`, since a file on an older version may belong to an installed plugin, and one in a repository would break CI that passes today. `instruction check` still fails it.

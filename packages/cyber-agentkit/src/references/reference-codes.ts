@@ -134,6 +134,10 @@ export const referenceCodes = {
 		when: "a second file for a name in one folder, one under an older name beside the new name's included (R67, R97)",
 	},
 	'format-mismatch': { kind: 'warning', when: 'a Markdown contribution above a non-Markdown one (R68)' },
+	'unknown-version': {
+		kind: 'warning',
+		when: 'a file on an instruction language version this reader does not know, which is merged all the same (R300)',
+	},
 	'metadata-ignored': {
 		kind: 'warning',
 		when: 'a misplaced metadata file, or a body, `merge`, or `implements` in one (R94)',

@@ -13,7 +13,7 @@ import {
 	qualifiedOverrides,
 	warnLegacy,
 } from './reference-legacy.js'
-import { modelOf } from './reference-model.js'
+import { modelOf, unknownVersionWarning } from './reference-model.js'
 import { defaultSuffix, parseReferenceName } from './reference-name.js'
 import { readSidecar, type Sidecar } from './reference-sidecar.js'
 import { type ExtendsStep, readExtends } from './reference-stack.js'
@@ -142,6 +142,9 @@ export function readContribution(
 	for (const finding of legacyRewrite(metadata, body, 'contribution', name).findings) warnLegacy(finding, fix, warn)
 	const merge = readMergeOperation(metadata, warn)
 	const model = modelOf(metadata, body)
+	// The label of a tier's file names it; a plugin's and a default's do not.
+	const unread = unknownVersionWarning(model, isCustomizerTier(layer.tier) ? undefined : display(hit.path))
+	if (unread) warn('unknown-version', unread)
 	const { steps, olderSteps, listed } = writtenSteps({ metadata, model, name, resolving }, (code, message, origin) =>
 		warn(code, message, { ...origin, layer }),
 	)

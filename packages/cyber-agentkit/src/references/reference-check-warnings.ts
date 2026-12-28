@@ -54,6 +54,7 @@ export const checkWarningClass = {
 	'file-ignored': 'defect',
 	'format-mismatch': 'defect',
 	'metadata-ignored': 'defect',
+	'unknown-version': 'environment',
 	'project-section-key-ignored': 'project-section',
 	'interface-not-composed': 'defect',
 	'interface-check': 'environment',

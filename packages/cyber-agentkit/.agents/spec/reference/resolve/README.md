@@ -316,6 +316,8 @@ Edge IDs are in [graph.md](./graph.md).
   nothing below warns, and its text goes at the end of its parent section (nothing, for `remove`); an unmarked section
   that matches nothing does not warn. A document repeating a heading warns, and the first is matched.
   <!-- ail sdd.from: UC1 -->
+- **R300** (assumed) A contribution or a project section that declares an instruction language version this reader does not know is loaded all the same, with the warning `unknown-version`, which names the file, the version it gives, and what to write. A file on a known version, and one that does not opt in, gets none. `reference check` passes the warning on and does not fail on it. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#954 -->
 - **R174** (approved) The composed front matter (K49) merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer. (UC1)
   <!-- ail from: Council 2026-12-15 {Q11, O24} -->
   <!-- ail sdd.decided-by: Council 2026-12-15 {Q11, O24} -->
