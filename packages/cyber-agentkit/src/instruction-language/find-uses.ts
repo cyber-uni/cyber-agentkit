@@ -35,14 +35,29 @@ export function usesOf(source: string, model: InstructionModel, home: Instructio
 		if (edge.id === undefined) return []
 		// A `ref:` names a reference, not a file, but in an override of the home file it is that file it names.
 		if (edge.reference === undefined ? !reaches(edge) : !isOverride || edge.reference !== home.reference) return []
-		const match = matchAddress(home.model, edge.id)
+		return declaredIn(edge, edge.id)
+	}
+	// A plain `#R2` that its file does not declare names, in an override, the statement of the file below, as a load
+	// reads it (instruction-model/trace-across-files R18).
+	const namesBelow = ({ target, key, reference, relation, id }: InstructionEdge | InstructionMention) =>
+		isOverride &&
+		key === undefined &&
+		reference === undefined &&
+		relation === undefined &&
+		id !== undefined &&
+		target.startsWith('#') &&
+		matchAddress(model, id).status !== 'found'
+	const declaredIn = (edge: InstructionEdge | InstructionMention, id: string): InstructionUse[] => {
+		const match = matchAddress(home.model, id)
 		if (match.status !== 'found') return []
 		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]
 		if (declared?.idPath === undefined) return []
-		return [{ edge, address: edge.id, kind: match.kind, idPath: declared.idPath }]
+		return [{ edge, address: id, kind: match.kind, idPath: declared.idPath }]
 	}
 	return [
-		...[...model.edges, ...(model.mentions ?? [])].flatMap(used),
+		...[...model.edges, ...(model.mentions ?? [])].flatMap((edge) =>
+			namesBelow(edge) ? declaredIn(edge, edge.id as string) : used(edge),
+		),
 		...citationsOf(source, model.path, home.cites).flatMap(({ edge, ...cite }) =>
 			used(edge).map((use) => ({ ...use, cite })),
 		),

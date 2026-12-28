@@ -228,7 +228,8 @@ cyber-agentkit instruction rename references/release-checklist.md R3 R5 --also .
 ```
 
 - `rename`, `move`, `split`, and `merge` keep each such file over the same rules: its labels, its headings, what it
-  removes, its `over`, and its mentions of your guide.
+  removes, its `over`, and its mentions of your guide. A plain `[#R3]` counts as one when that file has no R3 of its own,
+  because `reference load` reads it as your rule. `instruction check` still reports it, so write `[base#R3]`.
 - When a file can't follow, such as when it already uses the new label, the command fails with `broken-override`, names the
   file, and writes nothing. Edit that file first, then run the command again.
 - `trace` lists where such a file replaces, removes, or mentions the rule, and `delete` is refused while one does.

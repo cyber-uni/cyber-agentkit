@@ -1,5 +1,5 @@
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
-import { languageVersion } from '../instruction-language/language-version.js'
+import { languageVersion, optInKey, optInMarker } from '../instruction-language/language-version.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 
@@ -8,6 +8,17 @@ export function modelOf(metadata: Record<string, unknown>, body: string): Instru
 	return JSON.stringify(metadata).includes('ail') || body.includes('ail')
 		? parseInstructionFile(body, 'reference.md', metadata)
 		: undefined
+}
+
+/**
+ * What to say of a contribution on an instruction language version this reader does not know, which is merged all the
+ * same (R300); `undefined` for one on a known version, or that does not opt in. `where` names the file, for a label
+ * that does not.
+ */
+export function unknownVersionWarning(model: InstructionModel | undefined, where?: string): string | undefined {
+	if (!model?.problems.some(({ code }) => code === 'unknown-version')) return undefined
+	const fix = model.optIn === 'comment' ? `\`${optInMarker}\`` : `\`${optInKey}\` (quoted, as a string)`
+	return `${where === undefined ? 'it' : `\`${where}\``} declares AIL version ${JSON.stringify(model.version)}, which this reader does not know; it is loaded all the same; write ${fix}`
 }
 
 /** The model a text would have if it opted in, for an address of a file that did not. */

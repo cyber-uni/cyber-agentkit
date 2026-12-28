@@ -761,7 +761,7 @@ When a block has two, both are read, the check warns, and `instruction format` m
 
 ### D17. One file is laid over another
 
-**Decision.** An opted-in file can say which files it is laid over, and change single statements of them by their ids. Decided, [cyber-agentkit#942](https://github.com/cyber-uni/cyber-agentkit/issues/942). Built, 2026-12-28: the parser reads the three keys, `instruction check` checks how they are written, `reference load` lays the files over each other, `reference check` tells whether an override still fits what is below it, and `reference customize` writes `extends` and `over`. With `--also`, `instruction trace` lists what an override of the file says of a declaration, `instruction delete` is refused while one says something of it, and `instruction rename`, `move`, `split`, and `merge` change it along.
+**Decision.** An opted-in file can say which files it is laid over, and change single statements of them by their ids. Decided, [cyber-agentkit#942](https://github.com/cyber-uni/cyber-agentkit/issues/942). Built, 2026-12-28: the parser reads the three keys, `instruction check` checks how they are written, `reference load` lays the files over each other, `reference check` tells whether an override still fits what is below it, and `reference customize` writes `extends` and `over`. With `--also`, `instruction trace` lists what an override of the file says of a declaration, `instruction delete` is refused while one says something of it, and `instruction rename`, `move`, `split`, and `merge` change it along. There, a plain `[#R2]` that the override does not declare is of the file below, as a load reads it.
 
 ```markdown
 ---

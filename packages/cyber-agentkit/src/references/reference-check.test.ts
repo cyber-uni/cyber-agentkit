@@ -382,6 +382,7 @@ interface:
 				.sort(),
 		).toEqual(
 			[
+				'unknown-version',
 				'extends-step-missing',
 				'extends-rest-not-used',
 				'statement-changed',

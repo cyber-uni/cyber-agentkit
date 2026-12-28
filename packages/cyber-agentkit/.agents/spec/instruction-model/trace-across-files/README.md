@@ -134,10 +134,13 @@ Today a tool that needs every use of an id across files searches each file as te
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
 - **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; the key `remove` ([statement-override](../../reference/statement-override/spec.md) K53) naming it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list, whatever call it stands in, that names it or goes through its id is a citation. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R18** (assumed) In an override, a plain citation, a mention or a `depends` that writes `#` and an address with no file, short key, or `ref:`, is a citation of the declaration of the traced file when the override's own text declares no one thing at that address. [statement-override](../../reference/statement-override/spec.md) R264 has a load read it so. When the override declares it, it is a citation of the override's own and not listed. So `instruction trace` lists it, `instruction delete` is refused while it stands, and a rename, move, split, or merge rewrites it. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
 - Q5: Is an override found only among the named files, does the answer say when it cannot tell, and is each use listed by its kind (R15, R17)? It is assumed.
+- Q6: Is a plain citation of what the override does not declare one of the traced file (R18)? It is assumed. One case is not told apart: a second named override below the citing one that adds a statement of its own under the same id, which a load reads in place of the traced one, is still changed as the traced one.
 
 ## References
 

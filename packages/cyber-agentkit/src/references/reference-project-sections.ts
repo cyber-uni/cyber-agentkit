@@ -18,7 +18,7 @@ import {
 import { dataExtensions, type ReferenceFormat } from './reference-format.js'
 import { writtenSteps } from './reference-laid-over.js'
 import { legacyRewrite, qualifiedOverrideFinding, qualifiedOverrides, warnLegacy } from './reference-legacy.js'
-import { modelOf } from './reference-model.js'
+import { modelOf, unknownVersionWarning } from './reference-model.js'
 import { type PackagePlugin, packagePluginReferences, packagePlugins } from './reference-package-plugins.js'
 import { comparePaths, type ProjectFolder, type ProjectFolderCache, projectFolders } from './reference-projects.js'
 import { checkGenerated, type ReferenceTraceSource, type SourceCatalog, staleMessage } from './reference-sources.js'
@@ -255,6 +255,8 @@ function readPluginSection(name: string, found: PluginHit, read: ReadContext, re
 		row.outcome = 'not used (no body)'
 		return
 	}
+	const unread = unknownVersionWarning(modelOf(metadata, body))
+	if (unread) read.warnAt(`plugin ${read.display(hit.path)}`)('unknown-version', unread)
 	const kept = { ...metadata }
 	// `declined` belongs with a written `extends`, so it is a stack key too (K35).
 	for (const key of [...ignoredKeys, ...recordKeys, 'declined']) delete kept[key]
@@ -336,6 +338,8 @@ function readOwnSection(
 	}
 	const { metadata, body } = parseDocument(tryRead(hit.path) ?? '', warnAt(label))
 	row.frontmatter = metadata
+	const unread = unknownVersionWarning(modelOf(metadata, body))
+	if (unread) warnAt(label)('unknown-version', unread)
 	const kept = { ...metadata }
 	// A legacy form warns as one, in place of the key warning it would otherwise raise (R119).
 	const legacy = legacyRewrite(metadata, body, 'project', name).findings
