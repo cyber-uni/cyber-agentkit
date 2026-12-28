@@ -777,6 +777,13 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 			expect(checked({ repo: pinned }, next)).toMatchObject({ status: 'passed', codes: ['statement-changed'] })
 	})
 
+	it('R286: a removed statement the author changed, or no longer has, warns and does not fail', () => {
+		const pinned = `${ail}## Release\n\n<!-- ail remove: #R2; over: ${printOf('- **R2** Email.')} -->\n`
+		expect(checked({ repo: pinned })).toMatchObject({ status: 'passed', codes: [] })
+		for (const next of [author.replace('Email', 'Call'), author.replace('- **R2** Email.\n', '')])
+			expect(checked({ repo: pinned }, next)).toMatchObject({ status: 'passed', codes: ['statement-changed'] })
+	})
+
 	it('R280: the warning is not given for a managed or an installed plugin’s file, and is for a plugin’s source folder', () => {
 		expect(checked({ managed: replaces }).codes).toEqual([])
 		expect(checked({ user: replaces }).codes).toEqual(['statement-unpinned'])
@@ -807,6 +814,22 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 		)
 	})
 
+	it.each([
+		[
+			'the list beside the older line',
+			'---\nextends: [acme]\n---\n\n<!-- ail 1.0; extends: ref:acme/x -->\n',
+			'extends-written-twice',
+		],
+		['a key that has no effect', `${ail}## Release\n\n- **R9** x\n  <!-- ail remove: #R1 -->\n`, 'statement-unmatched'],
+		[
+			'a value that cannot be read',
+			`${ail}## Release\n\n- **R9** x\n  <!-- ail over: soon -->\n`,
+			'statement-unmatched',
+		],
+	])('R281: %s fails too', (_, repo, code) => {
+		expect(checked({ repo })).toMatchObject({ status: 'failed', failure: expect.stringContaining(code) })
+	})
+
 	it('R281: it only warns in a managed or an installed plugin’s file, and fails in the plugin’s source folder', () => {
 		expect(checked({ managed: writesAndRemoves })).toMatchObject({ status: 'passed', codes: ['statement-unmatched'] })
 		const plugin = `---\nextends: [acme]\n---\n\n${writesAndRemoves}`
@@ -823,14 +846,25 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 		})
 		const section = '<!-- ail 1.0; extends: ref:acme/x#gone, ref:acme/x#release -->\n'
 		expect(checked({ repo: section }).status).toBe('passed')
+		const pinned = `${ail}## Release\n\n- **R2** Post.\n  <!-- ail over: ${printOf('- **R2** Email.')} -->\n`
+		const nests = author.replace('- **R2** Email.\n', '- **R2** Email.\n  - **R2.1** All.\n')
+		const lost = checked({ repo: pinned }, nests)
+		expect(lost.status).toBe('passed')
+		expect(lost.codes).toContain('statement-lost')
+		for (const [repo, code] of [
+			[`${ail}## Release\n\nOur way.\n`, 'statement-lost'],
+			[`${ail}## Release\n\nOur way.\n\n- **R9** Tag.\n`, 'section-mixed'],
+		] as const)
+			expect(checked({ repo }, author.replace('[#R1]', 'R1'))).toMatchObject({ status: 'passed', codes: [code] })
 	})
 
 	it('R265: a file that both removes a statement and cites it fails', () => {
-		expect(checked({ repo: removesAndCites })).toMatchObject({
-			status: 'failed',
-			failure: expect.stringContaining('citation-removed'),
-			codes: ['citation-removed'],
-		})
+		for (const tier of ['repo', 'user', 'local'] as const)
+			expect(checked({ [tier]: removesAndCites })).toMatchObject({
+				status: 'failed',
+				failure: expect.stringContaining('citation-removed'),
+				codes: ['citation-removed'],
+			})
 	})
 
 	it('R265: it only warns when the author’s or a managed file holds the citation', () => {
@@ -845,7 +879,13 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 	it('R298: it fails when one of the user’s and the repository’s files cites what another removes, not when a managed one does', () => {
 		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
 		const quiet = author.replace('[#R1]', 'R1')
-		expect(checked({ user: removesCited, repo: cites }, quiet).status).toBe('failed')
+		for (const [remover, citer] of [
+			['user', 'repo'],
+			['repo', 'user'],
+			['local', 'repo'],
+			['repo', 'local'],
+		] as const)
+			expect(checked({ [remover]: removesCited, [citer]: cites }, quiet).status).toBe('failed')
 		expect(checked({ managed: removesCited, repo: cites }, quiet)).toMatchObject({
 			status: 'passed',
 			codes: ['citation-removed'],
@@ -855,8 +895,11 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 	it('R265, R298: a plugin’s update never fails the check, and its own source folder does', () => {
 		const plugin = `---\nextends: [acme]\n---\n\n${removesAndCites}`
 		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
-		expect(checked({ plugin }).status).toBe('passed')
-		expect(checked({ plugin: `---\nextends: [acme]\n---\n\n${removesCited}`, repo: cites }).status).toBe('passed')
+		for (const tiers of [{ plugin }, { plugin: `---\nextends: [acme]\n---\n\n${removesCited}`, repo: cites }]) {
+			const made = checked(tiers)
+			expect(made.status).toBe('passed')
+			expect(made.codes).toContain('citation-removed')
+		}
 		expect(source(removesAndCites).status).toBe('failed')
 		expect(source(removesCited)).toMatchObject({ status: 'passed', codes: ['citation-removed'] })
 	})

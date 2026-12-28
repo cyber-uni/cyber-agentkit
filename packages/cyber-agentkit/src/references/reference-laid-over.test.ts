@@ -83,6 +83,18 @@ describe('a file several steps bring in (resolve R246, R247)', () => {
 		)
 		expect(made.codes).toEqual([])
 	})
+	it('R246: under a laid-over list it applies once at the first place too, with a change made to it', () => {
+		const made = load(
+			layer('repo', '<!-- ail 1.0; extends: ref:left/x, ref:right/x -->\n'),
+			plugin('left', steps('[{acme: {sections: [A, C]}}]', '## A\n\nleft a\n')),
+			plugin('right', steps('[{acme: {sections: [A]}}]', '## R\n\nr\n')),
+			plugin('acme', acme),
+		)
+		expect(made.stack).toEqual(['acme', 'left', 'right'])
+		expect(heads(made.text)).toEqual(['## A', '## C', '## R'])
+		expect(made.text).toContain('left a')
+		expect(made.codes).toEqual([])
+	})
 	it('R247: the first that names a section decides its operation, and the rest applies as the first that takes it whole says', () => {
 		const made = load(
 			layer('repo', steps('[low, left, right, third]')),
@@ -160,6 +172,11 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 			'not used (not in extends)',
 		])
 	})
+	it('R53: a default the written extends leaves out is not used', () => {
+		const made = load(layer('repo', steps('[acme]')), plugin('acme', acme), layer('default', '## D\n\nd\n'))
+		expect(made.stack).toEqual(['acme'])
+		expect(made.trace.layers.find(({ tier }) => tier === 'default')?.outcome).toMatch(/^not used/)
+	})
 	it('R54: two files of one plugin are no repeat, and one file at two places is', () => {
 		const files = { 'x.md': '## X\n\nx\n', 'extra.md': '## E\n\ne\n' }
 		expect(load(layer('repo', steps('[house, default, house/extra]')), plugin('house', files)).stack).toEqual([
@@ -179,6 +196,11 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 		expect(load(layer('repo', steps('[acme/other]')), ...layers).codes).not.toContain('default-not-selected')
 		expect(load(layer('repo', list('base')), ...layers).codes).not.toContain('default-not-selected')
 	})
+	it('R56: no such warning of a plugin whose own extends names the default', () => {
+		const made = load(plugin('house', steps('[default]', '## H\n\nh\n')), layer('default', '## D\n\nd\n'))
+		expect(made.stack).toEqual(['default', 'house'])
+		expect(made.codes).not.toContain('default-not-selected')
+	})
 	it('R55: an extends of default alone stands with no default there', () => {
 		const made = load(layer('repo', steps('[default]')), plugin('acme', acme))
 		expect(made.status).toBe('missing')
@@ -188,6 +210,9 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 		const own = layer('default', steps('[house/extra]', '## D\n\nd\n'))
 		expect(load(own).codes).toEqual(['extends-step-not-allowed'])
 		expect(load(own, plugin('acme', acme)).codes).toContain('extends-step-not-allowed')
+		const held = load(own, plugin('house', { 'extra.md': '## E\n\ne\n' }))
+		expect(held.text).not.toContain('## E')
+		expect(held.codes).toEqual(['extends-step-not-allowed'])
 	})
 	it('R248: a plugin’s file of another name may not name default', () => {
 		const made = load(
@@ -233,6 +258,11 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		expect(made.stack).toEqual(['house', 'acme'])
 		expect(made.trace.layers[0]).toMatchObject({ selection: true, empty: true })
 	})
+	it('R269: the highest list written builds the stack, over a lower list or a lower front matter extends', () => {
+		for (const lower of [list('base'), steps('[acme]')])
+			expect(load(layer('repo', list('house')), layer('user', lower), base, house()).stack).toEqual(['house'])
+		expect(load(layer('repo', steps('[house]')), layer('user', list('base')), base, house()).stack).toEqual(['house'])
+	})
 	it('R268, R262: a plugin the list leaves out does not apply, and an import alone chooses nothing', () => {
 		const made = load(layer('repo', list('house')), base, house())
 		expect(made.stack).toEqual(['house'])
@@ -254,6 +284,7 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		expect(heads(made.text)).toEqual(['## Release', '### Checks', '## Other', '## Extra'])
 		expect(made.text).toContain('acme checks')
 		expect(made.text).not.toContain('house release')
+		expect(made.codes).toEqual([])
 		const alone = load(layer('repo', list('house#checks')), house())
 		expect(alone.text).toBe('## Release\n\n### Checks\n\nhouse checks\n')
 	})
@@ -277,6 +308,12 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		expect(made.stack).toEqual(stack)
 		expect(made.codes).toEqual(['extends-item-repeated'])
 	})
+	it('R270, R290: what the first place says is what applies', () => {
+		const part = load(layer('repo', list('base#release, house, base')), base, house())
+		expect(heads(part.text)).toEqual(['## Release', '### Checks', '## Extra'])
+		const joined = load(layer('repo', list('base, [combine, house], house')), base, house())
+		expect(joined.text).toContain('acme release\n\nhouse release')
+	})
 	it('R290: the other targets of a call with a repeat still apply', () => {
 		const made = load(layer('repo', list('base, [combine, base, house]')), base, house())
 		expect(made.stack).toEqual(['acme', 'house'])
@@ -292,6 +329,12 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		const made = load(layer('repo', list(`${item}, base`)), base, house())
 		expect(made.stack).toEqual(['acme'])
 		expect(made.codes).toEqual([code, 'plugin-not-selected'])
+	})
+	it('R271: an item whose address names two sections is skipped with a warning', () => {
+		const twice = plugin('acme', '## A\n\n### Same\n\none\n\n## B\n\n### Same\n\ntwo\n')
+		const made = load(layer('repo', list('base#same, house')), twice, house())
+		expect(made.stack).toEqual(['house'])
+		expect(made.codes).toEqual(['section-not-held', 'plugin-not-selected'])
 	})
 	it('R271: with no item left the list counts as not written, and the front matter extends counts', () => {
 		for (const item of ['nope', 'base#nope']) {
@@ -339,6 +382,26 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		expect(made.text).toContain('acme other')
 		expect(made.codes).toEqual([])
 	})
+	it('R287, R289: patch given to a file whose own operation is replace takes the place of its section only', () => {
+		const made = load(layer('repo', list('base, [patch, house]')), base, house('merge: replace'))
+		expect(made.text).not.toContain('acme release')
+	})
+	it.each([
+		['house', '- **R1** Lint.\n- **R2** Email.\n'],
+		['[patch, house]', '- **R1** Lint.\n- **R2** Email.\n'],
+		['[combine, house]', '- **R1** Test.\n- **R2** Email.\n\n- **R1** Lint.\n'],
+		['[replace, house]', '- **R1** Lint.\n'],
+	])('R258, R289: base, %s over labelled statements', (item, body) => {
+		const opted = '<!-- ail 1.0 -->\n\n## Release\n\n'
+		const made = load(
+			layer('repo', list(`base, ${item}`)),
+			plugin('acme', `${opted}- **R1** Test.\n- **R2** Email.\n`),
+			plugin('house', `${opted}- **R1** Lint.\n`),
+		)
+		expect(made.text).toContain(`## Release\n\n${body}`)
+		expect(made.text.match(/\*\*R\d/g)).toHaveLength(body.match(/\*\*R\d/g)?.length ?? 0)
+		expect(made.codes).toEqual([])
+	})
 	it('R287, R294: with no operation given the file’s own counts, so its replace drops everything below', () => {
 		for (const item of ['house', 'house#release'])
 			expect(load(layer('repo', list(`base, ${item}`)), base, house('merge: replace')).text).not.toContain('acme')
@@ -366,6 +429,16 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		expect(made.stack).toEqual(['acme', 'house'])
 		expect(made.text).toContain('acme release')
 		expect(load(layer('repo', list('[no-base, house#extra]')), base, house('extends: [acme]')).stack).toEqual(['house'])
+	})
+	it('R293: a file the list names applies as listed, and the load warns of what another item would add', () => {
+		const made = load(layer('repo', list('house, base#other')), base, house('extends: [acme]'))
+		expect(made.stack).toEqual(['house', 'acme'])
+		expect(made.text).not.toContain('acme release')
+		expect(made.codes).toEqual(['extends-rest-not-used'])
+	})
+	it('R291: a merge operation holds beside no-base, in either order', () => {
+		for (const item of ['[combine, [no-base, house]]', '[no-base, [combine, house]]'])
+			expect(load(layer('repo', list(`base, ${item}`)), base, house()).text).toContain('acme release\n\nhouse release')
 	})
 	it('R291: a call with several targets is the same call for each', () => {
 		const made = load(layer('repo', list('[combine, base, house]')), base, house())

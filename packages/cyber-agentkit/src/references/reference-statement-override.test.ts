@@ -74,6 +74,11 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		)
 		expect(made.text).toBe('## Release\n\n**R1** Test.\n\n**R2** Post.\n\n**R4** Tag.\n\nThe end.\n')
 	})
+	it('R251: a list item with no label stays where it is among the labelled ones', () => {
+		const made = load(repo(release('- **R2** Post.', '- **AC1** Page.')), acme(ail + guide(r1, '- Plain.', r2, r3)))
+		expect(made.text).toBe(guide(r1, '- Plain.', '- **R2** Post.', r3, '- **AC1** Page.'))
+		expect(made.codes).toEqual([])
+	})
 	it('R247: a numbered list goes on with its next number, and a loose one stays loose', () => {
 		const numbered = load(
 			repo(release('- **R9** Tag.')),
@@ -107,6 +112,10 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		const made = load(repo('## Later\n\n- **R1** Mine.\n'), acme(`${ail}## Release\n\n${r1}\n\n## Later\n\n${r2}\n`))
 		expect(made.text).toBe(`## Release\n\n${r1}\n\n## Later\n\n${lines(r2, '- **R1** Mine.')}`)
 	})
+	it('R254: a statement of a section does not match one with its ID in a subsection', () => {
+		const made = load(repo(release('- **R1** Mine.')), acme(`${ail}## Release\n\n${r2}\n\n### Checks\n\n${r1}\n`))
+		expect(made.text).toBe(`## Release\n\n${r2}\n- **R1** Mine.\n\n### Checks\n\n${r1}\n`)
+	})
 	it('R254: of two sections below with one heading the first is matched (rare case)', () => {
 		const made = load(
 			repo(release('- **R1** Mine.')),
@@ -118,7 +127,9 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 	it('R255: a replaced statement loses its comment, and one the override writes is kept', () => {
 		const made = load(
 			repo('## Release\n\n- **R1** Lint.\n- **R2** (decided) Post.\n  <!-- ail from: us -->\n'),
-			acme(`${ail}## Release\n\n- **R1** (decided) Test.\n  <!-- ail from: me -->\n- **R2** Email.\n`),
+			acme(
+				`${ail}## Release\n\n- **R1** (decided) Test.\n  <!-- ail depends: #R2; from: me; seal: 00000000 -->\n- **R2** Email.\n`,
+			),
 		)
 		expect(made.text).toBe('## Release\n\n- **R1** Lint.\n- **R2** (decided) Post.\n  <!-- ail from: us -->\n')
 	})
@@ -168,6 +179,8 @@ describe('nested and doubled statements (statement-override R260, R297)', () => 
 	it('R297: one written at the top level is added there, also when it stood in one the override replaces', () => {
 		const made = load(repo(release('- **R1** Lint.', '- **R1.1** types')), acme(nested))
 		expect(made.text).toBe(release('- **R1** Lint.', r2, '- **R1.1** types'))
+		const removed = load(repo('## Release\n\n<!-- ail remove: #R1 -->\n\n- **R1.1** types\n'), acme(nested))
+		expect(removed.text).toBe(release(r2, '- **R1.1** types'))
 	})
 	it('R297: a new one goes after the last statement and all it holds', () => {
 		const made = load(
@@ -228,9 +241,15 @@ describe('sections that are overridden as before (statement-override R249, R250,
 		expect(made.codes).toEqual(['statement-lost'])
 		expect(made.messages).toContain('R1, R2, R3')
 	})
+	it('R253: the text replaces that of the section only, and its subsections stay', () => {
+		const made = load(repo('## Release\n\nOur way.\n'), acme(`${ail}${guide(r1, r2)}\n### Checks\n\n${r3}\n`))
+		expect(made.text).toBe(`## Release\n\nOur way.\n\n### Checks\n\n${r3}\n`)
+		expect(made.codes).toEqual(['statement-lost'])
+		expect(made.messages).not.toContain('R3')
+	})
 	it('R252: labelled statements beside other text keep the ones below, and the other text goes last', () => {
-		const made = load(repo('## Release\n\nOur way.\n\n- **R2** Post.\n- plain\n'), acme())
-		expect(made.text).toBe(`${guide(r1, '- **R2** Post.', r3)}\nOur way.\n\n- plain\n`)
+		const made = load(repo('## Release\n\nOur way.\n\n- **R2** Post.\n- **AC1** Page.\n- plain\n'), acme())
+		expect(made.text).toBe(`${guide(r1, '- **R2** Post.', r3, '- **AC1** Page.')}\nOur way.\n\n- plain\n`)
 		expect(made.codes).toEqual(['section-mixed'])
 	})
 	it.each([
@@ -280,6 +299,13 @@ describe('what the agent does not get (statement-override R256, resolve annotati
 		)
 		expect(made.text).toBe(`## Release\n\n<!-- ail owner: ops -->\n\n${r2}\n`)
 	})
+	it('R193: a comment that holds a remove and another key is an annotation of the other key', () => {
+		const made = load(
+			repo('## Release\n\n<!-- ail remove: #R1; owner: me -->\n'),
+			acme(`${ail}## Release\n\n${lines(r1, r2)}`),
+		)
+		expect(made.text).toBe(`## Release\n\n<!-- ail owner: me -->\n\n${r2}\n`)
+	})
 	it('R250: a file that has not opted in is read as before, whatever its comments say', () => {
 		const plain = '## Release\n\n<!-- ail remove: #R1 -->\n\n- **R1** x\n'
 		expect(load(tier('repo', plain)).raw).toBe(plain)
@@ -317,26 +343,29 @@ describe('a `remove` or an `over` with nothing to act on (statement-override R25
 		const made = load(repo(text), acme(base))
 		expect(made.codes).toEqual(['statement-unmatched'])
 		expect(made.text).not.toMatch(/remove|over:/)
+		// The guide is the one the override gives without the comment that has nothing to act on.
+		const without = load(repo(text.replace(/ *<!-- ail (remove|over): .*? -->\n/g, '')), acme(base))
+		expect(made.text.replace(/\n{3,}/g, '\n\n')).toBe(without.text.replace(/\n{3,}/g, '\n\n'))
 	})
 	it('R257: an ID the override both removes and writes is replaced, with a warning', () => {
 		const made = load(repo('## Release\n\n<!-- ail remove: #R1 -->\n\n- **R1** Lint.\n'), acme())
 		expect(made.text).toBe(guide('- **R1** Lint.', r2, r3))
 		expect(made.codes).toEqual(['statement-unmatched'])
 	})
-	it.each(['user', 'local', 'managed'] as const)(
-		'R257: no warning for an ID only the `remove` of a %s file took out',
-		(at) => {
-			const personal = tier(at, `${ail}## Release\n\n<!-- ail remove: #R1 -->\n`)
-			const own = '## Release\n\n<!-- ail remove: #R1 -->\n'
-			const layers =
-				at === 'user'
-					? [repo(own), personal]
-					: [at === 'managed' ? tier('managed', `${ail}${own}`) : personal, tier('user', `${ail}${own}`)]
-			const made = load(...layers, acme())
-			expect(made.codes).toEqual([])
-			expect(made.text).toBe(guide(r2, r3))
-		},
-	)
+	it.each(['user', 'local'] as const)('R257: no warning for an ID only the `remove` of a %s file took out', (at) => {
+		const personal = tier(at, `${ail}## Release\n\n<!-- ail remove: #R1 -->\n`)
+		const own = '## Release\n\n<!-- ail remove: #R1 -->\n'
+		const above = at === 'user' ? repo(own) : tier('managed', `${ail}${own}`)
+		const made = load(above, personal, acme())
+		expect(made.codes).toEqual([])
+		expect(made.text).toBe(guide(r2, r3))
+	})
+	it('R257: an ID that the repository or a plugin removed warns', () => {
+		const own = `${ail}## Release\n\n<!-- ail remove: #R1 -->\n`
+		expect(load(tier('local', own), tier('repo', own), acme()).codes).toEqual(['statement-unmatched'])
+		const house = tier('plugin', `---\nextends: [acme]\n---\n\n${own}`, 'house')
+		expect(load(tier('repo', own), house, acme()).codes).toContain('statement-unmatched')
+	})
 	it('R257: a nested ID that went with a statement a personal file removed still warns, since none names it (rare case)', () => {
 		const made = load(
 			repo('## Release\n\n<!-- ail remove: #R1.1 -->\n'),
@@ -435,6 +464,7 @@ describe('citing the guide below (statement-override R262 to R266, UC39)', () =>
 	])('R266: a citation that names no one place warns: %s', (_, citation, base) => {
 		const made = load(over(`## Mine\n\n- **AC1** See ${citation}.\n`), acme(base))
 		expect(made.codes).toEqual(['citation-unresolved'])
+		expect(made.messages).toMatch(/^repo/)
 		expect(made.text).toContain(`See ${citation}.`)
 	})
 	it('a citation of a removed statement that a higher file adds back names that one (rare case)', () => {
@@ -509,6 +539,8 @@ describe('what an override was written over (statement-override R273, R277 to R2
 		])
 		const house = tier('plugin', `---\nextends: [acme]\n---\n\n${ail}${release('- **R3** Weekdays.')}`, 'house')
 		expect(load(repo(release(pinned)), house, acme()).codes).toContain('statement-changed')
+		const local = tier('local', `${ail}${release('- **R3** Weekdays.')}`)
+		expect(load(tier('managed', `${ail}${release(pinned)}`), local, acme()).codes).toEqual([])
 	})
 	it('R278: it is the text with its citations as they were written', () => {
 		const cites = '- **R3** After [#R1].'
@@ -534,6 +566,8 @@ describe('what an override was written over (statement-override R273, R277 to R2
 		const text = `${ail}${release(pinned)}`
 		const sealed = sealInstructionStatement(text, 'x.md', 'R3')
 		if (sealed.status !== 'rewritten') throw new Error(sealed.status)
+		expect(sealed.text).toMatch(/seal: [0-9a-f]{8}/)
+		expect(sealed.text).toContain(`over: ${print(r3)}`)
 		expect(checkInstructionFile(sealed.text, 'x.md')).toMatchObject({ failing: [], warnings: [] })
 		const made = load(tier('repo', sealed.text), acme())
 		expect(made.codes).toEqual([])
@@ -555,6 +589,7 @@ describe('seals and citations (statement-override R282)', () => {
 	it('R282: a valid seal stays valid when merging changed only a citation', () => {
 		const made = load(tier('repo', sealed(own, 'AC1')), acme())
 		expect(made.text).toContain('After [#R1].')
+		expect(made.text).toMatch(/seal: [0-9a-f]{8}/)
 		expect(failing(made.raw)).toEqual([])
 	})
 	it('R282: a seal of a section does too', () => {
@@ -562,7 +597,23 @@ describe('seals and citations (statement-override R282)', () => {
 			'<!-- ail 1.0; imports.base: ref:acme/x; extends: base -->\n\n## Mine\n\n(decided)\n\nAfter [base#R1].\n'
 		const made = sealInstructionSection(base, 'x.md', 'mine', 'me')
 		if (made.status !== 'rewritten') throw new Error(made.status)
-		expect(failing(load(tier('repo', made.text), acme()).raw)).toEqual([])
+		const { raw } = load(tier('repo', made.text), acme())
+		expect(raw).toMatch(/seal: [0-9a-f]{8}/)
+		expect(failing(raw)).toEqual([])
+	})
+	it('R282: one whose text an override changed is not made valid', () => {
+		const made = sealInstructionSection(
+			`${ail}## Release\n\n(decided)\n\nIn order.\n\n- **R1** (decided) Test.\n- **R2** (decided) Email.\n`,
+			'x.md',
+			'release',
+			'me',
+		)
+		if (made.status !== 'rewritten') throw new Error(made.status)
+		// A section's seal covers its text with no label, so a replaced statement leaves it whole and added text breaks it.
+		expect(failing(load(repo(release('- **R2** (decided) Post.')), acme(made.text)).raw)).toEqual([])
+		expect(failing(load(repo(release('Our way.', '', '- **R2** (decided) Post.')), acme(made.text)).raw)).toEqual([
+			'broken-seal',
+		])
 	})
 	it('R282: a broken one stays broken', () => {
 		const broken = sealed(own, 'AC1').replace('After', 'Long after')
@@ -588,6 +639,17 @@ describe('the trace of a statement (statement-override R283, R284, UC42; resolve
 	it('R283: a file that alone supplies the guide has its statements told too, and one that did not opt in has none', () => {
 		expect(sectionOf(load(acme()).trace)?.statements?.map(({ id }) => id)).toEqual(['R1', 'R2', 'R3'])
 		expect(sectionOf(load(acme(guide(r1))).trace)).not.toHaveProperty('statements')
+	})
+	it('R283: a nested statement is told too', () => {
+		const { trace } = load(
+			repo(release('- **R1.1** types')),
+			acme(`${ail}${release('- **R1** Test:', '  - **R1.1** unit')}`),
+		)
+		const by = sectionOf(trace)?.contributions.map(({ contribution }) => contribution) ?? []
+		expect(sectionOf(trace)?.statements).toEqual([
+			{ id: 'R1', contribution: by[0] },
+			{ id: 'R1.1', contribution: by[1] },
+		])
 	})
 	it('R9: a plugin’s file of another name is reported apart, each with its own outcome', () => {
 		const holder = acme()

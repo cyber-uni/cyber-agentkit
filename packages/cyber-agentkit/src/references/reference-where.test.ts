@@ -66,6 +66,21 @@ describe('whereReference', () => {
 		expect(report.files.map(({ scope }) => scope)).toEqual(['repo', 'user'])
 	})
 
+	it('R209: gives the default the stack uses in its place among the plugins', () => {
+		const { root, plugin, layers } = setup()
+		const own = tempDir()
+		write(plugin, 'guide.md', '## Setup\n')
+		write(own, 'guide.default.md', '## Own\n')
+		const all: ReferenceLayer[] = [...layers, { tier: 'default', dir: own, skill: 'ship' }]
+		for (const [steps, used] of [
+			['default, a', ['default', 'a']],
+			['a, default', ['a', 'default']],
+		] as const) {
+			write(join(root, '.agents', 'references'), 'guide.md', `---\nextends: [${steps}]\n---\n`)
+			expect(whereReference('guide', all, { root }).used).toEqual(used)
+		}
+	})
+
 	it('R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins', () => {
 		const { root, layers } = setup()
 		const other = tempDir()

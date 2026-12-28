@@ -394,6 +394,21 @@ describe('project sections and statement overrides (statement-override R259, R26
 		}
 	}
 
+	it('reference R2: a load pinned to a plugin still has the project section and the managed file over it', () => {
+		const root = plainRoot()
+		write(root, 'app/.agents/references/name.md', `${ail}## App\n\n- **A1** App.\n`)
+		const found = resolveReference(
+			'acme/name',
+			layersAt(root, [
+				pluginLayer('acme', { 'name.md': `${ail}## Release\n\n- **R1** Test.\n- **R2** Email.\n` }),
+				pluginLayer('other', { 'name.md': `${ail}## Release\n\n- **R1** Theirs.\n` }),
+				managedLayer({ 'name.md': `${ail}## Release\n\n- **R2** Post.\n` }),
+			]),
+		)
+		expect(found.content).toBe(`${ail}## Release\n\n- **R1** Test.\n- **R2** Post.\n`)
+		expect(found.projectSections.map(({ content }) => content)).toEqual([`${ail}## App\n\n- **A1** App.\n`])
+	})
+
 	it('R259: an extends, a remove, or an over in one changes nothing, and each warns', () => {
 		const made = resolved(
 			`${ail}## Mine\n\nm\n`,
@@ -431,5 +446,11 @@ describe('project sections and statement overrides (statement-override R259, R26
 		expect(made.section).toBe(`${ail}## Release\n\n- **A1** App.\n- **R2** Theirs.\n`)
 		// The main document says what it changes there; the project section adds no warning of its own.
 		expect(made.codes).toEqual(['statement-changed'])
+		const removed = resolved(
+			`${ail}## Mine\n\nm\n`,
+			`${ail}## Release\n\n- **A1** App.\n- **R1** Ours.\n`,
+			`${ail}## Release\n\n<!-- ail remove: #R1 -->\n`,
+		)
+		expect(removed.section).toBe(`${ail}## Release\n\n- **A1** App.\n`)
 	})
 })
