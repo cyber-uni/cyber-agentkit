@@ -38,7 +38,7 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), the list a file is laid over (instruction-model R67), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, R48, and R49 are the kinds.
+- **K1** (assumed) **failing problem**: a problem that breaks an id, an edge, a mention, a short key (instruction-model K17), the list a file is laid over (instruction-model R67), or a seal, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, R43, R45, R48, R49, and R51 are the kinds.
   <!-- ail sdd.from: cyber-agentkit#931, cyber-agentkit#942; sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
 - **K2** (assumed) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, R44, and R47 are the kinds.
   <!-- ail sdd.from: R26, cyber-agentkit#931; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8}; sdd.why: the parser's extra-id and trailing-text problems -->
@@ -235,10 +235,12 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
 - **R50** (assumed) The check of one file does not report an ID that its `remove` names, whether or not the file below holds it. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R51** (assumed) A file whose list of files it is laid over holds a call with no known function, a call with no target, or a merge operation around another ([statement-override](../reference/statement-override/spec.md) R291, R292) fails the check. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q30: Is an ID under `remove` left to `reference check`, and is a file listed twice one more failing problem (K1, R50)? It is assumed.
+- Q30: Is an ID under `remove` left to `reference check`, and are a file listed twice and a call that means nothing failing problems too (K1, R50, R51)? It is assumed.
 
 ## References
 

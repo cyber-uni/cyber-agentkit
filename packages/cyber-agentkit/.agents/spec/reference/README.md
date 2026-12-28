@@ -262,7 +262,7 @@ Shared terms: [glossary](../glossary.md).
 | [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
-| [statement-override](./statement-override/spec.md) | UC38 to UC42 | R246 to R288 |
+| [statement-override](./statement-override/spec.md) | UC38 to UC42 | R246 to R292 |
 
 ### **UC8** (induced) — Consumers read a stable output (A1.1)
 

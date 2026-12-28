@@ -106,6 +106,8 @@ For cyber-agentkit#744: no longer cites `D12`, which names no place to look it u
 
 cyber-agentkit#942 (statement-override): the comment: "It counts as a dependency of the whole file, which `imports` does not."
 
+cyber-agentkit#942: an item of the list can be a call, which is not itself a file ([statement-override](../reference/statement-override/spec.md) R289).
+
 ## K6
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dependency edges; revised on the Oracle review, evidence: ../../docs/agent-instruction-language.md Dependency edges section and resolve-edges .agents/spec/skill-design/test/README.md E3; revised by the Council 2026-12-14, P3 and P4; revised, the Oracle's second-round finding F30, evidence — R57 and R23, one matcher for sections and entries; the reference edge sentence revised 2026-12-17 on the cold judge's finding, evidence — the edge resolver leaves a reference edge unchecked when no lookup is given)
@@ -1691,3 +1693,9 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: make 
 Ready round 1, commit c66ee07e6: C6: a misplaced or mismatched one had no outcome.
 
 Follows the Council's answer of 2026-12-27 that an item can carry a mode: a tool that reads the list needs it.
+
+Follows the Council's answer of 2026-12-28 that an item can be a call.
+
+## R69
+
+cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: read only a list in front matter, or a string too. A string too: every other key of the file is a string there, and a list with no call is then written as `depends` is.

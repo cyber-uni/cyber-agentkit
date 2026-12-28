@@ -2871,6 +2871,15 @@
 						}
 					]
 				},
+				"R51": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": [
 						{
@@ -22173,6 +22182,15 @@
 						}
 					]
 				},
+				"R69": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": [
 						{
@@ -34609,6 +34627,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-27",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-28",
+							"resolved": []
 						}
 					]
 				},
@@ -35167,6 +35190,49 @@
 					]
 				},
 				"R288": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
+				"R289": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-28",
+							"resolved": []
+						}
+					]
+				},
+				"R290": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R270",
+							"resolved": [
+								".agents/spec/reference/statement-override/spec.md#R270"
+							]
+						}
+					]
+				},
+				"R291": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
+				"R292": {
 					"references": [
 						{
 							"list": "sdd.from",

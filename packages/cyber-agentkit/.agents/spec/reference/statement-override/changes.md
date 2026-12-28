@@ -14,7 +14,7 @@ Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defin
 
 ## K52
 
-cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence.
+cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence. Council 2026-12-28, to the proposal that an item can be a call such as `[combine, house]`: "yes". It adds the last words.
 
 ## K53
 
@@ -87,6 +87,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: refus
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: refuse, or answer with a warning. The parent says a fault never stops a load. Replaced the line of UC40: "- Extensions (assumed) extensions: none, listed below".
 
 Ready round 1, commit c66ee07e6: C6: follows R269 and R271.
+
+Follows R291 and R292.
 
 ## UC41.1
 
@@ -307,3 +309,19 @@ Council 2026-12-27, to the question whether the new list should let a mode be se
 ## R288
 
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: give a step's own list a form, or say it with the order of the list. The order: a throwaway run of the stack builder compared eight cases. Five gave the same stack at once, and one gave it after naming the shared file before the earlier item. With the item's plugin missing, the step skips its files and the list keeps them. Where one of the files itself builds on the item, the step is a cycle and the list resolves.
+
+## R289
+
+Council 2026-12-28, on a key for each mode: "That syntax basically create additional keys as in imports. If we structure it that way, we will not able to do more customization, or we cannot tell which comes first. We lost the order of the extensing process." Then, to the proposal of a call in the form of the Council's own language just-func, `ail.extends: [base, [combine, house], [replace, team#checklist]]`, with these functions, several targets, and nesting: "yes".
+
+## R290
+
+R270 says a repeat is the same item twice, or a whole file and a section of it. The target is what names the file; a call only says how it applies.
+
+## R291
+
+cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: let the inner operation count, the outer one, or neither. The outer one: a call acts on what the call inside it gives, so the outer has the last word, as the last one wins in the list (R267).
+
+## R292
+
+cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options: skip the whole call, or keep its targets. Keep them: the author chose the files, and a fault never stops a load today. A guide that drops a chosen file is further from what the author meant than one that applies it in the default way.

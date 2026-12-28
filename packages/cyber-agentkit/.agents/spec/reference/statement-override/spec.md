@@ -25,9 +25,9 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K51** (assumed) **override**: a contribution (K10) that is applied over another one of the same name, so the other is below it: a plugin's, `user`, `repo`, `local`, or managed one. **The author** is whoever wrote the file below. This is the one definition of an override, for the across-files specs too.
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **K52** (decided) **laid-over list** (`extends`): an ordered list, for the whole file, of the files this one is laid over, lowest first. An item is a short key from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. An item with an address, such as `house#checklist`, takes only that section. An item can also say how it applies (R287).
-  <!-- ail from: cyber-agentkit#942, Council 2026-12-27 -->
-  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
+- **K52** (decided) **laid-over list** (`extends`): an ordered list, for the whole file, of the files this one is laid over, lowest first. An item is a short key from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. An item with an address, such as `house#checklist`, takes only that section. An item can also say how it applies (R287), as a call (R289).
+  <!-- ail from: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
 - **K53** (decided) **remove** (`remove`): written under a heading of an override, names the author's statements of that section that the override leaves out, one or a group.
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
@@ -105,7 +105,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Success (assumed) the guide is built from the files listed and what they build on, and no other plugin's, each applied as its item says, the last one winning.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - Extensions:
-  - **UC40.1** (assumed) A file is listed twice, an item cannot be used, its plugin is not installed, or the older line is written too: the guide still loads, with a warning (R269 to R272).
+  - **UC40.1** (assumed) A file is listed twice, an item cannot be used, a call says nothing the list knows, its plugin is not installed, or the older line is written too: the guide still loads, with a warning (R269 to R272, R291, R292).
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC41** — Learn that the author changed a statement the override replaces or removes (A5.4, A7.2)
@@ -255,6 +255,16 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
 - **R288** (assumed) A step's own list of files to build on needs no form of its own. Naming those files before the item, and the item without the files its plugin builds on (R287), gives the same guide. A file that an earlier item also builds on is named before that one. The files named apply also when the item's plugin is not installed. (UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R289** (accepted) One ordered list says all of it: an item is a target, or a call, which gives a function and the targets it applies to. The functions are a fixed set: `patch`, `combine`, `replace`, `remove`, and `no-base`, which gives a file without what its plugin builds on. A call can take several targets, and a call can be a target of another. (UC40)
+  <!-- ail from: Council 2026-12-28 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-28 -->
+- **R290** (derived) Whether a list repeats a file (R270) is told by the targets, whatever calls they stand in. (UC40.1)
+  <!-- ail from: R270 -->
+  <!-- ail sdd.from: R270 -->
+- **R291** (assumed) A call with several targets is the same call for each, in the order written, at its place in the list. Calls around one target add up: one merge operation and `no-base`, in either order. A merge operation around another means nothing: the load warns, and the outer one counts. (UC40, UC40.1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R292** (assumed) When a call names no function of the set, the load warns and its targets apply as if they stood without it. When a call has no target, the load warns and nothing applies for it. (UC40.1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
@@ -271,7 +281,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Q11: Does `reference check` fail only on what is wrong in the override whatever the files below hold (R281)? It is assumed.
 - Q12: Is a valid seal kept valid when merging rewrote only a citation (R282)? It is assumed.
 - Q13: Does the trace name removed statements too (R284)? It is assumed.
-- Q19: How does the list write how an item applies (R287)? Recommend: one more key for each mode, whose value is a list of plain targets, as `remove` and `depends` have: `ail.extends: "base, house"`, then `ail.extends.combine: "house"`, `ail.extends.replace: "house#checklist"`, or `ail.extends.no-base: "house"`. An item could also name a group of sections, `house#{checklist, rollback}`, as `depends` can. Unsure: it is public syntax, the Council's to choose, and the Council's words name none. The language adds a key for a new feature and never new syntax ([agent instruction language](../../../../../../docs/agent-instruction-language.md) D2), and a word in parentheses is already a state (D14).
+- Q20: Do several targets, nested calls, an unknown function, and a call with no target act as written (R291, R292)? It is assumed.
 
 ## References
 
