@@ -55,7 +55,7 @@ break, and the agent has to guess. AIL, the
 lets the text name the section instead:
 
 ```md
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 # AGENTS.md
 
