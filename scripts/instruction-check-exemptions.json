@@ -1,0 +1,273 @@
+{
+	"packages/cyber-agentkit/.agents/spec/asset/README.md": {
+		"unrecorded-source": ["K7", "R81", "R82", "R83"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-check/README.md": {
+		"unrecorded-source": [
+			"G1",
+			"G3",
+			"N1",
+			"N4",
+			"UC1.1",
+			"UC1.2",
+			"UC1.6",
+			"UC1.7",
+			"UC2.3",
+			"UC2.8",
+			"R1",
+			"R2",
+			"R3",
+			"R35",
+			"R36",
+			"R23",
+			"R24",
+			"R6",
+			"R7",
+			"R19",
+			"R28"
+		],
+		"missing-source": ["R9"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-compare-budget/spec.md": {
+		"unrecorded-source": ["R24", "R30"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-compare/README.md": {
+		"unrecorded-source": ["G1", "K1", "K2", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-enhance/README.md": {
+		"missing-source": ["K8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-enhance/amend/README.md": {
+		"missing-source": ["UC4.18", "R71"],
+		"unrecorded-source": ["R87"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-explain/README.md": {
+		"unrecorded-source": [
+			"G1",
+			"N2",
+			"N3",
+			"N4",
+			"N8",
+			"N9",
+			"N10",
+			"UC1.4",
+			"UC1.11",
+			"UC1.16",
+			"UC1.17",
+			"UC1.18",
+			"UC1.19",
+			"UC3.2",
+			"UC3.9",
+			"UC3.11",
+			"R1",
+			"R4",
+			"R32",
+			"R7",
+			"R9",
+			"R10",
+			"R26",
+			"R14",
+			"R43",
+			"R44"
+		]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-format/README.md": {
+		"missing-source": ["K1", "R41"],
+		"unrecorded-source": ["R44"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-init/README.md": {
+		"unrecorded-source": [
+			"G1",
+			"N1",
+			"N2",
+			"UC1",
+			"UC1.1",
+			"UC2",
+			"UC3",
+			"UC3.1",
+			"R1",
+			"R3",
+			"R4",
+			"R5",
+			"R7",
+			"R8",
+			"R9"
+		],
+		"missing-source": ["K1", "N3", "N5"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/README.md": {
+		"unrecorded-source": [
+			"G1",
+			"G3",
+			"G4",
+			"K11",
+			"N3",
+			"N4",
+			"N5",
+			"N6",
+			"N7",
+			"N8",
+			"UC1.1",
+			"UC3.4",
+			"UC4.3",
+			"UC4.4",
+			"UC4.5",
+			"UC6.3",
+			"UC6.4",
+			"UC6.5",
+			"UC6.6",
+			"UC9.1",
+			"UC9.3",
+			"R1",
+			"R2",
+			"R16",
+			"R19",
+			"R24",
+			"R4",
+			"R7",
+			"R20",
+			"R41",
+			"R42",
+			"R48",
+			"R50",
+			"R51",
+			"R52",
+			"R53",
+			"R10"
+		]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/annotate/README.md": {
+		"unrecorded-source": ["G1", "UC1", "UC1.1", "R1", "R3", "R5"],
+		"missing-source": ["K1", "N1", "N2", "N3", "R2", "R4", "R6", "R7", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/delete-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R6"],
+		"missing-source": ["N3", "R11"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/delete/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2"],
+		"missing-source": ["K1", "N3", "N4", "R5", "R6", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/heading-block/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC2", "R1", "R2", "R5"],
+		"missing-source": ["K1"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/heading-comments/README.md": {
+		"unrecorded-source": ["G1", "N1", "UC1", "UC1.1", "R1", "R2"],
+		"missing-source": ["K1", "N3"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/heading-labels/README.md": {
+		"unrecorded-source": ["G1", "G2", "N1", "N2", "N3", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R3"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/identifier/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "R1"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/imports/spec.md": {
+		"unrecorded-source": ["UC1", "UC2", "UC3"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/labels/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R3"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/mentions/README.md": {
+		"unrecorded-source": ["G1", "N1", "UC1", "UC1.1", "UC1.2", "UC3", "UC3.1", "UC3.2", "R1"],
+		"missing-source": ["N3", "R5", "R10"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/merge-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R2", "R3"],
+		"missing-source": ["R7", "R8", "R13"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/merge/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R2"],
+		"missing-source": ["N3", "N4", "N5", "N6", "R6", "R7", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/move-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2"],
+		"missing-source": ["N3", "R7", "R13"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/move/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R2"],
+		"missing-source": ["N3", "N4", "N5", "R6", "R10", "R8", "R11"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/rename-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R3"],
+		"missing-source": ["N3", "R12"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/rename/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2"],
+		"missing-source": ["K1", "N3", "N4", "R7", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/split-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R2"],
+		"missing-source": ["N3", "R7", "R14"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/split/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R2"],
+		"missing-source": ["K2", "N3", "N4", "N5", "N6", "R6", "R9"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/syntax-tree/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "R1", "R2", "R3"],
+		"missing-source": ["K1", "N4", "R5", "R6"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/trace-across-files/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R6"],
+		"missing-source": ["N3", "R10"]
+	},
+	"packages/cyber-agentkit/.agents/spec/instruction-model/trace/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2"],
+		"missing-source": ["K1", "N3", "N4", "R6"]
+	},
+	"packages/cyber-agentkit/.agents/spec/reference/README.md": {
+		"missing-source": ["R219"]
+	},
+	"packages/cyber-agentkit/.agents/spec/reference/annotations/README.md": {
+		"unrecorded-source": ["R170", "R201"],
+		"missing-source": ["R218", "R222", "R179", "R172", "R182", "R178"]
+	},
+	"packages/cyber-agentkit/.agents/spec/reference/excerpt-id/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC2", "R2", "R4", "R7"],
+		"missing-source": ["K1", "N4", "R5", "R6"]
+	},
+	"packages/cyber-agentkit/.agents/spec/reference/resolve/README.md": {
+		"missing-source": [
+			"R202",
+			"R223",
+			"R224",
+			"R205",
+			"R206",
+			"R207",
+			"R208",
+			"R210",
+			"R211",
+			"R212",
+			"R213",
+			"R214",
+			"R216",
+			"R217"
+		],
+		"unrecorded-source": ["R174", "R176", "R203", "R229", "R230", "R231", "R233"]
+	},
+	"packages/cyber-agentkit/.agents/spec/reference/write/README.md": {
+		"missing-source": ["R225"]
+	},
+	"packages/cyber-agentkit/.agents/spec/skill-design/canonical-form/README.md": {
+		"unrecorded-source": ["G1", "N1", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R3", "R4"],
+		"missing-source": ["N3"]
+	},
+	"packages/cyber-agentkit/.agents/spec/skill-design/declared-structure/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC2", "R5", "R6", "Q1"],
+		"missing-source": ["K3", "N3", "N4", "N5", "R7", "R8"]
+	},
+	"packages/cyber-agentkit/.agents/spec/skill-design/roles/README.md": {
+		"unrecorded-source": ["UC32.4"]
+	},
+	"packages/cyber-agentkit/.agents/spec/skill-design/test/README.md": {
+		"unrecorded-source": ["R239", "R240"]
+	},
+	"packages/cyber-agentkit/.agents/spec/skill-design/undeclared-links/README.md": {
+		"unrecorded-source": ["G1", "N1", "N2", "UC1", "UC1.1", "UC1.2", "R1", "R2", "R3", "R4", "Q1"],
+		"missing-source": ["K1", "K2", "N3", "N4", "N5", "R5"]
+	},
+	"packages/cyber-agentkit/src/skill-design/instruction-checks.spec.md": {
+		"missing-source": ["E8", "E9"]
+	}
+}

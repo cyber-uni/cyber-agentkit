@@ -35,34 +35,55 @@ function report(root, args, files) {
 	}
 }
 
-/**
- * A settled statement with no `from` only warns (design decision D14), and here it fails, but for these: no record in the
- * repository says who decided them.
- */
-const unrecorded = ['UC3.1', 'UC3.2'].map((id) => ({
-	file: 'packages/cyber-agentkit/.agents/spec/instruction-model/mentions/README.md',
-	id,
-}))
+const exemptionsFile = 'scripts/instruction-check-exemptions.json'
 
-function tolerated(root, problem) {
-	if (problem.code !== 'unrecorded-source') return false
-	const line = readFileSync(join(root, problem.file), 'utf8').split('\n')[problem.line - 1] ?? ''
-	return unrecorded.some(({ file, id }) => problem.file === file && line.includes(`**${id}** `))
+/**
+ * The only codes the list can exempt. A settled statement with no `from` only warns (design decision D14), and here it
+ * fails, as a derived one with no source does, but for the statements the list names: they were written before the check
+ * read them, and no record here gives a source that `from` takes. The list only shrinks, since an entry that no longer
+ * needs it fails too.
+ */
+const exemptible = ['missing-source', 'unrecorded-source']
+
+/** The id a source problem's message names: a statement's, or the bold label of a use case's section. */
+const problemId = (message) => /^(?:the section )?`(?:\*\*)?([^`*]+)/.exec(message)?.[1]
+
+const entryKey = (file, code, id) => JSON.stringify([file, code, id])
+
+function listedEntries(exemptions) {
+	const entries = new Map()
+	for (const [file, codes] of Object.entries(exemptions)) {
+		for (const code of exemptible) {
+			for (const id of codes[code] ?? []) entries.set(entryKey(file, code, id), { file, code, id })
+		}
+	}
+	return entries
 }
 
 const problemLine = (p) => `${p.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`
 
 /** One line per problem of the files, and none when every opted-in file passes both checks. */
-export function instructionProblems(root) {
+export function instructionProblems(root, exemptions = {}) {
 	const files = instructionFiles(root)
+	const unused = listedEntries(exemptions)
+	const stale = () =>
+		[...unused.values()].map(
+			({ file, code, id }) => `${exemptionsFile}: ${file}: \`${id}\` no longer has ${code}; remove it from the list`,
+		)
 	// With no file there is nothing to check, and the command takes at least one.
-	if (files.length === 0) return []
+	if (files.length === 0) return stale()
 	// One file named alone gets a report of another shape, so it is named twice.
 	const paths = files.length === 1 ? [files[0], files[0]] : files
 	const checked = report(root, ['check', '--strict'], paths)
 	const formatted = report(root, ['format', '--check'], paths)
+	const listed = listedEntries(exemptions)
+	const failing = checked.failing.filter((problem) => {
+		const key = entryKey(problem.file, problem.code, problemId(problem.message))
+		unused.delete(key)
+		return !listed.has(key)
+	})
 	const lines = [
-		...checked.failing.filter((problem) => !tolerated(root, problem)).map(problemLine),
+		...failing.map(problemLine),
 		...checked.files.filter((one) => one.reason !== null).map((one) => `${one.file}: ${one.status}: ${one.reason}`),
 		// A refused file is refused for its problems, and the strict check above does not report all of them.
 		...formatted.problems.map(problemLine),
@@ -70,11 +91,12 @@ export function instructionProblems(root) {
 			.filter((one) => one.status === 'not-canonical')
 			.map((one) => `${one.file}: ${one.reason}; run \`${command} instruction format ${one.file}\``),
 	]
-	return [...new Set(lines)]
+	return [...new Set(lines), ...stale()]
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	const problems = instructionProblems(repository)
+	const exemptions = JSON.parse(readFileSync(join(repository, exemptionsFile), 'utf8'))
+	const problems = instructionProblems(repository, exemptions)
 	for (const line of problems) process.stderr.write(`${line}\n`)
 	if (problems.length > 0) process.exitCode = 1
 	else process.stdout.write('every opted-in instruction file passes the strict check and is in canonical form\n')

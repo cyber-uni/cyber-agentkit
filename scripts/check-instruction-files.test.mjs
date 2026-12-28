@@ -50,14 +50,44 @@ describe('check-instruction-files', () => {
 		assert.match(problems[0], /^AGENTS\.md: line 7 is not in canonical form; run `/)
 	})
 
-	it('fails on a settled statement with no `from`, unless the script names it as unrecorded', () => {
-		const spec = 'packages/cyber-agentkit/.agents/spec/instruction-model/mentions/README.md'
-		write(spec, `${head}## A\n\n- **UC3.1** (approved) Kept.\n- **R1** (approved) Do it.\n`)
-		const problems = instructionProblems(root)
-		assert.equal(problems.length, 1)
-		assert.match(problems[0], /mentions\/README\.md:8: warning unrecorded-source: /)
+	const spec = 'specs/a.md'
+	const unsourced = `${head}## A\n\n- **R1** (approved) Kept.\n- **E1** (derived) Read.\n`
+
+	it('passes a statement with no `from` that the exemption list names', () => {
+		write(spec, unsourced)
+		const exemptions = { [spec]: { 'unrecorded-source': ['R1'], 'missing-source': ['E1'] } }
+		assert.deepEqual(instructionProblems(root, exemptions), [])
 	})
 
+	it('still fails on a statement with no `from` that the list does not name', () => {
+		write(spec, `${unsourced}- **R2** (approved) New.\n`)
+		const exemptions = { [spec]: { 'unrecorded-source': ['R1'], 'missing-source': ['E1'] } }
+		const problems = instructionProblems(root, exemptions)
+		assert.equal(problems.length, 1)
+		assert.match(problems[0], /^specs\/a\.md:\d+: warning unrecorded-source: `R2`/)
+	})
+
+	it('fails on a listed entry that no longer needs it', () => {
+		write(spec, `${head}## A\n\n- **R1** (assumed) Kept.\n`)
+		const problems = instructionProblems(root, {
+			[spec]: { 'unrecorded-source': ['R1'] },
+			'specs/gone.md': { 'missing-source': ['E1'] },
+		})
+		assert.equal(problems.length, 2)
+		assert.match(problems[0], /specs\/a\.md: `R1` no longer has unrecorded-source; remove it from the list$/)
+		assert.match(problems[1], /specs\/gone\.md: `E1` no longer has missing-source; remove it from the list$/)
+	})
+
+	it('names a section with no `from` by its bold label', () => {
+		write(spec, `${head}## **UC1** — Do a thing\n\n<!-- ail -->\n\n(derived)\n\nText.\n`)
+		assert.deepEqual(instructionProblems(root, { [spec]: { 'missing-source': ['UC1'] } }), [])
+	})
+
+	it('takes no other code from the list', () => {
+		write(spec, `${head}## A\n\n<!-- ail depends: #gone -->\n\nText.\n`)
+		const problems = instructionProblems(root, { [spec]: { 'unresolved-edge': ['A'] } })
+		assert.match(problems[0], /error unresolved-edge: /)
+	})
 	it('leaves out the sample files of evals, and files git ignores', () => {
 		const broken = `${head}## A\n\n<!-- ail depends: #gone -->\n\nText.\n`
 		write('skills/s/evals/files/one/AGENTS.md', broken)
