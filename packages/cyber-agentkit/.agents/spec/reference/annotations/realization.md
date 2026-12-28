@@ -304,7 +304,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
   <!-- ail sdd.from: reference-document -->
 - **R193.5** (induced) composer -> run: [run intent](../../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E2`.
   <!-- ail sdd.from: reference-document -->
-- **R193.6** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R193: a remove under a heading is no annotation, so the section keeps the comment of the one below`.
+- **R193.6** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R193: a remove under a heading is no annotation, so the section keeps the comment of the one below`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R194
@@ -313,7 +313,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
   <!-- ail sdd.from: resolve-reference -->
 - **R194.2** (induced) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R194: a lone file with front matter is returned as its body wrote it, the front matter left out`.
   <!-- ail sdd.from: resolve-reference -->
-- **R194.3** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R256, R194: an override that alone supplies the guide holds none of the three keys`.
+- **R194.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R256, R194: an override that alone supplies the guide holds none of the three keys`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R195

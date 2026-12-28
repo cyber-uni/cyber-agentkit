@@ -23,48 +23,48 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 ## R6
 
-- **R6.1** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R246: the author’s later change of another statement comes through`.
+- **R6.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R246: the author’s later change of another statement comes through`.
   <!-- ail sdd.from: reference-statements -->
-- **R6.2** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: a heading matches the one with its bold ID, and otherwise the one with its text`.
+- **R6.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R254: a heading matches the one with its bold ID, and otherwise the one with its text`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R8
 
-- **R8.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R8: an entry of a step’s own extends only brings its file in`.
+- **R8.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R8: an entry of a step’s own extends only brings its file in`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R8.2** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R8: a default’s own extends places it above the plugin it names`.
+- **R8.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R8: a default’s own extends places it above the plugin it names`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R9
 
-- **R9.1** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R9: a plugin’s file of another name is reported apart, each with its own outcome`.
+- **R9.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R9: a plugin’s file of another name is reported apart, each with its own outcome`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R53
 
-- **R53.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
+- **R53.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R54
 
-- **R54.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R54: a cycle that only two uses of two files close between them is a cycle`.
+- **R54.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R54: a cycle that only two uses of two files close between them is a cycle`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R54.2** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R54: two files of one plugin are no repeat, and one file at two places is`.
+- **R54.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R54: two files of one plugin are no repeat, and one file at two places is`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R55
 
-- **R55.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R55: an extends of default alone stands with no default there`.
+- **R55.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R55: an extends of default alone stands with no default there`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R56
 
-- **R56.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R56: no warning of a plugin over the default when a step or an item names a file of that plugin`.
+- **R56.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R56: no warning of a plugin over the default when a step or an item names a file of that plugin`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R113
 
-- **R113.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
+- **R113.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R53, R113: a step that names another file of a plugin leaves its file of the name out, with a warning`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R174
@@ -164,7 +164,7 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-where -->
 - **R209.2** (induced) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
   <!-- ail sdd.from: reference-where -->
-- **R209.3** (derived) resolver -> composer: integration test `src/references/reference-where.test.ts` `R209: tells two files of one plugin in the stack apart, bottom first`.
+- **R209.3** (induced) resolver -> composer: integration test `src/references/reference-where.test.ts` `R209: tells two files of one plugin in the stack apart, bottom first`.
   <!-- ail sdd.from: reference-compose -->
 
 ## R210
@@ -229,7 +229,7 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-project-sections -->
 - **R215.2** (induced) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R215: keeps name order, and loads, when the plugins of one package extend each other`.
   <!-- ail sdd.from: reference-project-sections -->
-- **R215.3** (derived) resolver -> composer: integration test `src/references/reference-package-plugins.command.test.ts` `R215: counts a plugin its laid-over list names, whichever of its files, with no warning`.
+- **R215.3** (induced) resolver -> composer: integration test `src/references/reference-package-plugins.command.test.ts` `R215: counts a plugin its laid-over list names, whichever of its files, with no warning`.
   <!-- ail sdd.from: reference-compose -->
 
 ## R216
@@ -268,34 +268,34 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 ## R235
 
-- **R235.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R235: a plugin whose only step is skipped sits right above the owner’s version`.
+- **R235.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R235: a plugin whose only step is skipped sits right above the owner’s version`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R246
 
-- **R246.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: applies once at the first place, with every section any of them takes`.
+- **R246.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: applies once at the first place, with every section any of them takes`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R246.2** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: applies whole when one takes it whole, whichever comes first`.
+- **R246.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: applies whole when one takes it whole, whichever comes first`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R246.3** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: a change one of them makes to it stays when the later one brings it in too`.
+- **R246.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: a change one of them makes to it stays when the later one brings it in too`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R246.4** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: a file the list names applies as listed, and the load warns of the rest`.
+- **R246.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: a file the list names applies as listed, and the load warns of the rest`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R246.5** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: there is no such warning when the list takes all that the others would`.
+- **R246.5** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R246: there is no such warning when the list takes all that the others would`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R247
 
-- **R247.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: the first that names a section decides its operation, and the rest applies as the first that takes it whole says`.
+- **R247.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: the first that names a section decides its operation, and the rest applies as the first that takes it whole says`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R247.2** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: it comes with all that any of them has it build on`.
+- **R247.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: it comes with all that any of them has it build on`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R247.3** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: a listed file builds on what its own step says, and what the others would add stays out`.
+- **R247.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R247: a listed file builds on what its own step says, and what the others would add stays out`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R248
 
-- **R248.1** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R248: a skill default’s step may name no other reference, and the load says so with or without a plugin`.
+- **R248.1** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R248: a skill default’s step may name no other reference, and the load says so with or without a plugin`.
   <!-- ail sdd.from: reference-laid-over -->
-- **R248.2** (derived) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R248: a plugin’s file of another name may not name default`.
+- **R248.2** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R248: a plugin’s file of another name may not name default`.
   <!-- ail sdd.from: reference-laid-over -->

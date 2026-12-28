@@ -515,29 +515,29 @@ compose real reference files on disk and compare with `instruction explain <file
 
 ## R67
 
-- **R67.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67, R69: %s gives the items in order, each an edge of the whole file`.
+- **R67.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67, R69: %s gives the items in order, each an edge of the whole file`.
   <!-- ail sdd.from: laid-over -->
-- **R67.2** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67: an import alone lays the file over nothing`.
+- **R67.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67: an import alone lays the file over nothing`.
   <!-- ail sdd.from: laid-over -->
 
 ## R68
 
-- **R68.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
+- **R68.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
   <!-- ail sdd.from: laid-over -->
-- **R68.2** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: the model gives what a section removes and what each was written over, and no edge or key`.
+- **R68.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: the model gives what a section removes and what each was written over, and no edge or key`.
   <!-- ail sdd.from: laid-over -->
-- **R68.3** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: an address through the section it stands in is the same id`.
+- **R68.3** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: an address through the section it stands in is the same id`.
   <!-- ail sdd.from: laid-over -->
-- **R68.4** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: %s is a problem, a warning of the check`.
+- **R68.4** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: %s is a problem, a warning of the check`.
   <!-- ail sdd.from: laid-over -->
-- **R68.5** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: each in the opt-in comment is a problem too`.
+- **R68.5** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E72, R68: each in the opt-in comment is a problem too`.
   <!-- ail sdd.from: laid-over -->
 
 ## R69
 
-- **R69.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67, R69: %s gives the items in order, each an edge of the whole file`.
+- **R69.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R67, R69: %s gives the items in order, each an edge of the whole file`.
   <!-- ail sdd.from: laid-over -->
-- **R69.2** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R69: front matter given from outside the text gives the same list, with no place`.
+- **R69.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E71, R69: front matter given from outside the text gives the same list, with no place`.
   <!-- ail sdd.from: laid-over -->
 
 ## Untraced

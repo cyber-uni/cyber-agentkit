@@ -14,7 +14,7 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 
 ## R10
 
-- **R10.1** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+- **R10.1** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
   <!-- ail sdd.from: overrides -->
 
 ## R16
@@ -58,25 +58,25 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 
 ## R24
 
-- **R24.1** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+- **R24.1** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
   <!-- ail sdd.from: overrides -->
-- **R24.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: with its text, what an override says of anything under it counts too`.
+- **R24.2** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: with its text, what an override says of anything under it counts too`.
   <!-- ail sdd.from: overrides -->
-- **R24.3** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: a deleted file that is an override itself is changed like any other`.
+- **R24.3** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: a deleted file that is an override itself is changed like any other`.
   <!-- ail sdd.from: overrides -->
 
 ## R25
 
-- **R25.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
+- **R25.1** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
   <!-- ail sdd.from: reference-place -->
-- **R25.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+- **R25.2** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
   <!-- ail sdd.from: overrides -->
 
 ## R26
 
-- **R26.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
+- **R26.1** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
   <!-- ail sdd.from: reference-place -->
-- **R26.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+- **R26.2** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
   <!-- ail sdd.from: overrides -->
 
 ## Untraced

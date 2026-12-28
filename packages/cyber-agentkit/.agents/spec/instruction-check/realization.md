@@ -277,19 +277,19 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 ## R49
 
-- **R49.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: %s fails`.
+- **R49.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: %s fails`.
   <!-- ail sdd.from: laid-over -->
-- **R49.2** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: two sections of one file do not`.
+- **R49.2** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R49: two sections of one file do not`.
   <!-- ail sdd.from: laid-over -->
 
 ## R50
 
-- **R50.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R50: an id remove names is not looked for in the file`.
+- **R50.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R50: an id remove names is not looked for in the file`.
   <!-- ail sdd.from: laid-over -->
 
 ## R51
 
-- **R51.1** (derived) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
+- **R51.1** (induced) reader -> list: integration test `src/instruction-language/laid-over.test.ts` `E32, R51, R68: a call with %s fails, and its targets stay`.
   <!-- ail sdd.from: laid-over -->
 
 ## Untraced

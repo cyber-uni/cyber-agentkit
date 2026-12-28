@@ -11,7 +11,7 @@ The realization of the [interfaces](README.md) design criteria. Only the ones a 
 
 ## R116
 
-- **R116.1** (derived) check -> warnings: integration test `src/references/reference-check.test.ts` `R116: a warning about a project section never fails it`.
+- **R116.1** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R116: a warning about a project section never fails it`.
   <!-- ail sdd.from: reference-check-warnings -->
 
 ## Untraced

@@ -118,6 +118,7 @@ files are seen only through a lookup the caller passes.
 - **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
   <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
 - **E32** (derived) a list of `extends` that names a file twice, or a file whole and a section of it, and a call in it with no known function, no target, or a merge operation around another, are failing. A `remove` or an `over` with no effect is a warning, and an id `remove` names is not looked for.
+  <!-- ail from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
   <!-- ail sdd.from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
 
 ## Decision graph

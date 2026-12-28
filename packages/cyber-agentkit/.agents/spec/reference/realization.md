@@ -13,7 +13,7 @@ own: [annotations](annotations/realization.md), [resolve](resolve/realization.md
 
 ## R2
 
-- **R2.1** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `reference R2: a load pinned to a plugin takes its version, with the override of one statement over it`.
+- **R2.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `reference R2: a load pinned to a plugin takes its version, with the override of one statement over it`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R219

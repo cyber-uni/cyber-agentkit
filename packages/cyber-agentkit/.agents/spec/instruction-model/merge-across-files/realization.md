@@ -14,97 +14,97 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
 
 ## R1
 
-- **R1.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
+- **R1.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R2
 
-- **R2.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
+- **R2.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R3
 
-- **R3.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
+- **R3.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R4
 
-- **R4.1** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
+- **R4.1** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
-- **R4.2** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
+- **R4.2** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R1, R2, R3, R4: merging remaps the depends edges in named files`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R5
 
-- **R5.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R5: a file that does not opt in is not rewritten`.
+- **R5.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R5: a file that does not opt in is not rewritten`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R6
 
-- **R6.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
+- **R6.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R7
 
-- **R7.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
+- **R7.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R8
 
-- **R8.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
+- **R8.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R9
 
-- **R9.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R9: with no other file named, the rewrite is the same-file merge`.
+- **R9.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R9: with no other file named, the rewrite is the same-file merge`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R10
 
-- **R10.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R10: a named other file that does not opt in is left as written`.
+- **R10.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R10: a named other file that does not opt in is left as written`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R11
 
-- **R11.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R11: a whole-file depends edge is left as written`.
+- **R11.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R11: a whole-file depends edge is left as written`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R12
 
-- **R12.1** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one`.
+- **R12.1** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one`.
   <!-- ail sdd.from: follow-overrides -->
-- **R12.2** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
+- **R12.2** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R6, R7, R8, R12: a refused merge rewrites no named file`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R13
 
-- **R13.1** (derived) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R13: look-alike text in a named other file stays as written`.
+- **R13.1** (induced) caller -> merge: integration test `src/instruction-language/merge-instruction-section-across.test.ts` `R13: look-alike text in a named other file stays as written`.
   <!-- ail sdd.from: merge-instruction-section -->
 
 ## R21
 
-- **R21.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
+- **R21.1** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
   <!-- ail sdd.from: reference-place -->
-- **R21.2** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
+- **R21.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## R22
 
-- **R22.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
+- **R22.1** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
   <!-- ail sdd.from: reference-place -->
-- **R22.2** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
+- **R22.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## R23
 
-- **R23.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
+- **R23.1** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `move, split, merge R19 to R29: each command changes the override`.
   <!-- ail sdd.from: reference-place -->
-- **R23.2** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
+- **R23.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## R24
 
-- **R24.1** (derived) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one`.
+- **R24.1** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## Untraced

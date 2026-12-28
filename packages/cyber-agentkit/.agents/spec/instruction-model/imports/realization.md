@@ -147,9 +147,9 @@ verdicts and the plan of a file's plugin sections.
 
 - **R11.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E16`, `src/references/reference-short-keys.test.ts#E17`, `src/references/reference-short-keys.test.ts#E18`, `src/references/reference-short-keys.test.ts#E19`, `src/references/reference-short-keys.test.ts#E29`.
   <!-- ail sdd.from: merge-declarations -->
-- **R11.2** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11, R28: a key for a listed file neither replaces the same key below nor counts for its uses`.
+- **R11.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11, R28: a key for a listed file neither replaces the same key below nor counts for its uses`.
   <!-- ail sdd.from: reference-statements -->
-- **R11.3** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11: any other key of the top layer counts for the uses below`.
+- **R11.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11: any other key of the top layer counts for the uses below`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R12
@@ -262,7 +262,7 @@ verdicts and the plan of a file's plugin sections.
 
 - **R28.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E30`.
   <!-- ail sdd.from: merge-declarations -->
-- **R28.2** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11, R28: a key for a listed file neither replaces the same key below nor counts for its uses`.
+- **R28.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R11, R28: a key for a listed file neither replaces the same key below nor counts for its uses`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R29

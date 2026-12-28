@@ -62,4 +62,5 @@ none: the command does both.
 - **E12** (induced) nothing is removed when the removal would take one comment of a region's begin and end pair and leave the other.
   <!-- ail sdd.from: delete#R23 -->
 - **E13** (derived) a place where a named override of the file replaces or removes anything in the removed text refuses the removal and is listed, when the caller tells what reference each file answers.
+  <!-- ail from: delete-across-files#{R24, R26} -->
   <!-- ail sdd.from: delete-across-files#{R24, R26} -->
