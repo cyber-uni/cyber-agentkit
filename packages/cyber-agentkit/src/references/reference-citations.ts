@@ -1,5 +1,5 @@
 import { withoutKey } from '../instruction-language/annotations.js'
-import { findDeclaration } from '../instruction-language/declaration.js'
+import { declarationFinder } from '../instruction-language/declaration.js'
 import { boldIdentifierPattern } from '../instruction-language/identifier.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { commentMetadata } from '../instruction-language/merge-declarations.js'
@@ -299,11 +299,21 @@ function startOf(body: string, edge: InstructionEdge, raw: string): number | und
 		.find((start) => body.startsWith(raw, start))
 }
 
+/** By model, which nothing changes once it is read. */
+const finders = new WeakMap<InstructionModel, ReturnType<typeof declarationFinder>>()
+
+/** Finds the declarations of a file, whose model is read once and held against each citation. */
+function finderOf(model: InstructionModel): ReturnType<typeof declarationFinder> {
+	const finder = finders.get(model) ?? declarationFinder(model)
+	finders.set(model, finder)
+	return finder
+}
+
 /** The full id path of what an address names in the cited file, else in the nearest file below it in the guide. */
 function pathIn(files: readonly CitingFile[], address: string, { files: all }: GuideText): string | undefined {
 	const from = Math.max(...files.map((file) => all.indexOf(file)))
 	for (const file of [...files, ...all.slice(0, Math.max(0, from)).reverse()]) {
-		const found = findDeclaration(file.model, address)
+		const found = finderOf(file.model)(address)
 		if (found.status === 'found') return found.idPath
 	}
 	return undefined
@@ -342,7 +352,7 @@ export function guideText(
 		readInstructionLayout(text, 'reference.md', { metadata: { ail: '1.0' } })?.model
 	const twice = model ? repeatedIn(text, model) : new Set<string>()
 	const found = (address: string, isPath: boolean): Place => {
-		const one = model ? findDeclaration(model, address) : undefined
+		const one = model ? finderOf(model)(address) : undefined
 		if (one?.status === 'ambiguous') return { status: 'several' }
 		if (one?.status !== 'found' || (isPath && one.idPath !== address)) return { status: 'none' }
 		return twice.has(one.idPath) ? { status: 'several' } : { status: 'found', path: one.idPath }

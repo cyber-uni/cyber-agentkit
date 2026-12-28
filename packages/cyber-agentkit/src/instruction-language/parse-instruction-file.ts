@@ -39,7 +39,7 @@ import { readMentions } from './parse-mentions.js'
 import { parseTarget, targetMembers } from './parse-target.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
 import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
-import { addressSegment, headingAnchor, matchAddress, namespacePattern } from './section-address.js'
+import { addressMatcher, addressSegment, headingAnchor, namespacePattern } from './section-address.js'
 import {
 	commentDeclarations,
 	frontMatterDeclarations,
@@ -1172,9 +1172,10 @@ function readInstruction(
 
 	// The units: an anchor alone makes none, so a file's sections are told apart only where the author said to.
 	for (const index of [...labelled, ...claims.keys()]) (sections[index] as InstructionSection).unit = true
+	const matchOwn = addressMatcher({ sections, entries })
 	for (const edge of edges) {
 		if (edge.id === undefined || edge.reference !== undefined || edge.path !== filePath) continue
-		const match = matchAddress({ sections, entries }, edge.id)
+		const match = matchOwn(edge.id)
 		if (match.status === 'found' && match.kind === 'section') (sections[match.index] as InstructionSection).unit = true
 	}
 	const unitName = (index: number | undefined): string | undefined => {

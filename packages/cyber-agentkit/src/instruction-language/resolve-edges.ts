@@ -8,7 +8,7 @@ import type {
 } from './instruction-model.js'
 import { isExtendsFunction } from './laid-over.js'
 import { fullRangeForm, noFullName } from './parse-target.js'
-import { matchAddress, namespaceHint } from './section-address.js'
+import { type AddressMatch, addressMatcher, namespaceHint } from './section-address.js'
 
 /**
  * What a lookup knows of a file or a reference that is there: the model when it opted in, nothing when it did not.
@@ -59,6 +59,7 @@ function checked<Use extends InstructionEdge>(
 	lookup: InstructionFileLookup | undefined,
 	references: InstructionReferenceLookup | undefined,
 	assets: InstructionAssetLookup | undefined,
+	match: (target: InstructionModel, address: string) => AddressMatch,
 ): Checked<Use> {
 	const same = (edge: Use): Checked<Use> => ({ edge })
 	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
@@ -94,9 +95,9 @@ function checked<Use extends InstructionEdge>(
 	}
 	if (edge.id === undefined) return settle('resolved')
 	// an address names a section or an entry (instruction-model R48)
-	const match = matchAddress(target, edge.id)
-	if (match.status === 'found') return settle('resolved')
-	if (match.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: match.paths }
+	const named = match(target, edge.id)
+	if (named.status === 'found') return settle('resolved')
+	if (named.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: named.paths }
 	return settle('unresolved', 'missing-section')
 }
 
@@ -192,8 +193,14 @@ export function resolveInstructionEdges(
 	references?: InstructionReferenceLookup,
 	assets?: InstructionAssetLookup,
 ): InstructionModel {
-	const edges = model.edges.map((edge) => checked(model, edge, lookup, references, assets))
-	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references, assets))
+	const matchers = new Map<InstructionModel, ReturnType<typeof addressMatcher>>()
+	const match = (target: InstructionModel, address: string) => {
+		const matcher = matchers.get(target) ?? addressMatcher(target)
+		matchers.set(target, matcher)
+		return matcher(address)
+	}
+	const edges = model.edges.map((edge) => checked(model, edge, lookup, references, assets, match))
+	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references, assets, match))
 	const unresolved = (kind: 'edge' | 'mention', results: Checked<InstructionEdge>[]): InstructionProblem[] =>
 		results
 			.filter(({ edge }) => edge.status === 'unresolved')
