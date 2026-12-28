@@ -286,11 +286,9 @@ Edge IDs are in [graph.md](./graph.md).
 - **R110** (induced) A project section carries no `merge`, `extends`, `implements`, or `aliases` (K24). Load ignores each such
   key with a warning, and still delivers the section.
   <!-- ail sdd.from: UC1 -->
-- **R6** (induced) `patch` keeps what is below and puts each section's text in place of the text it matches by heading path,
-  unless that text is empty. On a matched section, the subsections the contribution does not match are kept, and the
-  ones it matches are replaced, recursively. A section that matches nothing is added at the end of its parent section
-  (at the end of the document, for a top-level one). A section's id comment is kept as R173 says.
-  <!-- ail sdd.from: UC1 -->
+- **R6** (derived) Except where two opted-in sections merge by statement ([statement-override](../statement-override/spec.md) R246 to R254), `patch` keeps what is below and puts each section's text in place of the text it matches by heading path, unless that text is empty. On a matched section, the subsections the contribution does not match are kept, and the ones it matches are replaced, recursively. A section that matches nothing is added at the end of its parent section (at the end of the document, for a top-level one). A section's id comment is kept as R173 says.
+  <!-- ail from: UC1, cyber-agentkit#942 -->
+  <!-- ail sdd.from: UC1, cyber-agentkit#942 -->
 - **R5** (induced) `combine` keeps what is below and adds each section's text after the text it matches, lower first, so the
   later text wins where they conflict. When combined text was joined, the resolved reference says so once, before the
   first section whose text was joined, as R173 places it.
@@ -336,8 +334,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R53** (induced) A plugin or `default` left out of the highest written `extends` is `not used` and does not make the
   name `ambiguous`. A lower contribution's `extends` that builds a different stack is `not used`, with a warning.
   <!-- ail sdd.from: UC1, UC7 -->
-- **R54** (assumed) A cycle only plugins wrote makes the name `ambiguous`, except where a lock holds those plugins back (R240). A plugin listed at two separate places in a written list makes it `ambiguous`. A repeat otherwise resolves silently to one place. A plugin listing itself has that entry ignored, with a warning.
-  <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929 -->
+- **R54** (assumed) A cycle only plugins wrote makes the name `ambiguous`, except where a lock holds those plugins back (R240). A plugin listed at two separate places in a front matter `extends` makes it `ambiguous`. A repeat otherwise resolves silently to one place. A plugin listing itself has that entry ignored, with a warning.
+  <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929, cyber-agentkit#942 -->
 - **R55** (induced) A step not installed, or not holding the name, is skipped with what only it brings in, with a
   warning, and the rest of the stack stands. When every step is missing, the `extends` counts as not written, with a
   warning, and the stack falls through. A `default` step with nothing there is skipped without a warning.
@@ -522,4 +520,4 @@ Edge IDs are in [graph.md](./graph.md).
 
 ## Open questions
 
-None open.
+- Q27: Does a repeat make a name `ambiguous` only in a front matter `extends` (R54)? It is assumed.

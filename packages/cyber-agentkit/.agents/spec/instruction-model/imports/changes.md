@@ -28,7 +28,7 @@ The Council 2026-12-22, cyber-agentkit#795 P4: "ok".
 
 ## UC1.4
 
-The Council 2026-12-22, cyber-agentkit#795 Q13, O33: "ok".
+Council 2026-12-22, cyber-agentkit#795 Q13, O33: "ok", for the top layer deciding. Council 2026-12-27, to the question whether a short key for a file listed in `extends` belongs only to the file that declares it, with all other short keys keeping today's rule: "q7: yes", which adds the exception and sets the state.
 
 ## R1
 
@@ -98,9 +98,7 @@ Revised 2026-12-22 after the cold judge's findings: the warning contradicted par
 
 ## R11
 
-The Council 2026-12-22, cyber-agentkit#795 Q13, O33: "ok".
-
-Revised 2026-12-22 after the cold judge's findings: either word replaces the other across layers. Updated through the command: text.
+Council 2026-12-22, cyber-agentkit#795 Q13, O33: "ok", for the top layer deciding. Council 2026-12-27, to the question whether a short key for a file listed in `extends` belongs only to the file that declares it, with all other short keys keeping today's rule: "q7: yes", which adds the exception and sets the state.
 
 ## R12
 
@@ -215,6 +213,8 @@ R9 is not a source: it says nothing of the warning R16 gives. Assumed in cyber-a
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit ad0f7429c): the composer carries the lower layer's declarations into the upper layer's comment when that comment takes the place of the lower one. R11 says which declaration wins when both declare a key, not what becomes of the others when the comment is replaced.
 
 Revised 2026-12-22 after a fresh reader's finding against the composer: a layer that replaces what is below starts from nothing, so none of the lower layer's declarations are kept; only a patching layer carries them over. Updated through the command: text.
+
+cyber-agentkit#942 (statement-override): follows R11 as the Council changed it.
 
 ## R1.1
 

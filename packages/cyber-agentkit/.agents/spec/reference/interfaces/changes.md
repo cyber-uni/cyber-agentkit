@@ -174,6 +174,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Record before 2026-12-23: (induced, UC6, E70)
 
+cyber-agentkit#942 (statement-override): the comment and "q10 agree" say that these two warn and do not fail.
+
 ## R117
 
 Record before 2026-12-23: (induced, UC6, E35)

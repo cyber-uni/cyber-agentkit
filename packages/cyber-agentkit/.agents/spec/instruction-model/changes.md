@@ -104,6 +104,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 For cyber-agentkit#744: no longer cites `D12`, which names no place to look it up.
 
+cyber-agentkit#942 (statement-override): the comment: "It counts as a dependency of the whole file, which `imports` does not."
+
 ## K6
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dependency edges; revised on the Oracle review, evidence: ../../docs/agent-instruction-language.md Dependency edges section and resolve-edges .agents/spec/skill-design/test/README.md E3; revised by the Council 2026-12-14, P3 and P4; revised, the Oracle's second-round finding F30, evidence — R57 and R23, one matcher for sections and entries; the reference edge sentence revised 2026-12-17 on the cold judge's finding, evidence — the edge resolver leaves a reference edge unchecked when no lookup is given)
@@ -1677,3 +1679,11 @@ No entry was written for this use case before 2026-12-24, and no earlier record 
 No entry was written for this use case before 2026-12-24, and no earlier record of it exists. Git holds it from commit 4a5f7ab25 (2026-12-16). Its heading first had a state in commit bfc37ed0c (2026-12-24): (induced), annotated `ail sdd.from: parse-instruction-file`.
 
 The Council, 2026-12-26, to the report that older statements still describe paragraphs as before design D15: "update teh older statements too." The Trigger names a paragraph with a bold leading label beside a list item with one, as K12 and R44 say.
+
+## R67
+
+cyber-agentkit#942, the design comment: "`extends`: I am laid over these files, in this order." and "It counts as a dependency of the whole file, which `imports` does not."
+
+## R68
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: make each removed ID an edge, or a record of its own. A record: the ID stands in the file below, so as an edge of this file it would always be unresolved.

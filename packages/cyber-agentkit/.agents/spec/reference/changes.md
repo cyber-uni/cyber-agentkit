@@ -48,9 +48,7 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 ## N8
 
-Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
-
-Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+Non-goal of the parent spec. The Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid". Council 2026-12-27, to the question whether to keep N8 except the text of a statement that an override replaces or removes, with changes to anything else still going unnoticed: "q6 agree", which adds the exception and sets the state.
 
 ## N17
 
@@ -90,6 +88,8 @@ Record before 2026-12-23: (assumed)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+cyber-agentkit#942 (statement-override): the default operation now merges statements when both files opt in.
+
 ## K6
 
 Record before 2026-12-23: (assumed)
@@ -119,6 +119,8 @@ Record before 2026-12-23: (assumed)
 ## K14
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#942 (statement-override): a second way to write the stack.
 
 ## K15
 
@@ -189,6 +191,8 @@ For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#13
 Record before 2026-12-23: (assumed, names what the Council's Q11 O24 and the `--metadata` option of `reference load` call composed front matter; revised by the agent for cyber-agentkit#661 from the code's `recordKeys` list in the reference composer, to keep `reference load --metadata` output unchanged; revision 1, evidence: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#661; added sdd.decided-by cyber-agentkit#661.
+
+cyber-agentkit#942 (statement-override): the list is for the tool, and counted as a dependency it would make an eval count the text twice.
 
 ## K36
 

@@ -55,8 +55,8 @@ Shared terms: [glossary](../glossary.md).
   <!-- ail -->
 - **K4** (assumed) **qualified name**: `<plugin>/<name>`: that plugin's implementation of a name, with the stack it builds on.
   <!-- ail -->
-- **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one applies over the main document and over each project section (K27). `replace` puts mine in place of everything below. `patch` (the default) keeps what is below and puts my text in place of the text it matches by heading path, keeping the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's own top heading level, so `# Review` and `## Review` match. A `remove` in `repo`, `local`, or `user` turns the main document off when no contribution above it has a body; project sections still answer.
-  <!-- ail -->
+- **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one applies over the main document and over each project section (K27). `replace` puts mine in place of everything below. `patch` (the default, which merges two opted-in sections by statement: [statement-override](statement-override/spec.md) R246) keeps what is below and puts my text in place of the text it matches by heading path, keeping the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's own top heading level, so `# Review` and `## Review` match. A `remove` in `repo`, `local`, or `user` turns the main document off when no contribution above it has a body; project sections still answer.
+  <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K6** (assumed) **status of a name**: `found`, `missing`, `ambiguous`, or `invalid`. A name is `ambiguous` when its plugins cannot be put in one order and no selection settles it, when two plugins hold an interface document of it or the same key of a `many` interface, or when two names list it as an alias, or when plugins sharing a plugin name leave its owner untold and one locks it (resolve R242).
   <!-- ail sdd.from: cyber-agentkit#929 -->
 - **K7** (assumed) **outcome of a layer** (in the trace): `used`, `shadowed`, `ambiguous`, `missing`, `stale` (K26), or `not read` or
@@ -75,9 +75,8 @@ Shared terms: [glossary](../glossary.md).
   A name ending `.default` is reserved for it. A skill's default of an interface answers only when no plugin and no
   other tier holds the interface (R14).
   <!-- ail -->
-- **K14** (assumed) **stack**: the plugin and default contributions of a name, applied bottom first, each with its merge operation.
-  Frontmatter `extends` lists it.
-  <!-- ail -->
+- **K14** (assumed) **stack**: the plugin and default contributions of a name, applied bottom first, each with its merge operation. Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
+  <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K15** (assumed) **step**: one entry of `extends`: a plugin or `default`, optionally with the keys (`merge`, `extends`) to use for
   that contribution in place of its own.
   <!-- ail -->
@@ -120,8 +119,8 @@ Shared terms: [glossary](../glossary.md).
   <!-- ail -->
 - **K28** (assumed) **resolved reference**: what load returns for a name: the main document, followed by its project sections, with the managed contribution applied over each (K27). A section's id comment, where a contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
   <!-- ail -->
-- **K49** (assumed) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out; its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, so its output is unchanged.
-  <!-- ail sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form; sdd.decided-by: cyber-agentkit#661 -->
+- **K49** (assumed) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out, and the laid-over list with them ([statement-override](statement-override/spec.md) R256); its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, so its output is unchanged.
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#661; sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form -->
 - **K36** (assumed) **package plugin**: a plugin that a `package.json` below the root declares and the plugin tier does not hold (R13).
   It never joins the stack: its contribution of a name reaches only that package's folder, as a project section
   (R115), so the main document is the same from every working folder.
@@ -205,10 +204,9 @@ Shared terms: [glossary](../glossary.md).
 - **N7** (approved) Finding a document for a single use, such as one feature's spec. The consuming skill points the agent at it.
   <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N8** (approved) Noticing changes to a source's content. Only a plugin's version is compared; a customizer who changes their
-  request generates the document again.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N8** (accepted) Noticing changes to a source's content. Only a plugin's version is compared; a customizer who changes their request generates the document again. The one exception is the text of a statement that an override replaces or removes ([statement-override](statement-override/spec.md) UC41); changes to anything else still go unnoticed.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10}, Council 2026-12-27 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10}, Council 2026-12-27 -->
 - **N17** (approved) A routing table that lists project sections in place of their text. Every project section is inlined: no one can
   predict which folders the agent will touch after it loads a name, or rely on it to open a route when its work moves.
   <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
@@ -264,6 +262,7 @@ Shared terms: [glossary](../glossary.md).
 | [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
+| [statement-override](./statement-override/spec.md) | UC38 to UC42 | R246 to R285 |
 
 ### **UC8** (induced) — Consumers read a stable output (A1.1)
 
@@ -331,7 +330,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 ## Open questions
 
-None.
+- Q15: Do `patch`, the stack, and the composed front matter take in merging by statement and the laid-over list as written (K5, K14, K49)? It is assumed.
 
 ## References
 
