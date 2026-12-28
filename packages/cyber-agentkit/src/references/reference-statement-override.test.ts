@@ -8,7 +8,7 @@ import type { ReferenceLayer } from './reference-layers.js'
 import { printOf } from './reference-statements.js'
 import { type ReferenceTrace, resolveReference } from './resolve-reference.js'
 
-const ail = '<!-- ail 1.0 -->\n\n'
+const ail = '<!-- ail 0.1 -->\n\n'
 const tier = (at: ReferenceLayer['tier'], text: string, plugin?: string, name = 'x'): ReferenceLayer => {
 	const dir = mkdtempSync(join(tmpdir(), 'statements-'))
 	const path = join(dir, at === 'default' ? `${name}.default.md` : `${name}.md`)
@@ -35,7 +35,7 @@ const repo = (text: string) => tier('repo', ail + text)
 const release = (...all: string[]) => `## Release\n\n${lines(...all)}`
 /** An override whose short key `base` is on its laid-over list. */
 const over = (text: string, list = 'extends: base') =>
-	tier('repo', `<!-- ail 1.0; imports.base: ref:acme/x; ${list} -->\n\n${text}`)
+	tier('repo', `<!-- ail 0.1; imports.base: ref:acme/x; ${list} -->\n\n${text}`)
 const print = (statement: string) => printOf(statement)
 
 describe('two sections merge by statement (statement-override R246 to R248, R251, UC38)', () => {
@@ -68,9 +68,9 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		expect(content).toBe(ail + guide(r1, '- **R2** Post.', r3))
 	})
 	it.each([
-		['the override', '---\nmetadata:\n  ail: "1.0"\n---\n\n', ail],
-		['the plugin', ail, '---\nmetadata:\n  ail: "1.0"\n---\n\n'],
-		['both', '---\nmetadata:\n  ail: "1.0"\n---\n\n', '---\nmetadata:\n  ail: "1.0"\n---\n\n'],
+		['the override', '---\nmetadata:\n  ail: "0.1"\n---\n\n', ail],
+		['the plugin', ail, '---\nmetadata:\n  ail: "0.1"\n---\n\n'],
+		['both', '---\nmetadata:\n  ail: "0.1"\n---\n\n', '---\nmetadata:\n  ail: "0.1"\n---\n\n'],
 	])('R246: they merge the same where %s opts in through front matter', (_, own, base) => {
 		const made = load(tier('repo', own + release('- **R2** Post.')), acme(base + guide(r1, r2, r3)))
 		expect(made.text).toContain(guide(r1, '- **R2** Post.', r3))
@@ -298,8 +298,8 @@ describe('what the agent does not get (statement-override R256, resolve annotati
 	const clean = '## Release\n\n- **R1** Mine.\n- **R2** Two.\n  <!-- ail from: me -->\n'
 	it('R256, R194: an override that alone supplies the guide holds none of the three keys', () => {
 		expect(load(over(text)).raw).toBe(`${ail}${clean}`)
-		const front = tier('repo', `---\nmetadata:\n  ail: "1.0"\n  ail.extends: ref:acme/x\n---\n\n${text}`)
-		expect(load(front)).toMatchObject({ raw: clean, metadata: { metadata: { ail: '1.0' } } })
+		const front = tier('repo', `---\nmetadata:\n  ail: "0.1"\n  ail.extends: ref:acme/x\n---\n\n${text}`)
+		expect(load(front)).toMatchObject({ raw: clean, metadata: { metadata: { ail: '0.1' } } })
 	})
 	it('R256: nor does one that is laid over another, or a file taken for one section', () => {
 		for (const made of [
@@ -414,7 +414,7 @@ describe('a `remove` or an `over` with nothing to act on (statement-override R25
 describe('citing the guide below (statement-override R262 to R266, UC39)', () => {
 	const house = tier('plugin', `---\nextends: [acme]\n---\n\n${ail}## House\n\n- **H1** Ours.\n`, 'house')
 	const cite = (text: string, target = 'ref:acme/x') =>
-		tier('repo', `<!-- ail 1.0; imports.base: ${target} -->\n\n${text}`)
+		tier('repo', `<!-- ail 0.1; imports.base: ${target} -->\n\n${text}`)
 	it('R262: an import and a citation leave the stack as it was', () => {
 		const made = load(cite(release('- **AC1** See [base#R1].')), house, acme())
 		expect(made.trace.stack).toEqual(['acme', 'house'])
@@ -442,17 +442,17 @@ describe('citing the guide below (statement-override R262 to R266, UC39)', () =>
 		const made = load(
 			tier(
 				'repo',
-				'---\nmetadata:\n  ail: "1.0"\n  ail.imports.base: ref:acme/x\n  ail.extends: base\n  ail.depends: base#R1, ref:other/y\n---\n\n## Mine\n\nm\n',
+				'---\nmetadata:\n  ail: "0.1"\n  ail.imports.base: ref:acme/x\n  ail.extends: base\n  ail.depends: base#R1, ref:other/y\n---\n\n## Mine\n\nm\n',
 			),
 			acme(),
 		)
-		expect(made.metadata).toEqual({ metadata: { ail: '1.0', 'ail.depends': '#R1, ref:other/y' } })
+		expect(made.metadata).toEqual({ metadata: { ail: '0.1', 'ail.depends': '#R1, ref:other/y' } })
 	})
 	it('R264: it has enough of the path to name one place, for the author’s own citations too', () => {
 		const made = load(
 			tier(
 				'repo',
-				'<!-- ail 1.0; imports.base: ref:acme/x; imports.house: ref:house/x; extends: base, house -->\n\n## Mine\n\n- **AC1** [base#R1], not [house#R1].\n',
+				'<!-- ail 0.1; imports.base: ref:acme/x; imports.house: ref:house/x; extends: base, house -->\n\n## Mine\n\n- **AC1** [base#R1], not [house#R1].\n',
 			),
 			tier('plugin', `${ail}## B\n\n- **R1** b\n`, 'house'),
 			acme(`${ail}## A\n\n- **R1** a\n- **R2** as [#R1]\n`),
@@ -469,12 +469,12 @@ describe('citing the guide below (statement-override R262 to R266, UC39)', () =>
 		const made = load(
 			tier(
 				'repo',
-				'<!-- ail 1.0; imports.gone: ref:gone/x; imports.style: ref:style/words; extends: gone, ref:acme/x -->\n\n## Mine\n\n- **AC1** [gone#R1] and [style#S1].\n',
+				'<!-- ail 0.1; imports.gone: ref:gone/x; imports.style: ref:style/words; extends: gone, ref:acme/x -->\n\n## Mine\n\n- **AC1** [gone#R1] and [style#S1].\n',
 			),
 			acme(),
 		)
 		expect(made.text).toContain('[ref:gone/x#R1] and [style#S1]')
-		expect(made.raw).toContain('<!-- ail 1.0; imports.style: ref:style/words -->')
+		expect(made.raw).toContain('<!-- ail 0.1; imports.style: ref:style/words -->')
 	})
 	it('R265: a citation of a removed statement warns, naming the file that cites it, and stays as written', () => {
 		const made = load(
@@ -515,10 +515,10 @@ describe('citing the guide below (statement-override R262 to R266, UC39)', () =>
 })
 
 describe('short keys of one layer only (instruction-model/imports R11, R28)', () => {
-	const words = `<!-- ail 1.0; imports.base: ref:style/words -->\n\n${guide('- **R1** Words of [base#S1].', r2)}`
+	const words = `<!-- ail 0.1; imports.base: ref:style/words -->\n\n${guide('- **R1** Words of [base#S1].', r2)}`
 	it('R11, R28: a key for a listed file neither replaces the same key below nor counts for its uses', () => {
 		const made = load(over(release('- **AC1** See [base#R1].')), acme(words))
-		expect(made.raw).toContain('<!-- ail 1.0; imports.base: ref:style/words -->')
+		expect(made.raw).toContain('<!-- ail 0.1; imports.base: ref:style/words -->')
 		expect(made.text).toContain('Words of [base#S1]')
 		expect(made.text).toContain('See [#R1]')
 	})
@@ -614,7 +614,7 @@ describe('seals and citations (statement-override R282)', () => {
 		if (made.status !== 'rewritten') throw new Error(made.status)
 		return made.text
 	}
-	const own = `<!-- ail 1.0; imports.base: ref:acme/x; extends: base -->\n\n${release('- **AC1** After [base#R1].')}`
+	const own = `<!-- ail 0.1; imports.base: ref:acme/x; extends: base -->\n\n${release('- **AC1** After [base#R1].')}`
 	it('R282: a valid seal stays valid when merging changed only a citation', () => {
 		const made = load(tier('repo', sealed(own, 'AC1')), acme())
 		expect(made.text).toContain('After [#R1].')
@@ -623,7 +623,7 @@ describe('seals and citations (statement-override R282)', () => {
 	})
 	it('R282: a seal of a section does too', () => {
 		const base =
-			'<!-- ail 1.0; imports.base: ref:acme/x; extends: base -->\n\n## Mine\n\n(decided)\n\nAfter [base#R1].\n'
+			'<!-- ail 0.1; imports.base: ref:acme/x; extends: base -->\n\n## Mine\n\n(decided)\n\nAfter [base#R1].\n'
 		const made = sealInstructionSection(base, 'x.md', 'mine', 'me')
 		if (made.status !== 'rewritten') throw new Error(made.status)
 		const { raw } = load(tier('repo', made.text), acme())
@@ -683,7 +683,7 @@ describe('the trace of a statement (statement-override R283, R284, UC42; resolve
 	it('R9: a plugin’s file of another name is reported apart, each with its own outcome', () => {
 		const holder = acme()
 		writeFileSync(join(holder.dir, 'strict.md'), `${ail}## Strict\n\ns\n`)
-		const { trace } = load(tier('repo', '<!-- ail 1.0; extends: ref:acme/strict -->\n'), holder)
+		const { trace } = load(tier('repo', '<!-- ail 0.1; extends: ref:acme/strict -->\n'), holder)
 		expect(trace.stack).toEqual(['acme/strict'])
 		expect(trace.layers.filter(({ plugin }) => plugin === 'acme').map(({ name, outcome }) => [name, outcome])).toEqual([
 			['strict', 'used'],

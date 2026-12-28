@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.merge-across-files: ./README.md
   ail.imports.follow-overrides: ../../../../src/instruction-language/follow-overrides.ts
   ail.imports.merge-instruction-section: ../../../../src/instruction-language/merge-instruction-section.ts

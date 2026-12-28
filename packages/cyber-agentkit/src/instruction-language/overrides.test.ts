@@ -3,7 +3,7 @@ import { modeOf, readInstruction } from './overrides.js'
 
 /** The operation of a section that holds only `body`. */
 function modeWith(body: string) {
-	const file = readInstruction('<!-- ail 1.0 -->\n\n## Steps\n\nText.\n', '.agents/references/guide.md')
+	const file = readInstruction('<!-- ail 0.1 -->\n\n## Steps\n\nText.\n', '.agents/references/guide.md')
 	if (file === undefined) throw new Error('the file is not read')
 	const steps = file.model.sections.length - 1
 	return modeOf({ ...file, bodies: file.bodies.map((held, at) => (at === steps ? body : held)) }, steps)

@@ -15,7 +15,7 @@ const referenceOf: InstructionReferenceOf = (path) => {
 	return folder === '.agents' ? { name, tier: 'repo' } : { name, tier: 'plugin', plugin: folder }
 }
 
-const author = `<!-- ail 1.0 -->
+const author = `<!-- ail 0.1 -->
 # Guide
 
 ## Steps
@@ -32,7 +32,7 @@ const trace = (address: string, others: { path: string; text: string }[], text =
 	traceInstructionIdAcross(text, guide, address, others, undefined, [], referenceOf)
 
 describe('instruction-model/trace-across-files', () => {
-	const override = `<!-- ail 1.0; extends: ref:acme/guide#guide/steps -->
+	const override = `<!-- ail 0.1; extends: ref:acme/guide#guide/steps -->
 # Guide
 
 ## Steps
@@ -60,7 +60,7 @@ describe('instruction-model/trace-across-files', () => {
 
 	it('R17: a citation by a short key is one too', () => {
 		const text =
-			'<!-- ail 1.0; imports.base: ref:acme/guide; extends: [combine, base#steps] -->\n# Guide\n\n## More\n\n- **R3** As [base#R1] says.\n  <!-- ail depends: base#R2 -->\n'
+			'<!-- ail 0.1; imports.base: ref:acme/guide; extends: [combine, base#steps] -->\n# Guide\n\n## More\n\n- **R3** As [base#R1] says.\n  <!-- ail depends: base#R2 -->\n'
 		expect(trace('R1', [{ path: repo, text }])).toMatchObject({
 			dependents: [{ target: 'base#R1', line: 6, override: 'citation', mention: true, file: repo }],
 		})
@@ -82,35 +82,35 @@ describe('instruction-model/trace-across-files', () => {
 	})
 
 	it('R17: under a section that replaces the whole one, a statement stands in for none', () => {
-		const text = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n<!-- merge: replace -->\n\n- **R1** Run the unit tests.\n'
+		const text = '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n<!-- merge: replace -->\n\n- **R1** Run the unit tests.\n'
 		expect(trace('R1', [{ path: repo, text }])).toMatchObject({ dependents: [] })
 		expect(trace('steps', [{ path: repo, text }])).toMatchObject({ dependents: [{ override: 'replacement', line: 4 }] })
 	})
 
 	it('R15: a file that lists the traced one is an override, through a third named file too', () => {
-		const top = '<!-- ail 1.0; extends: ref:strict/guide -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
-		const middle = '<!-- ail 1.0; extends: ref:acme/guide -->\n# Guide\n'
+		const top = '<!-- ail 0.1; extends: ref:strict/guide -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+		const middle = '<!-- ail 0.1; extends: ref:acme/guide -->\n# Guide\n'
 		const both = [
 			{ path: 'top/references/other.md', text: top },
 			{ path: strict, text: middle },
 		]
 		expect(trace('R1', both)).toMatchObject({ dependents: [{ file: 'top/references/other.md', line: 6 }] })
-		const byFrontMatter = '---\nextends: acme\nmetadata:\n  ail: "1.0"\n---\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+		const byFrontMatter = '---\nextends: acme\nmetadata:\n  ail: "0.1"\n---\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
 		expect(trace('R1', [{ path: strict, text: byFrontMatter }])).toMatchObject({ dependents: [{ file: strict }] })
 	})
 
 	it('R15: two files that do not show which applies above the other are no override, and the answer says so', () => {
-		const text = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+		const text = '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
 		expect(trace('R1', [{ path: strict, text }])).toMatchObject({ dependents: [], unclear: [strict] })
 		// The list names a file that was not given, which may lead to the traced one.
-		const listed = text.replace('1.0 -->', '1.0; extends: ref:strict/guide -->')
+		const listed = text.replace('0.1 -->', '0.1; extends: ref:strict/guide -->')
 		expect(trace('R1', [{ path: repo, text: listed }])).toMatchObject({ dependents: [], unclear: [repo] })
 		expect(trace('R1', [{ path: 'notes.md', text }])).not.toHaveProperty('unclear')
 	})
 
 	it('R15: the file below, and one that does not opt in, are no override', () => {
-		const text = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
-		const plain = text.replace('<!-- ail 1.0 -->\n', '')
+		const text = '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+		const plain = text.replace('<!-- ail 0.1 -->\n', '')
 		expect(trace('R1', [{ path: repo, text: plain }])).toMatchObject({ dependents: [] })
 		const up = traceInstructionIdAcross(text, repo, 'R1', [{ path: guide, text }], undefined, [], referenceOf)
 		expect(up).toMatchObject({ dependents: [] })
@@ -122,7 +122,7 @@ describe('instruction-model/delete-across-files', () => {
 	const others = [
 		{
 			path: repo,
-			text: '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n<!-- ail remove: #R2 -->\n\n- **R1** Mine.\n- **R3** See [ref:acme/guide#R9].\n',
+			text: '<!-- ail 0.1 -->\n# Guide\n\n## Steps\n<!-- ail remove: #R2 -->\n\n- **R1** Mine.\n- **R3** See [ref:acme/guide#R9].\n',
 		},
 	]
 	const remove = (
@@ -151,7 +151,7 @@ describe('instruction-model/delete-across-files', () => {
 	})
 
 	it('R26: with its text, a citation of anything under it refuses too', () => {
-		const text = '<!-- ail 1.0; imports.base: ref:acme/guide -->\n# Guide\n\n## More\n\n- **R3** See [base#R9].\n'
+		const text = '<!-- ail 0.1; imports.base: ref:acme/guide -->\n# Guide\n\n## More\n\n- **R3** See [base#R9].\n'
 		expect(
 			deleteInstructionTextAcross(author, guide, 'notes', [{ path: repo, text }], undefined, [], referenceOf),
 		).toMatchObject({ status: 'has-dependents', dependents: [{ file: repo, line: 6, override: 'citation' }] })

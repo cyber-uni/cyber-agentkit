@@ -2,6 +2,7 @@ import { withoutKey } from '../instruction-language/annotations.js'
 import { declarationFinder } from '../instruction-language/declaration.js'
 import { boldIdentifierPattern } from '../instruction-language/identifier.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
+import { languageVersion } from '../instruction-language/language-version.js'
 import { commentMetadata } from '../instruction-language/merge-declarations.js'
 import { type InstructionLayoutComment, readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
 import { targetMembers } from '../instruction-language/parse-target.js'
@@ -83,7 +84,7 @@ export class Citations {
 	 */
 	prepare(file: CitingFile, cut?: string): PreparedText {
 		const inner = isMap(file.metadata['metadata']) ? file.metadata['metadata'] : {}
-		const own = 'ail' in inner ? file.metadata : { metadata: { ail: '1.0', ...commentMetadata(file.body) } }
+		const own = 'ail' in inner ? file.metadata : { metadata: { ail: languageVersion, ...commentMetadata(file.body) } }
 		const read = cut === undefined ? undefined : readInstructionLayout(cut, 'reference.md', own)
 		const model = read?.model ?? file.model
 		const kept = privateKeys(file.model)
@@ -253,7 +254,7 @@ export class Citations {
 		const read = (text: string) => {
 			const model =
 				readInstructionLayout(text, 'reference.md', metadata)?.model ??
-				readInstructionLayout(text, 'reference.md', { metadata: { ail: '1.0' } })?.model
+				readInstructionLayout(text, 'reference.md', { metadata: { ail: languageVersion } })?.model
 			return [...(model?.sections ?? []), ...(model?.entries ?? [])]
 		}
 		const before = read(restored)
@@ -349,7 +350,7 @@ export function guideText(
 ): GuideText {
 	const model =
 		readInstructionLayout(text, 'reference.md', metadata)?.model ??
-		readInstructionLayout(text, 'reference.md', { metadata: { ail: '1.0' } })?.model
+		readInstructionLayout(text, 'reference.md', { metadata: { ail: languageVersion } })?.model
 	const twice = model ? repeatedIn(text, model) : new Set<string>()
 	const found = (address: string, isPath: boolean): Place => {
 		const one = model ? finderOf(model)(address) : undefined
@@ -387,7 +388,7 @@ export function guideText(
 /** The id of the last section of a heading path: the bold ID its heading leads with, or its anchor. */
 function sectionIdOf(path: string): string | undefined {
 	const heading = path.split(' > ').at(-1) ?? ''
-	const model = readInstructionLayout(`# ${heading}\n`, 'heading.md', { metadata: { ail: '1.0' } })?.model
+	const model = readInstructionLayout(`# ${heading}\n`, 'heading.md', { metadata: { ail: languageVersion } })?.model
 	return model?.sections[0]?.id
 }
 

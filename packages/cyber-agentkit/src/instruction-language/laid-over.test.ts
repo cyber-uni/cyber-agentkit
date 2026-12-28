@@ -4,9 +4,9 @@ import { formatInstructionFile } from './format-instruction-file.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
 const comment = (list: string, rest = '') =>
-	`<!-- ail 1.0; imports.base: ref:acme/x; imports.house: ref:house/x; extends: ${list} -->\n\n# T\n${rest}`
+	`<!-- ail 0.1; imports.base: ref:acme/x; imports.house: ref:house/x; extends: ${list} -->\n\n# T\n${rest}`
 const front = (list: string) =>
-	`---\nmetadata:\n  ail: "1.0"\n  ail.imports.base: ref:acme/x\n  ail.imports.house: ref:house/x\n  ail.extends: ${list}\n---\n\n# T\n`
+	`---\nmetadata:\n  ail: "0.1"\n  ail.imports.base: ref:acme/x\n  ail.imports.house: ref:house/x\n  ail.extends: ${list}\n---\n\n# T\n`
 const read = (text: string) => parseInstructionFile(text, 'x.md')!
 const listed = (text: string) =>
 	read(text)
@@ -59,10 +59,10 @@ describe('the list of files a file is laid over (instruction-model R67, R69)', (
 		])
 	})
 	it('E71, R67: an import alone lays the file over nothing', () => {
-		expect(listed('<!-- ail 1.0; imports.base: ref:acme/x -->\n\n# T\n')).toEqual([])
+		expect(listed('<!-- ail 0.1; imports.base: ref:acme/x -->\n\n# T\n')).toEqual([])
 	})
 	it('E71, R69: front matter given from outside the text gives the same list, with no place', () => {
-		const metadata = { ail: '1.0', 'ail.imports.base': 'ref:acme/x', 'ail.extends': ['base', ['no-base', 'ref:b/x']] }
+		const metadata = { ail: '0.1', 'ail.imports.base': 'ref:acme/x', 'ail.extends': ['base', ['no-base', 'ref:b/x']] }
 		const { edges } = parseInstructionFile('# T\n', 'x.md', { metadata })!
 		expect(edges.map(({ target, calls, range }) => [target, calls, range])).toEqual([
 			['base', undefined, undefined],
@@ -110,7 +110,7 @@ describe('calls and repeats of the list (instruction-check R49, R51)', () => {
 })
 
 describe('remove and over (instruction-model R68, instruction-check R50)', () => {
-	const file = (rest: string) => `<!-- ail 1.0 -->\n\n## Release\n\n${rest}`
+	const file = (rest: string) => `<!-- ail 0.1 -->\n\n## Release\n\n${rest}`
 	it('E72, R68: the model gives what a section removes and what each was written over, and no edge or key', () => {
 		const model = read(
 			file(
@@ -145,7 +145,7 @@ describe('remove and over (instruction-model R68, instruction-check R50)', () =>
 		expect(check(file(rest))).toMatchObject({ failing: [], warnings: ['unusable-override'] })
 	})
 	it('E72, R68: each in the opt-in comment is a problem too', () => {
-		expect(check('<!-- ail 1.0; remove: #R1 -->\n\n# T\n').warnings).toEqual(['unusable-override'])
+		expect(check('<!-- ail 0.1; remove: #R1 -->\n\n# T\n').warnings).toEqual(['unusable-override'])
 	})
 	it('a statement holds a seal of its own words beside what it was written over', () => {
 		const model = read(file('- **R3** Never.\n  <!-- ail seal: 11111111; over: 451ae26a -->\n'))

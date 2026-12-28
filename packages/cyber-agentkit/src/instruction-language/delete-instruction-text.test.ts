@@ -218,8 +218,8 @@ it('E12: two regions of one name are two pairs, so the end of one and the begin 
 })
 
 it('E13: a place where an override replaces or removes something in the removed text refuses the removal', () => {
-	const below = '<!-- ail 1.0 -->\n## Steps\n\n- **R1** One.\n\n## Notes\n'
-	const over = { path: '.agents/references/guide.md', text: '<!-- ail 1.0 -->\n## Steps\n\n- **R1** Mine.\n' }
+	const below = '<!-- ail 0.1 -->\n## Steps\n\n- **R1** One.\n\n## Notes\n'
+	const over = { path: '.agents/references/guide.md', text: '<!-- ail 0.1 -->\n## Steps\n\n- **R1** Mine.\n' }
 	const place = (path: string) =>
 		path === over.path
 			? ({ name: 'guide', tier: 'repo' } as const)

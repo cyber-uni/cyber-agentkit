@@ -377,7 +377,7 @@ describe('project sections in a git repository (R12, R9, UC2.9)', () => {
 })
 
 describe('project sections and statement overrides (statement-override R259, R264, R265, R295)', () => {
-	const ail = '<!-- ail 1.0 -->\n\n'
+	const ail = '<!-- ail 0.1 -->\n\n'
 	const resolved = (main: string, section: string, managed?: string) => {
 		const root = plainRoot()
 		write(root, '.agents/references/name.md', main)
@@ -412,7 +412,7 @@ describe('project sections and statement overrides (statement-override R259, R26
 	it('R259: an extends, a remove, or an over in one changes nothing, and each warns', () => {
 		const made = resolved(
 			`${ail}## Mine\n\nm\n`,
-			'<!-- ail 1.0; extends: ref:acme/name -->\n\n## Release\n\n<!-- ail remove: #R1 -->\n\n- **R2** Ours.\n  <!-- ail over: 00000000 -->\n',
+			'<!-- ail 0.1; extends: ref:acme/name -->\n\n## Release\n\n<!-- ail remove: #R1 -->\n\n- **R2** Ours.\n  <!-- ail over: 00000000 -->\n',
 		)
 		expect(made.codes).toEqual(Array(3).fill('project-section-key-ignored'))
 		expect(made.section).toBe(`${ail}## Release\n\n- **R2** Ours.\n`)
@@ -421,7 +421,7 @@ describe('project sections and statement overrides (statement-override R259, R26
 	it('R264: its citation of the main document names it there, and one of its own text stays', () => {
 		const made = resolved(
 			`${ail}## Mine\n\nm\n`,
-			'<!-- ail 1.0; imports.base: ref:acme/name -->\n\n## App\n\n- **R2** Ours, with [base#R1] and [#R2].\n',
+			'<!-- ail 0.1; imports.base: ref:acme/name -->\n\n## App\n\n- **R2** Ours, with [base#R1] and [#R2].\n',
 		)
 		expect(made.section).toContain('Ours, with [#R1] and [#R2].')
 		expect(made.codes).toEqual([])
@@ -430,7 +430,7 @@ describe('project sections and statement overrides (statement-override R259, R26
 	it('R265: a citation of a removed statement in one warns', () => {
 		const made = resolved(
 			`${ail}## Release\n\n<!-- ail remove: #R1 -->\n`,
-			'<!-- ail 1.0; imports.base: ref:acme/name -->\n\n## App\n\n- **A1** See [base#R1].\n',
+			'<!-- ail 0.1; imports.base: ref:acme/name -->\n\n## App\n\n- **A1** See [base#R1].\n',
 		)
 		expect(made.codes).toEqual(['citation-removed'])
 		expect(made.messages).toContain('app')

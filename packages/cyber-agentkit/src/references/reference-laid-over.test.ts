@@ -20,7 +20,7 @@ const plugin = (name: string, files: Files | string) => layer('plugin', files, n
 const steps = (extendsLine: string, body = '') => `---\nextends: ${extendsLine}\n---\n\n${body}`
 /** An opted-in file laid over a list. */
 const list = (items: string, body = '', more = '') =>
-	`---\n${more}metadata:\n  ail: "1.0"\n  ail.imports.base: ref:acme/x\n  ail.imports.house: ref:house/x\n  ail.extends: "${items}"\n---\n\n${body}`
+	`---\n${more}metadata:\n  ail: "0.1"\n  ail.imports.base: ref:acme/x\n  ail.imports.house: ref:house/x\n  ail.extends: "${items}"\n---\n\n${body}`
 const load = (...layers: ReferenceLayer[]) => {
 	const made = resolveReference('x', layers)
 	return {
@@ -85,7 +85,7 @@ describe('a file several steps bring in (resolve R246, R247)', () => {
 	})
 	it('R246: under a laid-over list it applies once at the first place too, with a change made to it', () => {
 		const made = load(
-			layer('repo', '<!-- ail 1.0; extends: ref:left/x, ref:right/x -->\n'),
+			layer('repo', '<!-- ail 0.1; extends: ref:left/x, ref:right/x -->\n'),
 			plugin('left', steps('[{acme: {sections: [A, C]}}]', '## A\n\nleft a\n')),
 			plugin('right', steps('[{acme: {sections: [A]}}]', '## R\n\nr\n')),
 			plugin('acme', acme),
@@ -254,7 +254,7 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		expect(made.trace.layers[0]?.selection).toBe(true)
 	})
 	it('R269: the opt-in comment holds the list too, and a file with nothing else is a selection', () => {
-		const made = load(layer('repo', '<!-- ail 1.0; extends: ref:house/x, ref:acme/x -->\n'), base, house())
+		const made = load(layer('repo', '<!-- ail 0.1; extends: ref:house/x, ref:acme/x -->\n'), base, house())
 		expect(made.stack).toEqual(['house', 'acme'])
 		expect(made.trace.layers[0]).toMatchObject({ selection: true, empty: true })
 	})
@@ -392,7 +392,7 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		['[combine, house]', '- **R1** Test.\n- **R2** Email.\n\n- **R1** Lint.\n'],
 		['[replace, house]', '- **R1** Lint.\n'],
 	])('R258, R289: base, %s over labelled statements', (item, body) => {
-		const opted = '<!-- ail 1.0 -->\n\n## Release\n\n'
+		const opted = '<!-- ail 0.1 -->\n\n## Release\n\n'
 		const made = load(
 			layer('repo', list(`base, ${item}`)),
 			plugin('acme', `${opted}- **R1** Test.\n- **R2** Email.\n`),

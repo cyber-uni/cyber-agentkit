@@ -16,12 +16,12 @@ import {
 } from './reference-command.fixtures.js'
 import { printOf } from './reference-statements.js'
 
-const ail = '<!-- ail 1.0 -->\n\n'
+const ail = '<!-- ail 0.1 -->\n\n'
 const statements = '- **R1** Test.\n- **R2** Email.\n- **R3** No Friday.\n'
 const guide = `${ail}## Release\n\n${statements}\n## After\n\n- **A1** Rest.\n`
 const house = `${ail}## Release\n\n- **H1** Ours.\n`
 const file = (root: string) => join(root, '.agents/references/name.md')
-const picked = (list: string) => `---\nmetadata:\n  ail: "1.0"\n  ail.extends: ${list}\n---\n`
+const picked = (list: string) => `---\nmetadata:\n  ail: "0.1"\n  ail.extends: ${list}\n---\n`
 const steps = (root: string, text: string) => write(root, 'steps.yml', text)
 
 describe('customize writes picks as a laid-over list (statement-override R285, R288, UC40)', () => {
@@ -73,12 +73,12 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 	it('R285: a file that opts in by a comment holds the list there, by the short key it declares', async () => {
 		const root = repo()
 		plugins(root, { a: { name: guide }, b: { name: house } })
-		const text = '<!-- ail 1.0; imports.base: ref:a/name -->\n\n## Release\n\n- **AC1** See [base#R1].\n'
+		const text = '<!-- ail 0.1; imports.base: ref:a/name -->\n\n## Release\n\n- **AC1** See [base#R1].\n'
 		write(root, '.agents/references/name.md', `---\nextends: [b]\n---\n\n${text}`)
 
 		expect(await customize('name', { root, extends: ['a', 'b'] })).toBe(0)
 		expect(readSansNotice(file(root))).toContain(
-			'<!-- ail 1.0; imports.base: ref:a/name; extends: base, ref:b/name -->\n\n## Release',
+			'<!-- ail 0.1; imports.base: ref:a/name; extends: base, ref:b/name -->\n\n## Release',
 		)
 		expect(readSansNotice(file(root))).not.toContain('extends: [')
 		expect(await customize('name', { root, extends: ['b'] })).toBe(0)
@@ -96,18 +96,18 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		expect(await customize('name', { root, 'extends-file': steps(root, text) })).toBe(0)
 		expect(readSansNotice(file(root))).toContain(expected)
 		expect(readSansNotice(file(root))).not.toContain('ail.extends')
-		expect(readSansNotice(file(root))).toContain('ail: "1.0"')
+		expect(readSansNotice(file(root))).toContain('ail: "0.1"')
 	})
 
 	it('R285: --extends none removes the list, and the file when nothing else is left', async () => {
 		const root = repo()
 		plugins(root, { a: { name: guide } })
-		for (const text of [picked('ref:a/name'), '<!-- ail 1.0; extends: ref:a/name -->\n']) {
+		for (const text of [picked('ref:a/name'), '<!-- ail 0.1; extends: ref:a/name -->\n']) {
 			write(root, '.agents/references/name.md', text)
 			expect(await customize('name', { root, extends: ['none'] })).toBe(0)
 			expect(existsSync(file(root))).toBe(false)
 		}
-		write(root, '.agents/references/name.md', '<!-- ail 1.0; extends: ref:a/name -->\n\n## Mine\n\nm\n')
+		write(root, '.agents/references/name.md', '<!-- ail 0.1; extends: ref:a/name -->\n\n## Mine\n\nm\n')
 		expect(await customize('name', { root, extends: ['none'] })).toBe(0)
 		expect(readSansNotice(file(root))).toBe(`${ail}## Mine\n\nm\n`)
 	})
@@ -116,7 +116,7 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		const root = repo()
 		plugins(root, { a: { name: guide } })
 		const front = (list: string) =>
-			`---\n# Ours.\ntitle: 'Release' # quoted\nmetadata:\n  # The language.\n  ail: "1.0"\n${list}  # Kept for the site.\n  other: 1.0 # a version\n  owners: [ops, "web"]\n  nested:\n    at: 0x10\nlast: 2.50\n---\n\n## Mine\n\nm\n`
+			`---\n# Ours.\ntitle: 'Release' # quoted\nmetadata:\n  # The language.\n  ail: "0.1"\n${list}  # Kept for the site.\n  other: 1.0 # a version\n  owners: [ops, "web"]\n  nested:\n    at: 0x10\nlast: 2.50\n---\n\n## Mine\n\nm\n`
 		// What the command itself records beside the picks.
 		const withoutOwn = (text: string) => text.replace(/^(?:declined|notice): .*\n/gm, '')
 		const list = '  ail.extends: ref:b/name # ours\n'
@@ -135,7 +135,7 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 	it('reference/write R114: a step that names another file of a plugin does not place its file of the name (K35)', async () => {
 		const root = repo()
 		plugins(root, {
-			a: { name: guide, strict: '<!-- ail 1.0; extends: ref:b/name -->\n\n## Strict\n\n- **S1** s\n' },
+			a: { name: guide, strict: '<!-- ail 0.1; extends: ref:b/name -->\n\n## Strict\n\n- **S1** s\n' },
 			b: { name: house },
 			c: { name: house },
 		})
@@ -211,7 +211,7 @@ describe('customize records what an override was written over (statement-overrid
 
 	it('R285: a generated body given picks holds them in its list', async () => {
 		const { text } = await generate(`${ail}## Release\n\n- **R2** Post.\n`, { extends: ['a'] })
-		expect(text).toContain('<!-- ail 1.0; extends: ref:a/name -->')
+		expect(text).toContain('<!-- ail 0.1; extends: ref:a/name -->')
 		expect(text).not.toContain('extends: [')
 	})
 })

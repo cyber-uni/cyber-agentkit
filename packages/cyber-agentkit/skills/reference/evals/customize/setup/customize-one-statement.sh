@@ -9,7 +9,7 @@ echo '{ "name": "acme-release", "version": "1.0.0" }' > "$plugin/package.json"
 echo '{ "name": "acme-release", "version": "1.0.0", "description": "Acme release guides." }' > "$plugin/plugin.json"
 cp "$plugin/plugin.json" "$plugin/.claude-plugin/plugin.json"
 cat > "$plugin/references/release-checklist.md" <<'GUIDE'
-<!-- ail 1.0 -->
+<!-- ail 0.1 -->
 
 ## Release
 

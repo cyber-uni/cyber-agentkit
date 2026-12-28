@@ -766,7 +766,7 @@ When a block has two, both are read, the check warns, and `instruction format` m
 ```markdown
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.base: ref:acme-release/release-checklist
   ail.extends: "base"
 ---
@@ -802,14 +802,14 @@ When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this 
 
 ```yaml
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.base: ref:acme-release/release-checklist
   ail.imports.house: ref:house-style/release-checklist
   ail.imports.team: ref:team-rules/release-checklist
   ail.extends: [base, [combine, [no-base, house]], [replace, team#checklist, team#rollback]]
 ```
 
-This starts from `base`, adds the text of `house` without what its plugin builds on, and then takes two sections of `team` in place of the ones so far. The opt-in comment writes the same without the outer brackets: `<!-- ail 1.0; extends: base, [combine, house] -->`.
+This starts from `base`, adds the text of `house` without what its plugin builds on, and then takes two sections of `team` in place of the ones so far. The opt-in comment writes the same without the outer brackets: `<!-- ail 0.1; extends: base, [combine, house] -->`.
 
 - **The functions are a fixed set.** `patch`, `combine`, `replace`, and `remove` are the merge operations, and `no-base` gives a file without what its plugin builds on. A call can take several targets, and calls nest.
 - **The form comes from [just-func](https://github.com/justland/just-func),** where code is lists whose first item is the function. The language borrows only the form: it does not run just-func or depend on it. The key `extends` plays the function's part for the outer list, so its first item is a target.
