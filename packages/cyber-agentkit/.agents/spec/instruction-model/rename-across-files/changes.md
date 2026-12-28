@@ -26,6 +26,8 @@ For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language ta
 
 For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language D8`.
 
+cyber-agentkit#942 (statement-override): an override names the file below it by `ref:`, never by path.
+
 ## R7
 
 For cyber-agentkit#744: cited until 2026-12-23 as `instruction-model id grammars`.
@@ -54,6 +56,8 @@ Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked 
 
 2026-12-24, spec judge round on the Council's q3 and q4 fixes (claude-opus-5-6), finding P6. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
 
+cyber-agentkit#942: the extensions line now names what an override says too.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -65,6 +69,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## K1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+cyber-agentkit#942 (statement-override): an override in a named file is a new kind of use, beside an edge, a mention, and a cited use.
 
 ## K2
 
@@ -92,15 +98,7 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 ## R4
 
-Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
-
-2026-12-24: the Council settled that text outside the change stays byte for byte (relayed by the session coordinating cyber-agentkit#750), and that the commands follow cited keys (comment 8043860797). The cited items the change rewrites are now named as part of the change. Updated through the command: text; added sdd.decided-by Council 2026-12-24.
-
-2026-12-24, spec judge round 1 (claude-opus-5-6), finding F4; mentions R8 has these commands rewrite mentions. Updated through the command: text.
-
-Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q3 asked whether the 'everything else is unchanged' rules (rename R3, and R4 of the rename, move, split and merge across-files specs) may except the mentions and cited items the command rewrites. State directed to approved. Updated through the command: state directed to approved; added sdd.decided-by cyber-agentkit#865.
-
-The Council, 2026-12-26, to the question D88, relayed by the session coordinating cyber-agentkit#936 (7e2d30): "merge it, and update the rules it touches. Your approved rules say a rename changes nothing except the ID and the places that refer to it. Now it also rewrites the seals it renews, so five rules need \"and the seals it renews\" added: one for `rename`, and one each for `rename`, `move`, `split` and `merge` across files.": "agree". This answers 933-Q1. State stays approved. Edited by hand: added the exception for renewed seals.
+Across-files criterion, from the text of the SDD 0.6.0 layout. Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes.", where Q3 asked whether the "everything else is unchanged" rules may except the mentions and cited items the command rewrites. The Council 2026-12-26, to the question D88 (cyber-agentkit#936, answering 933-Q1), whether to add "and the seals it renews" to these rules: "agree". Council 2026-12-27, to the question whether `instruction rename` also updates overrides in the files named, that is, the override's label, its `remove` ids, and its `over` value: "q8: yes". This is the exception that answer needs, so the state follows it.
 
 ## R5
 
@@ -132,6 +130,8 @@ Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked 
 
 2026-12-24, spec judge round after the q3 and q4 fixes, second pass (claude-opus-5-6), finding F6. Edited by hand under the Council's q4 yes (PR cyber-uni/cyber-agentkit#865).
 
+cyber-agentkit#942: the outcome now names the overrides in the named files, as Overrides says. The state stays, as for the earlier change of these lines on cyber-agentkit#865.
+
 ## R14
 
 Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The commands follow IDs in AIL's own `from` key, and in any other key the caller names with a new, repeatable `--cites <key>` option, such as `--cites sdd.from`. Today a rename leaves `sdd.from: #R4` stale, and the check still passes. It applies to trace, rename, delete, move, split, and merge. Only an item that resolves to an ID in the changed file counts, and these uses never become dependencies."
@@ -155,3 +155,23 @@ Placed from cyber-agentkit#933: "It works the same for a section's seal and a st
 ## R18
 
 Placed from cyber-agentkit#933: "The output names each seal it renewed."
+
+## R19
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
+
+## R20
+
+Council 2026-12-27, to the question whether `instruction rename` also updates overrides in the files named, that is, the override's label, its `remove` ids, and its `over` value: "q8: yes".
+
+## R21
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: write every value anew, or only one that matched. Only one that matched: otherwise a rename would hide a change by the author that nobody has looked at. Seals follow the same rule (rename R11, R12).
+
+## R22
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave them for `reference check` to report, or rewrite them. Rewritten, as each other mention and edge is. The comment names citing beside replacing and removing.
+
+## R23
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: rename the rest and warn, or refuse. Refused, as for an edge that would break.

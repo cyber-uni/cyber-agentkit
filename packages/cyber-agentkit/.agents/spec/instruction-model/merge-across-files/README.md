@@ -23,8 +23,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 
 ## Key terms
 
-- **K1** (induced) **across-files merge**: the same-file merge of two sections, plus a rewrite of every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section or a declaration under it, so that edge names the declaration that remains.
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **K1** (derived) **across-files merge**: the same-file merge of two sections, plus a rewrite of every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section or a declaration under it, so that edge names the declaration that remains. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#705, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, merge in [merge](../merge/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, merge, trace-across-files -->
 
@@ -36,8 +37,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N3** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
-- **N4** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites.
-  <!-- ail sdd.from: agent-instruction-language -->
+- **N4** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites. In an override of the merged file, one that names that file is not left out ([Overrides](#overrides)).
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#942 -->
 - **N5** (induced) Merging a section into another file. This slice merges two sections inside one opted-in file and remaps named other files' edges.
   <!-- ail sdd.from: merge#N3 -->
 - **N6** (induced) Merging entries. This slice merges sections.
@@ -58,7 +60,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **Trigger:** a tool asks to merge one section address into another of the same parent, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction merge`.
 - **Inputs:** the file text, its path, the address of the section to keep, the address of the section to merge into it, and the text and path of each other file to update; and each cited key the caller names.
-- **Success:** the kept section holds its own text and the merged section's text, every mention and cited item the merge rewrites names the declaration that remains, the dropped id is gone, every remapped edge of that file and of each named other file names the declaration that remains, and every other character of those files is unchanged.
+- **Success:** the kept section holds its own text and the merged section's text, every mention and cited item the merge rewrites names the declaration that remains, the dropped id is gone, every remapped edge of that file and of each named other file names the declaration that remains, each override in the named files stands over the statements it stood over, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -80,7 +82,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **Entry points:** library call, primary; command `instruction merge`.
 - **Inputs:** the same files and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges, mentions, and cited items that named the dropped section or a declaration under it.
+- **Extensions:** none, this slice rewrites only the merged section text and the `depends` edges, mentions, and cited items that named the dropped section or a declaration under it, and what a named override says of those ([Overrides](#overrides)).
 
 ## Criteria
 
@@ -92,9 +94,9 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the merged file and whose address named the dropped section names the kept section after the rewrite. An edge whose address named a declaration under the dropped section names that declaration at its new id path under the kept section. Each rewritten edge is written as that full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (approved) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites, and the seals it renews, is unchanged, in the merged file and in each named other file. Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
-  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
+- **R4** (decided) Every character outside the merged section text, those edges, and the mentions and cited items the merge rewrites, the seals it renews, and what it updates in an override, is unchanged, in the merged file and in each named other file. Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -141,9 +143,21 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **R20** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction merge` prints them. (UC1)
   <!-- ail sdd.from: cyber-agentkit#933 -->
 
+### Overrides
+
+- **R21** (assumed) A named opted-in file is an override of the merged file when both are contributions of one reference and it applies above the merged one. A file the caller does not name is not looked at. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R22** (decided) A merge also handles the overrides in the named files. (UC1)
+  <!-- ail from: Council 2026-12-27 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
+- **R23** (assumed) After a merge, each override in the named files replaces, adds, removes, and cites the same statements as before: what it says of the dropped section stands in its section for the kept one. Its other text and its `over` values stay as written. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R24** (assumed) When a merge cannot leave such an override, for example because its section replaces the whole text of a section that changes, or two of its statements would share an ID, it is refused, names the override, and writes no file. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+
 ## Open questions
 
-None.
+- Q6: Is an override found only among the named files, kept over the same statements, and the merge refused when that cannot be done (R21, R23, R24)? It is assumed.
 
 ## References
 

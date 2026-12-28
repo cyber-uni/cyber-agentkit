@@ -23,8 +23,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 ## Key terms
 
-- **K1** (induced) **across-files move**: the same-file move of a section, plus a rewrite of every `depends` edge of each named other file whose path names the moved file and whose address named a declaration in the moved text.
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **K1** (derived) **across-files move**: the same-file move of a section, plus a rewrite of every `depends` edge of each named other file whose path names the moved file and whose address named a declaration in the moved text. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#705, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, move in [move](../move/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, move, trace-across-files -->
 
@@ -38,8 +39,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
-- **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites.
-  <!-- ail sdd.from: agent-instruction-language -->
+- **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites. In an override of the moved file, one that names that file is not left out ([Overrides](#overrides)).
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#942 -->
 - **N6** (induced) Moving a section into another file. This slice moves a section inside one opted-in file and rewrites named other files' edges.
   <!-- ail sdd.from: move#N3 -->
 
@@ -58,7 +60,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction move`.
 - **Inputs:** the file text, its path, the address of the section to move, the destination address or the file root, and the text and path of each other file to update; and each cited key the caller names.
-- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every `depends` edge of a named other file whose path and address named such a declaration names it at its new id path, every mention and cited item of a moved declaration still names it, and every other character of those files is unchanged.
+- **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every `depends` edge of a named other file whose path and address named such a declaration names it at its new id path, every mention and cited item of a moved declaration still names it, each override in the named files stands over the statements it stood over, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
     <!-- ail -->
@@ -80,7 +82,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **Entry points:** library call, primary; command `instruction move`.
 - **Inputs:** the same files and addresses as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges, mentions, and cited items that name a moved declaration.
+- **Extensions:** none, this slice rewrites only the moved section text and the `depends` edges, mentions, and cited items that name a moved declaration, and what a named override says of the declaration ([Overrides](#overrides)).
 
 ## Criteria
 
@@ -92,9 +94,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.from: move#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R4** (approved) Every character outside the moved section text, those edges, and the mentions and cited items the move rewrites, and the seals it renews, is unchanged, in the moved file and in each named other file. Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
+- **R4** (decided) Every character outside the moved section text, those edges, and the mentions and cited items the move rewrites, the seals it renews, and what it updates in an override, is unchanged, in the moved file and in each named other file. Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail from: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
@@ -139,9 +141,21 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R19** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction move` prints them. (UC1)
   <!-- ail sdd.from: cyber-agentkit#933 -->
 
+### Overrides
+
+- **R20** (assumed) A named opted-in file is an override of the moved file when both are contributions of one reference and it applies above the moved one. A file the caller does not name is not looked at. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R21** (decided) A move also handles the overrides in the named files. (UC1)
+  <!-- ail from: Council 2026-12-27 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
+- **R22** (assumed) After a move, each override in the named files replaces, adds, removes, and cites the same statements as before: its section for the moved one stands where that one now does. Its other text and its `over` values stay as written. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R23** (assumed) When a move cannot leave such an override, for example because its section replaces the whole text of a section that changes, or two of its statements would share an ID, it is refused, names the override, and writes no file. (UC1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+
 ## Open questions
 
-None.
+- Q5: Is an override found only among the named files, kept over the same statements, and the move refused when that cannot be done (R20, R22, R23)? It is assumed.
 
 ## References
 
