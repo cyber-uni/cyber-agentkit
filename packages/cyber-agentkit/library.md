@@ -243,6 +243,13 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 `proposeInstructionInit(text, path)` proposes the opt-in and, when the file does not yet opt in, `depends` from the relative links each section already has. It proposes no ids, since each heading has one. It returns the written text in canonical form.
 `instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
 
+`completeInstructionText(text, path, offset)` answers what to suggest at an offset of one opted-in file, for an editor:
+the file's ids after `[#` and after `#` in `depends`, the keys an `ail` comment or the front matter takes there, and the
+states after a bold ID. Each suggestion holds the range it replaces and the text to put there, and some a `snippet` with
+tab stops and one more edit elsewhere in the file. Offsets count into the text as `normalizeInstructionText` gives it. It
+reads no other file. `completionTriggers` lists the characters after which to ask again. The
+[language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server) is built on it.
+
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. For a section named by its heading anchor, `nextId` is the new heading text, or a bold ID to put in front
 of it. Every other character stays as written.
