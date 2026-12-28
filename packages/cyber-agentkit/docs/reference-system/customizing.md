@@ -79,6 +79,9 @@ Run the tests, then tag the commit.
 Revert the tag, then post in #releases.
 ```
 
+When the guide labels its rules, you can [change one rule](/cyber-agentkit/reference-system/changing-one-rule/) and leave the rest of its
+section to the author.
+
 `reference create release-checklist --template <file>` writes the same file and refuses to overwrite one that has a
 body. Commit the file, and everyone working in the repository gets it.
 

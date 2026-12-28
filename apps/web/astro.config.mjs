@@ -114,6 +114,7 @@ export default defineConfig({
 						{ label: 'Capability guides and blueprints', slug: 'reference-system/capabilities' },
 						{ label: 'Contracts', slug: 'reference-system/contracts' },
 						{ label: 'Customizing a guide', slug: 'reference-system/customizing' },
+						{ label: 'Changing one rule of a guide', slug: 'reference-system/changing-one-rule' },
 						{ label: 'Writing guides', slug: 'reference-system/authoring' },
 						{ label: 'Checking guides', slug: 'reference-system/checking' },
 						{ label: 'The reference command', slug: 'reference-system/command' },
