@@ -137,8 +137,7 @@ IDs are shared across the parent and its children.
   contribution to build on other plugins' contributions, or on the loading skill's default, in a chosen order and way.
 - **Entry points:** Skill: the `reference` skill's Create and Update modes. Code: the contribution's frontmatter
   `extends` and `merge`.
-- **Inputs:** `extends`, steps bottom first, each a `<plugin>` or `default`, optionally with its own `merge` and
-  `extends`; the contribution's own `merge`.
+- **Inputs:** `extends`, steps bottom first, each a `<plugin>` or `default`, optionally with its own `merge` and `extends` and the sections it takes; the contribution's own `merge`.
 - **Outcome:** each step brings its own `extends` beneath it, recursively; a plugin both listed and brought in appears
   once, at its listed place. Each step applies with its own operation: the step's key, else the plugin's own `merge`,
   else `patch`. The contribution's body applies on top with its own `merge`. The highest written `extends` among the
@@ -152,7 +151,7 @@ IDs are shared across the parent and its children.
   - **UC7.1** (assumed) A step cannot be used, a lower `extends` differs, or a plugin lists itself: the step is skipped or the entry
     ignored, with a warning (R53, R54, R55).
     <!-- ail -->
-  - **UC7.2** (assumed) The steps cannot be put in one order: as UC1.2 says. Repeats: as R54 says. A plugin brought in twice: as R246 and R247 say.
+  - **UC7.2** (assumed) The steps cannot be put in one order: as UC1.2 says. Repeats: as R54 says. A plugin brought in twice, or listed and brought in: as R246 and R247 say.
     <!-- ail -->
   - **UC7.3** (assumed) A malformed `extends`: as UC1.5 says; it counts as not written (R106).
     <!-- ail -->
@@ -329,7 +328,7 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Stack**
 
-- **R8** (assumed) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively; a plugin both listed and brought in appears once, at its listed place, and one that several steps bring in is as R246 says. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` and the placement of R235 order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
+- **R8** (assumed) The highest written `extends` builds the stack: its steps apply bottom first, each bringing its own `extends` beneath it, recursively; a plugin both listed and brought in, or brought in by several steps, appears once, as R246 says. The highest is a managed contribution's, else the `local` one's, else the `repo` one's, else the `user` one's. With no written `extends` in the managed, `local`, `repo`, or `user` tiers, the plugins' own `extends` and the placement of R235 order them, and the default's own `extends` places the default, as a plugin's places that plugin. A plugin left unordered makes the name `ambiguous`, with each `<plugin>/<name>` and the default as options.
   <!-- ail sdd.from: UC1, UC7, cyber-agentkit#929 -->
 - **R53** (induced) A plugin or `default` left out of the highest written `extends` is `not used` and does not make the
   name `ambiguous`. A lower contribution's `extends` that builds a different stack is `not used`, with a warning.
@@ -517,7 +516,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
 - **R245** (assumed) Only `locked: true` locks (R239). A `locked` value that is not a boolean, in a plugin's contribution, a skill default, an interface document, or a data file's `<name>.meta.md`, locks nothing and warns `reference-lock-invalid`, which is a defect in `reference check` (R116). (UC1)
   <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->
-- **R246** (accepted) A file that several steps or plugins bring in applies once, at the first place, beneath all that bring it in, so a change one of them makes to it stays. It applies with every section any of them takes, or whole when one takes it whole. A section none of them takes stays out. This holds for a front matter `extends` and for a laid-over list alike. (UC1, UC7)
+- **R246** (accepted) A file that several steps or plugins bring in, and that the written `extends` or laid-over list building the stack does not name, applies once, at the first place, beneath all that bring it in, so a change one of them makes to it stays. It applies with every section any of them takes, or whole when one takes it whole. A section none of them takes stays out. A file it does name applies as named, at its listed place, and the load warns of what that leaves out of what would be brought in. This holds for a front matter `extends` and for a laid-over list alike. (UC1, UC7)
   <!-- ail from: Council 2026-12-28 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-28 -->
 - **R247** (assumed) When those that bring a file in (R246) give one section of it different merge operations, the first of them that names the section decides, and gives the file's own operation when it gives none. The sections none of them names apply as the first that takes the file whole says. The file comes with all that any of them has it build on. (UC1, UC7)
@@ -526,4 +525,4 @@ Edge IDs are in [graph.md](./graph.md).
 ## Open questions
 
 - Q27: Does a repeat make a name `ambiguous` only in a front matter `extends` (R54)? It is assumed.
-- Q28: When several bring in one file, does the first that names a section decide its merge operation, does all that any of them builds on come in, and is a file listed and brought in placed as listed (R8, R247, UC7.2)? It is assumed.
+- Q28: When several bring in one file, does the first that names a section decide its merge operation, and does all that any of them builds on come in (R8, R247, UC7.2)? It is assumed.

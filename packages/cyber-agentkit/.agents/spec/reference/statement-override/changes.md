@@ -12,6 +12,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: only 
 
 Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defined the term again.
 
+Ready round 5, commit 25d77383: F6: an item can name another reference.
+
 ## K52
 
 cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence. Council 2026-12-28, to the proposal that an item can be a call such as `[combine, house]`: "yes". It adds the last words. Ready round 2, commit 6ab3a0bf: C7 with R268: the words "takes only that section" are about the file the item names.
@@ -110,6 +112,8 @@ Follows R296.
 
 Ready round 4, commit 422a7525: C7, C6 F3 and F4: R296 is removed.
 
+Ready round 5, commit 25d77383: F4: the same gap as N32, for an ID. The Council was told of the heading only, so this is the agent's reading.
+
 ## R246
 
 cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation. Ready round 2, commit 6ab3a0bf: C7 with R253: that case is excepted.
@@ -164,6 +168,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: say n
 
 Ready round 1, commit c66ee07e6: C7, C6: one answer for each way a `remove` or `over` misses; a section that matches nothing below is otherwise added as today.
 
+Ready round 5, commit 25d77383: F3, with R278: a personal or managed file causes no warning.
+
 ## R258
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge by ID under `combine` too, or leave it. Left: `combine` asks for both texts, and adding a statement needs no marker any more.
@@ -205,6 +211,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: rewri
 Reworded, same meaning.
 
 Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-imported files, and a short key the guide loses.
+
+Ready round 5, commit 25d77383: F7, with R263.
 
 ## R265
 
@@ -287,6 +295,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: give 
 Adds R296.
 
 Follows the removal of R296.
+
+Ready round 5, commit 25d77383: F5: as R281 and R298 have it; the author can add the value there.
 
 ## R281
 
@@ -372,6 +382,8 @@ Ready round 3, commit 4761e23c: C7 with R268, R269, and resolve R8. Options: app
 
 Ready round 4, commit 422a7525: C6 F1: how much of a file that two items bring in applies was not said; resolve R246 says it, for the front matter form too.
 
+Ready round 5, commit 25d77383: F1: resolve R246 now says it for both forms.
+
 ## R294
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C5 R287 with resolve R42. Options: the item's operation wins over the author's marker, or the marker wins. Both as a front matter step does today, by a run of the loader: the operation of a `sections` entry wins, the operation of the step does not.
@@ -386,6 +398,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R247, R258, R260: three places were not said. Each follows a neighbour: R247 (last), R260 (a nested statement goes with its parent), and R258 (each of two).
 
+Ready round 5, commit 25d77383: F2, with R247 and R246: a new statement written inside a replacement had two places.
+
 ## R298
 
 cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-28, not the Council's words. Options: warn, or fail. Fail: the Council's reason for a warning is that an installed plugin is an external system, and here no file is external to the one who runs the check.
@@ -394,7 +408,7 @@ A managed file is as external to the reader as an installed plugin (R265), so wh
 
 ## N32
 
-Ready round 4, commit 422a7525: C6 F4. Council 2026-12-28, to the proposal to drop the renamed-heading warning (R296), since `reference check` already warns about a missing `over` while the override still matches, with the cost that someone who ignored that warning may get both versions of a rule after the author renames the heading: "f2..f5 ok. play out f1 with some examples".
+Ready round 4, commit 422a7525: C6 F4. Council 2026-12-28, to the proposal to drop the renamed-heading warning (R296), since `reference check` already warns about a missing `over` while the override still matches, with the cost that someone who ignored that warning may get both versions of a rule after the author renames the heading: "f2..f5 ok. play out f1 with some examples". Ready round 5, commit 25d77383: F4: a `remove` that finds nothing warns (R257), so the gap is that of a replacement.
 
 ## R299
 

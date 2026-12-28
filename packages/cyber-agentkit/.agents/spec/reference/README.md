@@ -77,8 +77,7 @@ Shared terms: [glossary](../glossary.md).
   <!-- ail -->
 - **K14** (assumed) **stack**: the plugin and default contributions of a name, applied bottom first, each with its merge operation. Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **K15** (assumed) **step**: one entry of `extends`: a plugin or `default`, optionally with the keys (`merge`, `extends`) to use for
-  that contribution in place of its own.
+- **K15** (assumed) **step**: one entry of `extends`: a plugin or `default`, optionally with the keys (`merge`, `extends`) to use for that contribution in place of its own, and the sections it takes (`sections`).
   <!-- ail -->
 - **K16** (assumed) **selection**: a `repo`, `local`, or `user` contribution with `extends` and no body. It records the customizer's pick of the stack, with the plugins it left out (K35), and changes nothing else.
   <!-- ail -->
@@ -330,7 +329,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 ## Open questions
 
-- Q15: Do `patch`, the stack, and the composed front matter take in merging by statement and the laid-over list as written (K5, K14, K49)? It is assumed.
+- Q15: Do `patch`, the stack, and the composed front matter take in merging by statement and the laid-over list as written, and a step the sections it takes (K5, K14, K15, K49)? It is assumed.
 
 ## References
 

@@ -23,7 +23,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 
 - **K50** (assumed) **labelled statement**: a list item or paragraph of an opted-in file that declares a bold ID, as [seal](../../instruction-model/seal/spec.md) K1 says.
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **K51** (assumed) **override**: a contribution (K10) that is applied over another one of the same name, so the other is below it: a plugin's, `user`, `repo`, `local`, or managed one. **The author** is whoever wrote the file below. This is the one definition of an override, for the across-files specs too.
+- **K51** (assumed) **override**: a contribution (K10) that is applied over another one of the same name, or of the name an item of its list gives, so the other is below it: a plugin's, `user`, `repo`, `local`, or managed one. **The author** is whoever wrote the file below. This is the one definition of an override, for the across-files specs too.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K52** (decided) **laid-over list** (`extends`): an ordered list, for the whole file, of the files this one is laid over, lowest first. An item is a short key from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. An item with an address, such as `house#checklist`, takes only that section of its file (R293). An item can also say how it applies (R287), as a call (R289).
   <!-- ail from: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
@@ -43,7 +43,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - **N30** (decided) Noticing, when a guide is loaded, that the author has since used the ID of a statement the override added. `reference check` notices it (R275).
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **N32** (accepted) Noticing that the author renamed the heading of a section when the override does not say what it was written over. `reference check` asks for that while the override still matches (R275).
+- **N32** (accepted) Noticing that the author renamed the heading of a section when the override replaces a statement there and does not say what it was written over. `reference check` asks for that while the override still matches (R275).
   <!-- ail from: Council 2026-12-28 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-28 -->
 
@@ -126,7 +126,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Success (assumed) the person is told which statement of the override no longer stands over the text it was written for.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - Extensions:
-  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add (R275).
+  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add (R275). Until it is added, nothing tells when the author renames or moves the ID of a replaced statement.
     <!-- ail sdd.from: cyber-agentkit#942 -->
   - **UC41.2** (assumed) The author no longer has the statement: the person is told, and the guide still loads (R279).
     <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -180,7 +180,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R256** (assumed) The guide the agent gets holds no `extends`, `remove`, or `over`, and the composed front matter ([reference](../README.md) K49) holds no laid-over list, also when the override alone supplies the guide. (UC38, UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R257** (assumed) A `remove` or `over` that has nothing to act on changes nothing, and the load warns of it. That is so when the section below does not hold the ID, no section below matches, the section does not merge by statement, the override's section also writes the ID it removes, or the key stands where it has no effect or cannot be read. (UC38.3)
+- **R257** (assumed) A `remove` or `over` that has nothing to act on changes nothing, and the load warns of it. That is so when the section below does not hold the ID, no section below matches, the section does not merge by statement, the override's section also writes the ID it removes, or the key stands where it has no effect or cannot be read. There is no warning for an ID that is missing only because a `user`, `local`, or managed file removed it. (UC38.3)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R258** (assumed) A section under any other operation than `patch`, set by a marker, for the whole file, or by an item of the list, does not merge by statement. So `combine` keeps both texts, and a statement both files hold appears twice; an override above that replaces or removes that ID does so for each. (UC38.4)
   <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -196,7 +196,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - **R263** (decided) In the guide the agent gets, a citation of a file on the override's laid-over list names the statement of the guide itself, so `[base#R1]` reads `[#R1]`. (UC39)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R264** (assumed) The same holds for a citation of any other file the guide was built from, and for each kind of citation: a mention or a `depends`, of a statement, a section, or the whole file, through a short key or a full `ref:<plugin>/<name>`. It names the text the agent gets, whichever file wrote it, with enough of the path to name one place. A citation of a file outside the guide still names that file, in full where the guide does not declare the short key. (UC39)
+- **R264** (assumed) The same holds for a citation of any other file the guide was built from, and for each kind of citation: a mention or a `depends`, of a statement, a section, or the whole file, through a short key or a full `ref:<plugin>/<name>`. It names the text the agent gets, whichever file wrote it, with enough of the path to name one place. A citation of a file outside the guide, a listed one that did not apply included, still names that file, in full where the guide does not declare the short key. (UC39)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R265** (accepted) A citation of a removed statement makes the load warn. `reference check` fails when a `user`, `repo`, or `local` file both removes the statement and cites it. It only warns when the author's file, a project section, or an installed plugin's or a managed file holds the citation, and when an installed plugin, and not the citing file, removed the statement, by an update or not. (UC39.1)
   <!-- ail from: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
@@ -238,7 +238,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R279** (assumed) When an override says what it was written over and the author no longer has that ID in the section, that is a change as R273 and R274 say: a replacement is added as a new statement, and a removal removes nothing. (UC41.2)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R280** (assumed) The warning of R275 is given for a `user`, `repo`, or `local` file only. (UC41.1)
+- **R280** (assumed) The warning of R275 is given for a `user`, `repo`, or `local` file, and for a plugin's file only when that plugin's own source folder is what is checked. (UC41.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R281** (assumed) `reference check` fails on a warning this spec has the load give when the mistake is in a `user`, `repo`, or `local` file and stands whatever the files below hold, such as an ID the file both writes and removes, or an item R271 says can never name a file. It warns of such a mistake in a managed file, or in one a plugin or a skill ships, and fails on it only when that plugin's own source folder is what is checked. It passes on a warning that a change to a file below could cause alone, such as an ID the author dropped, so a plugin update never fails the check through this criterion. A warning about a project section never fails it (interfaces R118). R274 says its own, and for a citation of a removed statement R265 and R298 do. (UC38, UC40, UC41)
   <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -268,13 +268,13 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R292** (assumed) When a call names no function of the set, the load warns and its targets apply as if they stood without it. When a call has no target, the load warns and nothing applies for it. (UC40.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R293** (assumed) An item that takes one section still brings in all that its plugin builds on, as a step of the front matter `extends` does, and `no-base` leaves it out. A file both listed and brought in applies once, at its listed place and as the list names it: when the list takes only a section of it, the rest that would be brought in is left out, and the load warns. A file the list does not name, and that several items bring in, is as resolve R246 and R247 say. (UC40, UC40.1)
+- **R293** (assumed) An item that takes one section still brings in all that its plugin builds on, as a step of the front matter `extends` does, and `no-base` leaves it out. How a file applies that several items bring in, or that the list also names, and when the load warns of that, is as resolve R246 and R247 say. (UC40, UC40.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R294** (assumed) A merge operation given to an item that takes a section applies to that section alone, and wins over a marker the author put on the section. One given to a whole file leaves such markers as they are (resolve R42). With none given, the file's own `merge` acts as it does for the whole file, so a `replace` there drops everything below. (UC40)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R295** (assumed) A managed file merges with a project section as with the main document, by statement when both have opted in, and a section of it that matches none there is not added (resolve R99). The load does not warn that its `remove` or `over` has nothing to act on there, or that the text there differs from what it was written over. (UC38)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R297** (assumed) A statement added as R247 says goes after the last statement left at the top level of the section and all it holds, or where the last one stood when none is left. A statement of the override whose ID stood inside one the override replaces or removes stays where the override wrote it when that is inside the replacement, and is an added one otherwise. An ID the section below declares twice is replaced or removed at both places. (UC38)
+- **R297** (assumed) The statement R247 adds is one the override writes at the top level of its section, also when its ID stood inside one the override replaces or removes. It goes after the last statement left at the top level of the section below and all it holds, or where the last one stood when none is left. A statement the override writes inside another of its own stays inside it, unless the section below holds its ID elsewhere (R246). An ID the section below declares twice is replaced or removed at both places. (UC38)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R298** (assumed) `reference check` also fails when one `user`, `repo`, or `local` file cites a statement that another of them removes, and, when a plugin's own source folder is what is checked, when a file of that plugin both removes a statement and cites it. It only warns when a managed file removed the statement. (UC39.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
