@@ -571,11 +571,13 @@ function readInstruction(
 		optIn = 'frontmatter'
 		// Only a string names a version this reader knows. Any other `metadata.ail` (`"2.0"`, the number `0.1`, empty, `null`)
 		// is reported, and the model carries the version as written, so no caller reads the file as a known one without a word.
-		if (ail !== undefined)
-			versionLine = Math.max(
-				1,
-				front.raw.split('\n').findIndex((line) => /(?:^\s+|\{\s*|,\s*)(["']?)ail\1\s*:/.test(line)) + 2,
-			)
+		if (ail !== undefined) {
+			const lines = front.raw.split('\n')
+			// Searched from `metadata` on: an earlier value may hold the same text.
+			const start = lines.findIndex((line) => /^(["']?)metadata\1\s*:/.test(line))
+			const at = lines.findIndex((line, index) => index >= start && /(?:^\s+|\{\s*|,\s*)(["']?)ail\1\s*:/.test(line))
+			versionLine = Math.max(1, at + 2)
+		}
 		if (ail !== undefined && !isKnownVersion(ail))
 			problems.push({
 				code: 'unknown-version',

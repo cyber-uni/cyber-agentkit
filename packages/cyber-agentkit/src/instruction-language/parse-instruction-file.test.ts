@@ -147,6 +147,11 @@ it('E61 (instruction-model#R62, R70): only the strings "0.1" and "1.0" are versi
 		expect(parseInstructionFile(`---\nname: s\n${metadata}\n---\n# T\n`, 'S.md')?.versionLine).toBe(
 			metadata.includes('\n') ? 4 : 3,
 		)
+	// text in an earlier value that looks like the key is not it
+	expect(
+		parseInstructionFile('---\ndescription: "Rules, ail: how to"\nmetadata:\n  ail: "1.0"\n---\n# T\n', 'S.md')
+			?.versionLine,
+	).toBe(4)
 	// the version of the opt-in comment is held to the same rule
 	for (const version of ['2.0', '1', '1.1']) {
 		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- c -->\n`, 'AGENTS.md')
