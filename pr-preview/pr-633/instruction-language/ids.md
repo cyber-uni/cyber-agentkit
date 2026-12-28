@@ -16,7 +16,8 @@ removed, and each space written `-`.
 
 Its id is `commit-discipline`. You don't declare anything. A heading with no letter in it, such as `## 2026`, has no id.
 
-The cost is that rewording the heading changes the id. `instruction rename` rewords it and updates every reference.
+The cost is that rewording the heading changes the id. Ask your agent to rename the section, and it updates every reference.
+The command it runs is [`instruction rename`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/editing/#restructure).
 
 When a section has to keep its id through a new heading, lead the heading with a bold label:
 
@@ -105,7 +106,7 @@ the range must exist.
 
 - Name what the section is about, not where it is: `## Commit discipline`, not `## Section 3`.
 - Give a bold label to a rule, or to a section whose heading you expect to reword.
-- To change a heading or a label that something refers to, use `instruction rename`, which updates the references.
+- To change a heading or a label that something refers to, ask your agent to rename it, so the references follow.
 
 ## Files written with `id:`
 
