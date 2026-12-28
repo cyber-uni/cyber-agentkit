@@ -140,6 +140,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
 
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## E23
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R17; .agents/spec/instruction-model/README.md R56)
@@ -201,13 +203,3 @@ Induced from `instructionLookup` (cyber-agentkit#795).
 The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
 
 The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.
-
-## E33
-
-instruction-check R52: the warning of a deprecated version fails neither the check nor the strict check.
-
-## E34
-
-instruction-model R70. Found by composing a repository file on `0.1` with a plugin file on `1.0` under a whole-file `merge: combine`: the result failed the check.
-
-Says which version counts, on the cold judge's finding at the gate of cyber-agentkit#950: the model keeps the first version, and `format` keeps that one.

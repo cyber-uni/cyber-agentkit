@@ -40,6 +40,8 @@ cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated a
 
 Reworded on the cold judge's finding at the gate of cyber-agentkit#950: the code writes the plugin's claim with the key `plugin`, as the tests of this statement check, and no longer an `id`.
 
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## E6
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/history/README.md R26)

@@ -88,7 +88,7 @@ files are seen only through a lookup the caller passes.
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
   <!-- ail sdd.from: instruction-format#R17, instruction-check#R1, instruction-check#R2 -->
-- **E22** (derived) `metadata.ail` that is not one of the strings `"0.1"` and `"1.0"`, such as `"2.0"` or the number `0.1`, is a failing `unknown-version` problem, and so is another version in the opt-in comment. Its message names `0.1` as the version to write.
+- **E22** (derived) `metadata.ail` that is not the string `"0.1"`, such as `"2.0"`, `"1.0"`, or the number `0.1`, is a failing `unknown-version` problem, and so is another version in the opt-in comment. Its message names `0.1` as the version to write.
   <!-- ail from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950 -->
   <!-- ail sdd.from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755 -->
 - **E23** (induced) two entries that would get the same address fail the check
@@ -117,12 +117,6 @@ files are seen only through a lookup the caller passes.
   <!-- ail sdd.from: instruction-check#R1, instruction-model#R26, imports#R19 -->
 - **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
   <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
-- **E33** (derived) a file that declares the deprecated version `1.0`, in front matter or in the comment, is checked as one that declares `0.1`, with one more warning: a `deprecated-version` on the line that declares it, whose message says to write `0.1`. It stays a warning under `strict`, where any other warning fails.
-  <!-- ail from: instruction-check#R52 -->
-  <!-- ail sdd.from: instruction-check#R52 -->
-- **E34** (derived) two comments before the first heading that declare `1.0` and `0.1` do not disagree, since both are read under the same rules: the file has the `multiple-comments` warning and no `conflicting-annotation`. Its version is the one the first comment declares, so E33 warns only when that one is `1.0`. This is what combining two layers of a reference can give. A version the reader does not know beside another still disagrees.
-  <!-- ail from: instruction-model#R70 -->
-  <!-- ail sdd.from: instruction-model#R70 -->
 
 ## Decision graph
 
@@ -133,6 +127,4 @@ flowchart TD
   A[a checked file] --> D{what holds}
   D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
   D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
-  D -->|"E33: the file declares the version 1.0"| O33([a warning, under strict too])
-  D -->|"E34: two comments of the file declare 1.0 and 0.1"| O34([no disagreement])
 ```

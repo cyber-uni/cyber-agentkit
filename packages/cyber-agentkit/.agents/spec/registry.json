@@ -1877,11 +1877,6 @@
 							"resolved": []
 						},
 						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#950",
-							"resolved": []
-						},
-						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#726 {Q46, O75}",
 							"resolved": []
@@ -2843,22 +2838,6 @@
 						}
 					]
 				},
-				"R52": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "cyber-agentkit#950",
-							"resolved": []
-						},
-						{
-							"list": "sdd.from",
-							"item": "instruction-model#R70",
-							"resolved": [
-								".agents/spec/instruction-model/README.md#R70"
-							]
-						}
-					]
-				},
 				"R53": {
 					"references": [
 						{
@@ -3074,7 +3053,8 @@
 			},
 			"retired": [
 				"N3",
-				"R49"
+				"R49",
+				"R52"
 			]
 		},
 		".agents/spec/instruction-check/realization.md": {
@@ -12577,6 +12557,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#660 Q35",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-28",
+							"resolved": []
 						}
 					]
 				},
@@ -20611,6 +20596,11 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#738 {Q28, O62}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-28",
 							"resolved": []
 						}
 					]
@@ -44583,32 +44573,12 @@
 							]
 						}
 					]
-				},
-				"E33": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "instruction-check#R52",
-							"resolved": [
-								".agents/spec/instruction-check/README.md#R52"
-							]
-						}
-					]
-				},
-				"E34": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "instruction-model#R70",
-							"resolved": [
-								".agents/spec/instruction-model/README.md#R70"
-							]
-						}
-					]
 				}
 			},
 			"retired": [
-				"E32"
+				"E32",
+				"E33",
+				"E34"
 			]
 		},
 		"src/instruction-language/declaration-text.spec.md": {

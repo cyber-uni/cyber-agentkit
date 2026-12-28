@@ -516,8 +516,6 @@ compose real reference files on disk and compare with `instruction explain <file
 
 - **R70.1** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E61`.
   <!-- ail sdd.from: parse-instruction-file -->
-- **R70.2** (induced) command -> reader: integration test `src/instruction-design/instruction-version.command.test.ts` `R70: a file on 0.1 and one on 1.0 give the same model but for the version`.
-  <!-- ail sdd.from: parse-instruction-file -->
 
 ## Untraced
 

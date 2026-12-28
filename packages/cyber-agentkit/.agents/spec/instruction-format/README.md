@@ -126,9 +126,9 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
 - **R1** (approved) A section's annotations are written as one `ail` comment on the first non-blank line after its heading (R5 gives the blank line): `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`. (UC1) Heading placement amended 2026-12-17, the Council #660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping."; override: "on the line right after its heading" (Q35) no longer holds for a heading; evidence: Prettier 3.10.3 spike.
   <!-- ail from: cyber-agentkit#660 Q35 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q35 -->
-- **R2** (approved) The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter. (UC1)
+- **R2** (approved) The file's own comment `<!-- ail 0.1 -->` goes before the first heading in a file without front matter. (UC1)
   <!-- ail from: cyber-agentkit#660 Q35 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#660 Q35 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#660 Q35, Council 2026-12-28 -->
 - **R3** (approved) An annotation has one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`. (UC1)
   <!-- ail from: cyber-agentkit#660 Q36 -->
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q36 -->

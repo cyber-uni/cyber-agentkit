@@ -60,6 +60,8 @@ For cyber-agentkit#931: a seal that is not read is a warning, so the kinds gain 
 
 R52 adds the warning of a deprecated version. cyber-agentkit#950: "The warning does not fail the check."
 
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
+
 ## K3
 
 Record before 2026-12-23: (induced, code-controller's fixes of cyber-agentkit#696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); .agents/spec/instruction-model/README.md R40; its one case named 2026-12-17 on the cold judge's finding, evidence: the check marks only the excluded-region problem informational)
@@ -852,21 +854,11 @@ Proposed by the implementer for cyber-agentkit#931; no words of the Council deci
 
 For cyber-agentkit#931, on the spec judge's finding: two seals that disagree are reported for a statement as for a section.
 
-## R52
-
-cyber-agentkit#950: "`instruction check` warns that `1.0` is deprecated and names `0.1` as the replacement. The warning does not fail the check." The strict check is included because the issue keeps this repository's own files on `1.0` until a release reads `0.1`, and its own verification runs the strict check.
-
 ## R53
 
 cyber-agentkit#950: "Any other version, such as `2.0`, is still an `unknown-version` error, and its message suggests `0.1`."
 
-## R52.1
-
-Derived with R52: the checker adds the warning, so every caller of it gets the same one.
-
-## R52.2
-
-Derived with R52: only the command shows that the check and the strict check pass.
+The language has one version, 0.1, and no alias. Council 2026-12-28: "I feel like doing the additional step actually may not worth it that much. How about we remove those and just go ahead and change every instance of 1.0 to 0.1. For the consumers, we can just do the same because I don't think anyone's using it except myself."
 
 ## R53.1
 

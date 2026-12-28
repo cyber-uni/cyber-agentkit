@@ -63,7 +63,7 @@
 | R64 | holds | edges R64-E1; tests parse-instruction-file E67 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R64@3f0e619b5183; instruction-model/realization.md#R64@9ed1e3c185d3 |
 | R65 | holds | edges R65-E1, E2; tests parse-instruction-file E19; check-instruction-file E3 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R65@bfba2f6a4451; instruction-model/realization.md#R65@b67c5db86ce7 |
 | R66 | holds | edges R66-E1, E2; tests parse-instruction-file E9, E24, E43; find-section E5, E10 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R66@64f2830e5294; instruction-model/realization.md#R66@0f2f416c1336 |
-| R70 | holds | edges R70.1, R70.2; tests parse-instruction-file E61; instruction-version.command R70 | 2026-12-28 | d848761b3 |  | .agents/spec/instruction-model/README.md#R70@623a5c8ce29c; .agents/spec/instruction-model/realization.md#R70@7d206a9465e4 |
+| R70 | holds | edges R70.1; tests parse-instruction-file E61 | 2026-12-28 | d848761b3 |  | .agents/spec/instruction-model/README.md#R70@623a5c8ce29c; .agents/spec/instruction-model/realization.md#R70@7d206a9465e4 |
 
 ## Readiness
 
