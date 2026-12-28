@@ -33,13 +33,7 @@
 | Spec | Sections | Statements | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
 | reference/resolve/README.md | all |  |  | 2026-12-16 | bc42c7ed0 | reference/resolve/README.md@2e9d8c2274b2 |
-| README.md | all |  | claude-sonnet-5-5 | 2026-12-17 | b5ffe93a7 | README.md@c1a9f7606723 |
-
-## Review rounds
-
-| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 3 | C7 R54 against statement-override R270: a repeat in a laid-over list is silent in one and warned of in the other; C7 R6 against statement-override R254: matching by heading path or by bold ID first for two opted-in files; C5 R6: its exception cites R246 to R254, which includes R249, R250, and R253, where sections do not merge by statement | claude-opus-5-6 (same-model) |  |  | C7 R54 against statement-override R270: a repeat in a laid-over list is silent in one and warned of in the other; C7 R6 against statement-override R254: matching by heading path or by bold ID first for two opted-in files; C5 R6: its exception cites R246 to R254, which includes R249, R250, and R253, where sections do not merge by statement |  |  | 92ae792e6375 | 2026-12-27 | 88b7ce001 |
+| README.md | all | R6, R54 | claude-opus-5-6 (same-model) | 2026-12-28 | f3abdf0ee | statements:README.md@5398c785ee21 |
 
 ## Reader runs
 

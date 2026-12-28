@@ -75,7 +75,7 @@
 
 | Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 1 | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said | claude-opus-5-6 (same-model) |  |  | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said |  |  | b8a3a8dc7e00 | 2026-12-27 | 88b7ce001 |
+| README.md | 1, 0 |  | claude-opus-5-6 (same-model) |  |  | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said |  |  | 86a2ac2eef46 | 2026-12-28 | f3abdf0ee |
 
 ## Reader runs
 
