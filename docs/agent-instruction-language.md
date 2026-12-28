@@ -58,6 +58,11 @@ item       = ? one or more characters other than ";" or "-->", and "," only insi
 short-key-declaration = [ "ail." ] , ( "imports" | "implements" ) , "." , short-key , ws , ":" , ws , named-target ;   (* a key of the file: "ail." in front in frontmatter, none in the opt-in comment (D13) *)
 short-key  = name ;
 named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL; one target, so no ",", except in a URL with no whitespace after it; a ";" in a URL only in frontmatter, as it ends an item of a comment *)
+layer-list = [ "ail." ] , "extends" , ws , ":" , ws , layer , { ws , "," , ws , layer } ;   (* a key of the file, as a short-key declaration is (D17) *)
+layer      = ( short-key | "ref:" , ? a reference name ? ) , [ "#" , address ] ;   (* no path: a guide is loaded by name *)
+removal    = "remove" , ws , ":" , ws , "#" , addresses , { ws , "," , ws , "#" , addresses } ;   (* under a heading; ids of the file below (D17) *)
+over       = "over" , ws , ":" , ws , fingerprint , { ws , "," , ws , fingerprint } ;   (* one for each id "remove" names, in order; just one on a statement (D17) *)
+fingerprint = ? the value "seal" would have for that statement (D14) ? ;
 version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
@@ -95,12 +100,12 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
-| Before the first heading, in a file without frontmatter | The file | the version, `depends`, `imports.<key>`, `implements.<key>` |
-| In the run of comments under a heading | That section | `depends`, `plugin`, `seal`, `from` |
-| On the line right after a paragraph | That paragraph, an entry | `depends`, `from`, `seal` |
-| On its own indented line at the end of a list item | That list item, an entry | `depends`, `from`, `seal` |
+| Before the first heading, in a file without frontmatter | The file | the version, `depends`, `extends`, `imports.<key>`, `implements.<key>` |
+| In the run of comments under a heading | That section | `depends`, `plugin`, `seal`, `from`, `remove`, `over` |
+| On the line right after a paragraph | That paragraph, an entry | `depends`, `from`, `seal`, `over` |
+| On its own indented line at the end of a list item | That list item, an entry | `depends`, `from`, `seal`, `over` |
 
-A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version, `ail.depends` for the file's edges, and `ail.imports.<key>` and `ail.implements.<key>` for its [short keys](#short-keys) (see [Opt-in](#opt-in)).
+A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version, `ail.depends` for the file's edges, `ail.extends` for the files it is laid over ([D17](#d17-one-file-is-laid-over-another)), and `ail.imports.<key>` and `ail.implements.<key>` for its [short keys](#short-keys) (see [Opt-in](#opt-in)).
 
 **The run of comments under a heading.** After a heading, blank lines are passed over. The comments that follow form the heading's run, and blank lines between them do not end it (decided 2026-12-22, [cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)); a comment that spans several lines counts as one. The first line that is neither blank nor a comment ends the run. Every tagged comment in the run is the section's annotation, so an annotation may follow another tool's comment, such as `<!-- toc: false -->`, which is skipped and does not end the run. A block has one comment of the language ([D16](#d16-at-most-one-language-comment-for-each-block)). When it has two, both are read and the items of every `depends` count, a check warns, and `instruction format` merges them. The comments after a paragraph, and those at the end of a list item, continue on consecutive lines only.
 
@@ -234,7 +239,7 @@ metadata:
 
 In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 1.0; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
 
-`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. An `asset:` target names the file of exactly that name ([D8](#d8-an-edge-can-name-a-reference)). One that is missing, or that two plugins hold, fails the check, whether a declaration names it or a `depends` does, and a `#` on one fails too, in `depends` or in a mention.
+`imports` only names the target. `implements` also says that the file fulfils what the target asks for. A file that is laid over the target says so with `extends`, which can use the key ([D17](#d17-one-file-is-laid-over-another)). Neither `imports` nor `implements` is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. An `asset:` target names the file of exactly that name ([D8](#d8-an-edge-can-name-a-reference)). One that is missing, or that two plugins hold, fails the check, whether a declaration names it or a `depends` does, and a `#` on one fails too, in `depends` or in a mention.
 
 ### Mentions
 
@@ -264,6 +269,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the sections, with id, id path, name, whether each is a unit, a plugin's claim, heading text, level, state and its records, and source range;
 - the entries, with id, owning section, state, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
+- the files it is laid over, in order, and for each section and entry the ids it removes and the text it was written over ([D17](#d17-one-file-is-laid-over-another));
 - the declarations of short keys, each with its key, its word, its target, and its line, and, on each edge and mention written with a key, the key and what it stands for;
 - the mentions, each with the section and entry it sits in, its source range, and its resolved target;
 - the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
@@ -538,6 +544,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D14 a statement says how settled it is, with seven states | Decided |
 | D15 every id is visible: a section's anchor, or a bold ID | Decided |
 | D16 at most one language comment for each block | Decided |
+| D17 one file is laid over another, with `extends`, `remove`, and `over` | Decided, not built |
 
 ### D12. A mention is a target in square brackets
 
@@ -576,7 +583,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **A published skill still names no path outside its folder.** The rule covers what a run loads: `SKILL.md` and the files reachable from it. A maintainer's file beside it that nothing links, such as SDD's `<skill-name>.spec.md`, may name a path outside the folder ([the consumer's check](https://github.com/cyber-uni/cyber-agentkit/issues/795#issuecomment-7980087092)).
 - **A version such as `@1` is allowed only in `implements`.**
 - **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, so nobody writes it twice.
-- **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
+- **The reference system keeps its own keys.** The top-level `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them. The language has an `extends` of its own, `metadata.ail.extends` ([D17](#d17-one-file-is-laid-over-another)).
 - **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a file or reference with an `#address`. A URL may carry a `#fragment` of any form, so `imports.terms: https://example.com/spec#Key_Terms` names one place. That `#` is part of the URL and never meets the `#` of a use: `terms#other` names the part `other` of what `terms` stands for, and the two are kept apart (Q15 O40, 2026-12-23).
 - **After the `#` of a key for a URL comes a simple name:** a letter, then letters, digits, `-`, `_`, or `.`, such as `spec#Key_Terms` or `code#L10-L20`, or a group of them. Inside a group, `R1..R3` is a range as elsewhere. A part of a page with any other name, such as `#/guide` or `#123`, goes in the declared URL and gets a key of its own. In `depends` another form fails the check; in square brackets it is plain text. So `[cyber-sdd#123]` stays an issue number even when `cyber-sdd` is a key for the repository, and `#123` and `!123` stay free for a later meaning (Q16 O42, 2026-12-23). To depend on an issue, name its URL.
@@ -584,7 +591,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter. A declaration with any other name fails the check, in the opt-in comment too, where another key with two dots only gives a warning.
 - **`./ctl` always names the file**, for a file whose name is also a key.
 - **A second declaration of a key fails the check,** and the first one counts. The same key written twice in frontmatter is not valid YAML, and that fails the check too, instead of the file silently not opting in.
-- **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them. One layer of a reference, checked by itself, has only the keys it declares. A reference composed from layers is one file here: its keys merge as other `metadata` does, and the top layer's target wins for the whole document, so a project can redirect a key a plugin's text uses. A path names no file in a reference loaded by name, however many layers it has, as in `depends` today, so there a key is useful for a `ref:` or a URL.
+- **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them. One layer of a reference, checked by itself, has only the keys it declares. A reference composed from layers is one file here: its keys merge as other `metadata` does, and the top layer's target wins for the whole document, so a project can redirect a key a plugin's text uses. A key for a file that the declaring layer lists in `extends` is the exception: it belongs only to that layer (decided 2026-12-27, [cyber-agentkit#942](https://github.com/cyber-uni/cyber-agentkit/issues/942)). A path names no file in a reference loaded by name, however many layers it has, as in `depends` today, so there a key is useful for a `ref:` or a URL.
 - **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one. A `ref:` target goes unchecked, as a `ref:` edge does. An `asset:` target is checked, as a path is; one that two plugins hold counts as not there.
 - **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it. One exception: a declaration added to an opt-in comment that already ends in a stray `;`, a form `instruction format` removes, may make that file's results stale once (Q17 O44, 2026-12-23). A reference's own top-level `implements` line belongs to the reference system and still counts, so no recorded result goes stale.
 - **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
@@ -748,6 +755,48 @@ The wording was revised on these cases until it passed, so they do not show how 
 When a block has two, both are read, the check warns, and `instruction format` merges them. The check fails when they disagree, such as on two different seals.
 
 **Why.** It is one place to look, as a file has one frontmatter. Reading only the first would silently drop a `depends`, and failing on a harmless split would block CI for something `format` repairs.
+
+### D17. One file is laid over another
+
+**Decision.** An opted-in file can say which files it is laid over, and change single statements of them by their ids. Decided, [cyber-agentkit#942](https://github.com/cyber-uni/cyber-agentkit/issues/942). Not built.
+
+```markdown
+---
+metadata:
+  ail: "1.0"
+  ail.imports.base: ref:acme-release/release-checklist
+  ail.extends: "base"
+---
+
+## Release
+
+<!-- ail remove: #R2 -->
+
+- **R3** Never tag after noon.
+  <!-- ail over: 451ae26a -->
+- **AC1** Post the report of [base#R1].
+```
+
+When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this file's R3, and AC1, which now cites `[#R1]`.
+
+**Each key has one job.**
+
+| Key | Says |
+| --- | --- |
+| `imports` | A short name for another file, used inside this one. It chooses nothing |
+| `depends` | My text relies on that text |
+| `implements` | I do what that document asks for |
+| `extends` | I am laid over these files, in this order |
+
+- **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section. A file listed twice fails the check.
+- **It counts as a dependency of the whole file.** `imports` does not, and citing a rule needs only `imports`.
+- **`remove` names statements of the file below** that this section leaves out, as `remove: #R2` or `remove: #{R2, R4}`. The ids stand in the file below, so the check of this file alone does not look for them.
+- **`over` records which text an override was written over.** It holds the value `seal` would have for the author's statement. `seal` is about a statement's own words and `over` about the words it replaced, so a statement can have both ([D14](#d14-a-statement-says-how-settled-it-is)). Beside a `remove` of several ids it holds one value for each, in their order.
+- **The older `extends:` line of a reference keeps working.** A file with both uses this list, with a warning.
+
+What composing the files gives, and when a load or a check warns, belongs to the reference system: [statement-override](../packages/cyber-agentkit/.agents/spec/reference/statement-override/spec.md).
+
+**Why.** Overriding one rule by copying its whole section loses every later change the author makes to the others. The author's statements already have ids, so an override can name the one it means.
 
 ## Compatibility and migration
 
