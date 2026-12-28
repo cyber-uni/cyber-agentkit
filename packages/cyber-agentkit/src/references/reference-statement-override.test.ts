@@ -97,6 +97,15 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		const loose = load(repo(release('- **R9** Tag.')), acme(`${ail}## Release\n\n${r1}\n\n${r2}\n`))
 		expect(loose.text).toBe(`## Release\n\n${r1}\n\n${r2}\n\n- **R9** Tag.\n`)
 	})
+	it('R248: removing the last statement leaves one blank line before the next heading', () => {
+		const after = '\n## After\n\nRest.\n'
+		const base = (...all: string[]) => acme(ail + guide(...all) + after)
+		const removes = (ids: string) => repo(`## Release\n\n<!-- ail remove: ${ids} -->\n`)
+		expect(load(removes('#R3'), base(r1, r2, r3)).text).toBe(guide(r1, r2) + after)
+		expect(load(removes('#{R2, R3}'), base(r1, r2, r3)).text).toBe(guide(r1) + after)
+		expect(load(removes('#R3'), base(`${r1}\n`, `${r2}\n`, r3)).text).toBe(guide(`${r1}\n`, r2) + after)
+		expect(load(removes('#{R1, R2, R3}'), base(r1, r2, r3)).text).toBe(`## Release\n\nIn order.\n${after}`)
+	})
 	it('R248: remove takes a group and a range', () => {
 		expect(load(repo('## Release\n\n<!-- ail remove: #{R1..R2} -->\n'), acme()).text).toBe(guide(r3))
 	})

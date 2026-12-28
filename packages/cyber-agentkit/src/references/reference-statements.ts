@@ -136,7 +136,10 @@ function shaped(statement: string, { indent, mark }: Shape): string {
 
 type Cut = { start: number; end: number; text?: string }
 
-/** `text` with each cut taken out, or its text put there; a cut that leaves two blank lines together takes one of them. */
+/**
+ * `text` with each cut taken out, or its text put there. A cut that leaves two blank lines together takes one of them, and
+ * one that leaves nothing after it takes the line breaks before it.
+ */
 function edited(text: string, cuts: readonly Cut[]): string {
 	return [...cuts]
 		.sort((a, b) => b.start - a.start)
@@ -144,6 +147,7 @@ function edited(text: string, cuts: readonly Cut[]): string {
 			if (put !== undefined) return left.slice(0, start) + put + left.slice(end)
 			const before = left.slice(0, start)
 			const after = left.slice(end).replace(/^[ \t]*\n/, '')
+			if (!after.trim()) return before.trimEnd()
 			return before + (/(?:^|\n)[ \t]*\n$|^$/.test(before) ? after.replace(/^(?:[ \t]*\n)+/, '') : after)
 		}, text)
 }

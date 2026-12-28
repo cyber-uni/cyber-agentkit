@@ -39,6 +39,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R248.2** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R248: remove takes a group and a range`.
   <!-- ail sdd.from: reference-statements -->
+- **R248.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R248: removing the last statement leaves one blank line before the next heading`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R249
 
