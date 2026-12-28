@@ -1,8 +1,8 @@
 # AIL syntax reference
 
-> Every form AIL version 1.0 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
+> Every form AIL version 0.1 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
 
-This page lists what AIL 1.0 reads. The
+This page lists what AIL 0.1 reads. The
 [language design](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md#grammar) holds
 the formal grammar and the reason for each decision.
 
@@ -10,10 +10,15 @@ the formal grammar and the reason for each decision.
 
 | File | Form |
 | --- | --- |
-| No front matter | `<!-- ail 1.0 -->` before the first heading |
-| Front matter | `ail: "1.0"` under `metadata`, as a quoted string |
+| No front matter | `<!-- ail 0.1 -->` before the first heading |
+| Front matter | `ail: "0.1"` under `metadata`, as a quoted string |
 
-`1.0` is the only version. Any other fails the check.
+### Versions
+
+`0.1` is the only version. Any other fails the check.
+
+- While the version is `0.x`, a syntax change that breaks existing files raises the minor number, such as `0.1` to `0.2`.
+- `1.0` will mean we stop making changes that break existing files.
 
 ## Comments
 
