@@ -24,6 +24,7 @@ export type InstructionFileText = { path: string; text: string }
 export function usesOf(source: string, model: InstructionModel, home: InstructionHome): InstructionUse[] {
 	const homeFile = home.fileOf(home.path)
 	const names = home.otherNames(model.path)
+	const isOverride = home.reference !== undefined && home.isOverride(model.path)
 	// A relative path is read from each name the file was given by, as `check` reads it there.
 	const reaches = ({ path, parsed }: InstructionEdge) =>
 		home.fileOf(path) === homeFile ||
@@ -31,7 +32,9 @@ export function usesOf(source: string, model: InstructionModel, home: Instructio
 			parsed.file !== '' &&
 			names.some((name) => home.fileOf(pathFrom(name, parsed.file)) === homeFile))
 	const used = (edge: InstructionEdge | InstructionMention): InstructionUse[] => {
-		if (edge.id === undefined || edge.reference !== undefined || !reaches(edge)) return []
+		if (edge.id === undefined) return []
+		// A `ref:` names a reference, not a file, but in an override of the home file it is that file it names.
+		if (edge.reference === undefined ? !reaches(edge) : !isOverride || edge.reference !== home.reference) return []
 		const match = matchAddress(home.model, edge.id)
 		if (match.status !== 'found') return []
 		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]

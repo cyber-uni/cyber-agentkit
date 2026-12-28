@@ -52,6 +52,7 @@ export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } f
 export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-instruction-section.js'
 export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'
 export { moveInstructionSection, moveInstructionSectionAcross } from './move-instruction-section.js'
+export type { InstructionReferenceFile, InstructionReferenceOf } from './overrides.js'
 export { parseInstructionFile, sectionReach } from './parse-instruction-file.js'
 export type {
 	InstructionTree,

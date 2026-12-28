@@ -39,6 +39,7 @@ import { settledStates } from '../instruction-language/states.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
+import { referencePlace } from '../references/reference-place.js'
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
 import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { judgeCommand } from '../section-judge/judge.command.js'
@@ -746,7 +747,7 @@ function traceCommand(): cli.Command {
 	return command({
 		name: 'trace',
 		description:
-			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. It also lists each item of the key `from`, and of each key named with `--cites`, that names the declaration, and every use whose address goes through it, marked `through`. A file that does not opt in has no trace. Changes no file.',
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. It also lists each item of the key `from`, and of each key named with `--cites`, that names the declaration, and every use whose address goes through it, marked `through`. For a reference file, it lists each place where a named file laid over it replaces, removes, or cites the declaration. A file that does not opt in has no trace. Changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -777,7 +778,7 @@ function traceCommand(): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string; also?: string[]; cites?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const traced = traceInstructionIdAcross(text, path, args.id, others, realPath, args.cites)
+			const traced = traceInstructionIdAcross(text, path, args.id, others, realPath, args.cites, referencePlace)
 			refuseRepeated(traced)
 			if (traced.status === 'not-opted-in')
 				return fail(
@@ -797,7 +798,11 @@ function traceCommand(): cli.Command {
 				`dependents: ${traced.dependents.length}`,
 				...traced.dependents.map(
 					(one) =>
-						`${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}${inKey(one)}${one.through ? ' (through)' : ''}`,
+						`${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}${inKey(one)}${one.through ? ' (through)' : ''}${one.override ? ` (override: ${one.override})` : ''}`,
+				),
+				...(traced.unclear ?? []).map(
+					(one) =>
+						`${one}: could not tell whether it is an override of ${args.file}: neither lists the other, so name every file its list leads to`,
 				),
 			]
 			return result(
@@ -809,6 +814,7 @@ function traceCommand(): cli.Command {
 					sectionId: traced.id,
 					range: traced.range,
 					dependents: traced.dependents,
+					...(traced.unclear === undefined ? {} : { unclear: traced.unclear }),
 				},
 				{ render: { text: () => `${lines.join('\n')}\n` } },
 			)
@@ -1105,7 +1111,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const remove = args['with-text'] === true ? deleteInstructionTextAcross : deleteInstructionIdAcross
-			const deleted = remove(text, path, args.id, others, realPath, args.cites)
+			const deleted = remove(text, path, args.id, others, realPath, args.cites, referencePlace)
 			refuseRepeated(deleted)
 			if (deleted.status === 'not-opted-in')
 				return fail(
@@ -1136,7 +1142,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
-					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}`).join(', ')}`,
+					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}${one.override ? ` (override: ${one.override})` : ''}`).join(', ')}`,
 				)
 			const removed = 'removed' in deleted ? deleted.removed : undefined
 			if (removed !== undefined && args.yes !== true)

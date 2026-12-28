@@ -37,3 +37,7 @@ Induced from the split of this change, cyber-agentkit#750: the removed text is c
 ## E9
 
 Induced from the split of this change, cyber-agentkit#750: membership goes by place.
+
+## E13
+
+Took `dependentsAcross`, so a trace and both deletes read an override one way. The caller tells each file's place because the library reads no folder.

@@ -40,7 +40,7 @@ const layers = {
 		'short-keys',
 	],
 	// What names what, across files.
-	uses: ['cited-uses', 'find-uses', 'instruction-home', 'section-dependencies', 'trace-instruction-id'],
+	uses: ['cited-uses', 'find-uses', 'instruction-home', 'overrides', 'section-dependencies', 'trace-instruction-id'],
 	// What has to change in a file's text.
 	changes: [
 		'annotate-instruction-id',

@@ -46167,6 +46167,18 @@
 							]
 						}
 					]
+				},
+				"E13": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "delete-across-files#{R24, R26}",
+							"resolved": [
+								".agents/spec/instruction-model/delete-across-files/README.md#R24",
+								".agents/spec/instruction-model/delete-across-files/README.md#R26"
+							]
+						}
+					]
 				}
 			},
 			"retired": []

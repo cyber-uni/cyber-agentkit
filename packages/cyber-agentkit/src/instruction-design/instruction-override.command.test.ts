@@ -1,0 +1,78 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { cli } from 'clibuilder'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createInstructionCommand, type InstructionCommandOptions } from './instruction.command.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+let root = ''
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), 'instruction-override-'))
+})
+afterEach(() => {
+	rmSync(root, { recursive: true, force: true })
+	stdout.mockClear()
+	stderr.mockClear()
+})
+const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+const write = (name: string, text: string) => {
+	const path = join(root, name)
+	mkdirSync(dirname(path), { recursive: true })
+	writeFileSync(path, text)
+	return path
+}
+const read = (path: string) => readFileSync(path, 'utf8')
+
+async function run(args: string[], options: InstructionCommandOptions = {}): Promise<number> {
+	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+		createInstructionCommand(options),
+	)
+	try {
+		const code = await app.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', ...args])
+		return typeof code === 'number' ? code : 0
+	} catch (error) {
+		return (error as { code?: number }).code ?? 1
+	}
+}
+
+/** A guide a plugin ships, and the repository's override of it. */
+function files() {
+	write('acme/.claude-plugin/plugin.json', '{ "name": "acme" }')
+	const guide = write(
+		'acme/references/guide.md',
+		'<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Run the tests.\n- **R2** Write a changeset.\n',
+	)
+	const repo = write(
+		'repo/.agents/references/guide.md',
+		'<!-- ail 1.0; extends: ref:acme/guide -->\n# Guide\n\n## Steps\n<!-- ail remove: #R2 -->\n\n- **R1** Run the unit tests.\n',
+	)
+	return { guide, repo }
+}
+
+describe('instruction-model across files, with an override', () => {
+	it('trace R16, R17: the command tells from the folders which file is the override', async () => {
+		const { guide, repo } = files()
+		expect(await run(['trace', guide, 'R1', '--also', repo])).toBe(0)
+		expect(printed()).toContain(`${repo}:7: **R1** (override: replacement)`)
+	})
+
+	it('trace R15: the command says which file it could not tell of', async () => {
+		const { guide } = files()
+		write('strict/.claude-plugin/plugin.json', '{ "name": "strict" }')
+		const other = write('strict/references/guide.md', '<!-- ail 1.0 -->\n# Guide\n')
+		expect(await run(['trace', guide, 'R1', '--also', other])).toBe(0)
+		expect(printed()).toContain(`${other}: could not tell whether it is an override of ${guide}`)
+	})
+
+	it('delete R25, R26: the command refuses and names the place in the override', async () => {
+		const { guide, repo } = files()
+		expect(await run(['delete', guide, 'R2', '--also', repo])).toBe(1)
+		expect(errors()).toMatch(/has-dependents/)
+		expect(errors()).toContain(`${repo}:5: remove: #R2 (override: removal)`)
+		expect(read(guide)).toContain('**R2**')
+	})
+})
