@@ -123,7 +123,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Success (assumed) the person is told which statement of the override no longer stands over the text it was written for.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - Extensions:
-  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add, or warns that the author's statement may now stand elsewhere (R275, R296).
+  - **UC41.1** (assumed) The override does not say what it was written over: `load` is quiet, and `reference check` gives the value to add, or warns that the heading may have been renamed (R275, R296).
     <!-- ail sdd.from: cyber-agentkit#942 -->
   - **UC41.2** (assumed) The author no longer has the statement: the person is told, and the guide still loads (R279).
     <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -195,9 +195,9 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
 - **R264** (assumed) The same holds for a citation of any other file the guide was built from, and for each kind of citation: a mention or a `depends`, of a statement, a section, or the whole file, through a short key or a full `ref:<plugin>/<name>`. It names the text the agent gets, whichever file wrote it, with enough of the path to name one place. A citation of a file outside the guide still names that file, in full where the guide does not declare the short key. (UC39)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R265** (accepted) A citation of a removed statement makes the load warn. `reference check` fails when the override's own file holds the citation, and only warns when the author's file or a project section holds it. (UC39.1)
-  <!-- ail from: cyber-agentkit#942, Council 2026-12-27 -->
-  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
+- **R265** (accepted) A citation of a removed statement makes the load warn. `reference check` fails when a `user`, `repo`, or `local` file both removes the statement and cites it. It only warns when the author's file, a project section, or an installed plugin's or a managed file holds the citation, and when a plugin update, and not the citing file, removed the statement. (UC39.1)
+  <!-- ail from: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
 - **R266** (assumed) The load also warns of a citation of a file the guide was built from that names no place in the guide, or more than one, for any other reason, such as a statement the author deleted. A citation of the citing file's own text counts too. This warning and that of R265 name the file that wrote the citation, and the agent reads that citation as it was written. (UC39.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R267** (decided) The files of a laid-over list apply in its order, lowest first, and the last one wins. (UC40)
@@ -237,7 +237,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R280** (assumed) The warnings of R275 and R296 are given for a `user`, `repo`, or `local` file only. (UC41.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R281** (assumed) `reference check` fails on a warning this spec has the load give when the mistake is in a `user`, `repo`, or `local` file and stands whatever the files below hold, such as an ID the file both writes and removes, or an item R271 says can never name a file. It warns of such a mistake in a managed file, or in one a plugin or a skill ships, and fails on it only when that plugin's own source folder is what is checked. It passes on a warning that a change to a file below could cause alone, such as an ID the author dropped, so a plugin update never fails the check through this criterion. A warning about a project section never fails it (interfaces R118). R265 and R274 say their own, whichever file it is. (UC38, UC40, UC41)
+- **R281** (assumed) `reference check` fails on a warning this spec has the load give when the mistake is in a `user`, `repo`, or `local` file and stands whatever the files below hold, such as an ID the file both writes and removes, or an item R271 says can never name a file. It warns of such a mistake in a managed file, or in one a plugin or a skill ships, and fails on it only when that plugin's own source folder is what is checked. It passes on a warning that a change to a file below could cause alone, such as an ID the author dropped, so a plugin update never fails the check through this criterion. A warning about a project section never fails it (interfaces R118). R274 says its own, and for a citation of a removed statement R265 and R298 do. (UC38, UC40, UC41)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R282** (assumed) A valid seal of a section or statement in its own file is valid in the guide when merging changed only citations in the text it covers. A seal that was broken in its file, or whose text an override changed, is not made valid. (UC38, UC39)
   <!-- ail sdd.from: cyber-agentkit#942 -->
@@ -271,9 +271,11 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R295** (assumed) A managed file merges with a project section as with the main document, by statement when both have opted in, and a section of it that matches none there is not added (resolve R99). The load does not warn that its `remove` or `over` has nothing to act on there, or that the text there differs from what it was written over. (UC38)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R296** (assumed) When an override holds a labelled statement that does not say what it was written over, its section below does not hold that ID, and another section of the guide below does, `reference check` warns that the author may have moved the statement or renamed its heading, and does not fail. (UC41.1)
+- **R296** (assumed) When a section of an override matches none below and holds a labelled statement that does not say what it was written over, and the guide below holds that ID in another section, `reference check` warns that the author may have renamed the heading, and does not fail. A statement the author moved out from under a heading that stays is noticed only when the override says what it was written over (R279). (UC41.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R297** (assumed) A statement added as R247 says goes after the last statement left at the top level of the section and all it holds, or where the last one stood when none is left. A statement of the override whose ID stood inside one the override replaces or removes stays where the override wrote it when that is inside the replacement, and is an added one otherwise. An ID the section below declares twice is replaced or removed at both places. (UC38)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R298** (assumed) `reference check` also fails when one `user`, `repo`, or `local` file cites a statement that another of them removes, and, when a plugin's own source folder is what is checked, when a file of that plugin both removes a statement and cites it. It only warns when a managed file removed the statement. (UC39.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
@@ -287,13 +289,11 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Q7: Does every citation of a file the guide was built from follow the text the agent gets, and warn when it has no single target (R264, R266)? It is assumed.
 - Q8: Does the list otherwise act as the front matter `extends` does, with an unusable item answered by a warning, sections of one file each at their own place, a step's own list said by the order, and one section's item bringing in what its plugin builds on, once, and taking its own operation (R269, R271, R288, R293, R294)? It is assumed.
 - Q9: When does `reference customize` write the list and when the older line (R285)? It is assumed.
-- Q10: Is the record of what was written over held against the text without personal and managed changes, for a removal too, with a vanished ID counted as a change, and its absence, or a statement that may have moved, reported only for files the reader can edit (R278, R279, R280, R286, R296)? It is assumed.
-- Q11: Does `reference check` fail only on what is wrong in a file the reader can edit, whatever the files below hold (R281)? It is assumed.
+- Q10: Is the record of what was written over held against the text without personal and managed changes, for a removal too, with a vanished ID counted as a change, and its absence, or a heading that may have been renamed, reported only for files the reader can edit (R278, R279, R280, R286, R296)? It is assumed.
+- Q11: Does `reference check` fail only on what is wrong in a file the reader can edit, whatever the files below hold, a citation of what another such file removes included (R281, R298)? It is assumed.
 - Q12: Is a valid seal kept valid when merging rewrote only a citation (R282)? It is assumed.
 - Q13: Does the trace name removed statements too (R284)? It is assumed.
 - Q20: Do several targets, nested calls, an unknown function, and a call with no target act as written (R291, R292)? It is assumed.
-- Q21: Does `reference check` only warn of a citation of a removed statement when the override that holds it is an installed plugin's or a managed file (R265)? Recommend: yes, the reader cannot fix that file, and a check of the plugin's own source still fails. Unsure: the Council's answer says the check fails when the override's own file holds the citation, and does not speak of a file the reader cannot edit.
-- Q22: Does `reference check` only warn of a citation of a removed statement when a plugin update, and not the citing file, removed the statement (R265)? Recommend: yes, the Council's answer on `over` keeps a plugin update from failing a repository's check. Unsure: the Council's answer on the citation does not say who removed the statement.
 
 ## References
 

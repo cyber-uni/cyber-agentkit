@@ -178,6 +178,8 @@ cyber-agentkit#942 (statement-override): the comment and "q10 agree" say that th
 
 Ready round 3, commit 4761e23c: C7 with statement-override R281: a mistake in an installed plugin's file only warns there and failed here. That spec holds the rule, so this one names it.
 
+Adds statement-override R298.
+
 ## R117
 
 Record before 2026-12-23: (induced, UC6, E35)

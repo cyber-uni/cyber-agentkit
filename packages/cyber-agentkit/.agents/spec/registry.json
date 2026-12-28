@@ -34928,6 +34928,11 @@
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-27",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-28",
+							"resolved": []
 						}
 					]
 				},
@@ -35278,6 +35283,15 @@
 					]
 				},
 				"R297": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
+				"R298": {
 					"references": [
 						{
 							"list": "sdd.from",

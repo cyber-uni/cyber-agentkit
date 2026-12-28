@@ -104,6 +104,8 @@ Adds R296.
 
 Follows R296.
 
+Follows R296.
+
 ## R246
 
 cyber-agentkit#942, the design comment: "It is the default when both files opt in and the author's section has labelled statements." The issue: "match statements by id", and "When the plugin later improves R1, the repository gets the new text." Ready round 1, commit c66ee07e6: C7 with R250 and R258: the comment calls merging the default, so it applies under the default operation. Ready round 2, commit 6ab3a0bf: C7 with R253: that case is excepted.
@@ -202,7 +204,7 @@ Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-importe
 
 ## R265
 
-cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state.
+cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state. Council 2026-12-28, to the proposal that the check only warns when an installed plugin's or a managed file holds the citation: "I think so. Installed. Plugin can be considered as external system, much like URLs. So there could be many factors that cause it to be quote unquote removed, because it's essentially it can be not found for whatever reason. So I think warning is appropriate." Council 2026-12-28, to the proposal that it only warns when a plugin update, and not the citing file, removed the statement: "yes same reason. Although this warning versus error is debatable, because we can really go either way."
 
 ## R266
 
@@ -292,6 +294,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 
 Ready round 3, commit 4761e23c: Oracle R265: until the Council answers Q21 and Q22, this statement does not reach a citation of a removed statement.
 
+Follows the Council's answers of 2026-12-28 on R265, and R298.
+
 ## R282
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave seals as written, drop them, or renew them for a rewritten citation. Renewed, as `instruction rename` does (rename R11, R12): the words changed only because the tool rewrote them. The comment names the gap: "The seal of a whole section can look broken in the merged guide, when its unlabelled text cites a file below."
@@ -374,6 +378,14 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2,
 
 Ready round 3, commit 4761e23c: C6: a statement moved to another section, its old heading kept, went unnoticed. So whether the section matches one below no longer matters.
 
+Back to the narrower rule of round 2, weighed against the wider one of round 3 (cyber-agentkit#942, the agent's reading, not the Council's words). The wider one warned, with no way to silence it, whenever an ID the override adds is used in another section, which the design allows: an ID is unique only within its section (agent instruction language, D9). The cost is the moved statement of the last sentence: a known gap, taken on purpose.
+
 ## R297
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Ready round 2, commit 6ab3a0bf: C6 R247, R258, R260: three places were not said. Each follows a neighbour: R247 (last), R260 (a nested statement goes with its parent), and R258 (each of two).
+
+## R298
+
+cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-28, not the Council's words. Options: warn, or fail. Fail: the Council's reason for a warning is that an installed plugin is an external system, and here no file is external to the one who runs the check.
+
+A managed file is as external to the reader as an installed plugin (R265), so what it removes only warns.
