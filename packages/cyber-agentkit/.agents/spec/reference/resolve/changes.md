@@ -348,6 +348,8 @@ Ready round 7, commit b7a310570: `default` is one file wherever it is listed.
 
 The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a bare plugin in the `extends` of a step means its file of the name that step names. It could be read as the name of the file the `extends` is written in. The loader does as chosen.
 
+Ready round 1 of the new count, commit c9c9ced88: F1 and F2, which files an `extends` names was not settled. The agent's reading, not the Council's words. Options: only a top-level entry of a customizer's or managed file lists a file, or an entry at any depth does. The first: what the Council was told before its "yes" (R246) gives a top-level item as the example of listing a section yourself, and an entry in a step's own `extends` says what that step builds on, as a plugin's `extends` does, so nothing another step asks of the file is lost. The loader today keeps only the first one's section for a file brought in twice, with no warning, so this is a gap for the build.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
@@ -377,6 +379,8 @@ Record before 2026-12-23: (induced, UC1)
 Ready round 7, commit b7a310570: a step can name another file of the plugin.
 
 The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a `default` step that R248 skips warns whether or not the name has a default. The loader does so.
+
+Found while the findings of Ready round 1 of the new count (commit c9c9ced88) were fixed: no statement said it. From the loader, not the Council's words. Run with house holding the name: a `repo` or `user` `extends: [default]` gives `missing` with `plugin-not-selected`, a managed one `missing` with no warning, a lower `extends: [house]` is not used, and `[default, gone]` falls through.
 
 ## R113
 
@@ -531,6 +535,8 @@ Record before 2026-12-23: (induced, from the code; cyber-agentkit#747; the same 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; removed sdd.from cyber-agentkit#735; added sdd.decided-by cyber-agentkit#747; added sdd.decided-by cyber-agentkit#735.
 
 Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): whether a step naming another file of a plugin orders the sections had two answers. The loader orders by the plugin alone.
+
+Ready round 1 of the new count, commit c9c9ced88: F3, whether a step R248 skips still orders the sections had two answers. The agent's reading of the loader (`pluginHits` in src/references/reference-project-sections.ts), not the Council's words: it reads only the plugin each step names, and drops the warnings.
 
 ## R216
 
@@ -1141,6 +1147,8 @@ Ready round 4, commit 422a7525: C6 F1. Council 2026-12-28, after four examples r
 ## R247
 
 cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28, not the Council's words. Options for one section taken twice: the first one's operation, the last one's, or both. The first: the file stands at the first one's place. A section named beats the file taken whole, as an operation given to a section wins over the file's (statement-override R294). What the file builds on follows the rule for its sections: nothing one of them asks for is lost.
+
+Ready round 1 of the new count, commit c9c9ced88: F2, R8 and this gave two answers for what a file both listed and brought in builds on. The agent's reading, not the Council's words: the listed step decides, as it does for how much applies. The loader does so: for `[{house: {extends: [{base: {extends: [core]}}]}}, base]`, core stays out, with the warning of R113 when core holds the name.
 
 ## R248
 
