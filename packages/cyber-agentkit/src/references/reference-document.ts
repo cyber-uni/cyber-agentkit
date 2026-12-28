@@ -12,9 +12,9 @@ import {
 	type Laying,
 	mergeStatements,
 	nothingHeld,
+	type Overridden,
 	type RemovedStatement,
 	type SectionOverride,
-	type Unpinned,
 	warnUnused,
 } from './reference-statements.js'
 
@@ -222,7 +222,7 @@ export type Section = {
 
 export type SectionTree = { top: number | undefined; preamble: string[]; children: Section[] }
 
-function sectionKey(title: string): string {
+export function sectionKey(title: string): string {
 	return title.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
@@ -502,6 +502,8 @@ export type LaidText = {
 	/** A `user`, `local`, or managed file. */
 	personal: boolean
 	overrides: ReadonlyMap<number, SectionOverride>
+	/** The index of each section in the model of its file, by the line of its heading in the body. */
+	sections: ReadonlyMap<number, number>
 	restore: (text: string) => string
 	/** The file itself gives the operation it applies with, so a `remove` under it is wrong whatever the files below hold. */
 	ownOperation: boolean
@@ -524,8 +526,8 @@ export type Composed = {
 	preambleHeld?: Held | undefined
 	/** The statements an override's `remove` took out. */
 	removedStatements: RemovedStatement[]
-	/** The statements an override replaces or removes without saying what it was written over. */
-	unpinned: Unpinned[]
+	/** The statements of the author's an override replaces or removes. */
+	overridden: Overridden[]
 }
 
 /** The path a trace or a warning gives the text before the first heading. */
@@ -541,7 +543,7 @@ export function emptyComposed(): Composed {
 		joined: false,
 		preambleJoined: false,
 		removedStatements: [],
-		unpinned: [],
+		overridden: [],
 	}
 }
 
@@ -563,14 +565,15 @@ const overrideOf = (section: Section, { laid }: Apply) => laid?.overrides.get(se
 const ownStatements = (text: readonly string[], { laid, label }: Apply) =>
 	laid ? { optsIn: true, held: heldBy(text.join('\n'), { by: label, ...laid }) } : {}
 
-const layingAt = (path: string, { laid, label, warn, composed, matchedOnly }: Apply): Laying => ({
+const layingAt = (path: string, line: number, { laid, label, warn, composed, matchedOnly }: Apply): Laying => ({
 	path,
+	section: laid?.sections.get(line),
 	by: label,
 	// Over a project section nothing is said of a statement: the main document's own warnings tell it (R295).
 	warn: matchedOnly ? () => {} : warn,
 	personal: laid?.personal === true,
 	restore: laid?.restore ?? ((text) => text),
-	unpinned: composed.unpinned,
+	overridden: composed.overridden,
 	removed: composed.removedStatements,
 })
 
@@ -757,7 +760,7 @@ function applyChildren(
 			const merged = mergeStatements(
 				{ text: target.text.join('\n'), held: target.held ?? nothingHeld },
 				{ text: text.join('\n'), ...overrideOf(section, apply) },
-				layingAt(path, apply),
+				layingAt(path, section.line, apply),
 			)
 			slots[index] = {
 				...lower,
@@ -865,7 +868,7 @@ function layPreamble(base: Composed, above: readonly string[], apply: Apply): { 
 		const merged = mergeStatements(
 			{ text: under.join('\n'), held: below },
 			{ text: text.join('\n'), ...override },
-			layingAt(preamblePath, apply),
+			layingAt(preamblePath, beforeHeadingsLine, apply),
 		)
 		return { lines: withComment(merged.text.split('\n')), held: merged.held }
 	}
@@ -896,7 +899,7 @@ export function applyContribution(
 		...base,
 		removed: [...base.removed],
 		removedStatements: [...below.removedStatements],
-		unpinned: [...below.unpinned],
+		overridden: [...below.overridden],
 	}
 	const apply: Apply = { label, warn, composed, matchedOnly, laid }
 	warnRepeats(tree.children, '', apply)

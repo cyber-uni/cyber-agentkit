@@ -101,8 +101,8 @@ export function splitComposeWarnings({ warnings, origins }: Pick<ResolvedReferen
  * A warning for each statement of the author's an override replaces or removes without saying what it was written over,
  * with the value to add (statement-override R275, R280). Only `check` raises it.
  */
-export function unpinnedWarnings({ unpinned = [] }: ResolvedReference): ReferenceWarning[] {
-	const own = unpinned.filter(({ layer }) => isOwnToFix(layer))
+export function unpinnedWarnings({ overridden = [] }: ResolvedReference): ReferenceWarning[] {
+	const own = overridden.filter(({ layer, over }) => over === undefined && isOwnToFix(layer))
 	const replaced = own
 		.filter(({ removes }) => !removes)
 		.map(

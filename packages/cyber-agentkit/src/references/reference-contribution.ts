@@ -2,9 +2,9 @@ import { type Dirent, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
 import type { WarnFn } from './reference-codes.js'
-import { hasBody, type MergeOperation, parseDocument, readMergeOperation, withoutMark } from './reference-document.js'
+import { type MergeOperation, parseDocument, readMergeOperation, withoutMark } from './reference-document.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
-import { writtenSteps } from './reference-laid-over.js'
+import { holdsText, writtenSteps } from './reference-laid-over.js'
 import { isCustomizerTier, type ReferenceLayer } from './reference-layers.js'
 import {
 	defaultLayoutFinding,
@@ -63,6 +63,8 @@ export function contributionLabel(layer: ReferenceLayer, path: string, display: 
 type ReadContext = {
 	display: (path: string) => string
 	without: string | undefined
+	/** A file read as holding this text, in place of what is there. */
+	written?: { path: string; text: string } | undefined
 	warnAt: (where: string) => WarnFn
 	/** The older names a file filed under applies as this one in a tier folder (R97); an owner's own folder never reads them. */
 	older?: readonly string[] | undefined
@@ -74,8 +76,9 @@ export function readContribution(
 	layer: ReferenceLayer,
 	name: string,
 	entry: ReferenceTraceLayer,
-	{ display, without, warnAt, older = [], resolving = name }: ReadContext,
+	{ display, without, written, warnAt, older = [], resolving = name }: ReadContext,
 ): Contribution | undefined {
+	const read = (path: string) => (path === written?.path ? written.text : tryRead(path))
 	if (layer.tier !== 'default') {
 		const stray = join(layer.dir, `${name}${defaultSuffix}.md`)
 		if (stray !== without && tryRead(stray) !== undefined) {
@@ -89,7 +92,7 @@ export function readContribution(
 	const hits = filed.flatMap((as) =>
 		candidateFiles(layer, as).flatMap((file) => {
 			const path = join(layer.dir, file)
-			const raw = path === without ? undefined : tryRead(path)
+			const raw = path === without ? undefined : read(path)
 			return raw === undefined ? [] : [{ file, path, raw, as }]
 		}),
 	)
@@ -98,7 +101,7 @@ export function readContribution(
 		warnAt(display(other.path))('file-ignored', `it is ignored: ${hit?.file} answers first in that folder`)
 	}
 	const format = hit ? formatOfFile(hit.file) : undefined
-	const sidecarContext = { without, display, warnAt, read: tryRead }
+	const sidecarContext = { without, display, warnAt, read }
 	let sidecar = readSidecar(layer, hit?.as ?? name, format, sidecarContext)
 	if (!hit && !sidecar && !owner) {
 		for (const as of older) {
@@ -145,7 +148,7 @@ export function readContribution(
 	Object.assign(entry, { path: hit.path, file: hit.file, frontmatter: metadata, outcome: '' })
 	if (typeof metadata['description'] === 'string') entry.description = metadata['description']
 	// The comment that opts in and holds the list is no text of the guide, so a file with nothing else is a selection.
-	const bodyHeld = hasBody(listed && model?.optIn === 'comment' ? body.replace(/^\s*<!--[\s\S]*?-->/, '') : body)
+	const bodyHeld = holdsText(body, listed ? model : undefined)
 	if (!bodyHeld) entry.empty = true
 	if (steps && !bodyHeld && merge !== 'remove') entry.selection = true
 	return {

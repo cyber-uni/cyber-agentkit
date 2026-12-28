@@ -456,7 +456,7 @@ function applyManaged(
 	}
 }
 
-const plainLaid = { personal: false, overrides: new Map(), ownOperation: false }
+const plainLaid = { personal: false, overrides: new Map(), sections: new Map(), ownOperation: false }
 
 /**
  * Every name a project section below the root answers, in a folder and file git does not ignore, and

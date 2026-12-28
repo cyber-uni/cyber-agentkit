@@ -361,3 +361,15 @@ export function withoutKey(comment: string, key: string, item?: string): string 
 	const before = frame.semicolons.filter((mark) => mark.end <= start).at(-1)
 	return `${comment.slice(0, before?.start ?? start)}${comment.slice(end)}`
 }
+
+/** The comment with the key set: its value replaced where it stands, or the key added as the last one. */
+export function withKey(comment: string, key: string, value: string): string {
+	const at = parseAnnotation(comment)?.keys.findIndex((one) => one.key === key) ?? -1
+	const items = annotationItemSpans(comment)?.[at]?.items ?? []
+	const first = items[0]
+	const last = items.at(-1)
+	if (first && last) return `${comment.slice(0, first.start)}${value}${comment.slice(last.end)}`
+	const close = annotationFrameSpans(comment)?.close.start ?? comment.length
+	const body = comment.slice(0, close).trimEnd()
+	return `${body}${body.endsWith(';') ? '' : ';'} ${key}: ${value}${comment.slice(body.length)}`
+}

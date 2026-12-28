@@ -1,11 +1,10 @@
 import {
-	annotationFrameSpans,
-	annotationItemSpans,
 	coreKeys,
 	isPrefixedKey,
 	parseAnnotation,
 	reservedSyntax,
 	splitCommas,
+	withKey,
 	withoutKey,
 } from './annotations.js'
 import { type DeclarationIndex, findDeclaration } from './declaration.js'
@@ -163,23 +162,11 @@ function recorded(model: InstructionModel, { kind, index }: DeclarationIndex, ke
 	return []
 }
 
-/** The comment with the key set: its value replaced where it stands, or the key added as the last one. */
-function withKey(comment: string, key: string, value: string): string {
-	const at = parseAnnotation(comment)?.keys.findIndex((one) => one.key === key) ?? -1
-	const items = annotationItemSpans(comment)?.[at]?.items ?? []
-	const first = items[0]
-	const last = items.at(-1)
-	if (first && last) return `${comment.slice(0, first.start)}${value}${comment.slice(last.end)}`
-	const close = annotationFrameSpans(comment)?.close.start ?? comment.length
-	const body = comment.slice(0, close).trimEnd()
-	return `${body}${body.endsWith(';') ? '' : ';'} ${key}: ${value}${comment.slice(body.length)}`
-}
-
 /**
  * The lines with a comment's text replaced. A comment replaced by nothing takes its own lines with it, or else leaves one
  * blank line, for where it was what kept the text after it apart.
  */
-function replaced(lines: readonly string[], comment: InstructionLayoutComment, next: string): string[][] {
+export function replaced(lines: readonly string[], comment: InstructionLayoutComment, next: string): string[][] {
 	const written = lines.slice(comment.start, comment.end + 1).join('\n')
 	const at = written.indexOf(comment.text)
 	const line = `${written.slice(0, at)}${next}${written.slice(at + comment.text.length)}`
@@ -191,7 +178,7 @@ function replaced(lines: readonly string[], comment: InstructionLayoutComment, n
  * The lines with a comment after the last line of a list item, indented to the item's text, or else after a blank line,
  * for an item that ends in HTML, which only a blank line ends.
  */
-function withItemComment(
+export function withItemComment(
 	lines: readonly string[],
 	range: { startLine: number; endLine: number },
 	comment: string,

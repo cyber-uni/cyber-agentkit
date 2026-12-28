@@ -44,6 +44,7 @@ const layers = {
 	// What has to change in a file's text.
 	changes: [
 		'annotate-instruction-id',
+		'written-over',
 		'declaration-edit',
 		'declaration-text',
 		'delete-instruction-id',

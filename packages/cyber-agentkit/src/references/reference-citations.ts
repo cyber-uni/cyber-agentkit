@@ -46,6 +46,8 @@ export type PreparedText = {
 	body: string
 	metadata: Record<string, unknown>
 	overrides: ReadonlyMap<number, SectionOverride>
+	/** The index of each section in the model of the text, by the same lines. */
+	sections: ReadonlyMap<number, number>
 }
 
 /** The line key of the text before the first heading in `PreparedText.overrides`. */
@@ -396,7 +398,7 @@ function withoutOverrideKeys(
 	front: Record<string, unknown>,
 	kept: ReadonlySet<string>,
 	model: InstructionModel,
-): { body: string; overrides: Map<number, SectionOverride> } {
+): Omit<PreparedText, 'metadata'> {
 	const read = readInstructionLayout(held, 'reference.md', front)
 	const lines = held.split('\n')
 	/** The lines the body lost, before the line it is asked for. */
@@ -450,5 +452,6 @@ function withoutOverrideKeys(
 			const { line, own } = at(section)
 			overrides.set(line, { ...own, overs: [...own.overs, { id, over }] })
 		}
-	return { body: lines.join('\n'), overrides }
+	const sections = new Map(model.sections.map((_, index) => [lineOf(index), index]))
+	return { body: lines.join('\n'), overrides, sections }
 }

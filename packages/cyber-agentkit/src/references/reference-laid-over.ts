@@ -1,6 +1,8 @@
 import type { InstructionEdge, InstructionModel } from '../instruction-language/instruction-model.js'
 import { extendsCallProblem, extendsFunctions, readCalls } from '../instruction-language/laid-over.js'
 import type { WarnFn } from './reference-codes.js'
+import { hasBody } from './reference-document.js'
+import { modelOf } from './reference-model.js'
 import { namePattern } from './reference-name.js'
 import { type ExtendsStep, readExtends } from './reference-stack.js'
 
@@ -41,6 +43,22 @@ export function writtenSteps(
 			own,
 		)
 	return { steps, listed: true, ...(older ? { olderSteps: older } : {}) }
+}
+
+/** `writtenSteps` of a file read for a write, which says nothing of what is wrong with it. */
+export function stepsOfFile(document: { metadata: Record<string, unknown>; body: string }, name: string): WrittenSteps {
+	const { metadata, body } = document
+	return writtenSteps({ metadata, model: modelOf(metadata, body), name, resolving: name }, () => {})
+}
+
+/** Whether a body holds text of the guide: the comment that opts in and holds the list of `listed`'s model is none. */
+export const holdsText = (body: string, listed: InstructionModel | undefined): boolean =>
+	hasBody(listed?.optIn === 'comment' ? body.replace(/^\s*<!--[\s\S]*?-->/, '') : body)
+
+/** `holdsText` of a file as it is written. */
+export function hasTextIn({ metadata, body }: { metadata: Record<string, unknown>; body: string }): boolean {
+	const model = modelOf(metadata, body)
+	return holdsText(body, model?.edges.some(({ relation }) => relation === 'extends') ? model : undefined)
 }
 
 /** An item of the list as a step, or why it can never name a file a guide is laid over (statement-override R271). */

@@ -65,8 +65,20 @@ export type WrittenOver = { id: string; over?: string }
 /** What a section of an override says of the statements below: the ones it takes out, and what it wrote each over. */
 export type SectionOverride = { removes: readonly WrittenOver[]; overs: readonly WrittenOver[] }
 
-/** A statement of the author's an override replaces or removes with no `over`, and the value to add (statement-override R275). */
-export type Unpinned = { by: string; path: string; id: string; print: string; removes: boolean }
+/**
+ * A statement of the author's an override replaces or removes: the `over` it says, and the value that is right now
+ * (statement-override R275, R276).
+ */
+export type Overridden = {
+	by: string
+	path: string
+	/** The index of the override's section in the model of its file; none for the text before the first heading. */
+	section?: number | undefined
+	id: string
+	over?: string | undefined
+	print: string
+	removes: boolean
+}
 
 /** A statement an override's `remove` took out, and the file that did (statement-override R284). */
 export type RemovedStatement = { path: string; id: string; by: string }
@@ -82,7 +94,9 @@ export type Laying = {
 	/** The text with each citation as its author wrote it. */
 	restore: (text: string) => string
 	warn: WarnFn
-	unpinned: Unpinned[]
+	/** The index of the override's section in the model of its file. */
+	section?: number | undefined
+	overridden: Overridden[]
 	removed: RemovedStatement[]
 }
 
@@ -197,8 +211,16 @@ export function mergeStatements(
 		}
 		const shared = sharedOf(id)
 		if (shared === undefined) return
-		if (over === undefined) laying.unpinned.push({ by, path, id, print: shared[0] as string, removes: isRemoval })
-		else if (!shared.includes(over))
+		laying.overridden.push({
+			by,
+			path,
+			section: laying.section,
+			id,
+			over,
+			print: shared[0] as string,
+			removes: isRemoval,
+		})
+		if (over !== undefined && !shared.includes(over))
 			warn(
 				'statement-changed',
 				`${isRemoval ? 'it removes' : 'it replaces'} ${id} in "${path}", which says something else now than what it was written over; check whether the change still fits, then write \`over: ${shared[0]}\``,

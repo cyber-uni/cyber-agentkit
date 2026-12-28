@@ -52,7 +52,7 @@ import {
 	plan,
 	readDeclined,
 } from './reference-stack.js'
-import type { Unpinned } from './reference-statements.js'
+import type { Overridden } from './reference-statements.js'
 
 export { candidateFiles, contributionLabel, layerNames } from './reference-contribution.js'
 export type { ReferenceName } from './reference-name.js'
@@ -167,8 +167,8 @@ export type ResolvedReference = {
 	warnings: ReferenceWarning[]
 	/** For a warning about an override: whose file is wrong, and whether it is so whatever the files below hold. */
 	origins?: ReadonlyMap<ReferenceWarning, WarningOrigin>
-	/** The statements an override replaces or removes without saying what it was written over, which `check` reports. */
-	unpinned?: (Unpinned & { layer: ReferenceLayer })[]
+	/** The statements of the author's an override replaces or removes, and what each file says it was written over. */
+	overridden?: (Overridden & { layer: ReferenceLayer })[]
 	trace: ReferenceTrace
 }
 
@@ -177,6 +177,8 @@ export type ResolveOptions = {
 	display?: (path: string) => string
 	/** A file read as absent, so `delete --dry-run` can report what answers once it is gone. */
 	without?: string | undefined
+	/** A file read as holding this text, so `customize` can tell what one it is about to write does. */
+	written?: { path: string; text: string } | undefined
 	/** Read only the layers below this folder, so `where` can report the document below a file it would write. */
 	below?: string | undefined
 	/** `false` reads no project section, so `check` checks the main document alone (R118). */
@@ -256,7 +258,7 @@ export function resolveReference(
 export function resolveAdjusted(
 	input: string | ReferenceName,
 	source: Source,
-	{ display = (path) => path, without, below, projectSections = true, answeringPlugins }: ResolveOptions,
+	{ display = (path) => path, without, written, below, projectSections = true, answeringPlugins }: ResolveOptions,
 	adjust: ContributionAdjust | undefined,
 ): ResolvedReference {
 	const asked = typeof input === 'string' ? parseReferenceName(input) : input
@@ -317,7 +319,7 @@ export function resolveAdjusted(
 			entry.outcome = `not read (${layer.skipped})`
 			continue
 		}
-		const read = readContribution(layer, ref.name, entry, { display, without, warnAt, older })
+		const read = readContribution(layer, ref.name, entry, { display, without, written, warnAt, older })
 		const contribution = adjust ? adjust(layer, read, entry) : read
 		if (contribution) contributions.push(contribution)
 		else if (layer.tier === 'default') entry.outcome = 'not read (no default)'
@@ -365,7 +367,7 @@ export function resolveAdjusted(
 			for (const layer of preferred) {
 				if (layer.tier !== 'plugin' || layer.plugin !== target || layer.skipped) continue
 				const entry: ReferenceTraceLayer = { tier: 'plugin', plugin: target, path: layer.dir, outcome: 'missing', name }
-				read = readContribution(layer, name, entry, { display, without, warnAt, resolving: ref.name })
+				read = readContribution(layer, name, entry, { display, without, written, warnAt, resolving: ref.name })
 				if (read) {
 					trace.layers.push(entry)
 					break
@@ -563,8 +565,8 @@ export function resolveAdjusted(
 	const layerOf = new Map(order.map(({ contribution }) => [contribution.label, contribution.layer]))
 	const removals = composed.removedStatements.map((one) => ({ ...one, layer: layerOf.get(one.by) }))
 	if (removals.length) trace.removedStatements = removals.map(({ path, id, by }) => ({ path, id, removedBy: by }))
-	if (composed.unpinned.length)
-		result.unpinned = composed.unpinned.map((one) => ({ ...one, layer: layerOf.get(one.by) as ReferenceLayer }))
+	if (composed.overridden.length)
+		result.overridden = composed.overridden.map((one) => ({ ...one, layer: layerOf.get(one.by) as ReferenceLayer }))
 	/** The text for the agent: each citation written as the guide it is part of has what it names. */
 	const settle = (text: string, front: Record<string, unknown>) => {
 		const guide = guideText(ref.name, cited, { text, metadata: front }, removals)

@@ -104,6 +104,7 @@ export function laidContribution(
 		laid: {
 			personal: isPersonal(original),
 			overrides: prepared.overrides,
+			sections: prepared.sections,
 			restore: (text) => citations.restore(text),
 			ownOperation: original.merge === operation,
 		},
