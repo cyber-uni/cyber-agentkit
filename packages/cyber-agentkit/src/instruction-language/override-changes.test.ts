@@ -63,7 +63,7 @@ describe('instruction-model/rename-across-files', () => {
 		expect(textOf(renamed, notes)).toContain('[.agents/references/guide.md#R7]')
 	})
 
-	it('R20, R21: renames an ID of `remove`, and updates an `over` only when it matched', () => {
+	it('R20, R21: renames an ID of remove, and updates an over only when it matched', () => {
 		const override = (id: string, over: string) => `${list}
 # Guide
 
@@ -79,7 +79,7 @@ describe('instruction-model/rename-across-files', () => {
 		)
 	})
 
-	it('R21: updates the `over` of a statement written over one that mentions the renamed ID', () => {
+	it('R21: updates the over of a statement written over one that mentions the renamed ID', () => {
 		const override = (over: string) => `${list}
 # Guide
 
@@ -103,7 +103,7 @@ describe('instruction-model/rename-across-files', () => {
 		expect(textOf(rename('UC1', 'UC4', also(mine), labelled), repo)).toBe(mine.replace('UC1', 'UC4'))
 	})
 
-	it('R11, R23: refuses, and names the override, when it already has the new ID or a `remove` range takes in the old one', () => {
+	it('R11, R23: refuses, and names the override, when it already has the new ID or a remove range takes in the old one', () => {
 		const broken = { status: 'broken-override', path: repo }
 		expect(rename('R1', 'R7', also(`${list}\n# Guide\n\n## Steps\n\n- **R7** Added.\n`))).toEqual(broken)
 		expect(rename('R1', 'R7', also(`${list}\n# Guide\n\n## Steps\n\n- **R1** A.\n- **R7** B.\n`))).toEqual(broken)

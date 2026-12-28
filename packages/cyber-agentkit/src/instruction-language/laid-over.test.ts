@@ -125,7 +125,7 @@ describe('remove and over (instruction-model R68, instruction-check R50)', () =>
 		expect(model.entries?.[0]).toMatchObject({ id: 'R3', over: '451ae26a' })
 		expect([model.edges, model.keys, model.problems]).toEqual([[], [], []])
 	})
-	it('E32, R50: an id `remove` names is not looked for in the file', () => {
+	it('E32, R50: an id remove names is not looked for in the file', () => {
 		expect(check(file('<!-- ail remove: #R9 -->\n'))).toMatchObject({ failing: [], warnings: [] })
 	})
 	it('E72, R68: an address through the section it stands in is the same id', () => {

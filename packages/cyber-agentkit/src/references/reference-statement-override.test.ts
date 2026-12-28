@@ -59,6 +59,14 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		const made = load(repo(release('- **R2** Post.')), acme(ail + guide('- **R1** Lint, then test.', r2, r3)))
 		expect(made.text).toBe(guide('- **R1** Lint, then test.', '- **R2** Post.', r3))
 	})
+	it('reference R2: a load pinned to a plugin takes its version, with the override of one statement over it', () => {
+		const { content = '' } = resolveReference('acme/x', [
+			repo(release('- **R2** Post.')),
+			tier('plugin', ail + guide('- **R1** Theirs.'), 'other'),
+			acme(),
+		])
+		expect(content).toBe(ail + guide(r1, '- **R2** Post.', r3))
+	})
 	it('R246: paragraphs merge as list items do, and each takes the form of the one below', () => {
 		const made = load(
 			repo('## Release\n\n**R2** Post.\n\n- **R4** Tag.\n'),
@@ -75,7 +83,7 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		const loose = load(repo(release('- **R9** Tag.')), acme(`${ail}## Release\n\n${r1}\n\n${r2}\n`))
 		expect(loose.text).toBe(`## Release\n\n${r1}\n\n${r2}\n\n- **R9** Tag.\n`)
 	})
-	it('R248: `remove` takes a group and a range', () => {
+	it('R248: remove takes a group and a range', () => {
 		expect(load(repo('## Release\n\n<!-- ail remove: #{R1..R2} -->\n'), acme()).text).toBe(guide(r3))
 	})
 	it('R261: six tiers each change one statement over the result below them', () => {
@@ -196,24 +204,20 @@ describe('nested and doubled statements (statement-override R260, R297)', () => 
 
 describe('sections that are overridden as before (statement-override R249, R250, R253, R258)', () => {
 	it.each([
-		['R250: the override does not opt in', release('- **R2** Post.'), ail + guide(r1, r2, r3)],
-		['R250: the plugin does not opt in', ail + release('- **R2** Post.'), guide(r1, r2, r3)],
+		['an override that does not opt in', release('- **R2** Post.'), ail + guide(r1, r2, r3)],
+		['a plugin that does not opt in', ail + release('- **R2** Post.'), guide(r1, r2, r3)],
+		['a section below that holds no label', ail + release('- **R2** Post.'), `${ail}## Release\n\nTest, then email.\n`],
 		[
-			'R250: the section below holds no label',
-			ail + release('- **R2** Post.'),
-			`${ail}## Release\n\nTest, then email.\n`,
-		],
-		[
-			'R249: the section is marked replace',
+			'a section marked replace',
 			`${ail}## Release\n<!-- merge: replace -->\n\n- **R2** Post.\n`,
 			ail + guide(r1, r2, r3),
 		],
 		[
-			'R258: the file applies with replace',
+			'a file that applies with replace',
 			`---\nmerge: replace\n---\n\n${ail}${release('- **R2** Post.')}`,
 			ail + guide(r1, r2, r3),
 		],
-	])('%s', (_, text, base) => {
+	])('R249, R250, R258: with %s, the section is replaced whole', (_, text, base) => {
 		const made = load(tier('repo', text), acme(base))
 		expect(made.text).toBe(release('- **R2** Post.'))
 		expect(made.codes).toEqual([])
@@ -269,7 +273,7 @@ describe('what the agent does not get (statement-override R256, resolve annotati
 			expect(JSON.stringify(made.metadata)).not.toContain('extends')
 		}
 	})
-	it('R193: a `remove` under a heading is no annotation, so the section keeps the comment of the one below', () => {
+	it('R193: a remove under a heading is no annotation, so the section keeps the comment of the one below', () => {
 		const made = load(
 			repo('## Release\n\n<!-- ail remove: #R1 -->\n'),
 			acme(`${ail}## Release\n\n<!-- ail owner: ops -->\n\n${lines(r1, r2)}`),

@@ -36,7 +36,7 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		expect(written()).toContain('**H1** Ours.')
 	})
 
-	it('R285: `no-base` stands where the pick asks for it, and a section is taken by its address', async () => {
+	it('R285: no-base stands where the pick asks for it, and a section is taken by its address', async () => {
 		const root = repo()
 		plugins(root, { a: { name: guide }, b: { name: `---\nextends: [a]\n---\n\n${house}` } })
 		const text = '- b: { merge: combine, extends: [] }\n- a: { sections: [After, { Release: replace }] }\n'
@@ -47,7 +47,7 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		)
 	})
 
-	it('R285: a guide that has not opted in, and a file that has not, take the front matter `extends`', async () => {
+	it('R285: a guide that has not opted in, and a file that has not, take the front matter extends', async () => {
 		const root = repo()
 		plugins(root, { a: { name: '## Create\n\na\n' }, b: { name: house } })
 		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
@@ -85,7 +85,7 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		expect(readSansNotice(file(root))).toContain('ail: "1.0"')
 	})
 
-	it('R285: `--extends none` removes the list, and the file when nothing else is left', async () => {
+	it('R285: --extends none removes the list, and the file when nothing else is left', async () => {
 		const root = repo()
 		plugins(root, { a: { name: guide } })
 		for (const text of [picked('ref:a/name'), '<!-- ail 1.0; extends: ref:a/name -->\n']) {

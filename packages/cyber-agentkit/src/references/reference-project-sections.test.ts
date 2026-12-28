@@ -394,7 +394,7 @@ describe('project sections and statement overrides (statement-override R259, R26
 		}
 	}
 
-	it('R259: an `extends`, a `remove`, or an `over` in one changes nothing, and each warns', () => {
+	it('R259: an extends, a remove, or an over in one changes nothing, and each warns', () => {
 		const made = resolved(
 			`${ail}## Mine\n\nm\n`,
 			'<!-- ail 1.0; extends: ref:acme/name -->\n\n## Release\n\n<!-- ail remove: #R1 -->\n\n- **R2** Ours.\n  <!-- ail over: 00000000 -->\n',

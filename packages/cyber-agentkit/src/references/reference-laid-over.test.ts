@@ -117,7 +117,7 @@ describe('a file several steps bring in (resolve R246, R247)', () => {
 		)
 		expect(made.stack).toEqual(['acme', 'right'])
 	})
-	it('R8: an entry of a step’s own `extends` only brings its file in', () => {
+	it('R8: an entry of a step’s own extends only brings its file in', () => {
 		const made = load(
 			layer(
 				'repo',
@@ -173,7 +173,13 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 			cause: 'repeat',
 		})
 	})
-	it('R55: an `extends` of `default` alone stands with no default there', () => {
+	it('R56: no warning of a plugin over the default when a step or an item names a file of that plugin', () => {
+		const layers = [plugin('acme', { 'x.md': acme, 'other.md': '## O\n\no\n' }), layer('default', '## A\n\nown\n')]
+		expect(load(...layers).codes).toEqual(['default-not-selected'])
+		expect(load(layer('repo', steps('[acme/other]')), ...layers).codes).not.toContain('default-not-selected')
+		expect(load(layer('repo', list('base')), ...layers).codes).not.toContain('default-not-selected')
+	})
+	it('R55: an extends of default alone stands with no default there', () => {
 		const made = load(layer('repo', steps('[default]')), plugin('acme', acme))
 		expect(made.status).toBe('missing')
 		expect(made.codes).toEqual(['plugin-not-selected'])
@@ -183,7 +189,7 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 		expect(load(own).codes).toEqual(['extends-step-not-allowed'])
 		expect(load(own, plugin('acme', acme)).codes).toContain('extends-step-not-allowed')
 	})
-	it('R248: a plugin’s file of another name may not name `default`', () => {
+	it('R248: a plugin’s file of another name may not name default', () => {
 		const made = load(
 			layer('repo', steps('[house/extra]')),
 			plugin('house', { 'extra.md': steps('[default]', '## E\n\ne\n') }),
@@ -192,7 +198,7 @@ describe('which files a stack holds (resolve R8, R53, R54, R55, R56, R113, R235,
 		expect(made.stack).toEqual(['house/extra'])
 		expect(made.codes).toEqual(['extends-step-not-allowed'])
 	})
-	it('R8: a default’s own `extends` places it above the plugin it names', () => {
+	it('R8: a default’s own extends places it above the plugin it names', () => {
 		const made = load(layer('default', steps('[acme]', '## A\n\ndefault a\n')), plugin('acme', acme))
 		expect(made.stack).toEqual(['acme', 'default'])
 		expect(made.text).toContain('default a')
@@ -215,7 +221,7 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		['base, house', ['acme', 'house'], 'house release'],
 		['house, base', ['house', 'acme'], 'acme release'],
 		['ref:acme/x, ref:house/x', ['acme', 'house'], 'house release'],
-	])('R267, UC40: `%s` applies in its order, and the last one wins', (items, stack, wins) => {
+	])('R267, UC40: %s applies in its order, and the last one wins', (items, stack, wins) => {
 		const made = load(layer('repo', list(items)), base, house())
 		expect(made.stack).toEqual(stack)
 		expect(made.text).toContain(wins)
@@ -266,7 +272,7 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		['base, house, base#release', ['acme', 'house']],
 		['base#release, house, base', ['acme', 'house']],
 		['base, house, [combine, base#release]', ['acme', 'house']],
-	])('R270, R290: `%s` repeats a file: the first place counts, with a warning', (items, stack) => {
+	])('R270, R290: %s repeats a file: the first place counts, with a warning', (items, stack) => {
 		const made = load(layer('repo', list(items)), base, house())
 		expect(made.stack).toEqual(stack)
 		expect(made.codes).toEqual(['extends-item-repeated'])
@@ -282,12 +288,12 @@ describe('the laid-over list (statement-override R267 to R272, R287 to R294, R29
 		['nope', 'extends-item-skipped'],
 		['ref:default/other', 'extends-item-skipped'],
 		['ref:house/x#nope', 'section-not-held'],
-	])('R271: `%s` is skipped with a warning, and the rest stands', (item, code) => {
+	])('R271: %s is skipped with a warning, and the rest stands', (item, code) => {
 		const made = load(layer('repo', list(`${item}, base`)), base, house())
 		expect(made.stack).toEqual(['acme'])
 		expect(made.codes).toEqual([code, 'plugin-not-selected'])
 	})
-	it('R271: with no item left the list counts as not written, and the front matter `extends` counts', () => {
+	it('R271: with no item left the list counts as not written, and the front matter extends counts', () => {
 		for (const item of ['nope', 'base#nope']) {
 			expect(load(layer('repo', list(item, '', 'extends: [house]\n')), base, house()).stack).toEqual(['house'])
 			expect(load(layer('repo', list(item)), base).stack).toEqual(['acme'])
@@ -327,13 +333,13 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		['base, [combine, house]', 'acme release\n\nhouse release'],
 		['base, [patch, house]', 'house release'],
 		['base, [combine, house#release]', 'acme release\n\nhouse release'],
-	])('R287, R289: `%s`', (items, holds) => {
+	])('R287, R289: %s', (items, holds) => {
 		const made = load(layer('repo', list(items)), base, house('merge: replace'))
 		expect(made.text).toContain(holds)
 		expect(made.text).toContain('acme other')
 		expect(made.codes).toEqual([])
 	})
-	it('R287, R294: with no operation given the file’s own counts, so its `replace` drops everything below', () => {
+	it('R287, R294: with no operation given the file’s own counts, so its replace drops everything below', () => {
 		for (const item of ['house', 'house#release'])
 			expect(load(layer('repo', list(`base, ${item}`)), base, house('merge: replace')).text).not.toContain('acme')
 	})
@@ -342,11 +348,11 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		expect(load(layer('repo', list('base, [combine, house#release]')), base, marked).text).toContain('acme release')
 		expect(load(layer('repo', list('base, [combine, house]')), base, marked).text).not.toContain('acme release')
 	})
-	it('R294: `remove` takes one section out of what is below', () => {
+	it('R294: remove takes one section out of what is below', () => {
 		const made = load(layer('repo', list('base, [remove, house#release]')), base, house())
 		expect(heads(made.text)).toEqual(['## Other'])
 	})
-	it('R288, R289, R291: `no-base` leaves out what the plugin builds on, in either order with an operation', () => {
+	it('R288, R289, R291: no-base leaves out what the plugin builds on, in either order with an operation', () => {
 		const build = house('extends: [acme]')
 		for (const item of ['[no-base, house]', '[combine, [no-base, house]]', '[no-base, [combine, house]]'])
 			expect(load(layer('repo', list(item, '', 'declined: [acme]\n')), base, build)).toMatchObject({
@@ -373,7 +379,7 @@ describe('the calls of a list (statement-override R287 to R294)', () => {
 		['base, [combin, house]', ['acme', 'house'], false],
 		['base, [combine]', ['acme'], false],
 		['base, [combine, [patch, house]]', ['acme', 'house'], true],
-	])('R291, R292: `%s` warns and goes on', (items, stack, joined) => {
+	])('R291, R292: %s warns and goes on', (items, stack, joined) => {
 		const made = load(layer('repo', list(items, '', 'declined: [house]\n')), base, house())
 		expect(made.stack).toEqual(stack)
 		expect(made.codes).toEqual(['extends-call-invalid'])
