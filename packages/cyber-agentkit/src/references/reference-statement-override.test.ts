@@ -67,6 +67,15 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 		])
 		expect(content).toBe(ail + guide(r1, '- **R2** Post.', r3))
 	})
+	it.each([
+		['the override', '---\nmetadata:\n  ail: "1.0"\n---\n\n', ail],
+		['the plugin', ail, '---\nmetadata:\n  ail: "1.0"\n---\n\n'],
+		['both', '---\nmetadata:\n  ail: "1.0"\n---\n\n', '---\nmetadata:\n  ail: "1.0"\n---\n\n'],
+	])('R246: they merge the same where %s opts in through front matter', (_, own, base) => {
+		const made = load(tier('repo', own + release('- **R2** Post.')), acme(base + guide(r1, r2, r3)))
+		expect(made.text).toContain(guide(r1, '- **R2** Post.', r3))
+		expect(made.codes).toEqual([])
+	})
 	it('R246: paragraphs merge as list items do, and each takes the form of the one below', () => {
 		const made = load(
 			repo('## Release\n\n**R2** Post.\n\n- **R4** Tag.\n'),
@@ -91,7 +100,7 @@ describe('two sections merge by statement (statement-override R246 to R248, R251
 	it('R248: remove takes a group and a range', () => {
 		expect(load(repo('## Release\n\n<!-- ail remove: #{R1..R2} -->\n'), acme()).text).toBe(guide(r3))
 	})
-	it('R261: six tiers each change one statement over the result below them', () => {
+	it('R261: five tiers each change one statement over the result below them', () => {
 		const made = load(
 			tier('managed', `${ail}${release('- **M1** Log.')}`),
 			tier('local', `${ail}${release('- **R3** Any day.')}`),

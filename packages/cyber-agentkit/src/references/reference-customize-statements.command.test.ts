@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
 	customize,
+	errors,
 	json,
 	load,
 	plugins,
@@ -54,6 +55,18 @@ describe('customize writes picks as a laid-over list (statement-override R285, R
 		expect(readSansNotice(file(root))).toBe('---\nextends: [a]\ndeclined: [b]\n---\n')
 		expect(await customize('name', { root, extends: ['b'] })).toBe(0)
 		expect(readSansNotice(file(root))).toBe('---\nextends: [b]\ndeclined: [a]\n---\n')
+	})
+
+	it('R269, reference/write R114: a plugin the picks leave out is recorded as declined beside the list, so a load is quiet', async () => {
+		const root = repo()
+		plugins(root, { a: { name: guide }, b: { name: house } })
+		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
+		expect(readSansNotice(file(root))).toContain('ail.extends: ref:a/name')
+		expect(readSansNotice(file(root))).toContain('declined: [b]\n')
+		stdout.mockClear()
+		expect(await load(['name'], { root })).toBe(0)
+		expect(written()).toBe(guide)
+		expect(errors()).toBe('')
 	})
 
 	it('R285: a file that opts in by a comment holds the list there, by the short key it declares', async () => {

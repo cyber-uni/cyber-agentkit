@@ -304,6 +304,18 @@ describe('the stack (R8, R52 to R56)', () => {
 			operation: 'combine',
 			operationFrom: 'step',
 		})
+		const own = resolve([
+			layer('repo', { [`${name}.md`]: doc('extends: [a, b]', '') }),
+			plugin('a', { [`${name}.md`]: base }),
+			plugin('b', { [`${name}.md`]: doc('merge: replace', '## Create\n\nb\n') }),
+		])
+		expect(own.content).toBe('## Create\n\nb\n')
+		expect(
+			own.trace.layers.filter(({ plugin }) => plugin).map(({ operation, operationFrom }) => [operation, operationFrom]),
+		).toEqual([
+			['replace', 'contribution'],
+			['patch', 'default'],
+		])
 	})
 
 	it("brings in each step's own extends beneath it", () => {

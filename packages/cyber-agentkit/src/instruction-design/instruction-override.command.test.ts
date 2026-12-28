@@ -82,11 +82,11 @@ describe('instruction-model across files, with an override', () => {
 		expect(printed()).toContain(`${repo}: rewritten`)
 		expect(read(repo)).toContain('**R7** Run the unit tests.')
 		write('repo/.agents/references/guide.md', '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R9** Ours.\n')
-		const before = read(guide)
+		const before = [read(guide), read(repo)]
 		expect(await run(['rename', guide, 'R7', 'R9', '--also', repo])).toBe(1)
 		expect(errors()).toMatch(/broken-override/)
 		expect(errors()).toContain(repo)
-		expect(read(guide)).toBe(before)
+		expect([read(guide), read(repo)]).toEqual(before)
 	})
 
 	it('move, split, merge R19 to R29: each command changes the override', async () => {

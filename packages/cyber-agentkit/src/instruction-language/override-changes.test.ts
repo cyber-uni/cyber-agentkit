@@ -461,6 +461,38 @@ Our words.
 `)
 	})
 
+	it('R22, R23: what it removes and was written over goes along, and an over that matched still does', () => {
+		const text = author.replace('Lint.', 'Lint, as [#checks/slow/R3] says.')
+		const override = (lead: string, over: string) => `${list}
+# Guide
+
+## Build
+
+- **R1** Mine.
+
+${lead} Checks
+<!-- ail remove: #R2; over: ${over} -->
+
+${lead}# Slow
+
+- **R3** Mine too.
+  <!-- ail over: ${printOf(text, 'R3')} -->
+`
+		const merged = mergeInstructionSectionAcross(
+			text,
+			guide,
+			'build',
+			'checks',
+			also(override('##', printOf(text, 'R2'))),
+			undefined,
+			[],
+			referenceOf,
+		)
+		const after = printOf((merged as { text: string }).text, 'R2')
+		expect(after).not.toBe(printOf(text, 'R2'))
+		expect(textOf(merged, repo)).toBe(override('###', after))
+	})
+
 	it('R4, R23: it becomes a subsection of the one it has for the kept one, with every citation of what moves', () => {
 		const override = `${keyed}
 # Guide
