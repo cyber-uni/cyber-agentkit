@@ -67,7 +67,7 @@ report lists the states that changed. A failing result goes stale.
 So a missing `depends` is worth avoiding: the case keeps its old result though the text it relies on has changed.
 `skill check` warns when a section links to a file that its `depends` doesn't list.
 
-To see everything one case reads:
+To see everything one case reads, ask your agent, or run:
 
 ```sh
 cyber-agentkit instruction explain skills/release-notes/SKILL.md --case write-two

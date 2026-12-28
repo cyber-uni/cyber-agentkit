@@ -1,6 +1,6 @@
 ---
 title: What AIL is
-description: AIL, the agent instruction language, adds ids and dependencies to an AGENTS.md or a SKILL.md so tools can check, find, and restructure it. What it adds, what it leaves alone, and where to read next.
+description: AIL, the agent instruction language, adds ids and dependencies to an AGENTS.md or a SKILL.md. You read it in your editor and ask your agent to change it. What it adds, what it leaves alone, and where to read next.
 ---
 
 AIL, the agent instruction language, is a small set of additions to Markdown for the files agents read, such as
@@ -31,8 +31,44 @@ Three things are new here:
 
 An agent reads this file as it reads any other. The comments don't show on a rendered page.
 
-AIL is **experimental**. The syntax, the model, and the `instruction` commands may change in a minor release. That is
+AIL is **experimental**. The syntax, the model, and the commands may change in a minor release. That is
 why the version is `0.1`: see [what the number promises](/cyber-agentkit/instruction-language/syntax/#versions).
+
+## How you use it
+
+1. **Install the [editor extension](/cyber-agentkit/instruction-language/start/).** It colors AIL in your Markdown files
+   and, from version 0.2.0, underlines mistakes as you type. The stores still carry 0.1.0, which only colors.
+2. **Ask your agent for the rest.** It adds the comments, checks the file, and renames or moves sections. For example:
+   - "Opt AGENTS.md in to the instruction language."
+   - "Check AGENTS.md for broken references."
+   - "Rename the Commit discipline section to Commit rules."
+   - "What depends on the Commit discipline section?"
+
+You don't need to learn a command. Auto-completion in the editor is not available yet.
+
+## Who runs the commands
+
+`cyber-agentkit` has `instruction` and `reference` commands. Agents run them, through the
+[`instruction`](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) and
+[`reference`](/cyber-agentkit/packages/cyber-agentkit/skills/reference/) skills, or because a skill's own instructions say
+so. CI can run them too.
+
+For example, the `sdd` skill of [cyber-sdd](https://github.com/cyberuni/cyber-sdd) declares what its steps rely on in an
+AIL comment, and tells the agent to use the `reference` skill
+([source](https://github.com/cyberuni/cyber-sdd/blob/89dd0b2c94df43fb7b2c681748fff13042115a56/packages/cyber-sdd/skills/sdd/SKILL.md?plain=1#L103-L108)).
+The excerpt is cut short:
+
+```markdown wrap
+## Steps
+
+<!-- ail depends: #roles, ref:cyber-sdd.controllers, ref:cyber-sdd.delegation, ... -->
+
+Load `cyber-sdd.controllers` and `cyber-sdd.delegation` with the `reference` skill of `cyber-agentkit` before step 2,
+```
+
+The same project also runs `instruction format --check` on its specs in a
+[package script](https://github.com/cyberuni/cyber-sdd/blob/89dd0b2c94df43fb7b2c681748fff13042115a56/packages/cyber-sdd/package.json#L42).
+If you write skills or set up CI, read [Commands and CI](/cyber-agentkit/instruction-language/editing/).
 
 ## The problem it solves
 
@@ -40,23 +76,23 @@ An instruction file grows, and its parts start to rely on each other. "Follow th
 someone renames that heading or moves it to another file. Nothing reports the break, and the agent has to guess.
 
 A section is named by its heading's anchor, or by a bold label such as `**S1**` that stays when the heading is reworded.
-When a reference breaks, a command says so, and a command rewords a heading along with its references.
+When a reference breaks, the check says so, and renaming a heading updates its references.
 
 ## What you get
 
-| You want to | AIL gives you |
+| You want to | What you do |
 | --- | --- |
-| Know that no reference in the file is broken | `instruction check`, which can run in CI |
-| Rename, move, split, or merge a section | Commands that rewrite every reference with it |
-| See who relies on a rule before you change it | `instruction trace` |
-| Re-run fewer skill evals after an edit | `skill test`, which re-runs only the cases that read the text you changed |
-| Change one rule of a guide a plugin ships | A [guide laid over another](/cyber-agentkit/reference-system/changing-one-rule/), matched rule by rule |
-| Point at one exact rule in a long spec | An address, such as `spec.md#UC2/R1` |
+| Know that no reference in a file is broken | Ask your agent to check it, or let CI run the check |
+| Rename, move, split, or merge a section | Ask your agent. Every reference follows |
+| See who relies on a rule before you change it | Ask your agent what depends on it |
+| Re-run fewer skill evals after an edit | Nothing extra: `skill test` re-runs only the cases that read the text you changed |
+| Change one rule of a guide a plugin ships | Lay a [guide over another](/cyber-agentkit/reference-system/changing-one-rule/), matched rule by rule |
+| Point at one exact rule in a long spec | Use an address, such as `spec.md#UC2/R1` |
 
 ## What it leaves alone
 
-- **Files that don't opt in.** They are plain Markdown, and `instruction check` passes them.
-- **Your wording.** `instruction check` does not judge what a paragraph says. It checks structure, such as ids,
+- **Files that don't opt in.** They are plain Markdown, and the check passes them.
+- **Your wording.** The check does not judge what a paragraph says. It checks structure, such as ids,
   references, and states.
 - **Other tools' comments.** AIL reads only comments that start with the word `ail`. A comment such as
   `<!-- toc: false -->` is never read as AIL.
@@ -69,15 +105,24 @@ when other files refer to them, or when a skill has evals.
 
 ## Where to read next
 
+To use AIL:
+
 | Page | Answers |
 | --- | --- |
-| [Getting started](/cyber-agentkit/instruction-language/start/) | How to opt a file in, and what to check afterward |
+| [Getting started](/cyber-agentkit/instruction-language/start/) | How to see AIL in your editor, and what to ask your agent |
+
+How the language works:
+
+| Page | Answers |
+| --- | --- |
 | [Ids and addresses](/cyber-agentkit/instruction-language/ids/) | How a section gets its id, how to name a rule, and how to point at either |
 | [States](/cyber-agentkit/instruction-language/syntax/#states) | How to say how settled a statement is |
 | [Dependencies and mentions](/cyber-agentkit/instruction-language/references/) | When to write `depends`, and when to write `[#id]` |
 | [AIL in skills and AGENTS.md](/cyber-agentkit/instruction-language/files/) | What changes for each kind of file |
-| [Checking and editing](/cyber-agentkit/instruction-language/editing/) | The commands, and what each check problem means |
 | [Syntax reference](/cyber-agentkit/instruction-language/syntax/) | Every form the language reads, in tables |
 
-The [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) runs the commands for you. Ask it
-to "check AGENTS.md" or "rename the Commit discipline section".
+For agents, skill authors, and CI:
+
+| Page | Answers |
+| --- | --- |
+| [Commands and CI](/cyber-agentkit/instruction-language/editing/) | The commands, and what each check problem means |

@@ -12,20 +12,17 @@ import { normalizeBase, PRODUCTION_BASE, rewriteBasePlugin } from './scripts/rew
 // `/cyber-agentkit/pr-preview/pr-12/` (repobuddy/.github's pnpm-pages-preview.yml sets it).
 const base = normalizeBase(process.env.SITE_BASE ?? PRODUCTION_BASE)
 
-// One sidebar group per package under `src/content/docs/packages/`, laid out the same way: overview, install,
-// the plugin (skills, requires), the CLI, then the library API. A new package needs no entry here.
+// The sidebar entries of each package under `src/content/docs/packages/`: the overview and the install page open
+// the sidebar, and the plugin (skills, requires), the library API, and the CLI close it. A new package needs no
+// entry here.
 const docs = new URL('./src/content/docs/packages/', import.meta.url)
 const packages = readdirSync(docs, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())
 	.map(({ name }) => {
 		const dir = `packages/${name}`
-		const items = [
-			{ slug: dir },
-			{ slug: `${dir}/install` },
+		const reference = [
 			{ label: 'Skills', items: [{ autogenerate: { directory: `${dir}/skills` } }] },
-		]
-		if (existsSync(new URL(`${name}/requires.md`, docs))) items.push({ slug: `${dir}/requires` })
-		items.push(
+			...(existsSync(new URL(`${name}/requires.md`, docs)) ? [{ slug: `${dir}/requires` }] : []),
 			{ slug: `${dir}/library` },
 			{
 				label: 'CLI',
@@ -35,8 +32,8 @@ const packages = readdirSync(docs, { withFileTypes: true })
 					},
 				],
 			},
-		)
-		return { label: name, items }
+		]
+		return { start: [{ slug: dir }, { slug: `${dir}/install` }], reference }
 	})
 
 export default defineConfig({
@@ -64,7 +61,7 @@ export default defineConfig({
 			routeMiddleware: './src/route-middleware.ts',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/cyber-uni/cyber-agentkit' }],
 			sidebar: [
-				...packages,
+				...packages.flatMap(({ start }) => start),
 				{
 					label: 'Agent configuration',
 					items: [
@@ -100,7 +97,7 @@ export default defineConfig({
 						{ label: 'Ids and addresses', slug: 'instruction-language/ids' },
 						{ label: 'Dependencies and mentions', slug: 'instruction-language/references' },
 						{ label: 'AIL in skills and AGENTS.md', slug: 'instruction-language/files' },
-						{ label: 'Checking and editing', slug: 'instruction-language/editing' },
+						{ label: 'Commands and CI', slug: 'instruction-language/editing' },
 						{ label: 'Syntax reference', slug: 'instruction-language/syntax' },
 					],
 				},
@@ -156,6 +153,7 @@ export default defineConfig({
 						{ label: 'Verbs and skill names', slug: 'concepts/verbs' },
 					],
 				},
+				...packages.flatMap(({ reference }) => reference),
 			],
 		}),
 	],
