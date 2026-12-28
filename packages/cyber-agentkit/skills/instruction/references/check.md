@@ -14,7 +14,8 @@ files and changes none.
      section that does not exist, or whose address matches several sections (the message lists each full id path).
      A short key (a name the file gives a target with `ail.imports.<key>` or `ail.implements.<key>`) fails it too when it
      is declared twice, is not a valid name, or stands for anything but one whole target, or for a file or asset that is not
-     there. A URL and a reference are not looked for.
+     there. A URL and a reference are not looked for. So does an `extends` list that names a file twice, or a whole file and
+     a section of it, or that holds a bracketed item it cannot read.
    - Each `warning` line is a problem that does not fail the check, unless it ran with `--strict`: then each one
      fails it, and counts as failing.
    - Each `info` line reports what the tool did, such as a managed region it left out of the section before it. It is

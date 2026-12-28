@@ -86,15 +86,15 @@ Before reporting done, check each of these against the result. Report any that f
   each file `--also` names, said apart a file that does not opt in, an address that names nothing, and an ambiguous
   address, and changed no file.
 - **C15.** `rename` rewrote the heading or bold ID and every `depends` edge that named it, in that file and in each file
-  `--also` names, left every other character as written, left a named other file that does not opt in as written, and
-  wrote nothing when the file does not opt in, the address names nothing or more than one declaration, the new id is
+  `--also` names, with what an override there says of it, left every other character as written, left a named other file
+  that does not opt in as written, and wrote nothing when the file does not opt in, the address names nothing or more than one declaration, the new id is
   invalid, or the new id would duplicate another id.
 - **C16.** `delete` removed the bold ID or claim so that address no longer names a section or an entry, left every other
   character as written, left each named other file as written, and wrote nothing when a `depends` edge of that file
   or of a named other file still names the declaration.
 - **C17.** `move` placed the declared section and its subsections under the named parent, or at the file root, rewrote
-  every `depends` edge that named a moved declaration, in that file and in each file `--also` names, left every other
-  character as written, left a named other file that does not opt in as written, and wrote nothing when the destination
+  every `depends` edge that named a moved declaration, in that file and in each file `--also` names, with what an override
+  there says of it, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the destination
   is the section itself or a subsection under it.
 - **C18.** `split` made the heading inside the section a sibling with the new id, remapped each same-file `depends` edge
   that named the original as `--edge` chose, and wrote nothing when an edge that named the original had no `--edge`.

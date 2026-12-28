@@ -19,7 +19,13 @@ heading's anchor, or a bold ID such as `S1`, which is written on the heading.
    named.
 4. Report that the section was split, and name the original id, the split heading, the new id, and each
    other file that was rewritten.
+   An override, a named file laid over this one, such as a repository's `.agents/references/<name>.md` over a plugin's
+   reference, follows too: say so for each one rewritten. An `override-unclear` warning means the command could not tell
+   whether a named file is one, so it did not follow: name the file, and say the author must check it by hand. To avoid
+   that, also name with `--also`, before you run the command, each file the override's `extends` lists.
 5. When the command fails, write nothing more, and tell the failures apart: the file does not opt in; an address names
    nothing or more than one section; the split point is not a heading inside the section; the new id is invalid or
    would duplicate a sibling; an edge or a mention that named the original has no `--edge`, listed with its file and
    line; or an edge or a mention would name something else after the split. Name the file and the address.
+   `broken-override` means the named override could not follow, and no file changed: name it, and say what the message
+   says to edit there first.
