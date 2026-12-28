@@ -75,18 +75,13 @@ Shared terms: [glossary](../glossary.md).
   A name ending `.default` is reserved for it. A skill's default of an interface answers only when no plugin and no
   other tier holds the interface (R14).
   <!-- ail -->
-- **K14** (assumed) **stack**: the plugin and default contributions of a name, applied bottom first, each with its merge operation. Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
+- **K14** (assumed) **stack**: the plugin and default contributions a name is built from, applied bottom first, each with its merge operation: a plugin's file of the name, or of another name that a step names (K15). Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **K15** (assumed) **step**: one entry of `extends`: a plugin, a `<plugin>/<name>`, or `default`, optionally with the keys (`merge`, `extends`) to use for that contribution in place of its own, and the sections it takes (`sections`).
   <!-- ail -->
 - **K16** (assumed) **selection**: a `repo`, `local`, or `user` contribution with `extends` and no body. It records the customizer's pick of the stack, with the plugins it left out (K35), and changes nothing else.
   <!-- ail -->
-- **K17** (assumed) **above and below**: the order the stack applies in, bottom first: its plugins and `default` in `extends` order,
-  the first listed lowest; with no written `extends`, `default` lowest unless its own `extends` places it, as a plugin's
-  own `extends` places that plugin. Each contribution applies over the result of everything below it, so a higher one
-  wins where they conflict. Lower and higher mean below and above. The `managed` and `project` tiers are not in the
-  stack: `managed` applies over the main document and each project section (K27), and project sections are delivered
-  after it (K24).
+- **K17** (assumed) **above and below**: the order the stack applies in, bottom first: the files its steps name, a plugin's or `default`, in `extends` order, the first listed lowest; with no written `extends`, `default` lowest unless its own `extends` places it, as a plugin's own `extends` places that plugin. Each contribution applies over the result of everything below it, so a higher one wins where they conflict. Lower and higher mean below and above. The `managed` and `project` tiers are not in the stack: `managed` applies over the main document and each project section (K27), and project sections are delivered after it (K24).
   <!-- ail -->
 - **K18** (assumed) **root**: the repository root, found from the working folder. Its `.agents/references/` holds the `repo` tier, and
   every `.agents/references/` below it holds a project section.
@@ -98,9 +93,7 @@ Shared terms: [glossary](../glossary.md).
   when the skill ships in a plugin; a standalone skill's default records no version and is never stale. A `user`
   document's sources are only the harness's enabled plugins.
   <!-- ail -->
-- **K35** (assumed) **declined**: the plugins that held a name when a customizer wrote its `extends` and that the stack it builds
-  leaves out, recorded in frontmatter `declined` beside that `extends`. It records that the customizer decided about
-  each one, so load tells a plugin left out on purpose from one installed after the pick.
+- **K35** (assumed) **declined**: the plugins whose file of a name was there when a customizer wrote its `extends` and is left out of the stack it builds, also when a step names another file of that plugin, recorded in frontmatter `declined` beside that `extends`. It records that the customizer decided about each one, so load tells a plugin's file left out on purpose from one installed after the pick.
   <!-- ail -->
 - **K22** (assumed) **request**: what the customizer asked to change in the prose, in their own words. Choices of plugins, their
   order, and their sections are metadata (`extends`), not part of the request.
@@ -305,7 +298,8 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R1** (induced) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
   other names still resolve.
   <!-- ail sdd.from: resolve#UC1 -->
-- **R2** (induced) `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the `user`, `repo`, and `local` contributions still apply over it, as K23 orders them, and the managed one over the result (K27); its project sections still follow it.
+- **R2** (derived) A load of `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the `user`, `repo`, and `local` contributions still apply over it, as K23 orders them, and the managed one over the result (K27); its project sections still follow it.
+  <!-- ail from: resolve#UC1, resolve#UC7 -->
   <!-- ail sdd.from: resolve#UC1, resolve#UC7 -->
 
 **Consumers (UC8)**
@@ -330,6 +324,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 ## Open questions
 
 - Q15: Do `patch`, the stack, and the composed front matter take in merging by statement and the laid-over list as written, and a step the sections it takes (K5, K14, K15, K49)? It is assumed.
+- Q16: Are the order of a stack and what a customizer declined counted by file, a plugin's file of the name apart from its other files (K17, K35)? It is assumed.
 
 ## References
 

@@ -124,6 +124,8 @@ Record before 2026-12-23: (assumed)
 
 cyber-agentkit#942 (statement-override): a second way to write the stack.
 
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a stack can hold a plugin's file of another name.
+
 ## K15
 
 Record before 2026-12-23: (assumed)
@@ -142,6 +144,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 Record before 2026-12-23: (assumed)
 
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): two files of one plugin can stand at two places, so the order is of files.
+
 ## K18
 
 Record before 2026-12-23: (assumed)
@@ -159,6 +163,8 @@ Record before 2026-12-23: (assumed)
 ## K35
 
 Record before 2026-12-23: (assumed)
+
+The Council chose this fix on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): counted by the plugin's file of the name, as resolve R113 does.
 
 ## K22
 
@@ -285,6 +291,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 For cyber-agentkit#744: `instruction-model#UC7` was the migration's wrong reading of `UC7`, which is `resolve#UC7`.
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
+Swept with the fixes the Council chose on 2026-12-28 ("o3", fix and review again), after round 4 (commit 30fda13c0): a step has the same form, and no tier's contribution applies over the file it names.
 
 ## R39
 
