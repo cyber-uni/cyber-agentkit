@@ -82,7 +82,7 @@ A **defect** is a fault in a file, and fails the `compose` check: `frontmatter-i
 An **environment** warning depends on what is installed here, and is listed under `warned` without failing:
 `extends-step-missing`, `extends-all-missing`, `extends-not-used`, `section-not-held`, `default-not-selected`,
 `plugin-not-selected`, `default-folder-missing`, `interface-check`, `feature-unsupported`, `base-moved`,
-`reference-stale`, `reference-renamed`, `alias-not-used`, `rename-invalid`, `reference-hidden`, `repo-hides-user`, and
+`reference-stale`, `unknown-version`, `reference-renamed`, `alias-not-used`, `rename-invalid`, `reference-hidden`, `repo-hides-user`, and
 `notice-missing`.
 
 A file that [changes single rules](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/reference-system/changing-one-rule/) of the guide below it has
