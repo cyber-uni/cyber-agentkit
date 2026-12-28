@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	customize,
 	errors,
+	fakeHome,
 	json,
 	load,
 	plugins,
@@ -160,6 +161,20 @@ describe('customize records what an override was written over (statement-overrid
 		const text = readSansNotice(file(root))
 		expect(text).toContain(`Mine.\n  <!-- ail over: ${printOf('- **R1** Second.')} -->`)
 		expect(text).toContain(`Also mine.\n  <!-- ail over: ${printOf('- **R1** First.')} -->`)
+	})
+
+	it('R276, R278: it records the author’s text, not what a user file made of it', async () => {
+		const root = repo()
+		plugins(root, { a: { name: guide } })
+		write(fakeHome.value, '.agents/references/name.md', `${ail}## Release\n\n- **R3** Weekdays.\n`)
+		const request = write(root, 'request.md', 'Change it.\n')
+		const body = write(root, 'body.md', `${ail}## Release\n\n- **R3** Any day.\n`)
+		expect(await customize('name', { root, request, body })).toBe(0)
+		expect(readSansNotice(file(root))).toContain(`<!-- ail over: ${printOf('- **R3** No Friday.')} -->`)
+		stdout.mockClear()
+		expect(await load(['name'], { root })).toBe(0)
+		expect(written()).toContain('Any day.')
+		expect(errors()).not.toContain('statement-changed')
 	})
 
 	it('R286: a removal says so too, with a value for each ID', async () => {

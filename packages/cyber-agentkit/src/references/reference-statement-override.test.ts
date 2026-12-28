@@ -356,6 +356,17 @@ describe('a `remove` or an `over` with nothing to act on (statement-override R25
 		const without = load(repo(text.replace(/ *<!-- ail (remove|over): .*? -->\n/g, '')), acme(base))
 		expect(made.text.replace(/\n{3,}/g, '\n\n')).toBe(without.text.replace(/\n{3,}/g, '\n\n'))
 	})
+	it.each([
+		['the section below has no label', '', `${ail}## Release\n\nTest.\n`],
+		['the file below has not opted in', '', guide(r1, r2, r3)],
+		['the section replaces the one below', '<!-- merge: replace -->\n', undefined],
+		['the section combines with the one below', '<!-- merge: combine -->\n', undefined],
+	])('R257: an over warns too where %s', (_, marker, base) => {
+		const text = (over: string) => `## Release\n${marker}\n- **R3** After noon.\n${over}`
+		const made = load(repo(text(`  <!-- ail over: ${print(r3)} -->\n`)), acme(base))
+		expect(made.codes).toEqual(['statement-unmatched'])
+		expect(made.text).toBe(load(repo(text('')), acme(base)).text)
+	})
 	it('R257: an ID the override both removes and writes is replaced, with a warning', () => {
 		const made = load(repo('## Release\n\n<!-- ail remove: #R1 -->\n\n- **R1** Lint.\n'), acme())
 		expect(made.text).toBe(guide('- **R1** Lint.', r2, r3))

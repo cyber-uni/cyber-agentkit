@@ -112,6 +112,16 @@ describe('composition (R3 to R7, R42, R49, R50)', () => {
 		expect(resolved.warnings).toEqual([])
 	})
 
+	it('adds a subsection that matches nothing at the end of its parent section', () => {
+		const resolved = resolve([
+			layer('repo', { [`${name}.md`]: '## Create\n\n### Extra\n\nmine\n' }),
+			plugin('a', { [`${name}.md`]: '## Create\n\nc\n\n### First\n\nf\n\n## Close\n\nbase close\n' }),
+		])
+
+		expect(resolved.content).toBe('## Create\n\nc\n\n### First\n\nf\n\n### Extra\n\nmine\n\n## Close\n\nbase close\n')
+		expect(resolved.warnings).toEqual([])
+	})
+
 	it('combines lower text first and says once that the later text wins', () => {
 		const resolved = resolve([
 			layer('repo', { [`${name}.md`]: doc('merge: combine', '## Create\n\nmine\n') }),
