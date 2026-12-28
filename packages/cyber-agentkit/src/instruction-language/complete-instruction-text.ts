@@ -1,6 +1,13 @@
 // What to suggest at a place in one file. Where the place is, is asked of the reader itself: the text is read once with a
 // stand-in where the suggestion would go, and nothing is suggested unless the reader reads the stand-in there.
 import { type AnnotationPlace, type LanguageKey, languageKeys, readAnnotationParts } from './annotations.js'
+import {
+	type InstructionFolderList,
+	type InstructionTypedPath,
+	isTypedPath,
+	pathNameEnd,
+	paths,
+} from './complete-instruction-path.js'
 import { declarationWords } from './declaration-keys.js'
 import { frontMatterBlock } from './front-matter.js'
 import { identifierGrammar } from './identifier.js'
@@ -17,7 +24,7 @@ export type InstructionCompletionEdit = { start: number; end: number; text: stri
 
 /** One suggestion. `text` replaces the edit's range as it is; `snippet` does so for an editor that reads snippets. */
 export type InstructionCompletion = InstructionCompletionEdit & {
-	kind: 'id' | 'key' | 'state'
+	kind: 'id' | 'key' | 'state' | 'file' | 'folder'
 	label: string
 	/** The heading or the first words of what an id names, or what a key or a state means. */
 	detail: string
@@ -30,9 +37,10 @@ export type InstructionCompletion = InstructionCompletionEdit & {
 }
 
 /** The characters after which an editor should ask again. */
-export const completionTriggers = ['#', ':', ';', ',', '{', '(', ' ', '.'] as const
+export const completionTriggers = ['#', ':', ';', ',', '{', '(', ' ', '.', '/'] as const
 
 const probeId = 'zz-probe'
+const probeFile = 'zz-probe.md'
 /** The characters of an address after the cursor: punctuation around it, a range's `..`, and a closing `-->` are none. */
 const idRun = /^(?:[\p{L}\p{M}\p{N}\p{Pc}]|-(?!-?>)|[./:](?=[\p{L}\p{N}]))*/u
 
@@ -42,20 +50,28 @@ type Place = {
 	source: string
 	offset: number
 	path: string
+	list: InstructionFolderList | undefined
 	read: (start: number, end: number, stand: string) => Read | undefined
 }
 
 /**
  * The suggestions at `offset` of the text of one file: the ids it declares after `[#` and after `#` in `depends`, the
- * keys an `ail` comment or the front matter takes there, and the states after a bold ID. None for a file that does not
- * opt in, and none where the reader would not read it, such as in code. It reads no other file.
+ * keys an `ail` comment or the front matter takes there, the states after a bold ID, and, with `list`, the files and
+ * folders where a path goes. None for a file that does not opt in, and none where the reader would not read it, such as
+ * in code. It reads no other file, and no folder but through `list`.
  */
-export function completeInstructionText(text: string, path: string, offset: number): InstructionCompletion[] {
+export function completeInstructionText(
+	text: string,
+	path: string,
+	offset: number,
+	list?: InstructionFolderList,
+): InstructionCompletion[] {
 	const source = normalizedText(text)
 	const place: Place = {
 		source,
 		offset,
 		path,
+		list,
 		read: (start, end, stand) => readInstructionLayout(source.slice(0, start) + stand + source.slice(end), path),
 	}
 	const front = frontMatterBlock(source)
@@ -74,6 +90,24 @@ const lineStartOf = (source: string, offset: number) => source.lastIndexOf('\n',
 const lineEndOf = (source: string, offset: number) => {
 	const at = source.indexOf('\n', offset)
 	return at < 0 ? source.length : at
+}
+
+/** Whether the reader reads a target in the model: an edge, or a declaration of a short key. */
+const reads = ({ model }: Read, target: string) =>
+	model.edges.some((edge) => edge.target === target) || !!model.declarations?.some((one) => one.target === target)
+
+/** The files and folders for a typed path, when the reader reads a path written there. */
+function pathsAt(
+	place: Place,
+	typed: InstructionTypedPath,
+	probe: (start: number, end: number) => Read | undefined,
+	read: (found: Read) => boolean = (found) => reads(found, probeFile),
+): InstructionCompletion[] {
+	const { source, path, list } = place
+	if (!list || !isTypedPath(source.slice(typed.start, typed.offset))) return []
+	const found = probe(typed.start, pathNameEnd(source, typed.offset, typed.mention))
+	if (!found || !read(found)) return []
+	return paths(source, found.model.path || path, list, typed).map((one) => ({ ...one, detail: '' }))
 }
 
 /** Where the id typed around the cursor ends. */
@@ -145,6 +179,16 @@ function ids(
 function mentions(place: Place): InstructionCompletion[] {
 	const { source, offset, read } = place
 	const before = source.slice(lineStartOf(source, offset), offset)
+	const path = /\[([^\s[\]{}#,]*[/\\][^\s[\]{}#,]*)$/.exec(before)?.[1]
+	if (path !== undefined) {
+		const written = `${probeFile}#${probeId}`
+		return pathsAt(
+			place,
+			{ start: offset - path.length, offset, mention: true },
+			(start, end) => read(start, end, source.startsWith(']', end) ? written : `${written}]`),
+			({ model }) => !!model.mentions?.some(({ target }) => target === written),
+		)
+	}
 	const typed = /\[#(\{(?:[^{}[\]]*,[ \t]*)?)?([^\s[\]{}#,]*)$/.exec(before)
 	if (typed === null) return []
 	const [, group, partial = ''] = typed
@@ -267,6 +311,21 @@ function inComment(place: Place, open: number): InstructionCompletion[] {
 						? { holder: { kind: 'section', index: section } }
 						: {}),
 			},
+		)
+	}
+
+	const valued = /^\s*(depends|extends|(?:imports|implements)\.[A-Za-z0-9-]+)\s*:(.*)$/s.exec(part)
+	if (valued) {
+		const [, name, value = ''] = valued
+		// The item being typed: what follows the last mark that parts items, and the space after it.
+		const item = /[^,[]*$/.exec(value)?.[0].trimStart() ?? ''
+		const opened = value.slice(0, value.length - item.length).trimEnd()
+		// The first word of a call names a function.
+		if (name === 'extends' && opened.endsWith('[')) return []
+		const open = value.split('[').length - value.split(']').length
+		const unclosed = (end: number) => ']'.repeat(Math.max(0, open - (/^[^;]*?\]/.test(source.slice(end)) ? open : 0)))
+		return pathsAt(place, { start: offset - item.length, offset }, (start, end) =>
+			probe(start, end, `${probeFile}${unclosed(end)}`),
 		)
 	}
 
@@ -403,6 +462,9 @@ function inFrontMatter(place: Place): InstructionCompletion[] {
 		return []
 	}
 
+	const listedPaths = pathInFrontMatter(place)
+	if (listedPaths.length > 0) return listedPaths
+
 	const typing = /^([ \t]+)([A-Za-z][A-Za-z0-9.-]*)?$/.exec(before)
 	if (!typing) return []
 	const start = offset - (typing[2]?.length ?? 0)
@@ -507,4 +569,38 @@ function states(place: Place): InstructionCompletion[] {
 			}
 		return { ...item, also: { start: at, end: at, text: `${before}${needs}${after}` } }
 	})
+}
+
+/** The files and folders for a path in `ail.depends`, `ail.extends`, or a declaration of a short key. */
+function pathInFrontMatter(place: Place): InstructionCompletion[] {
+	const { source, offset, read } = place
+	const lineStart = lineStartOf(source, offset)
+	const before = source.slice(lineStart, offset)
+	const pair = /^(\s+(["']?)ail\.(?:depends|extends|(?:imports|implements)\.[A-Za-z0-9-]+)\2[ \t]*:[ \t]+)(.*)$/.exec(
+		before,
+	)
+	const listed = /^(\s*-\s+)(.*)$/.exec(before)
+	const lead = pair?.[1] ?? listed?.[1]
+	const value = pair?.[3] ?? listed?.[2]
+	if (lead === undefined || value === undefined) return []
+	const flow = value.startsWith('[')
+	let item = /[^,[]*$/.exec(value)?.[0].trimStart() ?? ''
+	const own = /^["']/.exec(item)?.[0] as '"' | "'" | undefined
+	if (own) item = item.slice(1)
+	const around = !flow && /^["']/.test(value) ? (value[0] as '"' | "'") : undefined
+	const quote = own ?? around
+	// The quote itself is no part of the path, as when the value is one quoted item.
+	if (!own && around && item.startsWith(around)) item = item.slice(1)
+	const start = offset - item.length
+	const yaml = quote ? undefined : lineStart + lead.length + (flow ? value.length - item.length : 0)
+	return pathsAt(
+		place,
+		{ start, offset, ...(quote ? { quote } : {}), ...(yaml === undefined ? {} : { yaml }) },
+		(start, end) => {
+			const rest = source.slice(end, lineEndOf(source, end))
+			const closeQuote = quote && !rest.includes(quote) ? quote : ''
+			const closeList = flow && !rest.includes(']') ? ']' : ''
+			return read(start, end, `${probeFile}${closeQuote}${closeList}`)
+		},
+	)
 }

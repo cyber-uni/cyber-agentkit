@@ -26,6 +26,7 @@ const layers = {
 	// What a file declares.
 	model: [
 		'check-instruction-file',
+		'complete-instruction-path',
 		'complete-instruction-text',
 		'declaration',
 		'find-section',
