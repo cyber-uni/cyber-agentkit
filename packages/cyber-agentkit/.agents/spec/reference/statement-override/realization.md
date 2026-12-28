@@ -106,6 +106,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R257.5** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R257: an over warns too where %s`.
   <!-- ail sdd.from: reference-statements -->
+- **R257.6** (induced) document -> statements: integration test `src/references/reference-check.test.ts` `R257, R281: it passes once the author %s a section under a title that the file merges with`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R258
 
@@ -293,6 +295,10 @@ citations, and the picks a customization writes, all in `src/references/`.
 - **R281.3** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R281: it passes on what a change to a file below could cause alone`.
   <!-- ail sdd.from: reference-check-warnings -->
 - **R281.4** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R281: %s fails too`.
+  <!-- ail sdd.from: reference-check-warnings -->
+- **R281.5** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R257, R281: it passes once the author %s a section under a title that the file merges with`.
+  <!-- ail sdd.from: reference-check-warnings -->
+- **R281.6** (induced) check -> warnings: integration test `src/references/reference-check.test.ts` `R281: it fails where %s sets another operation (%s) %s`.
   <!-- ail sdd.from: reference-check-warnings -->
 
 ## R282

@@ -837,6 +837,44 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 		expect(source(writesAndRemoves).status).toBe('failed')
 	})
 
+	it.each([
+		['renames', (guide: string) => guide.replace('## Release', '## Releasing')],
+		['deletes', (guide: string) => guide.slice(0, guide.indexOf('## Release'))],
+	])('R257, R281: it passes once the author %s a section under a title that the file merges with', (_, change) => {
+		const over = printOf('- **R2** Email.')
+		const titled = `${ail}# Guide\n\nIntro.\n\n## Release\n\n${statements}`
+		const checkedWith = (marker: string, base: string) =>
+			checked(
+				{
+					repo: `---\nmerge: patch\n---\n\n${ail}# Guide\n\n## Release\n${marker}\n<!-- ail remove: #R1; over: ${printOf('- **R1** Test.')} -->\n\n- **R2** Ours.\n  <!-- ail over: ${over} -->\n`,
+				},
+				base,
+			)
+		expect(checkedWith('', titled.replace('[#R1]', 'R1'))).toMatchObject({ status: 'passed', codes: [] })
+		const made = checkedWith('', change(titled))
+		expect(made).toMatchObject({ status: 'passed', failure: '' })
+		expect(made.codes).toContain('statement-unmatched')
+		expect(made.messages).toContain('no section below matches it')
+		expect(made.messages).not.toContain('applies with')
+		// A marker of its own that matches nothing fails by itself (`marker-unmatched`), and what it says of statements does not.
+		const marked = checkedWith('<!-- merge: patch -->\n', change(titled))
+		expect(marked.codes).toContain('statement-unmatched')
+		expect(marked.failure).not.toContain('statement-unmatched')
+	})
+
+	it.each([
+		['the file', 'merge: replace', '', 'replace'],
+		['a marker above it', 'merge: patch', '<!-- merge: replace -->\n', 'replace'],
+		['a marker above it', 'merge: patch', '<!-- merge: combine -->\n', 'combine'],
+	])('R281: it fails where %s sets another operation (%s) %s', (_, merge, marker, operation) => {
+		const repo = `---\n${merge}\n---\n\n${ail}# Guide\n${marker}\n## Release\n\n<!-- ail remove: #R1 -->\n\n- **R9** Ours.\n`
+		for (const base of [`${ail}# Guide\n\n## Release\n\n${statements}`, `${ail}# Guide\n\nIntro.\n`])
+			expect(checked({ repo }, base)).toMatchObject({
+				status: 'failed',
+				failure: expect.stringContaining(`the section applies with ${operation}`),
+			})
+	})
+
 	it('R281: it passes on what a change to a file below could cause alone', () => {
 		const gone = `${ail}## Release\n\n<!-- ail remove: #R8 -->\n`
 		expect(checked({ repo: gone })).toMatchObject({ status: 'passed', codes: ['statement-unmatched'] })
@@ -897,7 +935,7 @@ describe('checking a statement override (statement-override R265, R266, R273 to 
 		const cites = `${ail}## More\n\n- **M1** See [ref:acme/x#R1].\n`
 		for (const tiers of [{ plugin }, { plugin: `---\nextends: [acme]\n---\n\n${removesCited}`, repo: cites }]) {
 			const made = checked(tiers)
-			expect(made.status).toBe('passed')
+			expect(made).toMatchObject({ status: 'passed', failure: '' })
 			expect(made.codes).toContain('citation-removed')
 		}
 		expect(source(removesAndCites).status).toBe('failed')

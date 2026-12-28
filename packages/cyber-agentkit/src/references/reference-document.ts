@@ -555,6 +555,19 @@ type Apply = {
 	matchedOnly: boolean
 	/** Set when the contribution opted in. */
 	laid?: LaidText | undefined
+	stated: StatedOperation
+}
+
+/**
+ * The operation the contribution, or the nearest marker at or above a section, states, which is not always the one the
+ * section is applied with: a merge replaces the text of a section it matches. `own` says the file itself states it.
+ */
+type StatedOperation = { operation: MergeOperation; own: boolean }
+
+/** `apply` for a section and what is under it. Under `replace` there is nothing left for a `patch` to merge with. */
+function applyAt({ marker }: Section, apply: Apply): Apply {
+	if (marker === undefined || (marker === 'patch' && apply.stated.operation === 'replace')) return apply
+	return { ...apply, stated: { operation: marker, own: true } }
 }
 
 const noOverride: SectionOverride = { removes: [], overs: [] }
@@ -622,19 +635,21 @@ function place(
 	section: Section,
 	operation: MergeOperation,
 	parent: string,
-	apply: Apply,
+	above: Apply,
 	below?: ComposedSection,
 ): ComposedSection {
+	const apply = applyAt(section, above)
 	const path = pathOf(parent, section.title)
 	const inherit = below !== undefined && section.marker !== 'replace'
 	if (!below) {
-		const operated = section.marker ?? (operation === 'patch' ? undefined : operation)
+		const { operation: stated, own } = apply.stated
+		const merges = stated === 'patch'
 		warnIdle(
 			section,
 			path,
-			operated ? `the section applies with ${operated}` : 'no section below matches it',
+			merges ? 'no section below matches it' : `the section applies with ${stated}`,
 			apply,
-			section.marker !== undefined || (operated !== undefined && apply.laid?.ownOperation === true),
+			!merges && own,
 		)
 	}
 	const children = section.children.flatMap((child) => {
@@ -713,12 +728,13 @@ function applyChildren(
 	sections: readonly Section[],
 	inherited: MergeOperation,
 	parent: string,
-	apply: Apply,
+	above: Apply,
 ): ComposedSection[] {
 	const slots: (ComposedSection | undefined)[] = [...base]
 	const appended: ComposedSection[] = []
 	const matched = new Set<number>()
 	for (const section of sections) {
+		const apply = applyAt(section, above)
 		const operation = section.marker ?? inherited
 		const found = matchOf(base, section, apply)
 		const index = matched.has(found) ? -1 : found
@@ -786,7 +802,7 @@ function applyChildren(
 						? 'the section below holds no labelled statement'
 						: 'the section here holds text with no labelled statement, which replaces the section',
 			apply,
-			!isPatch && (section.marker !== undefined || apply.laid?.ownOperation === true),
+			!isPatch && apply.stated.own,
 		)
 		if (mine && text.length) warnLost(target.held, path, apply)
 		// A section below with labelled statements in it keeps each part the override does not name, as a top one does.
@@ -901,7 +917,8 @@ export function applyContribution(
 		removedStatements: [...below.removedStatements],
 		overridden: [...below.overridden],
 	}
-	const apply: Apply = { label, warn, composed, matchedOnly, laid }
+	const stated = { operation, own: laid?.ownOperation === true }
+	const apply: Apply = { label, warn, composed, matchedOnly, laid, stated }
 	warnRepeats(tree.children, '', apply)
 	const own = matchedOnly && !base.preamble.length ? [] : trimBlank(tree.preamble)
 	// The composed document has one set of short keys, the upper layer's where both declare one (instruction-model/imports R11).
