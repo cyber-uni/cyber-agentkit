@@ -24,7 +24,7 @@ Every page below is also plain Markdown, with no HTML: append `.md` to a page's 
 - [Ids and addresses](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/ids.md): How a section gets its id in AIL, how to name a list item or a paragraph, what makes an id a duplicate, and how an address such as UC2/R1 points at one of them.
 - [Dependencies and mentions](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/references.md): The two ways one part of an AIL file refers to another, when to use depends and when to use a mention, and what each one changes.
 - [Getting started with AIL](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/start.md): Opt an AGENTS.md or a SKILL.md in to AIL with instruction init, check it, and add the first dependency.
-- [AIL syntax reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/syntax.md): Every form AIL version 1.0 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
+- [AIL syntax reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/syntax.md): Every form AIL version 0.1 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
 
 ## Customization
 
