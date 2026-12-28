@@ -1,8 +1,9 @@
-import { readFileSync, statSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import {
 	checkInstructionFile,
 	type InstructionFileLookup,
+	type InstructionFolderList,
 	parseInstructionFile,
 } from 'cyber-agentkit/instruction-language'
 
@@ -25,5 +26,25 @@ export function fileLookup(open: (path: string) => string | undefined): Instruct
 		if (model !== undefined) return { model }
 		// The check reads a file with no model as opted in only when its front matter writes a declaration twice.
 		return checkInstructionFile(text, target).optedIn ? { model, repeated: true } : { model }
+	}
+}
+
+/** What is in a folder, for a path being typed. A link counts as what it leads to. */
+export const folderList: InstructionFolderList = (folder) => {
+	try {
+		return readdirSync(folder || '/', { withFileTypes: true }).map((entry) => ({
+			name: entry.name,
+			folder: entry.isSymbolicLink() ? isFolder(join(folder, entry.name)) : entry.isDirectory(),
+		}))
+	} catch {
+		return undefined
+	}
+}
+
+const isFolder = (path: string) => {
+	try {
+		return statSync(path).isDirectory()
+	} catch {
+		return false
 	}
 }

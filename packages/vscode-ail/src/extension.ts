@@ -1,6 +1,6 @@
 // Runs the language server that this extension carries, so check errors show as the user types.
 import { join } from 'node:path'
-import type { ExtensionContext } from 'vscode'
+import { CompletionItemKind, type ExtensionContext } from 'vscode'
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
 import { documentSelector } from './document-selector.js'
 import { registerInstallCommand } from './install/command.js'
@@ -19,7 +19,17 @@ export async function activate(context: ExtensionContext): Promise<void> {
 			documentSelector,
 			// The grammars color every AIL file already, also where the server cannot run. The server's tokens would give the
 			// same text other colors a moment later, and could take the place of the ones VS Code has for prompt files.
-			middleware: { provideDocumentSemanticTokens: () => null },
+			middleware: {
+				provideDocumentSemanticTokens: () => null,
+				// Once a folder is chosen, ask again, so its entries show without a key press.
+				provideCompletionItem: async (document, position, context, token, next) => {
+					const answer = await next(document, position, context, token)
+					for (const item of (Array.isArray(answer) ? answer : answer?.items) ?? [])
+						if (item.kind === CompletionItemKind.Folder)
+							item.command = { command: 'editor.action.triggerSuggest', title: 'Suggest' }
+					return answer
+				},
+			},
 		},
 	)
 	await client.start()
