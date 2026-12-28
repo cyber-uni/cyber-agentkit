@@ -72,6 +72,8 @@ in `src/instruction-language/`: the uses of a declaration, and what an override 
   <!-- ail sdd.from: overrides -->
 - **R15.4** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R15: the file below, and one that does not opt in, are no override`.
   <!-- ail sdd.from: overrides -->
+- **R15.5** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `trace R15, rename R20, delete R26: a user or a local file is an override with no list to say so`.
+  <!-- ail sdd.from: reference-place -->
 
 ## R16
 

@@ -80,6 +80,8 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
   <!-- ail sdd.from: overrides -->
 - **R26.3** (induced) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R26: with its text, a citation of anything under it refuses too`.
   <!-- ail sdd.from: overrides -->
+- **R26.4** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `trace R15, rename R20, delete R26: a user or a local file is an override with no list to say so`.
+  <!-- ail sdd.from: reference-place -->
 
 ## Untraced
 

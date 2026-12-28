@@ -97,6 +97,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
   <!-- ail sdd.from: follow-overrides -->
 - **R20.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R20, R21: renames an ID of remove, and updates an over only when it matched`.
   <!-- ail sdd.from: follow-overrides -->
+- **R20.4** (induced) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `trace R15, rename R20, delete R26: a user or a local file is an override with no list to say so`.
+  <!-- ail sdd.from: reference-place -->
 
 ## R21
 
