@@ -120,6 +120,9 @@ files are seen only through a lookup the caller passes.
 - **E33** (derived) a file that declares the deprecated version `1.0`, in front matter or in the comment, is checked as one that declares `0.1`, with one more warning: a `deprecated-version` on the line that declares it, whose message says to write `0.1`. It stays a warning under `strict`, where any other warning fails.
   <!-- ail from: instruction-check#R52 -->
   <!-- ail sdd.from: instruction-check#R52 -->
+- **E34** (derived) two comments before the first heading that declare `1.0` and `0.1` do not disagree, since both are read under the same rules: the file has the `multiple-comments` warning and no `conflicting-annotation`. This is what combining two layers of a reference can give. A version the reader does not know beside another still disagrees.
+  <!-- ail from: instruction-model#R70 -->
+  <!-- ail sdd.from: instruction-model#R70 -->
 
 ## Decision graph
 
@@ -131,4 +134,5 @@ flowchart TD
   D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
   D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
   D -->|"E32: the file declares the version 1.0"| O33([a warning, under strict too])
+  D -->|"E34: two comments of the file declare 1.0 and 0.1"| O34([no disagreement])
 ```

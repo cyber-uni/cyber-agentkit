@@ -572,7 +572,10 @@ function readInstruction(
 		// Only a string names a version this reader knows. Any other `metadata.ail` (`"2.0"`, the number `0.1`, empty, `null`)
 		// is reported, and the model carries the version as written, so no caller reads the file as a known one without a word.
 		if (ail !== undefined)
-			versionLine = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\s*:/.test(line)) + 2)
+			versionLine = Math.max(
+				1,
+				front.raw.split('\n').findIndex((line) => /(?:^\s+|\{\s*|,\s*)(["']?)ail\1\s*:/.test(line)) + 2,
+			)
 		if (ail !== undefined && !isKnownVersion(ail))
 			problems.push({
 				code: 'unknown-version',
@@ -674,8 +677,10 @@ function readInstruction(
 			const at = first.section === undefined ? {} : { section: first.section }
 			const values = new Map<string, Set<string>>()
 			const add = (name: string, value: string) => values.set(name, (values.get(name) ?? new Set()).add(value))
+			const versions = block.flatMap(({ annotation }) => annotation.version ?? [])
+			// Two versions read under the same rules do not disagree, as when the layers of a reference declare one each (R70).
+			if (!versions.every(isKnownVersion)) for (const version of versions) add('version', version)
 			for (const { annotation } of block) {
-				if (annotation.version !== undefined) add('version', annotation.version)
 				for (const { key, items } of annotation.keys)
 					if (key === 'from' || key === 'seal' || key === 'plugin') add(key, items.join(', '))
 			}

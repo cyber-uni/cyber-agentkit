@@ -1167,6 +1167,22 @@ describe('composed output is canonical (annotations R201)', () => {
 		expect(resolve(upper, lower(body)).content).toContain(items)
 	})
 
+	it('R201: layers that declare 0.1 and the deprecated 1.0 combine as two of one version do, without a warning', () => {
+		const file = (version: string, body: string) => `<!-- ail ${version} -->\n\n# T\n\n## A\n\n${body}\n`
+		for (const [below, above] of [
+			['1.0', '0.1'],
+			['0.1', '1.0'],
+		] as const) {
+			const composed = resolve(
+				layer('repo', { [`${name}.md`]: `---\nmerge: combine\n---\n\n${file(above, 'Mine.')}` }),
+				layer('plugin', { [`${name}.md`]: file(below, 'Base.') }, 'a'),
+			)
+			expect(composed.warnings).toEqual([])
+			expect(composed.content?.match(/<!-- ail/g)).toHaveLength(1)
+			expect(formatInstructionFile(composed.content as string, 'reference.md').status).toBe('canonical')
+		}
+	})
+
 	it('R201: the notice of a combined section stands before the file comment', () => {
 		const combined = (front: string) =>
 			resolve(

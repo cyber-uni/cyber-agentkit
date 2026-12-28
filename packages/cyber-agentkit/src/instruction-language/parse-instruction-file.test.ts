@@ -140,6 +140,13 @@ it('E61 (instruction-model#R62, R70): only the strings "0.1" and "1.0" are versi
 		expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
 		expect(parseInstructionFile(`<!-- ail ${version} -->\n# T\n`, 'AGENTS.md')?.problems).toEqual([])
 	}
+	// a map or a list holds no version, so the file does not opt in
+	for (const none of ['{ version: "0.1" }', '["0.1"]']) expect(parseInstructionFile(file(none), 'S.md')).toBeUndefined()
+	// a quoted key and a map on one line declare it on their own line too
+	for (const metadata of ['metadata:\n  "ail": "1.0"', 'metadata: { a: b, ail: "1.0" }'])
+		expect(parseInstructionFile(`---\nname: s\n${metadata}\n---\n# T\n`, 'S.md')?.versionLine).toBe(
+			metadata.includes('\n') ? 4 : 3,
+		)
 	// the version of the opt-in comment is held to the same rule
 	for (const version of ['2.0', '1', '1.1']) {
 		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- c -->\n`, 'AGENTS.md')

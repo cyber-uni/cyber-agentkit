@@ -205,3 +205,7 @@ The message is what imports R5 asks for. Updated through the command: added sdd.
 ## E33
 
 instruction-check R52: the warning of a deprecated version fails neither the check nor the strict check.
+
+## E34
+
+instruction-model R70. Found by composing a repository file on `0.1` with a plugin file on `1.0` under a whole-file `merge: combine`: the result failed the check.

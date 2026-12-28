@@ -44594,6 +44594,17 @@
 							]
 						}
 					]
+				},
+				"E34": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R70",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R70"
+							]
+						}
+					]
 				}
 			},
 			"retired": [

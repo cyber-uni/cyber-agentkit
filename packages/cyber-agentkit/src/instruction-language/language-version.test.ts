@@ -42,6 +42,22 @@ it('E22: a version the reader does not know fails, and the message says to write
 	}
 })
 
+it('E34: 1.0 and 0.1 on one file do not disagree, and format keeps the first; an unknown version beside one does', () => {
+	const two = (first: string, second: string) => `<!-- ail ${first} -->\n\n<!-- ail ${second} -->\n\n# T\n`
+	for (const [first, second] of [
+		['1.0', '0.1'],
+		['0.1', '1.0'],
+	] as const) {
+		const { failing, warnings } = checked(two(first, second))
+		expect(failing).toEqual([])
+		expect(warnings).toContain('warning multiple-comments 3')
+		expect(formatInstructionFile(two(first, second), 'AGENTS.md')).toMatchObject({
+			text: `<!-- ail ${first} -->\n\n# T\n`,
+		})
+	}
+	expect(checked(two('0.1', '2.0')).failing).toEqual(['error conflicting-annotation 3'])
+})
+
 it('a command that edits a file on 1.0 keeps its version', () => {
 	expect(formatInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')).toMatchObject({
 		text: '<!-- ail 1.0 -->\n\n# T\n',
