@@ -5,7 +5,12 @@ import { collapseHome } from '../command-output/collapse-home.js'
 import type { ReferenceWarning } from './reference-codes.js'
 import { ReferenceFailure } from './reference-error.js'
 import { findRoot, type ReferenceLayers, type ReferencePlugin, referenceLayers } from './reference-layers.js'
-import type { ReferenceTrace, ReferenceTraceSource, ResolvedReference } from './resolve-reference.js'
+import type {
+	ReferenceTrace,
+	ReferenceTraceSection,
+	ReferenceTraceSource,
+	ResolvedReference,
+} from './resolve-reference.js'
 
 type StringOption = { description: string; type: ReturnType<ReturnType<typeof t.string>['optional']> }
 type BooleanOption = { description: string; type: ReturnType<ReturnType<typeof t.boolean>['optional']> }
@@ -109,6 +114,16 @@ function recordLines(row: { sources?: ReferenceTraceSource[]; request?: string }
 	return lines
 }
 
+/** The labelled statements of a section that more than one file supplied, by the file each came from (R46). */
+function statementLines({ contributions, statements = [] }: ReferenceTraceSection, indent: string): string[] {
+	if (contributions.length < 2) return []
+	const by = [...new Set(statements.map(({ contribution }) => contribution))]
+	return by.map((one) => {
+		const ids = statements.filter(({ contribution }) => contribution === one).map(({ id }) => id)
+		return `${indent}${ids.join(', ')}: ${one}`
+	})
+}
+
 /** The text trace: a summary line, then each section with its contributions, then each layer. */
 export function traceText(resolved: ResolvedReference, home: string): string {
 	const trace = displayTrace(resolved.trace, home)
@@ -123,8 +138,13 @@ export function traceText(resolved: ResolvedReference, home: string): string {
 				? `removed by ${section.removedBy}`
 				: section.contributions.map(({ contribution, operation }) => `${contribution} (${operation})`).join(', ') ||
 					'no text'
-			lines.push(`  ${section.path}: ${how}`)
+			lines.push(`  ${section.path}: ${how}`, ...statementLines(section, '    '))
 		}
+	}
+	if (trace.removedStatements) {
+		lines.push('removed statements:')
+		for (const { path, id, removedBy } of trace.removedStatements)
+			lines.push(`  ${path}: ${id} removed by ${removedBy}`)
 	}
 	lines.push('layers:')
 	for (const layer of trace.layers) {
@@ -149,7 +169,7 @@ export function traceText(resolved: ResolvedReference, home: string): string {
 				const how = section.contributions
 					.map(({ contribution, operation }) => `${contribution} (${operation})`)
 					.join(', ')
-				lines.push(`    ${section.path}: ${how || 'no text'}`)
+				lines.push(`    ${section.path}: ${how || 'no text'}`, ...statementLines(section, '      '))
 			}
 		}
 	}

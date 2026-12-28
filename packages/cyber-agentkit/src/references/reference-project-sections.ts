@@ -8,12 +8,12 @@ import { type LaidContribution, trimLeadingBlank, withNewline } from './referenc
 import { type Contribution, layerNames, tryRead } from './reference-contribution.js'
 import {
 	applyContribution,
-	composedSections,
 	emptyComposed,
 	hasBody,
 	parseDocument,
 	renderComposed,
 	stripMergeMarkers,
+	traceSections,
 } from './reference-document.js'
 import { dataExtensions, type ReferenceFormat } from './reference-format.js'
 import { writtenSteps } from './reference-laid-over.js'
@@ -452,7 +452,7 @@ function applyManaged(
 	return {
 		content: canonicalComposedText(text, front),
 		metadata: front,
-		sections: composedSections(over).map(({ path, sources }) => ({ path, contributions: sources })),
+		sections: traceSections(over),
 	}
 }
 

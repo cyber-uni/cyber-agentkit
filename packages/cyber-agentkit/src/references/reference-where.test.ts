@@ -54,6 +54,18 @@ describe('whereReference', () => {
 		expect(report.layers.map(({ tier }) => tier)).toEqual(['repo', 'user', 'plugin'])
 	})
 
+	it('R209: tells two files of one plugin in the stack apart, bottom first', () => {
+		const { root, plugin, layers } = setup()
+		write(plugin, 'guide.md', '## Setup\n')
+		write(plugin, 'strict.md', '## Strict\n')
+		write(join(root, '.agents', 'references'), 'guide.md', '<!-- ail 1.0; extends: ref:a/strict, ref:a/guide -->\n')
+
+		const report = whereReference('guide', layers, { root })
+
+		expect(report.used).toEqual(['a/strict', 'a'])
+		expect(report.files.map(({ scope }) => scope)).toEqual(['repo', 'user'])
+	})
+
 	it('R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins', () => {
 		const { root, layers } = setup()
 		const other = tempDir()

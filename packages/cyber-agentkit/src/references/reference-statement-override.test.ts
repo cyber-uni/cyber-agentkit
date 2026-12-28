@@ -6,7 +6,7 @@ import { checkInstructionFile } from '../instruction-language/check-instruction-
 import { sealInstructionSection, sealInstructionStatement } from '../instruction-language/statement-records.js'
 import type { ReferenceLayer } from './reference-layers.js'
 import { printOf } from './reference-statements.js'
-import { resolveReference } from './resolve-reference.js'
+import { type ReferenceTrace, resolveReference } from './resolve-reference.js'
 
 const ail = '<!-- ail 1.0 -->\n\n'
 const tier = (at: ReferenceLayer['tier'], text: string, plugin?: string, name = 'x'): ReferenceLayer => {
@@ -563,5 +563,36 @@ describe('seals and citations (statement-override R282)', () => {
 	it('R282: a broken one stays broken', () => {
 		const broken = sealed(own, 'AC1').replace('After', 'Long after')
 		expect(failing(load(tier('repo', broken), acme()).raw)).toEqual(['broken-seal'])
+	})
+})
+
+const sectionOf = ({ sections }: ReferenceTrace) => sections.find(({ path }) => path === 'Release')
+
+describe('the trace of a statement (statement-override R283, R284, UC42; resolve R9)', () => {
+	it('R283, R284: it says which file each statement came from, and names each one removed, with who removed it', () => {
+		const layer = repo('## Release\n\n<!-- ail remove: #R1 -->\n\n- **R2** Post.\n- **AC1** Page.\n')
+		const { trace } = load(layer, acme())
+		const by = sectionOf(trace)?.contributions.map(({ contribution }) => contribution) ?? []
+		expect(by).toEqual([expect.stringMatching(/^plugin acme/), expect.stringMatching(/^repo/)])
+		expect(sectionOf(trace)?.statements).toEqual([
+			{ id: 'R2', contribution: by[1] },
+			{ id: 'R3', contribution: by[0] },
+			{ id: 'AC1', contribution: by[1] },
+		])
+		expect(trace.removedStatements).toEqual([{ path: 'Release', id: 'R1', removedBy: by[1] }])
+	})
+	it('R283: a file that alone supplies the guide has its statements told too, and one that did not opt in has none', () => {
+		expect(sectionOf(load(acme()).trace)?.statements?.map(({ id }) => id)).toEqual(['R1', 'R2', 'R3'])
+		expect(sectionOf(load(acme(guide(r1))).trace)).not.toHaveProperty('statements')
+	})
+	it('R9: a plugin’s file of another name is reported apart, each with its own outcome', () => {
+		const holder = acme()
+		writeFileSync(join(holder.dir, 'strict.md'), `${ail}## Strict\n\ns\n`)
+		const { trace } = load(tier('repo', '<!-- ail 1.0; extends: ref:acme/strict -->\n'), holder)
+		expect(trace.stack).toEqual(['acme/strict'])
+		expect(trace.layers.filter(({ plugin }) => plugin === 'acme').map(({ name, outcome }) => [name, outcome])).toEqual([
+			['strict', 'used'],
+			[undefined, 'not used (not in extends)'],
+		])
 	})
 })

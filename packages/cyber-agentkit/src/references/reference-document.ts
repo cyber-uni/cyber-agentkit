@@ -976,18 +976,31 @@ export function renderComposed(composed: Composed): string {
 	return blocks.length ? `${blocks.join('\n\n')}\n` : ''
 }
 
+/** A labelled statement of a section, and the contribution its text came from (statement-override R283). */
+export type StatementSource = { id: string; contribution: string }
+
+const statementSources = (held: Held | undefined) =>
+	held?.statements.length ? { statements: held.statements.map(({ id, by }) => ({ id, contribution: by })) } : {}
+
 /** Each section of the composed document by heading path, with the contributions that supplied its text. */
-export function composedSections(composed: Composed): { path: string; sources: SectionSource[] }[] {
-	const rows: { path: string; sources: SectionSource[] }[] = []
-	if (composed.preambleSources.length) rows.push({ path: preamblePath, sources: composed.preambleSources })
+export function composedSections(
+	composed: Composed,
+): { path: string; sources: SectionSource[]; statements?: StatementSource[] }[] {
+	const rows: ReturnType<typeof composedSections> = []
+	if (composed.preambleSources.length)
+		rows.push({ path: preamblePath, sources: composed.preambleSources, ...statementSources(composed.preambleHeld) })
 	const visit = (section: ComposedSection, parent: string) => {
 		const path = pathOf(parent, section.title)
-		rows.push({ path, sources: section.sources })
+		rows.push({ path, sources: section.sources, ...statementSources(section.held) })
 		for (const child of section.children) visit(child, path)
 	}
 	for (const section of composed.children) visit(section, '')
 	return rows
 }
+
+/** The sections of a composed document as a trace names them. */
+export const traceSections = (composed: Composed) =>
+	composedSections(composed).map(({ sources, ...row }) => ({ ...row, contributions: sources }))
 
 /** Every heading path of a document, top first, each read from the document's own top level. */
 export function headingPaths(body: string): string[] {

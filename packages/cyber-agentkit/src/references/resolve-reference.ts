@@ -20,11 +20,12 @@ import {
 } from './reference-compose.js'
 import { type Contribution, layerNames, readContribution } from './reference-contribution.js'
 import {
-	composedSections,
 	type MergeOperation,
 	renderComposed,
 	type SectionSource,
+	type StatementSource,
 	stripMergeMarkers,
+	traceSections,
 } from './reference-document.js'
 import type { ReferenceFormat } from './reference-format.js'
 import { interfaceIdOf, interfaceSuffix } from './reference-interface.js'
@@ -114,9 +115,14 @@ export type ReferenceTraceSection = {
 	path: string
 	/** The contributions that supplied its text, bottom first, each with the operation it applied. */
 	contributions: SectionSource[]
+	/** When a file that opted in supplied it: each labelled statement, in order, with the contribution it came from. */
+	statements?: StatementSource[]
 	/** Set on a section a `remove` dropped: the contribution that dropped it. */
 	removedBy?: string
 }
+
+/** A labelled statement an override's `remove` took out of a section, and the contribution that did. */
+export type ReferenceTraceRemovedStatement = { path: string; id: string; removedBy: string }
 
 export type ReferenceTrace = {
 	/** The plugins and `default` the name builds on, bottom first. */
@@ -126,6 +132,8 @@ export type ReferenceTrace = {
 	/** The contributions whose text the document holds, bottom first. */
 	contributions: ReferenceTraceContribution[]
 	sections: ReferenceTraceSection[]
+	/** The labelled statements an override removed, when there are any. */
+	removedStatements?: ReferenceTraceRemovedStatement[]
 	/** Every layer checked, highest first. */
 	layers: ReferenceTraceLayer[]
 	/** The harnesses detected, whose managed folders and enabled plugins were read. */
@@ -134,8 +142,6 @@ export type ReferenceTrace = {
 	removedBy?: string
 	/** Each project section found, in path order, delivered or not, and each one in a folder git ignores. */
 	projectSections: ReferenceTraceProjectSection[]
-	/** The statements an override replaces or removes without saying what it was written over, which `check` reports. */
-	unpinned?: Unpinned[]
 	/** An older name asked for: the alias followed to the name resolved (R98). */
 	alias?: { name: string; resolvedAs: string }
 }
@@ -161,6 +167,8 @@ export type ResolvedReference = {
 	warnings: ReferenceWarning[]
 	/** For a warning about an override: whose file is wrong, and whether it is so whatever the files below hold. */
 	origins?: ReadonlyMap<ReferenceWarning, WarningOrigin>
+	/** The statements an override replaces or removes without saying what it was written over, which `check` reports. */
+	unpinned?: (Unpinned & { layer: ReferenceLayer })[]
 	trace: ReferenceTrace
 }
 
@@ -514,7 +522,6 @@ export function resolveAdjusted(
 		})),
 	]
 	const { composed, applied, removedBy, used, whole, citations, cited, laid } = composeOrder(order, warnAt)
-	trace.unpinned = composed.unpinned
 	markStale(ref.name, used, source, warnAt)
 	trace.sections = composed.removed.map(({ path, by }) => ({ path, contributions: [], removedBy: by }))
 	if (!applied.length) {
@@ -552,12 +559,12 @@ export function resolveAdjusted(
 		if (entry.skill !== undefined) row.skill = entry.skill
 		return row
 	})
-	trace.sections = [
-		...composedSections(composed).map(({ path, sources }) => ({ path, contributions: sources })),
-		...trace.sections,
-	]
-	const layerOf = (label: string) => order.find(({ contribution }) => contribution.label === label)?.contribution.layer
-	const removals = composed.removedStatements.map((one) => ({ ...one, layer: layerOf(one.by) }))
+	trace.sections = [...traceSections(composed), ...trace.sections]
+	const layerOf = new Map(order.map(({ contribution }) => [contribution.label, contribution.layer]))
+	const removals = composed.removedStatements.map((one) => ({ ...one, layer: layerOf.get(one.by) }))
+	if (removals.length) trace.removedStatements = removals.map(({ path, id, by }) => ({ path, id, removedBy: by }))
+	if (composed.unpinned.length)
+		result.unpinned = composed.unpinned.map((one) => ({ ...one, layer: layerOf.get(one.by) as ReferenceLayer }))
 	/** The text for the agent: each citation written as the guide it is part of has what it names. */
 	const settle = (text: string, front: Record<string, unknown>) => {
 		const guide = guideText(ref.name, cited, { text, metadata: front }, removals)
