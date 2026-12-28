@@ -96,6 +96,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
   <!-- ail sdd.from: reference-place -->
 - **R22.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
+- **R22.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22, R23: what it removes and was written over goes along, and an over that matched still does`.
+  <!-- ail sdd.from: follow-overrides -->
 
 ## R23
 
@@ -104,6 +106,8 @@ in `src/instruction-language/`: the change of the file itself, and of each file 
 - **R23.2** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R21, R22, R23: its section for the dropped one goes under its section for the kept one`.
   <!-- ail sdd.from: follow-overrides -->
 - **R23.3** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R4, R23: it becomes a subsection of the one it has for the kept one, with every citation of what moves`.
+  <!-- ail sdd.from: follow-overrides -->
+- **R23.4** (induced) change -> overrides: integration test `src/instruction-language/override-changes.test.ts` `R22, R23: what it removes and was written over goes along, and an over that matched still does`.
   <!-- ail sdd.from: follow-overrides -->
 
 ## R24

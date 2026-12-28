@@ -22,6 +22,8 @@ The [write](README.md) design criteria are realized in `src/references/`.
   <!-- ail sdd.from: reference-customize -->
 - **R114.3** (induced) command -> customizer: integration test `src/references/reference-customize.command.test.ts` `removes declined with the picks (--extends none)`.
   <!-- ail sdd.from: reference-customize -->
+- **R114.4** (induced) command -> customizer: integration test `src/references/reference-customize-statements.command.test.ts` `R269, reference/write R114: a plugin the picks leave out is recorded as declined beside the list, so a load is quiet`.
+  <!-- ail sdd.from: reference-customize -->
 
 ## R225
 

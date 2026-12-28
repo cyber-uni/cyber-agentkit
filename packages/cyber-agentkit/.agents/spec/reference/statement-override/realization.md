@@ -23,6 +23,8 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R246.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R246: paragraphs merge as list items do, and each takes the form of the one below`.
   <!-- ail sdd.from: reference-statements -->
+- **R246.4** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R246: they merge the same where %s opts in through front matter`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R247
 
@@ -126,7 +128,7 @@ citations, and the picks a customization writes, all in `src/references/`.
 
 ## R261
 
-- **R261.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R261: six tiers each change one statement over the result below them`.
+- **R261.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R261: five tiers each change one statement over the result below them`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R262
@@ -197,6 +199,8 @@ citations, and the picks a customization writes, all in `src/references/`.
 - **R269.3** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R269: in a plugin’s file two sections of one file bring it in once`.
   <!-- ail sdd.from: reference-laid-over -->
 - **R269.4** (induced) resolver -> list: integration test `src/references/reference-laid-over.test.ts` `R269: the highest list written builds the stack, over a lower list or a lower front matter extends`.
+  <!-- ail sdd.from: reference-laid-over -->
+- **R269.5** (induced) resolver -> list: integration test `src/references/reference-customize-statements.command.test.ts` `R269, reference/write R114: a plugin the picks leave out is recorded as declined beside the list, so a load is quiet`.
   <!-- ail sdd.from: reference-laid-over -->
 
 ## R270
@@ -304,10 +308,14 @@ citations, and the picks a customization writes, all in `src/references/`.
   <!-- ail sdd.from: reference-statements -->
 - **R283.3** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R283: a nested statement is told too`.
   <!-- ail sdd.from: reference-statements -->
+- **R283.4** (induced) document -> statements: integration test `src/references/reference-load.command.test.ts` `says which file each statement of a merged section came from, and which one was removed`.
+  <!-- ail sdd.from: reference-statements -->
 
 ## R284
 
 - **R284.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `R283, R284: it says which file each statement came from, and names each one removed, with who removed it`.
+  <!-- ail sdd.from: reference-statements -->
+- **R284.2** (induced) document -> statements: integration test `src/references/reference-load.command.test.ts` `says which file each statement of a merged section came from, and which one was removed`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R285
