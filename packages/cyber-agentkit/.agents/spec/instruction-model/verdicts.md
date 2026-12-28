@@ -66,7 +66,19 @@
 
 ## Readiness
 
-| Spec | Sections | Judge | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
-| README.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | README.md@41199abd5467 |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| instruction-model/README.md | all |  |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
+| README.md | all |  | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | README.md@41199abd5467 |
+
+## Review rounds
+
+| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| README.md | 1 | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said | claude-opus-5-6 (same-model) |  |  | C6 R68: what the model gives for a remove or over that is misplaced, or whose values do not match the IDs, is not said |  |  | b8a3a8dc7e00 | 2026-12-27 | 88b7ce001 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | 9be969252259 | 2026-12-27 | 88b7ce001 |

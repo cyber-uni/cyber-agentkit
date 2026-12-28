@@ -38,6 +38,18 @@
 
 ## Readiness
 
-| Spec | Sections | Judge | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| spec.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | spec.md@86bb91c59bfd |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| spec.md | all |  | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | spec.md@86bb91c59bfd |
+
+## Review rounds
+
+| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| spec.md | 2 | C7 R11, R28 against resolve R174: a one-layer short key declared in front matter is still merged by key into the composed front matter; C5 R28: whether the upper layer's own one-layer keys stay in the composed document is not said | claude-opus-5-6 (same-model) |  |  | C7 R11, R28 against resolve R174: a one-layer short key declared in front matter is still merged by key into the composed front matter; C5 R28: whether the upper layer's own one-layer keys stay in the composed document is not said |  |  | fd0553d50c3b | 2026-12-27 | 88b7ce001 |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| spec.md | claude-sonnet-5-6 | e95003400c0a | 2026-12-27 | 88b7ce001 |
