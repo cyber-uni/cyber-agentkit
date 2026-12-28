@@ -3,11 +3,11 @@
 | Criterion | Verdict | Judged | Date | Commit | Reason | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## Review rounds
+## Readiness
 
-| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 7, 1 | C5 R17: a remove that names it does not say the key, so the remove function and the remove marker have two readings | claude-opus-5-6 (same-model) | Naming each form of use in one statement tells the kinds apart. | False for the word remove: it is a key, a function of the list, and a merge marker, and R17 does not say which it means. | C6 R16: a laid-over list item that names a section of the changed file is not followed, listed, or refused; C6 R16: what an override of a section, as opposed to a statement, means here is not said; C5 R16: does not say that a citation going through the id counts; C5 R15: whether a named file is an override cannot always be decided from the files named, and the undecided case has no outcome; C7 R15: the rule is repeated in six specs, and defines override apart from statement-override K51; Oracle R16 (decided): in the named files is not in the quoted words; C5 R17: does not say that a replacement and a removal are told apart, or that the place has its file and line; C5 R17: a remove that names it does not say the key, so the remove function and the remove marker have two readings | outcome, outcome, outcome, outcome, mechanics, outcome, outcome, outcome |  | c0749bb90c74 | 2026-12-28 | f3abdf0ee |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| README.md | all | K1, N5, R15, R16, R17 | claude-opus-5-6 (same-model) | 2026-12-28 | e9c0ce03a | statements:README.md@bb0c1220463a |
 
 ## Reader runs
 

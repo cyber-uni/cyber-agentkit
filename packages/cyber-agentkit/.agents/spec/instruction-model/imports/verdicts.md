@@ -40,13 +40,7 @@
 
 | Spec | Sections | Statements | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
-| spec.md | all |  | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | spec.md@86bb91c59bfd |
-
-## Review rounds
-
-| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| spec.md | 2, 1 | C7 R28 against R11: an upper layer's one-layer short key still displaces a lower layer's same key | claude-opus-5-6 (same-model) | Saying which layers' keys stay out of the composed document settles how short keys of two layers meet. | False: R28 still compares a lower key with an upper layer's own key, which R11 says displaces nothing; the comparison has to leave those keys out too. | C7 R11, R28 against resolve R174: a one-layer short key declared in front matter is still merged by key into the composed front matter; C5 R28: whether the upper layer's own one-layer keys stay in the composed document is not said; C7 R28 against R11: an upper layer's one-layer short key still displaces a lower layer's same key | outcome, outcome, outcome |  | aa3a428b83bb | 2026-12-28 | f3abdf0ee |
+| spec.md | all | UC1.4, R11, R28 | claude-opus-5-6 (same-model) | 2026-12-28 | e9c0ce03a | statements:spec.md@e95e5c682f06 |
 
 ## Reader runs
 
