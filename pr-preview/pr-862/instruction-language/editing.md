@@ -1,8 +1,13 @@
-# Checking and editing AIL files
+# Commands and CI
 
-> The instruction commands that check, format, and restructure an AIL file, what each check problem means, and how to run them in CI.
+> For agents, skill authors, and CI. The instruction commands that opt in, check, format, and restructure an AIL file, what each check problem means, and how to run them in CI.
 
-Each command below is `cyber-agentkit instruction <command>`. Add `--format text` for output meant for a person. The
+This page is for agents, skill authors, and CI. To use AIL yourself, you don't need it:
+[ask your agent](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/instruction-language/start/#3-ask-your-agent).
+
+The commands come with the `cyber-agentkit` package and plugin, which the
+[install page](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/install/) covers. Each one below is
+`cyber-agentkit instruction <command>`. Add `--format text` for output meant for a person. The
 [CLI pages](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/cli/instruction/) list every option.
 
 | Command | Does | Writes the file |
@@ -20,6 +25,64 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `move`, `split`, `merge` | Restructures sections | Yes |
 | `state` | Prints a state and where it came from | No |
 | `seal` | Records the text a settled section covers, or one statement's state and words | With `--yes` |
+
+## Opt a file in
+
+Start with this file:
+
+```markdown title="AGENTS.md"
+# AGENTS.md
+
+## Commit discipline
+
+Commit each unit of work. See [the style guide](docs/style.md).
+
+## Releases
+
+Follow the commit rules first.
+```
+
+`init` proposes the opt-in, and the dependencies it can read from your links. It writes nothing yet.
+
+```text
+$ cyber-agentkit instruction init AGENTS.md --format text
+AGENTS.md: proposed
+opt-in: comment
+Commit discipline: commit-discipline; depends: docs/style.md
+```
+
+It took the dependency on `docs/style.md` from the link that the section already has. No section gets an id: its heading
+anchor, such as `commit-discipline`, is already one. `init --yes` writes the proposal:
+
+```markdown title="AGENTS.md"
+<!-- ail 0.1 -->
+
+# AGENTS.md
+
+## Commit discipline
+
+<!-- ail depends: docs/style.md -->
+
+Commit each unit of work. See [the style guide](docs/style.md).
+```
+
+No wording changed. A second run changes nothing. You can also write the opt-in and the comments by hand.
+
+"Follow the commit rules first" relies on another section, but nothing records that. `annotate` sets one key:
+
+```sh
+cyber-agentkit instruction annotate AGENTS.md releases depends '#commit-discipline'
+```
+
+Now `trace` shows who relies on the commit rules, and `rename` updates that reference:
+
+```text
+$ cyber-agentkit instruction trace AGENTS.md commit-discipline --format text
+id path: agentsmd/commit-discipline
+kind: section
+dependents: 1
+AGENTS.md:13: #commit-discipline
+```
 
 ## Check
 
