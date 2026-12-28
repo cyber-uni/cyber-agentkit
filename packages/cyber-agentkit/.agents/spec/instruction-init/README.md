@@ -51,6 +51,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 ## Use cases
 
 ### **UC1** (directed) — An author opts a skill file in and gives its sections ids (A1, A2, A3)
+
 <!-- ail sdd.decided-by: Council 2026-12-28 -->
 
 - **Trigger:** the author asks to init a `SKILL.md` that does not opt in, whose section links to a reference file.
@@ -64,6 +65,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
     <!-- ail -->
 
 ### **UC2** (directed) — An author opts an `AGENTS.md` in without adding frontmatter (A1, A2)
+
 <!-- ail sdd.decided-by: Council 2026-12-28 -->
 
 - **Trigger:** the author asks to init an `AGENTS.md` that has no frontmatter.
