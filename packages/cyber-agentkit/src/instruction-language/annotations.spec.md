@@ -2,7 +2,7 @@
 tests:
   - annotations.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
   ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
   ail.imports.amend: ../../.agents/spec/instruction-enhance/amend/README.md
@@ -30,7 +30,7 @@ annotation share.
   `ail` and a space; one without the tag (`<!-- id: a -->`, `<!-- toc: false -->`, `<!-- AIL id: a -->`, the old
   `<!-- instruction-lang: 1.0 -->`) reads to nothing.
   <!-- ail sdd.from: instruction-model#R41, instruction-model#K3 -->
-- **E5** (induced) the first part of a tagged comment may be a bare version (`<!-- ail 1.0;
+- **E5** (induced) the first part of a tagged comment may be a bare version (`<!-- ail 0.1;
   depends: a.md -->`), read beside the keys; a bare version in any other part reads to nothing. Where a version counts
   is for the file reader to decide.
   <!-- ail sdd.from: instruction-model#R51, instruction-model#K15 -->

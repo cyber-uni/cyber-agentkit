@@ -2,7 +2,7 @@
 tests:
   - delete-instruction-text.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.delete: ../../.agents/spec/instruction-model/delete/README.md
   ail.implements.delete-across-files: ../../.agents/spec/instruction-model/delete-across-files/README.md
 ---

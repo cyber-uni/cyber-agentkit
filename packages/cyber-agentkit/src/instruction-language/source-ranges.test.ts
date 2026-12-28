@@ -22,7 +22,7 @@ const written = (text: string, ranges: Partial<InstructionKeyRanges> | undefined
 	ranges?.itemRanges?.map((range) => textAt(text, range)),
 ]
 
-const opted = (body: string) => `<!-- ail 1.0 -->\n\n${body}`
+const opted = (body: string) => `<!-- ail 0.1 -->\n\n${body}`
 
 describe('where a key is written', () => {
 	it('R1: a key has the range of the key with its value, of the whole value, and of each item', () => {
@@ -45,7 +45,7 @@ describe('where a key is written', () => {
 	})
 
 	it('R1: the value keeps a comma no item holds, and a key of the whole file is found too', () => {
-		const text = '<!-- ail 1.0; toc: a, b, -->\n'
+		const text = '<!-- ail 0.1; toc: a, b, -->\n'
 		const [toc] = read(text).keys
 		expect(written(text, toc)).toEqual(['toc: a, b,', 'a, b,', ['a', 'b']])
 	})
@@ -80,7 +80,7 @@ describe('where a key is written', () => {
 describe('edges and mentions', () => {
 	it('R3: each depends edge has the range of its target', () => {
 		const text =
-			'<!-- ail 1.0; depends: a.md, b.md#R1 -->\n\n## A\n<!-- ail depends: c.md#{R1, R2}, d.md#{R1..R2} -->\n'
+			'<!-- ail 0.1; depends: a.md, b.md#R1 -->\n\n## A\n<!-- ail depends: c.md#{R1, R2}, d.md#{R1..R2} -->\n'
 		expect(read(text).edges.map((edge) => [edge.target, textAt(text, edge.range)])).toEqual([
 			['a.md', 'a.md'],
 			['b.md#R1', 'b.md#R1'],
@@ -97,19 +97,19 @@ describe('edges and mentions', () => {
 			['\n    - a.md\n    - "b.md#{R1}"', ['a.md', 'R1']],
 			['>\n    a.md,\n    b.md', ['a.md', 'b.md']],
 		] as const) {
-			const text = `---\nmetadata:\n  ail: "1.0"\n  ail.depends: ${depends}\n---\n# T\n`
+			const text = `---\nmetadata:\n  ail: "0.1"\n  ail.depends: ${depends}\n---\n# T\n`
 			expect(read(text).edges.map((edge) => textAt(text, edge.range))).toEqual(targets)
 		}
 	})
 
 	it('R4: an edge and a mention each say which they are', () => {
-		const model = read('<!-- ail 1.0; depends: a.md -->\n\n## A\n\n**R1** see [#R1].\n')
+		const model = read('<!-- ail 0.1; depends: a.md -->\n\n## A\n\n**R1** see [#R1].\n')
 		expect(model.edges.map((edge) => edge.kind)).toEqual(['edge'])
 		expect(model.mentions?.map((mention) => mention.kind)).toEqual(['mention'])
 	})
 })
 
-const front = (metadata: string) => `---\nname: x\nmetadata:\n  ail: "1.0"\n${metadata}---\n\n## A\n`
+const front = (metadata: string) => `---\nname: x\nmetadata:\n  ail: "0.1"\n${metadata}---\n\n## A\n`
 
 describe("a tool's front matter keys", () => {
 	it('R5: metadata.<tool>.<key> is a key of the whole file, split into items', () => {
@@ -144,7 +144,7 @@ describe("a tool's front matter keys", () => {
 
 	it('R6: a part the text does not write has no range, and the model holds it all the same', () => {
 		const model = read('## A\n', 'ref.md', {
-			metadata: { ail: '1.0', 'ail.depends': 'a.md', 'sdd.from': 'UC1' },
+			metadata: { ail: '0.1', 'ail.depends': 'a.md', 'sdd.from': 'UC1' },
 		})
 		expect(model.keys).toEqual([{ key: 'sdd.from', values: ['UC1'], line: 1 }])
 		expect(model.edges[0]).not.toHaveProperty('range')

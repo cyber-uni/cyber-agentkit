@@ -3,7 +3,7 @@ import { traceInstructionId } from './trace-instruction-id.js'
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -47,7 +47,7 @@ it('R4: an address that names no declaration is not found', () => {
 })
 
 it('R5: an address that names more than one declaration is ambiguous', () => {
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## A

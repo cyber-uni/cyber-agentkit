@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.amend: ./README.md
   ail.imports.judge-sections: ../../../../src/section-judge/judge-sections.ts
   ail.imports.plan-enhance: ../../../../src/section-enhance/plan-enhance.ts

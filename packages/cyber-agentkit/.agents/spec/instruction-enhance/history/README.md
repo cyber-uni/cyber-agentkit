@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.history: ../../prose-update/history/README.md
   ail.imports.section-history-command: ../../../../src/section-history/section-history.command.ts
   ail.imports.instruction-check: ../../instruction-check/README.md

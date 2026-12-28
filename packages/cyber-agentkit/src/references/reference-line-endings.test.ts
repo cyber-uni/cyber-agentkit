@@ -84,7 +84,7 @@ describe('line endings (R223)', () => {
 
 	it('R223, R201: a file with Windows line endings that opts in composes to canonical form', () => {
 		const plugin =
-			'<!-- ail 1.0 -->\n\n## A\n\n- **R1** item\n\n  <!--ail   depends: #b-->\n\n## B\n<!-- ail id: b -->\n\nEnd.\n'
+			'<!-- ail 0.1 -->\n\n## A\n\n- **R1** item\n\n  <!--ail   depends: #b-->\n\n## B\n<!-- ail id: b -->\n\nEnd.\n'
 		const files = { repo: '## A\n<!-- merge: combine -->\n\nMine.\n', plugin }
 
 		for (const crlf of choices(Object.keys(files))) {

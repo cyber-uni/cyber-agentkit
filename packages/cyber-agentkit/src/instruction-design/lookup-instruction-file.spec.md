@@ -2,7 +2,7 @@
 tests:
   - lookup-instruction-file.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---

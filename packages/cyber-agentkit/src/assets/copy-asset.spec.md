@@ -2,7 +2,7 @@
 tests:
   - copy-asset.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.asset: ../../.agents/spec/asset/README.md
   ail.imports.copy-asset: ./copy-asset.ts
 ---

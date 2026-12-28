@@ -23,8 +23,8 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail depends: #a -->\nBody.\n'
-const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
+const canonical = '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail depends: #a -->\nBody.\n'
+const loose = '<!-- ail 0.1 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
 const write = (name: string, text: string) => {
 	const path = join(root, name)
 	mkdirSync(dirname(path), { recursive: true })
@@ -198,13 +198,13 @@ describe('instruction format', () => {
 	})
 
 	it('E5: a refused file is left unchanged, its problems reported as instruction check reports them, and the run fails', async () => {
-		const text = '<!-- ail 1.0 -->\n# T\n## **A1** A\n## **A1** B\n'
+		const text = '<!-- ail 0.1 -->\n# T\n## **A1** A\n## **A1** B\n'
 		const file = write('dup.md', text)
 		expect(await run(['format', file])).toBe(1)
 		expect(read(file)).toBe(text)
 		expect(printed()).toContain(`${file}: refused\n${file}:4: error duplicate-id: `)
 		// an edge to another file is resolved relative to the file, as the check resolves it
-		const edge = write('edge.md', '<!-- ail 1.0 -->\n# T\n## A\n<!--ail depends: gone.md#x-->\n')
+		const edge = write('edge.md', '<!-- ail 0.1 -->\n# T\n## A\n<!--ail depends: gone.md#x-->\n')
 		stdout.mockClear()
 		expect(await run(['format', '--check', edge])).toBe(1)
 		expect(printed()).toMatch(/error unresolved-edge: .*gone\.md#x/)
@@ -288,7 +288,7 @@ describe('instruction format', () => {
 			write('a.md', canonical),
 			write('b.md', loose),
 			write('c.md', '# Plain\n'),
-			write('d.md', '<!-- ail 1.0 -->\n# T\n## **A1** A\n## **A1** B\n'),
+			write('d.md', '<!-- ail 0.1 -->\n# T\n## **A1** A\n## **A1** B\n'),
 			join(root, 'e.md'),
 		]
 		const restore = () => write('b.md', loose)
@@ -353,7 +353,7 @@ describe('instruction format', () => {
 			})
 		const examples = designExamples().map(({ text }, index) => {
 			// a fragment of the design, with no opt-in of its own, gets the opt-in comment before it
-			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`
 			const name = input.startsWith('---') ? `ex${index}/skills/s/SKILL.md` : `ex${index}/AGENTS.md`
 			return { input, path: write(name, input) }
 		})
@@ -389,7 +389,7 @@ describe('instruction format', () => {
 })
 
 describe('instruction format on asset targets', () => {
-	const naming = '<!-- ail 1.0; imports.t: asset:ak795-t.md -->\n# T\n'
+	const naming = '<!-- ail 0.1; imports.t: asset:ak795-t.md -->\n# T\n'
 
 	it('E5: refuses a file whose asset is not there, with and without --check, and formats one whose skill holds it', async () => {
 		const missing = write('AGENTS.md', naming)

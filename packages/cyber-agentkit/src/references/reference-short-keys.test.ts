@@ -19,7 +19,7 @@ function composed(upper: string, lower: string) {
 	const model = parseInstructionFile(resolved.content ?? '', 'ref:guide', givenFront(resolved.metadata))
 	return { content: resolved.content ?? '', model: model && resolveInstructionEdges(model, () => undefined) }
 }
-const front = (lines: string, body: string, more = '') => `---\n${more}metadata:\n  ail: "1.0"\n${lines}---\n\n${body}`
+const front = (lines: string, body: string, more = '') => `---\n${more}metadata:\n  ail: "0.1"\n${lines}---\n\n${body}`
 const use = (heading: string, target: string) => `## ${heading}\n\n<!-- ail depends: ${target} -->\n\nText.\n`
 const declared = (model: ReturnType<typeof composed>['model']) =>
 	Object.fromEntries((model?.declarations ?? []).map((one) => [one.key, `${one.kind} ${one.target}`]))
@@ -68,8 +68,8 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 	})
 
 	it('E17: gives one set for the comment form, whether the upper text replaces the lower one or joins it (R11)', () => {
-		const upper = `<!-- ail 1.0; implements.docs: ref:new; imports.mine: ref:mine -->\n\n${use('Mine', 'docs')}`
-		const lower = `<!-- ail 1.0; imports.docs: ref:old; depends: docs; imports.theirs: ref:theirs -->\n\n${use('Base', 'theirs')}`
+		const upper = `<!-- ail 0.1; implements.docs: ref:new; imports.mine: ref:mine -->\n\n${use('Mine', 'docs')}`
+		const lower = `<!-- ail 0.1; imports.docs: ref:old; depends: docs; imports.theirs: ref:theirs -->\n\n${use('Base', 'theirs')}`
 		for (const merge of ['', '---\nmerge: combine\n---\n\n']) {
 			const { model } = composed(`${merge}${upper}`, lower)
 			expect(declared(model), merge).toEqual({
@@ -84,21 +84,21 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 	})
 
 	it('E29: takes the first of two declarations of a key one layer writes in its comment (R4, R11)', () => {
-		const lower = `<!-- ail 1.0; imports.docs: ref:first; implements.docs: ref:second -->\n\n${use('Base', 'docs')}`
+		const lower = `<!-- ail 0.1; imports.docs: ref:first; implements.docs: ref:second -->\n\n${use('Base', 'docs')}`
 		const { model } = composed(front('  ail.imports.mine: ref:mine\n', use('Mine', 'mine')), lower)
 		expect(declared(model)).toEqual({ docs: 'import ref:first', mine: 'import ref:mine' })
 	})
 
 	it('E30: keeps the declarations of a lower comment under a layer that patches it, and none under one that replaces it (R28)', () => {
-		const lower = `<!-- ail 1.0; imports.docs: ref:old; imports.theirs: ref:theirs -->\n\n${use('Base', 'theirs')}`
-		const upper = `<!-- ail 1.0; imports.docs: ref:new -->\n\n${use('Mine', 'docs')}`
+		const lower = `<!-- ail 0.1; imports.docs: ref:old; imports.theirs: ref:theirs -->\n\n${use('Base', 'theirs')}`
+		const upper = `<!-- ail 0.1; imports.docs: ref:new -->\n\n${use('Mine', 'docs')}`
 		const merged = (merge: string) => declared(composed(`---\nmerge: ${merge}\n---\n\n${upper}`, lower).model)
 		expect(merged('patch')).toEqual({ docs: 'import ref:new', theirs: 'import ref:theirs' })
 		expect(merged('replace')).toEqual({ docs: 'import ref:new' })
 	})
 
 	it('E18: takes the declarations of a comment-form layer when another layer opts in by front matter (R11)', () => {
-		const comment = (target: string) => `<!-- ail 1.0; imports.docs: ${target} -->\n\n${use('Own', 'docs')}`
+		const comment = (target: string) => `<!-- ail 0.1; imports.docs: ${target} -->\n\n${use('Own', 'docs')}`
 		const opted = (target: string) => front(`  ail.imports.docs: ${target}\n`, use('Other', 'docs'))
 		expect(declared(composed(comment('ref:new'), opted('ref:old')).model)).toEqual({ docs: 'import ref:new' })
 		expect(declared(composed(opted('ref:new'), comment('ref:old')).model)).toEqual({ docs: 'import ref:new' })
@@ -106,21 +106,21 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 
 	it('E19: leaves a text whose layers declare nothing as it was (R11)', () => {
 		const { content } = composed(
-			'<!-- ail 1.0 -->\n\nMine.\n\n## A\n\nText.\n',
-			'<!-- ail 1.0;  depends: a.md -->\n\nBase.\n',
+			'<!-- ail 0.1 -->\n\nMine.\n\n## A\n\nText.\n',
+			'<!-- ail 0.1;  depends: a.md -->\n\nBase.\n',
 		)
-		expect(content).toBe('Mine.\n\n<!-- ail 1.0 -->\n\n## A\n\nText.\n')
+		expect(content).toBe('Mine.\n\n<!-- ail 0.1 -->\n\n## A\n\nText.\n')
 		// Prose may hold the words; only a declaration changes the comment that opts in.
-		const below = ['<!--ail 1.0;depends: a.md-->', 'We like ES imports. Yes.']
-		const above = ['<!-- ail 1.0;', 'depends: b.md -->']
+		const below = ['<!--ail 0.1;depends: a.md-->', 'We like ES imports. Yes.']
+		const above = ['<!-- ail 0.1;', 'depends: b.md -->']
 		for (const joined of [true, false]) expect(mergeOptInDeclarations(below, above, joined)).toEqual({ below, above })
 	})
 
 	it('E17: keeps the key of the layer below when the upper one has a space in its name, which is another, invalid name (R3, R11)', () => {
 		const joined = (above: string) =>
-			mergeOptInDeclarations(['<!-- ail 1.0; imports.x: ref:low -->'], [`<!-- ail 1.0; ${above} -->`], true).below
-		expect(joined('imports. x: ref:up')).toEqual(['<!-- ail 1.0; imports.x: ref:low; imports. x: ref:up -->'])
-		expect(joined('imports.x : ref:up')).toEqual(['<!-- ail 1.0; imports.x : ref:up -->'])
+			mergeOptInDeclarations(['<!-- ail 0.1; imports.x: ref:low -->'], [`<!-- ail 0.1; ${above} -->`], true).below
+		expect(joined('imports. x: ref:up')).toEqual(['<!-- ail 0.1; imports.x: ref:low; imports. x: ref:up -->'])
+		expect(joined('imports.x : ref:up')).toEqual(['<!-- ail 0.1; imports.x : ref:up -->'])
 	})
 
 	it('E20: gives a path no file, and lets an upper layer redirect the key to a reference (R23)', () => {

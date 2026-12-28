@@ -4,7 +4,7 @@ tests:
   - declaration-inputs.test.ts
   - pinned-hashes.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.test: ../../.agents/spec/skill-design/test/README.md
   ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
   ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md

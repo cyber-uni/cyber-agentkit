@@ -4,7 +4,7 @@ import { moveInstructionSectionAcross } from './move-instruction-section.js'
 import { renameInstructionIdAcross } from './rename-instruction-id.js'
 import { splitInstructionSectionAcross } from './split-instruction-section.js'
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -28,7 +28,7 @@ last
 const skill = (depends: string) => `---
 name: example
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: ${depends}
 ---
 # Example skill

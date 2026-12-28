@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## **N1** Notes
@@ -83,7 +83,7 @@ describe('instruction delete', () => {
 
 	it('fails when a depends edge of a file named with --also still names the declaration', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#N1 -->\n')
 		expect(await run(['delete', file, 'N1', '--also', also])).toBe(1)
 		expect(errors()).toMatch(/has-dependents/)
 		expect(read(file)).toBe(optedIn)
@@ -92,16 +92,16 @@ describe('instruction delete', () => {
 
 	it('deletes when a named other file holds no depends edge that names the declaration', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\nnotes stays in prose.\n')
 		expect(await run(['delete', file, 'N1', '--also', also])).toBe(0)
 		expect(printed()).toMatch(/deleted N1/)
 		expect(read(file)).not.toContain('**N1**')
-		expect(read(also)).toBe('<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
+		expect(read(also)).toBe('<!-- ail 0.1 -->\n# Notes\n\nnotes stays in prose.\n')
 	})
 })
 
 describe('instruction delete --with-text', () => {
-	const listed = `<!-- ail 1.0 -->
+	const listed = `<!-- ail 0.1 -->
 # Spec
 
 - **R1** one.
@@ -120,14 +120,14 @@ describe('instruction delete --with-text', () => {
 		const file = write('spec.md', listed)
 		expect(await run(['delete', '--with-text', '--yes', file, 'R1'])).toBe(0)
 		expect(printed()).toMatch(/deleted R1/)
-		expect(read(file)).toBe('<!-- ail 1.0 -->\n# Spec\n\n- **R2** two.\n')
+		expect(read(file)).toBe('<!-- ail 0.1 -->\n# Spec\n\n- **R2** two.\n')
 	})
 
 	it.each([[[]], [['--yes']]])(
 		'a use in a named file refuses it, with no text shown, confirmed or not',
 		async (yes) => {
 			const file = write('spec.md', listed)
-			const other = write('verdicts.md', '<!-- ail 1.0 -->\n# Verdicts\n\n[spec.md#R1] and [spec.md#R1]\n')
+			const other = write('verdicts.md', '<!-- ail 0.1 -->\n# Verdicts\n\n[spec.md#R1] and [spec.md#R1]\n')
 			expect(await run(['delete', '--with-text', ...yes, file, 'R1', '--also', other])).not.toBe(0)
 			expect(errors()).toContain(`${other}:4: spec.md#R1`)
 			expect(printed()).not.toContain('one.')

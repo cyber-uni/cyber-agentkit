@@ -4,7 +4,7 @@ import { renameInstructionId, renameInstructionIdAcross } from './rename-instruc
 const skill = 'skills/example/SKILL.md'
 const notes = 'skills/example/references/notes.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -17,7 +17,7 @@ notes stays in prose.
 ## Setup
 `
 
-const other = `<!-- ail 1.0 -->
+const other = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -56,14 +56,14 @@ it('R1, R2, R3, R4: renaming updates the declaration and the depends edges in na
 })
 
 it('R3: an address that used an id path keeps the rest of that path', () => {
-	const nested = `<!-- ail 1.0 -->
+	const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
 
 ### Notes
 `
-	const otherNested = `<!-- ail 1.0 -->
+	const otherNested = `<!-- ail 0.1 -->
 # Notes
 
 ## Verdict
@@ -88,7 +88,7 @@ it('R5, R6, R7, R11: the same-file refusals still hold and rewrite no named file
 	expect(renameInstructionIdAcross(optedIn, skill, 'notes', 'setup', [{ text: other, path: notes }])).toEqual({
 		status: 'duplicate-id',
 	})
-	const text = `<!-- ail 1.0 -->
+	const text = `<!-- ail 0.1 -->
 # Example
 
 ## A
@@ -115,7 +115,7 @@ it('R9: a named other file that does not opt in is left as written', () => {
 })
 
 it('R10: a whole-file depends edge is left as written', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 0.1; depends: ../SKILL.md -->
 # Notes
 `
 	const renamed = renameInstructionIdAcross(optedIn, skill, 'notes', 'Impl notes', [{ text: whole, path: notes }])
@@ -125,7 +125,7 @@ it('R10: a whole-file depends edge is left as written', () => {
 })
 
 it('R12: look-alike text in a named other file stays as written', () => {
-	const lookalike = `<!-- ail 1.0 -->
+	const lookalike = `<!-- ail 0.1 -->
 # Notes
 
 notes is named in prose.

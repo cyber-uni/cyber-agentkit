@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.test: ./README.md
   ail.imports.rounds: ../../../../src/skill-design/test-rounds.ts
   ail.imports.batches: ../../../../src/skill-design/test-batches.ts

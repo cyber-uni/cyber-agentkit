@@ -30,7 +30,7 @@ const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 const read = (path: string) => readFileSync(path, 'utf8')
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 # Example
 
 ## API
@@ -47,7 +47,7 @@ last
 
 - **R4** One.
 `
-const mentioning = (target: string) => `<!-- ail 1.0 -->\n# Notes\n\nSee [link.md#${target}].\n`
+const mentioning = (target: string) => `<!-- ail 0.1 -->\n# Notes\n\nSee [link.md#${target}].\n`
 
 async function run(args: string[], options: InstructionCommandOptions = {}): Promise<number> {
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
@@ -102,10 +102,10 @@ describe.each(commands)('instruction %s through a symlink', (name, args, edges, 
 
 it('rename keeps the new id when a link beside the file is named with --also', async () => {
 	const file = join(root, 's.md')
-	writeFileSync(file, '<!-- ail 1.0 -->\n# Spec\n\n- **R4** One.\n- **R5** See [s.md#R4].\n')
+	writeFileSync(file, '<!-- ail 0.1 -->\n# Spec\n\n- **R4** One.\n- **R5** See [s.md#R4].\n')
 	symlinkSync('s.md', join(root, 'beside.md'))
 	expect(await run(['rename', file, 'R4', 'R9', '--also', join(root, 'beside.md')])).toBe(0)
-	expect(read(file)).toBe('<!-- ail 1.0 -->\n# Spec\n\n- **R9** One.\n- **R5** See [s.md#R9].\n')
+	expect(read(file)).toBe('<!-- ail 0.1 -->\n# Spec\n\n- **R9** One.\n- **R5** See [s.md#R9].\n')
 })
 
 it('split takes the part of an edge by any name of the file that holds it', async () => {

@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.instruction-format: ../instruction-format/README.md

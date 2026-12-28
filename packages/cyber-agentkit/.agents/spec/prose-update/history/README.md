@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.history: ../../../../src/prose-update/history.ts
 ---
 

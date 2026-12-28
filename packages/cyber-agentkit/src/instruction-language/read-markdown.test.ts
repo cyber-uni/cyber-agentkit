@@ -4,7 +4,7 @@ import { type InstructionTreeNode, parseInstructionTree } from './parse-instruct
 import { readBlocks } from './read-markdown.js'
 
 const read = (body: string) => {
-	const model = parseInstructionFile(`<!-- ail 1.0 -->\n# T\n\n${body}`, 'a.md')
+	const model = parseInstructionFile(`<!-- ail 0.1 -->\n# T\n\n${body}`, 'a.md')
 	return {
 		sections: model?.sections.slice(1).map((section) => section.heading),
 		entries: (model?.entries ?? []).map((entry) => `${entry.idPath} ${entry.range.startLine}-${entry.range.endLine}`),
@@ -55,7 +55,7 @@ describe('the model reads the CommonMark tree (instruction-syntax-tree R6)', () 
 
 	it('gives every section and entry of the model a node of the tree', () => {
 		const text =
-			'<!-- ail 1.0 -->\n# T\n\n**S1** Two\nlines\n---\n\n\n1. one\n   - **R1** x\n\n     ```\n     - **R9**\n     ```\n\n**P1** Text.\n<!-- ail owner: me -->\n'
+			'<!-- ail 0.1 -->\n# T\n\n**S1** Two\nlines\n---\n\n\n1. one\n   - **R1** x\n\n     ```\n     - **R9**\n     ```\n\n**P1** Text.\n<!-- ail owner: me -->\n'
 		const tree = parseInstructionTree(text, 'a.md')
 		const nodes = (node: InstructionTreeNode): InstructionTreeNode[] => [node, ...node.children.flatMap(nodes)]
 		const all = tree ? nodes(tree.root) : []

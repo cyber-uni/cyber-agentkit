@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.instruction-model: ../README.md
   ail.imports.instruction-init: ../../instruction-init/README.md
   ail.imports.undeclared-links: ../../skill-design/undeclared-links/README.md

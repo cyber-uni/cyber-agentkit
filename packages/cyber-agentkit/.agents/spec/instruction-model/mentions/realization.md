@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.mentions: ./README.md
   ail.imports.short-keys: ../../../../src/instruction-language/short-keys.ts
   ail.imports.parse-mentions: ../../../../src/instruction-language/parse-mentions.ts

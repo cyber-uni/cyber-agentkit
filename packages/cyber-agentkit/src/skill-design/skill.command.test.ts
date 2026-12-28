@@ -92,7 +92,7 @@ describe('skill check', () => {
 
 	it('exits 0 and warns INL-8 when an opted-in section links outside its depends (#666)', async () => {
 		const md = goodSkillMd
-			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+			.replace('description:', 'metadata:\n  ail: "0.1"\ndescription:')
 			.concat('\n## Route\n<!-- ail depends: #route -->\n\nSee [api](references/api.md).\n')
 		const code = await check(makeSkill({ 'SKILL.md': md, 'references/api.md': '# API\n' }).folder)
 		const report = JSON.parse(printed())
@@ -110,7 +110,7 @@ describe('skill check', () => {
 
 	it('exits 0 and warns INL-7 when an opted-in SKILL.md is not in canonical form (#710)', async () => {
 		const md = goodSkillMd
-			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+			.replace('description:', 'metadata:\n  ail: "0.1"\ndescription:')
 			.concat('\n## Extra\n<!-- ail depends: #extra -->\nText.\n')
 		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
 		const report = JSON.parse(printed())
@@ -128,7 +128,7 @@ describe('skill check', () => {
 
 	it('exits 1 and names the id when an opted-in SKILL.md declares a section id twice', async () => {
 		const md = goodSkillMd
-			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+			.replace('description:', 'metadata:\n  ail: "0.1"\ndescription:')
 			.concat('\n## **D1** One\n\n## **D1** Two\n')
 		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
 		const report = JSON.parse(printed())

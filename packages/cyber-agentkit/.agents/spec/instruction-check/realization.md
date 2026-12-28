@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-check: ./README.md
   ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
   ail.imports.check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts

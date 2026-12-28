@@ -2,7 +2,7 @@
 tests:
   - asset-where.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.asset: ../../.agents/spec/asset/README.md
 ---
 

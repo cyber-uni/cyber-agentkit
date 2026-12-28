@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.instruction-compare: ../../../src/instruction-design/instruction-compare.ts
   ail.imports.instruction-model: ../instruction-model/README.md
   ail.imports.wording: ../../../src/instruction-design/wording.ts

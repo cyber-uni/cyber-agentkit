@@ -43,7 +43,7 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 		const skill = optedInSkill()
 		const before = read(skill)
 		edit(skill, 'SKILL.md', (text) => `${text}\nSee [references/unread.md#gone] and [#style].\n`)
-		writeFileSync(join(skill.folder, 'references/unread.md'), '<!-- ail 1.0 -->\n# Unread\n')
+		writeFileSync(join(skill.folder, 'references/unread.md'), '<!-- ail 0.1 -->\n# Unread\n')
 		const after = read(skill)
 		for (const scope of Object.keys(after.scopes)) expect(names(after, scope)).toEqual(names(before, scope))
 		expect(after.unresolvedEdges).toEqual(before.unresolvedEdges)
@@ -77,7 +77,7 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 
 	it('E3: ends on a cycle between sections (R227)', () => {
 		const skill = optedInSkill({
-			'references/write.md': '<!-- ail 1.0; depends: shared.md#a -->\n# Write\n',
+			'references/write.md': '<!-- ail 0.1; depends: shared.md#a -->\n# Write\n',
 		})
 		const out = read(skill)
 		expect(names(out, 'write').filter((name) => name.startsWith('references/shared.md#'))).toEqual([
@@ -101,7 +101,7 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 
 	it('E2: reports an edge that leaves the skill folder or is not a valid target, and adds no input for either (R227)', () => {
 		const skill = optedInSkill({
-			'references/write.md': '<!-- ail 1.0; depends: ../../x.md, #Bad!Id, notes.md#b#c -->\n# Write\n',
+			'references/write.md': '<!-- ail 0.1; depends: ../../x.md, #Bad!Id, notes.md#b#c -->\n# Write\n',
 		})
 		const out = read(skill)
 		expect(out.unresolvedEdges).toEqual([
@@ -115,7 +115,7 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 	it('E2: leaves a built script out of the inputs without reporting it, and says a folder is a folder (R179, R227)', () => {
 		const skill = optedInSkill({
 			'scripts/run.mjs': 'console.log(1)\n',
-			'references/write.md': '<!-- ail 1.0; depends: ../scripts/run.mjs, ../scripts -->\n# Write\n',
+			'references/write.md': '<!-- ail 0.1; depends: ../scripts/run.mjs, ../scripts -->\n# Write\n',
 		})
 		const out = read(skill)
 		expect(names(out, 'write')).not.toContain('scripts/run.mjs')
@@ -243,7 +243,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		reset()
 		const skill = voiceSkill('', true)
 		const front = (description: string) =>
-			`---\nname: guide\ndescription: ${description}\nmetadata:\n  ail: "1.0"\n---\n\n# Guide\n\n## One\n<!-- ail depends: #one -->\n\nFirst.\n`
+			`---\nname: guide\ndescription: ${description}\nmetadata:\n  ail: "0.1"\n---\n\n# Guide\n\n## One\n<!-- ail depends: #one -->\n\nFirst.\n`
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The first words.'))
 		const before = read(skill)
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The second words.'))
@@ -313,7 +313,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 
 describe('a named reference reads its opt-in from its composed front matter (R235, R236)', () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
-	const comment = '<!-- ail 1.0 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- ail depends: #tone -->\n\nTone text.\n'
+	const comment = '<!-- ail 0.1 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- ail depends: #tone -->\n\nTone text.\n'
 	const hashed = (skill: { folder: string }, content: string, metadata: Record<string, unknown>) =>
 		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
 			resolve: (name) => (name === 'voice.guide' ? content : undefined),
@@ -325,12 +325,12 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 
 	it('E18: opts in through `metadata.ail` of the composed front matter, which the resolved text does not hold', () => {
 		const skill = voiceSkill('', true)
-		const body = comment.replace('<!-- ail 1.0 -->\n', '')
+		const body = comment.replace('<!-- ail 0.1 -->\n', '')
 		const models = skillModels(skill, (name) => (name === 'voice.guide' ? body : undefined), {
-			metadataOf: () => ({ metadata: { ail: '1.0' } }),
+			metadataOf: () => ({ metadata: { ail: '0.1' } }),
 		})
 		expect(models.model('ref:voice.guide')?.optIn).toBe('frontmatter')
-		const before = hashed(skill, body, { metadata: { ail: '1.0' } })
+		const before = hashed(skill, body, { metadata: { ail: '0.1' } })
 		expect(inputsOf(before)).toContain('reference voice.guide')
 		expect(inputsOf(before)).toContain('reference voice.guide front matter')
 	})
@@ -366,14 +366,14 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 		const skill = voiceSkill('', true)
 		const upper = { description: 'How it reads.', notice: 'x' }
 		expect(skillModels(skill, () => comment, { metadataOf: () => upper }).model('ref:voice.guide')).toBeUndefined()
-		const declared = { ...upper, metadata: { ail: '1.0' } }
+		const declared = { ...upper, metadata: { ail: '0.1' } }
 		expect(skillModels(skill, () => comment, { metadataOf: () => declared }).model('ref:voice.guide')?.optIn).toBe(
 			'frontmatter',
 		)
 	})
 
 	it('E18: the file read by itself and the run read each front matter case alike (instruction-model R33, K11)', () => {
-		const body = comment.replace('<!-- ail 1.0 -->\n', '')
+		const body = comment.replace('<!-- ail 0.1 -->\n', '')
 		const cases: {
 			name: string
 			own: string
@@ -391,16 +391,16 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 			{ name: 'description', own: 'description: d', composed: { description: 'd' }, opted: undefined },
 			{
 				name: 'metadata.ail',
-				own: 'metadata:\n  ail: "1.0"',
-				composed: { metadata: { ail: '1.0' } },
+				own: 'metadata:\n  ail: "0.1"',
+				composed: { metadata: { ail: '0.1' } },
 				opted: 'frontmatter',
 			},
 		]
 		for (const item of cases) {
-			const text = `${item.own === '' ? '' : item.own === '\u0000' ? '---\n---\n' : `---\n${item.own}\n---\n`}${item.name === 'metadata.ail' ? '' : '<!-- ail 1.0 -->\n'}${body}`
+			const text = `${item.own === '' ? '' : item.own === '\u0000' ? '---\n---\n' : `---\n${item.own}\n---\n`}${item.name === 'metadata.ail' ? '' : '<!-- ail 0.1 -->\n'}${body}`
 			const file = parseInstructionFile(text, 'ref:voice.guide')
 			const run = parseInstructionFile(
-				item.name === 'metadata.ail' ? body : `<!-- ail 1.0 -->\n${body}`,
+				item.name === 'metadata.ail' ? body : `<!-- ail 0.1 -->\n${body}`,
 				'ref:voice.guide',
 				givenFront(item.composed),
 			)
@@ -415,11 +415,11 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 
 	it('E19: the composed front matter but the description is an input of an opted-in reference, whatever its key order', () => {
 		const skill = voiceSkill('', true)
-		const body = comment.replace('<!-- ail 1.0 -->\n', '')
-		const front = { description: 'One.', metadata: { ail: '1.0', owner: 'a' } }
+		const body = comment.replace('<!-- ail 0.1 -->\n', '')
+		const front = { description: 'One.', metadata: { ail: '0.1', owner: 'a' } }
 		const before = hashed(skill, body, front)
 		expect(stale(before, hashed(skill, body, { ...front, description: 'Two.' }))).toEqual([])
-		expect(stale(before, hashed(skill, body, { metadata: { owner: 'a', ail: '1.0' }, description: 'One.' }))).toEqual(
+		expect(stale(before, hashed(skill, body, { metadata: { owner: 'a', ail: '0.1' }, description: 'One.' }))).toEqual(
 			[],
 		)
 		expect(stale(before, hashed(skill, body, { ...front, metadata: { ...front.metadata, owner: 'b' } }))).toEqual([
@@ -431,8 +431,8 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 
 	it('E19: an edge to one section of an opted-in reference adds the front matter too', () => {
 		const skill = voiceSkill(', ref:voice.guide#tone')
-		const body = comment.replace('<!-- ail 1.0 -->\n', '')
-		const out = hashed(skill, body, { metadata: { ail: '1.0' } })
+		const body = comment.replace('<!-- ail 0.1 -->\n', '')
+		const out = hashed(skill, body, { metadata: { ail: '0.1' } })
 		expect(inputsOf(out)).toEqual(
 			expect.arrayContaining(['reference voice.guide#tone', 'reference voice.guide front matter']),
 		)
@@ -455,7 +455,7 @@ describe('stripComments', () => {
 
 describe('scoped section ids in the closure (R227, R232, R234)', () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
-	const scoped = `<!-- ail 1.0 -->
+	const scoped = `<!-- ail 0.1 -->
 # Scoped
 
 ## Commit
@@ -480,7 +480,7 @@ Skill refs.
 	const withEdges = (depends: string) =>
 		optedInSkill({
 			'references/scoped.md': scoped,
-			'references/write.md': `<!-- ail 1.0; depends: ${depends} -->\n# Write\n`,
+			'references/write.md': `<!-- ail 0.1; depends: ${depends} -->\n# Write\n`,
 		})
 
 	it('E13: a section is named by its full id path, and the other of the same id is not reached (R234)', () => {
@@ -533,7 +533,7 @@ Skill refs.
 	})
 
 	it('E16: a nested section under a parent with an id gains the path in its input name (R234)', () => {
-		const out = read(optedInSkill({ 'references/write.md': '<!-- ail 1.0; depends: ../SKILL.md#T1 -->\n# Write\n' }))
+		const out = read(optedInSkill({ 'references/write.md': '<!-- ail 0.1; depends: ../SKILL.md#T1 -->\n# Write\n' }))
 		expect(names(out, 'write')).toContain('SKILL.md#style/T1')
 		expect(names(out, 'write')).not.toContain('SKILL.md#T1')
 	})
@@ -579,8 +579,8 @@ describe('the text each reached item covers (instruction-explain R28)', () => {
 describe("an entry's edges add no input to a scope that reads its section (skill-design/test R239)", () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
 	const files = (annotation: string) => ({
-		'references/other.md': '<!-- ail 1.0 -->\n# Other\n\n## Part\n<!-- ail depends: #part -->\n\nPart text.\n',
-		'references/write.md': `<!-- ail 1.0; depends: other.md#part -->\n# Write\n\nIntro.${annotation}\n\n## Own\n<!-- ail depends: #own -->\n\nOwn text.${annotation}\n`,
+		'references/other.md': '<!-- ail 0.1 -->\n# Other\n\n## Part\n<!-- ail depends: #part -->\n\nPart text.\n',
+		'references/write.md': `<!-- ail 0.1; depends: other.md#part -->\n# Write\n\nIntro.${annotation}\n\n## Own\n<!-- ail depends: #own -->\n\nOwn text.${annotation}\n`,
 	})
 	const read = (annotation: string) =>
 		inputHashes(readSkill(optedInSkill(files(annotation)).folder) as SkillFiles, evalCriteria, {}) as InputHashes
@@ -600,8 +600,8 @@ describe("an entry's edges add no input to a scope that reads its section (skill
 	it('E21: an edge to an entry hashes that entry alone, with what is nested in it and what its own edges reach', () => {
 		const hashes = (own: string, nested: string, other: string) => {
 			const skill = optedInSkill({
-				'references/other.md': `<!-- ail 1.0 -->\n# Other\n\n## Route\n<!-- ail depends: #route -->\n\n- **R3** ${own}\n  - ${nested}\n  <!-- ail depends: #far -->\n- **R4** ${other}\n\n## Far\n<!-- ail depends: #far -->\n\nFar text.\n`,
-				'references/write.md': '<!-- ail 1.0; depends: other.md#route/R3 -->\n# Write\n\nIntro.\n',
+				'references/other.md': `<!-- ail 0.1 -->\n# Other\n\n## Route\n<!-- ail depends: #route -->\n\n- **R3** ${own}\n  - ${nested}\n  <!-- ail depends: #far -->\n- **R4** ${other}\n\n## Far\n<!-- ail depends: #far -->\n\nFar text.\n`,
+				'references/write.md': '<!-- ail 0.1; depends: other.md#route/R3 -->\n# Write\n\nIntro.\n',
 			})
 			const found = inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {}) as InputHashes
 			expect(found.unresolvedEdges ?? []).toEqual([])

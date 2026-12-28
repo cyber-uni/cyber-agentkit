@@ -39,7 +39,7 @@ async function run(...args: string[]): Promise<number> {
 
 describe('instruction tree', () => {
 	it('prints node counts for an opted-in file', async () => {
-		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
+		const file = write('AGENTS.md', '<!-- ail 0.1 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
 		expect(await run('tree', file)).toBe(0)
 		expect(printed()).toMatch(/nodes/)
 		expect(printed()).toMatch(/identifiers/)
@@ -47,7 +47,7 @@ describe('instruction tree', () => {
 	})
 
 	it('includes the tree when --full is set', async () => {
-		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
+		const file = write('AGENTS.md', '<!-- ail 0.1 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 			createInstructionCommand(),
 		)
@@ -65,7 +65,7 @@ describe('instruction tree', () => {
 
 describe('instruction trace', () => {
 	it('lists the declaration and the depends edges that name it', async () => {
-		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
+		const file = write('AGENTS.md', '<!-- ail 0.1 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
 		expect(await run('trace', file, 'notes')).toBe(0)
 		expect(printed()).toMatch(/id path: t\/notes/)
 		expect(printed()).toMatch(/dependents: 1/)
@@ -73,14 +73,14 @@ describe('instruction trace', () => {
 	})
 
 	it('fails when the address names nothing', async () => {
-		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
+		const file = write('AGENTS.md', '<!-- ail 0.1 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n')
 		expect(await run('trace', file, 'missing')).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
 	})
 
 	it('lists a depends edge of a file named with --also', async () => {
-		const file = write('AGENTS.md', '<!-- ail 1.0 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
-		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
+		const file = write('AGENTS.md', '<!-- ail 0.1 -->\n# T\n\n## Notes\n\n## Other\n<!-- ail depends: #notes -->\n')
+		const also = write('notes.md', '<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
 		expect(await run('trace', file, 'notes', '--also', also)).toBe(0)
 		expect(printed()).toMatch(/dependents: 2/)
 		expect(printed()).toMatch(/#notes/)

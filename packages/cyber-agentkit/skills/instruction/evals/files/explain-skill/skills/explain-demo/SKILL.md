@@ -2,7 +2,7 @@
 name: explain-demo
 description: Route a demo request to one command. Not for anything else.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: "#commands/route"
 ---
 

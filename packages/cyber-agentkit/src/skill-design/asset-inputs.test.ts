@@ -22,9 +22,9 @@ function setup(target: string, declarations = '') {
 	const skill = optedInSkill()
 	const file = join(skill.folder, 'references/write.md')
 	const text = readFileSync(file, 'utf8')
-	const opened = '<!-- ail 1.0; depends: '
+	const opened = '<!-- ail 0.1; depends: '
 	expect(text).toContain(opened)
-	writeFileSync(file, text.replace(opened, `<!-- ail 1.0; ${declarations}depends: ${target}, `))
+	writeFileSync(file, text.replace(opened, `<!-- ail 0.1; ${declarations}depends: ${target}, `))
 	const managed = tempFolder('ak-managed-')
 	const layers = {
 		layers: [{ tier: 'managed' as const, dir: join(managed, 'references') }],
@@ -93,8 +93,8 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 		writeFileSync(
 			file,
 			readFileSync(file, 'utf8').replace(
-				'<!-- ail 1.0; depends',
-				'<!-- ail 1.0; imports.t: asset:template.md; imports.g: asset:gone.md; depends',
+				'<!-- ail 0.1; depends',
+				'<!-- ail 0.1; imports.t: asset:template.md; imports.g: asset:gone.md; depends',
 			),
 		)
 		const after = read(skill.folder, runReferenceOptions({ layers: [], harnesses: [] } as never, skill.folder))

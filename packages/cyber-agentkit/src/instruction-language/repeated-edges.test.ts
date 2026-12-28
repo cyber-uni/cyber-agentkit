@@ -3,7 +3,7 @@ import { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-
 import { moveInstructionSection } from './move-instruction-section.js'
 import { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
 
-const home = (notes = '') => `<!-- ail 1.0 -->
+const home = (notes = '') => `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -67,7 +67,7 @@ describe('merge writes each target of a depends list once, in the place of the f
 	})
 
 	it('drops the target a range already names, when the range comes later', () => {
-		const text = `<!-- ail 1.0 -->
+		const text = `<!-- ail 0.1 -->
 # Example
 
 ## **S1** One
@@ -87,7 +87,7 @@ describe('merge writes each target of a depends list once, in the place of the f
 const front = (value: string) => `---
 name: example
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: ${value}
   owner: me
 ---
@@ -112,7 +112,7 @@ describe('merge writes each target once in another file', () => {
 	})
 
 	it('in a comment, with the line breaks the file has', () => {
-		const text = (items: string) => `<!-- ail 1.0 -->\r\n# Notes\r\n<!-- ail depends: ${items} -->\r\n`
+		const text = (items: string) => `<!-- ail 0.1 -->\r\n# Notes\r\n<!-- ail depends: ${items} -->\r\n`
 		const others = [{ path: 'n.md', text: text('m.md#setup, m.md#configure') }]
 		const answer = mergeInstructionSectionAcross(home(), 'm.md', 'setup', 'configure', others)
 		expect(answer.status === 'rewritten' && answer.others).toEqual([{ path: 'n.md', text: text('m.md#setup') }])
@@ -128,7 +128,7 @@ describe('split', () => {
 	})
 
 	it('does the same in another file', () => {
-		const text = (items: string) => `<!-- ail 1.0 -->\n# Other\n\n## Notes\n<!-- ail depends: ${items} -->\n`
+		const text = (items: string) => `<!-- ail 0.1 -->\n# Other\n\n## Notes\n<!-- ail depends: ${items} -->\n`
 		const others = [{ path: 'n.md', text: text('m.md#setup, m.md#setup/extra'), edges: choice.edges }]
 		const answer = splitInstructionSectionAcross(home(), 'm.md', 'setup', { ...choice, edges: {} }, others)
 		expect(answer.status === 'rewritten' ? answer.others : answer).toEqual([{ path: 'n.md', text: text('m.md#extra') }])

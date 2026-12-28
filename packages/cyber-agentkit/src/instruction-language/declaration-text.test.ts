@@ -11,7 +11,7 @@ const cuts = (text: string, same: string) => {
 }
 
 describe('the text of a file without its declarations (skill-design/test R253, R256)', () => {
-	const front = (lines: string) => `---\nname: a\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# Title\n\nText.\n`
+	const front = (lines: string) => `---\nname: a\nmetadata:\n  ail: "0.1"\n${lines}---\n\n# Title\n\nText.\n`
 
 	it('E1: cuts each declaration of the front matter', () => {
 		cuts(front('  ail.imports.ctl: references/ctl.md\n'), front(''))
@@ -26,41 +26,41 @@ describe('the text of a file without its declarations (skill-design/test R253, R
 
 	it('E1: cuts a declaration of a map written in braces', () => {
 		const flow = (map: string) => `---\nmetadata: ${map}\n---\n# Title\n`
-		cuts(flow('{ ail: "1.0", ail.imports.ctl: a.md, x: y }'), flow('{ ail: "1.0", x: y }'))
-		cuts(flow('{ail.imports.ctl: a.md, ail: "1.0"}'), flow('{ail: "1.0"}'))
-		cuts(flow('{ail.imports.a: a.md, ail.imports.b: b.md, ail: "1.0"}'), flow('{ail: "1.0"}'))
-		cuts(flow('{ail: "1.0", ail.imports.a: a.md, ail.imports.b: b.md}'), flow('{ail: "1.0"}'))
+		cuts(flow('{ ail: "0.1", ail.imports.ctl: a.md, x: y }'), flow('{ ail: "0.1", x: y }'))
+		cuts(flow('{ail.imports.ctl: a.md, ail: "0.1"}'), flow('{ail: "0.1"}'))
+		cuts(flow('{ail.imports.a: a.md, ail.imports.b: b.md, ail: "0.1"}'), flow('{ail: "0.1"}'))
+		cuts(flow('{ail: "0.1", ail.imports.a: a.md, ail.imports.b: b.md}'), flow('{ail: "0.1"}'))
 		cuts(
-			flow('{ail.imports.a: a.md, ail: "1.0", ail.imports.b: b.md, ail.imports.c: c.md, x: y, ail.imports.d: d.md}'),
-			flow('{ail: "1.0", x: y}'),
+			flow('{ail.imports.a: a.md, ail: "0.1", ail.imports.b: b.md, ail.imports.c: c.md, x: y, ail.imports.d: d.md}'),
+			flow('{ail: "0.1", x: y}'),
 		)
-		cuts(flow('{\n  ail: "1.0",\n  ail.imports.a: a.md,\n  ail.imports.b: b.md\n}'), flow('{\n  ail: "1.0"\n}'))
+		cuts(flow('{\n  ail: "0.1",\n  ail.imports.a: a.md,\n  ail.imports.b: b.md\n}'), flow('{\n  ail: "0.1"\n}'))
 	})
 
 	it('E1: cuts each declaration of the opt-in comment, whatever its place', () => {
 		const file = (comment: string) => `${comment}\n# Title\n`
-		cuts(file('<!-- ail 1.0; imports.ctl: a.md -->'), file('<!-- ail 1.0 -->'))
-		cuts(file('<!-- ail 1.0; imports.ctl: a.md; depends: #x -->'), file('<!-- ail 1.0; depends: #x -->'))
-		cuts(file('<!-- ail 1.0;imports.ctl: a.md;depends: #x-->'), file('<!-- ail 1.0;depends: #x-->'))
-		cuts(file('<!-- ail 1.0; imports.a: a.md; implements.b: ref:b -->'), file('<!-- ail 1.0 -->'))
-		cuts(file('<!-- ail 1.0; imports.a.b: a.md; imports.1: b.md; -->'), file('<!-- ail 1.0 -->'))
-		cuts(file('<!-- ail 1.0; imports.k; depends: a.md; implements. -->'), file('<!-- ail 1.0; depends: a.md -->'))
+		cuts(file('<!-- ail 0.1; imports.ctl: a.md -->'), file('<!-- ail 0.1 -->'))
+		cuts(file('<!-- ail 0.1; imports.ctl: a.md; depends: #x -->'), file('<!-- ail 0.1; depends: #x -->'))
+		cuts(file('<!-- ail 0.1;imports.ctl: a.md;depends: #x-->'), file('<!-- ail 0.1;depends: #x-->'))
+		cuts(file('<!-- ail 0.1; imports.a: a.md; implements.b: ref:b -->'), file('<!-- ail 0.1 -->'))
+		cuts(file('<!-- ail 0.1; imports.a.b: a.md; imports.1: b.md; -->'), file('<!-- ail 0.1 -->'))
+		cuts(file('<!-- ail 0.1; imports.k; depends: a.md; implements. -->'), file('<!-- ail 0.1; depends: a.md -->'))
 		cuts(
-			file('<!-- toc: false -->\n<!-- ail 1.0;\n  imports.a: a.md;\n  depends: a#x\n-->'),
-			file('<!-- toc: false -->\n<!-- ail 1.0;\n  depends: a#x\n-->'),
+			file('<!-- toc: false -->\n<!-- ail 0.1;\n  imports.a: a.md;\n  depends: a#x\n-->'),
+			file('<!-- toc: false -->\n<!-- ail 0.1;\n  depends: a#x\n-->'),
 		)
-		cuts(file('<!-- ail 1.0;\n  imports.a: a.md;\n-->'), file('<!-- ail 1.0\n-->'))
-		cuts(file('<!-- ail 1.0; imports.a: a.md; depends: a#x; -->'), file('<!-- ail 1.0; depends: a#x; -->'))
+		cuts(file('<!-- ail 0.1;\n  imports.a: a.md;\n-->'), file('<!-- ail 0.1\n-->'))
+		cuts(file('<!-- ail 0.1; imports.a: a.md; depends: a#x; -->'), file('<!-- ail 0.1; depends: a#x; -->'))
 	})
 
 	it('E2: answers the very text of a file that declares nothing', () => {
 		for (const text of [
-			'\uFEFF<!-- ail 1.0 -->\r\n# Title\r\n',
-			'<!-- ail 1.0 -->\n# Title\n<!-- ail id: t; imports.ctl: a.md -->\n',
-			'<!-- ail 1.0 -->\n<!-- ail imports.ctl: a.md -->\n# Title\n',
+			'\uFEFF<!-- ail 0.1 -->\r\n# Title\r\n',
+			'<!-- ail 0.1 -->\n# Title\n<!-- ail id: t; imports.ctl: a.md -->\n',
+			'<!-- ail 0.1 -->\n<!-- ail imports.ctl: a.md -->\n# Title\n',
 			'---\nmetadata:\n  ail.imports.ctl: a.md\n---\n# Title\n',
-			'---\nmetadata:\n  ail: "1.0"\n---\n<!-- ail 1.0; imports.ctl: a.md -->\n# Title\n',
-			'---\nimplements: a.b@1\nmetadata:\n  ail: "1.0"\n---\n# Title\n',
+			'---\nmetadata:\n  ail: "0.1"\n---\n<!-- ail 0.1; imports.ctl: a.md -->\n# Title\n',
+			'---\nimplements: a.b@1\nmetadata:\n  ail: "0.1"\n---\n# Title\n',
 			'# Title\n\nail.imports.ctl: a.md\n',
 		]) {
 			expect(declarationSpans(text)).toEqual([])
@@ -69,16 +69,16 @@ describe('the text of a file without its declarations (skill-design/test R253, R
 	})
 
 	it('E1: reads the comment only when the front matter given in place of its own does not opt in', () => {
-		const text = '<!-- ail 1.0; imports.ctl: a.md -->\n# Title\n'
-		expect(withoutDeclarations(text, { metadata: { ail: '1.0' } })).toBe(text)
-		expect(read(withoutDeclarations(text, {}))).toBe('<!-- ail 1.0 --> # Title')
+		const text = '<!-- ail 0.1; imports.ctl: a.md -->\n# Title\n'
+		expect(withoutDeclarations(text, { metadata: { ail: '0.1' } })).toBe(text)
+		expect(read(withoutDeclarations(text, {}))).toBe('<!-- ail 0.1 --> # Title')
 	})
 
 	it('E3: leaves the declarations out of front matter that is read already', () => {
 		expect(
-			withoutDeclarationKeys({ implements: 'a@1', metadata: { ail: '1.0', 'ail.imports.a': 'x', other: 1 } }),
-		).toEqual({ implements: 'a@1', metadata: { ail: '1.0', other: 1 } })
-		const none = { implements: 'a@1', metadata: { ail: '1.0' } }
+			withoutDeclarationKeys({ implements: 'a@1', metadata: { ail: '0.1', 'ail.imports.a': 'x', other: 1 } }),
+		).toEqual({ implements: 'a@1', metadata: { ail: '0.1', other: 1 } })
+		const none = { implements: 'a@1', metadata: { ail: '0.1' } }
 		expect(withoutDeclarationKeys(none)).toBe(none)
 	})
 })

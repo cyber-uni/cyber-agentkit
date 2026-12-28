@@ -30,7 +30,7 @@ async function explain(...args: string[]): Promise<string> {
 	return stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 }
 
-const guide = `<!-- ail 1.0 -->
+const guide = `<!-- ail 0.1 -->
 # Demo guide
 
 Root text.
@@ -53,7 +53,7 @@ Names the units.
 function skill(name: string, target: string, evals?: string) {
 	write(
 		`plugin/skills/${name}/SKILL.md`,
-		`---\nname: ${name}\ndescription: Run ${name}.\nmetadata:\n  ail: "1.0"\n  ail.depends: "${target}"\n---\n\n# ${name}\n\n## Done when\n\n- **C1.** It is done.\n`,
+		`---\nname: ${name}\ndescription: Run ${name}.\nmetadata:\n  ail: "0.1"\n  ail.depends: "${target}"\n---\n\n# ${name}\n\n## Done when\n\n- **C1.** It is done.\n`,
 	)
 	write(
 		`plugin/skills/${name}/evals/evals.yaml`,

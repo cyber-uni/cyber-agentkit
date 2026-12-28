@@ -3,7 +3,7 @@ tests:
   - resolve-edges.test.ts
   - asset-targets.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 

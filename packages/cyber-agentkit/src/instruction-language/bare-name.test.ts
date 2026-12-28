@@ -5,7 +5,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { findStatementState } from './statement-records.js'
 import { traceInstructionId } from './trace-instruction-id.js'
 
-const head = '<!-- ail 1.0 -->\n\n# Repo\n\n'
+const head = '<!-- ail 0.1 -->\n\n# Repo\n\n'
 const claim = (heading: string, name: string) => `## ${heading}\n\n<!-- ail plugin: ${name} -->\n\nTheirs.\n\n`
 const own = '## Releases\n\n(approved)\n\nOurs.\n\n'
 const uses = '## Uses\n\n<!-- ail depends: #releases -->\n\nSee [#releases] and [#plug:releases].\n'
@@ -36,7 +36,7 @@ describe.each([
 
 		it(`resolves an address, a group, and a short key from another file, ${order}`, () => {
 			const from =
-				'<!-- ail 1.0; imports.agents: AGENTS.md -->\n\n# Notes\n\n<!-- ail depends: AGENTS.md#releases, AGENTS.md#{releases, plug:releases}, agents#releases -->\n\nSee [AGENTS.md#releases] and [agents#releases].\n'
+				'<!-- ail 0.1; imports.agents: AGENTS.md -->\n\n# Notes\n\n<!-- ail depends: AGENTS.md#releases, AGENTS.md#{releases, plug:releases}, agents#releases -->\n\nSee [AGENTS.md#releases] and [agents#releases].\n'
 			const lookup = () => ({ model: parseInstructionFile(text, 'AGENTS.md') })
 			expect(checkInstructionFile(from, 'notes.md', lookup)).toMatchObject({ failing: [] })
 		})

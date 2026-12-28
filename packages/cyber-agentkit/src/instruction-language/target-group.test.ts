@@ -24,13 +24,13 @@ describe('the declarations one item names', () => {
 		'%s is no group, so it is one item that names nothing',
 		(item) => {
 			expect(named(item)).toEqual([item])
-			const model = parseInstructionFile(`<!-- ail 1.0; depends: ${item} -->\n# T\n`, 'a.md')
+			const model = parseInstructionFile(`<!-- ail 0.1; depends: ${item} -->\n# T\n`, 'a.md')
 			expect(model?.edges).toMatchObject([{ target: item, reason: 'invalid-target' }])
 		},
 	)
 })
 
-const file = (depends: string) => `<!-- ail 1.0 -->
+const file = (depends: string) => `<!-- ail 0.1 -->
 # T
 
 ## Rules
@@ -63,7 +63,7 @@ it('gives each member an edge of its own, which resolves or not by itself', () =
 		{ target: '#R3', status: 'resolved' },
 		{ target: '#R4', status: 'unresolved', reason: 'missing-section' },
 	])
-	const front = '---\nmetadata:\n  ail: "1.0"\n  ail.depends: "b.md#{R1, R2}, c.md"\n---\n# T\n'
+	const front = '---\nmetadata:\n  ail: "0.1"\n  ail.depends: "b.md#{R1, R2}, c.md"\n---\n# T\n'
 	expect(edges(front).map((edge) => edge.target)).toEqual(['b.md#R1', 'b.md#R2', 'c.md'])
 })
 

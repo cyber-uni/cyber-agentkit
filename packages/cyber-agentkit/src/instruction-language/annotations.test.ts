@@ -28,9 +28,9 @@ it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 it('E1: reads a URL a comment that opts in declares as one item, commas included, and no other value so', () => {
 	const url = 'https://example.com/a,b?c=1,2'
 	const items = (comment: string) => parseAnnotation(comment)?.keys[0]?.items
-	expect(items(`<!-- ail 1.0; imports.web: ${url} -->`)).toEqual([url])
-	expect(items(`<!-- ail 1.0; imports.web: ${url}, x.md -->`)).toHaveLength(4)
-	expect(items(`<!-- ail 1.0; depends: ${url} -->`)).toHaveLength(3)
+	expect(items(`<!-- ail 0.1; imports.web: ${url} -->`)).toEqual([url])
+	expect(items(`<!-- ail 0.1; imports.web: ${url}, x.md -->`)).toHaveLength(4)
+	expect(items(`<!-- ail 0.1; depends: ${url} -->`)).toHaveLength(3)
 	expect(items(`<!-- ail imports.web: ${url} -->`)).toHaveLength(3)
 })
 
@@ -50,15 +50,15 @@ it('E1 spans: each item range is that item in the comment', () => {
 	const wrapped = '<!--\n  ail depends: a.md\n-->'
 	const wrappedSpans = annotationItemSpans(wrapped)
 	expect(wrapped.slice(wrappedSpans?.[0]?.items[0]?.start, wrappedSpans?.[0]?.items[0]?.end)).toBe('a.md')
-	const versioned = '<!-- ail 1.0; depends: a.md -->'
+	const versioned = '<!-- ail 0.1; depends: a.md -->'
 	const version = annotationVersionSpan(versioned)
-	expect(versioned.slice(version?.start, version?.end)).toBe('1.0')
+	expect(versioned.slice(version?.start, version?.end)).toBe('0.1')
 	expect(annotationVersionSpan('<!-- ail id: a -->')).toBeUndefined()
 	const padded = '<!--  ail id: a -->'
 	const tag = annotationTagSpan(padded)
 	expect(padded.slice(tag?.start, tag?.end)).toBe('ail')
 	expect(annotationTagSpan('<!-- note -->')).toBeUndefined()
-	const marked = '  <!-- ail 1.0; depends: a.md, b.md -->'
+	const marked = '  <!-- ail 0.1; depends: a.md, b.md -->'
 	const frame = annotationFrameSpans(marked)
 	expect(marked.slice(frame?.open.start, frame?.open.end)).toBe('<!--')
 	expect(marked.slice(frame?.close.start, frame?.close.end)).toBe('-->')
@@ -76,7 +76,7 @@ it('E2: a comment that is not an annotation reads to nothing', () => {
 		'<!---->',
 		'<!-- -->',
 		'<!-- ail -->',
-		'<!-- ail 1.0 1.1 -->',
+		'<!-- ail 0.1 1.1 -->',
 		'not a comment',
 	]) {
 		expect(parseAnnotation(comment), comment).toBeUndefined()
@@ -116,13 +116,13 @@ it('E5: a bare version may come first, with entries after it', () => {
 	expect(parseVersion('1.')).toBeUndefined()
 	expect(parseVersion('1..0')).toBeUndefined()
 	expect(formatVersion({ segments: ['1', '0'] })).toBe('1.0')
-	expect(parseAnnotation('<!-- ail 1.0 -->')).toEqual({ version: '1.0', keys: [] })
+	expect(parseAnnotation('<!-- ail 0.1 -->')).toEqual({ version: '0.1', keys: [] })
 	expect(parseAnnotation('<!-- ail 1 -->')).toEqual({ version: '1', keys: [] })
 	expect(parseAnnotation('<!-- ail 1.0.0 -->')).toEqual({ version: '1.0.0', keys: [] })
 	expect(parseAnnotation('<!-- ail 1. -->')).toBeUndefined()
 	expect(parseAnnotation('<!-- ail 1..0 -->')).toBeUndefined()
-	expect(parseAnnotation('<!-- ail 1.0; depends: references/api.md -->')).toEqual({
-		version: '1.0',
+	expect(parseAnnotation('<!-- ail 0.1; depends: references/api.md -->')).toEqual({
+		version: '0.1',
 		keys: [{ key: 'depends', items: ['references/api.md'] }],
 	})
 	expect(parseAnnotation('<!-- ail one -->')).toBeUndefined()
@@ -133,9 +133,9 @@ it('a part that cannot be read is left out, the keys beside it are kept, and the
 		keys: [{ key: 'id', items: ['a'] }],
 		malformed: ['oops'],
 	})
-	expect(parseAnnotation('<!-- ail id: a; 1.0 -->')).toEqual({
+	expect(parseAnnotation('<!-- ail id: a; 0.1 -->')).toEqual({
 		keys: [{ key: 'id', items: ['a'] }],
-		malformed: ['1.0'],
+		malformed: ['0.1'],
 	})
 	expect(parseAnnotation('<!-- ail id: E1; sdd.from: F1: a; b -->')).toEqual({
 		keys: [
@@ -185,7 +185,7 @@ it('E7: writes annotations as one comment: the version, depends, plugin, seal, f
 			read('<!-- ail x.tool: y; seal: 1; plugin: p:a; depends: #c; from: x -->'),
 		]),
 	).toBe('<!-- ail depends: #b, #c; plugin: p:a; seal: 1; from: x; owner: me; x.tool: y -->')
-	expect(renderAnnotation([read('<!-- ail depends: a.md -->'), read('<!-- ail 1.0 -->')])).toBe(
-		'<!-- ail 1.0; depends: a.md -->',
+	expect(renderAnnotation([read('<!-- ail depends: a.md -->'), read('<!-- ail 0.1 -->')])).toBe(
+		'<!-- ail 0.1; depends: a.md -->',
 	)
 })

@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -72,7 +72,7 @@ describe('instruction merge', () => {
 	})
 
 	it('fails when the two sections do not share a parent and writes nothing', async () => {
-		const nested = `<!-- ail 1.0 -->
+		const nested = `<!-- ail 0.1 -->
 # Example
 
 ## Setup
@@ -91,7 +91,7 @@ describe('instruction merge', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n\nconfigure stays in prose.\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n\nconfigure stays in prose.\n',
 		)
 		expect(await run('merge', file, 'setup', 'configure', '--also', also)).toBe(0)
 		expect(printed()).toMatch(/merged configure into setup/)
@@ -104,7 +104,7 @@ describe('instruction merge', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n',
+			'<!-- ail 0.1 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n',
 		)
 		expect(await run('merge', file, 'setup', 'missing', '--also', also)).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
@@ -116,7 +116,7 @@ describe('instruction merge', () => {
 		const file = write('AGENTS.md', optedIn.replace('#configure', '#setup, #configure'))
 		const also = write(
 			'SKILL.md',
-			'---\nmetadata:\n  ail: "1.0"\n  ail.depends:\n    - AGENTS.md#setup\n    - AGENTS.md#configure\n---\n# Skill\n',
+			'---\nmetadata:\n  ail: "0.1"\n  ail.depends:\n    - AGENTS.md#setup\n    - AGENTS.md#configure\n---\n# Skill\n',
 		)
 		expect(await run('merge', file, 'setup', 'configure', '--also', also)).toBe(0)
 		expect(read(file)).toContain('<!-- ail depends: #setup -->')

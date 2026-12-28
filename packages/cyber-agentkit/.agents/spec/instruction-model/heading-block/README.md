@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.instruction-format: ../../instruction-format/README.md
   ail.imports.annotations: ../../reference/annotations/README.md
   ail.imports.heading-comments: ../heading-comments/README.md

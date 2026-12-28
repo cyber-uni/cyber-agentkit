@@ -70,7 +70,7 @@ describe('instruction check', () => {
 	})
 
 	it('E37: over several files, counts it apart from a file with no ail comment', async () => {
-		const bad = write('BAD.md', '<!-- ail: 1.0 -->\n# T\n')
+		const bad = write('BAD.md', '<!-- ail: 0.1 -->\n# T\n')
 		const plain = write('PLAIN.md', '# T\n')
 		expect(await run('check', bad, plain)).toBe(0)
 		expect(printed()).toContain(`${bad}:1: warning missed-opt-in`)

@@ -240,8 +240,8 @@ describe('the managed contribution over each project section (K27, UC10)', () =>
 	})
 
 	const optIns = [
-		['front matter', '---\nmetadata:\n  ail: "1.0"\n---\n'],
-		['a comment', '<!-- ail 1.0 -->\n\n'],
+		['front matter', '---\nmetadata:\n  ail: "0.1"\n---\n'],
+		['a comment', '<!-- ail 0.1 -->\n\n'],
 	]
 	const loose = '## Steps\n\n- **R1** item\n\n  <!--ail   id: run-->\n\n## Rules\n\napp rules\n'
 	const underManaged = (project: string, managed: string) => {

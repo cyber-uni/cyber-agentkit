@@ -3,7 +3,7 @@ tests:
   - stale-cases.test.ts
   - declaration-inputs.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.test: ../../.agents/spec/skill-design/test/README.md
 ---
 

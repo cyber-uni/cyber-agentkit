@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.split: ../split/README.md
   ail.imports.instruction-model: ../README.md
   ail.imports.trace-across-files: ../trace-across-files/README.md

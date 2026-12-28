@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const spec = `<!-- ail 1.0 -->
+const spec = `<!-- ail 0.1 -->
 # Spec
 
 ## **S1** One

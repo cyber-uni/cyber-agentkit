@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { annotateInstructionId } from './annotate-instruction-id.js'
 
-const file = `<!-- ail 1.0 -->
+const file = `<!-- ail 0.1 -->
 # Spec
 
 ## A
@@ -81,7 +81,7 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	it('R5: names what stops it', () => {
 		expect(annotateInstructionId('# T\n', 'a.md', 'a', 'x.y', ['z'])).toEqual({ status: 'not-opted-in' })
 		expect(set('nope', 'x.y', 'z')).toEqual({ status: 'not-found' })
-		const twice = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail x.y: 1 -->\n<!-- ail x.y: 2 -->\n'
+		const twice = '<!-- ail 0.1 -->\n# T\n\n## A\n<!-- ail x.y: 1 -->\n<!-- ail x.y: 2 -->\n'
 		expect(annotateInstructionId(twice, 'a.md', 'a', 'x.y', ['3'])).toEqual({ status: 'repeated-key', lines: [5, 6] })
 	})
 
@@ -92,7 +92,7 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 		expect(answer.status === 'rewritten' && answer.text.startsWith('\uFEFF')).toBe(true)
 	})
 
-	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const head = '<!-- ail 0.1 -->\n# T\n\n'
 	const on = (body: string, address: string, key: string, ...items: string[]) => {
 		const answer = annotateInstructionId(head + body, 'a.md', address, key, items)
 		return answer.status === 'rewritten' ? answer.text.slice(head.length) : answer.status

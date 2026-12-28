@@ -24,7 +24,7 @@ const highlighter = await createHighlighterCore({
 	engine: createOnigurumaEngine(import('shiki/wasm')),
 })
 
-const source = '---\nmetadata:\n  ail: "1.0"\n---\n<!-- ail depends: #x -->\n- **R1** (approved) see [#R4].'
+const source = '---\nmetadata:\n  ail: "0.1"\n---\n<!-- ail depends: #x -->\n- **R1** (approved) see [#R4].'
 
 describe('Shiki', () => {
 	it('loads the same grammar files and colors through them', () => {

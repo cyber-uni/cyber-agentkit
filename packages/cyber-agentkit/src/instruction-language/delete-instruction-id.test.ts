@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 
 const skill = 'skills/example/AGENTS.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -38,7 +38,7 @@ it('R1, R2, R6: deleting an entry id removes the declaration and leaves look-ali
 })
 
 it("R1: deleting a plugin's claim removes a comment that held only that key", () => {
-	const source = `<!-- ail 1.0 -->
+	const source = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -56,7 +56,7 @@ Body.
 })
 
 it("R1: deleting a plugin's claim keeps the other keys of that comment", () => {
-	const mixed = `<!-- ail 1.0 -->
+	const mixed = `<!-- ail 0.1 -->
 # Example
 
 ## Setup

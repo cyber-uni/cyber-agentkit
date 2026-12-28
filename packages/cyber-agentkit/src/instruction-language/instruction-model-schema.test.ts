@@ -22,9 +22,9 @@ it('E1: validates the model of every fixture that opts in', () => {
 
 it('E2: rejects a value that is not a model', () => {
 	expect(validate({})).toBe(false)
-	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], keys: [], problems: [] })).toBe(false)
-	expect(validate(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'))).toBe(true)
-	expect(validate({ ...parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(false)
+	expect(validate({ path: 'a', version: '0.1', optIn: 'comment', edges: [], keys: [], problems: [] })).toBe(false)
+	expect(validate(parseInstructionFile('<!-- ail 0.1 -->\n# T\n', 'A.md'))).toBe(true)
+	expect(validate({ ...parseInstructionFile('<!-- ail 0.1 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(false)
 })
 
 it('E3: leaves additionalProperties open on every object', () => {
@@ -37,13 +37,13 @@ it('E3: leaves additionalProperties open on every object', () => {
 	const flags = open(instructionModelSchema)
 	expect(flags.length).toBeGreaterThan(5)
 	expect(flags.every(Boolean)).toBe(true)
-	const model = { ...parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'), added: 1 }
+	const model = { ...parseInstructionFile('<!-- ail 0.1 -->\n# T\n', 'A.md'), added: 1 }
 	expect(validate(model)).toBe(true)
 })
 
 it('E4: validates the models the resolver returns', () => {
-	const plain = parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'skills/s/references/plain.md')
-	const text = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
+	const plain = parseInstructionFile('<!-- ail 0.1 -->\n# T\n', 'skills/s/references/plain.md')
+	const text = '<!-- ail 0.1 -->\n# T\n\n## A\n<!-- ail depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
 	const model = parseInstructionFile(text, 'skills/s/references/api.md')!
 	const lookup: InstructionFileLookup = (path) =>
 		path.endsWith('gone.md')
@@ -65,13 +65,13 @@ it('E4: validates the models the resolver returns', () => {
 
 it('E5: validates the model of each design example', () => {
 	for (const example of designExamples()) {
-		const text = /^---|<!-- ail \d/.test(example.text) ? example.text : `<!-- ail 1.0 -->\n${example.text}`
+		const text = /^---|<!-- ail \d/.test(example.text) ? example.text : `<!-- ail 0.1 -->\n${example.text}`
 		expect(validate(parseInstructionFile(text, 'skills/s/SKILL.md')), JSON.stringify(validate.errors)).toBe(true)
 	}
 })
 
 it('E6: validates a model with reference edges, resolved or not', () => {
-	const model = parseInstructionFile('<!-- ail 1.0; depends: ref:a#x, ref:b, ref:c#123 -->\n# T\n', 'A.md')!
+	const model = parseInstructionFile('<!-- ail 0.1; depends: ref:a#x, ref:b, ref:c#123 -->\n# T\n', 'A.md')!
 	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
 	const resolved = resolveInstructionEdges(model, undefined, () => undefined)
 	expect(resolved.edges.map((edge) => edge.reason)).toEqual([
@@ -84,7 +84,7 @@ it('E6: validates a model with reference edges, resolved or not', () => {
 
 it('E7: validates the id path of a section and an ambiguous edge, and a model with no id path stays valid', () => {
 	const model = parseInstructionFile(
-		'<!-- ail 1.0 -->\n## A\n<!-- c -->\n### R\n<!-- c -->\n## B\n<!-- ail depends: #r -->\n### R\n<!-- c -->\n',
+		'<!-- ail 0.1 -->\n## A\n<!-- c -->\n### R\n<!-- c -->\n## B\n<!-- ail depends: #r -->\n### R\n<!-- c -->\n',
 		'A.md',
 	)!
 	expect(model.sections.map((section) => section.idPath)).toEqual(['a', 'a/r', 'b', 'b/r'])
@@ -123,7 +123,7 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	const properties = instructionModelSchema.properties
 	expect(instructionModelSchema.required).not.toContain('declarations')
 	const model = parseInstructionFile(
-		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x.png; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
+		'<!-- ail 0.1; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x.png; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
 		'SKILL.md',
 	)!
 	const resolved = resolveInstructionEdges(model, () => undefined)

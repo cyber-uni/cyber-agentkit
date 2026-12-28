@@ -15,7 +15,7 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-const text = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail from: owner 2026-12-23 -->\n\n(approved)\n\nKeep it.\n'
+const text = '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail from: owner 2026-12-23 -->\n\n(approved)\n\nKeep it.\n'
 const write = () => {
 	const file = join(root, 'AGENTS.md')
 	writeFileSync(file, text)
@@ -89,7 +89,7 @@ describe('instruction state and seal (D14)', () => {
 })
 
 describe('instruction seal on a statement (cyber-agentkit#931)', () => {
-	const example = '<!-- ail 1.0 -->\n\n- **R1** (derived) rows are newest first\n- **R2** (approved) export is CSV\n'
+	const example = '<!-- ail 0.1 -->\n\n- **R1** (derived) rows are newest first\n- **R2** (approved) export is CSV\n'
 	const writeExample = () => {
 		const at = join(root, 'AGENTS.md')
 		writeFileSync(at, example)

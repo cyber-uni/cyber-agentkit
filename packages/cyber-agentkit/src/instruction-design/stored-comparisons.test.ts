@@ -24,7 +24,7 @@ const write = (name: string, text: string) => {
 	return join(root, name)
 }
 
-const agents = `<!-- ail 1.0 -->
+const agents = `<!-- ail 0.1 -->
 # Agents
 
 ## Delegation

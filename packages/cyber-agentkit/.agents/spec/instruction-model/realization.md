@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-model: ./README.md
   ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts

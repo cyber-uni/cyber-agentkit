@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.write: ./README.md
   ail.imports.reference-bundle: ../../../../src/references/reference-bundle.ts
   ail.imports.reference-write-checks: ../../../../src/references/reference-write-checks.ts

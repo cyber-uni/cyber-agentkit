@@ -2,7 +2,7 @@
 spec-type: behavioral
 status: draft
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.skillify: ../skillify/README.md
   ail.imports.fix: ../fix/README.md
   ail.imports.instruction-model: ../../instruction-model/README.md

@@ -6,7 +6,7 @@ import { moveInstructionSection } from './move-instruction-section.js'
 import { renameInstructionId } from './rename-instruction-id.js'
 import { splitInstructionSection } from './split-instruction-section.js'
 
-const file = (...body: string[]) => `<!-- ail 1.0 -->\n# T\n\n${body.join('\n\n')}\n`
+const file = (...body: string[]) => `<!-- ail 0.1 -->\n# T\n\n${body.join('\n\n')}\n`
 /** A heading, and the comment under it. A heading's anchor is its id, so most need none. */
 const section = (level: number, heading: string, keys?: string) =>
 	`${'#'.repeat(level)} ${heading}${keys === undefined ? '' : `\n<!-- ail ${keys} -->`}`
@@ -63,7 +63,7 @@ describe('a delete', () => {
 describe('a move', () => {
 	it('is refused when a use would name another declaration', () => {
 		// with no title, `foo/bar` is the whole id path of what moves under `Foo`
-		const text = `<!-- ail 1.0 -->\n\n${[
+		const text = `<!-- ail 0.1 -->\n\n${[
 			section(2, 'P', 'plugin: plug:foo'),
 			section(3, 'Bar'),
 			section(2, 'Foo'),

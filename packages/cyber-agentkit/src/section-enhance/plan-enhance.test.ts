@@ -5,7 +5,7 @@ import { decide, planEnhance } from './plan-enhance.js'
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const head = '<!-- ail 0.1 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) =>
 	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 
@@ -135,7 +135,7 @@ describe('plan enhance', () => {
 	})
 
 	it('E20: a file whose front matter writes a declaration twice is named as one that cannot be read, and is offered nothing', () => {
-		const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n'
+		const twice = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n'
 		const plugins = [plugin({ s: shipped, g: { text: '# G\nTwo.\n', meta: { destination: 'global' } } })]
 		const plan = planEnhance({
 			repository: repo(`${twice}## Whatever\n\n${NEW}\n`),

@@ -4,7 +4,7 @@ import { type InstructionTreeNode, parseInstructionTree } from './parse-instruct
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes
@@ -22,13 +22,13 @@ const optedIn = `<!-- ail 1.0 -->
 `
 
 it('R3: a depends edge of the whole file is on the root, and a section edge stays on that heading', () => {
-	const text = '<!-- ail 1.0; depends: a.md -->\n# T\n## Notes\n<!-- ail depends: #notes -->\n'
+	const text = '<!-- ail 0.1; depends: a.md -->\n# T\n## Notes\n<!-- ail depends: #notes -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	expect(tree?.root.ail?.edges).toEqual([0])
 	const heading = collect(tree?.root).find((node) => node.ail?.edges !== undefined && node.kind === 'heading')
 	expect(heading?.ail?.edges).toEqual([1])
 	const front = parseInstructionTree(
-		'---\nmetadata:\n  ail: "1.0"\n  ail.depends: refs/a.md\n---\n# T\n',
+		'---\nmetadata:\n  ail: "0.1"\n  ail.depends: refs/a.md\n---\n# T\n',
 		'skills/x/SKILL.md',
 	)
 	expect(front?.root.ail?.edges).toEqual([0])
@@ -36,19 +36,19 @@ it('R3: a depends edge of the whole file is on the root, and a section edge stay
 })
 
 it('front matter keeps the opt-in version and each depends item', () => {
-	const text = '---\nmetadata:\n  ail: "1.0"\n  ail.depends: ref:api#notes, a.md\n---\n# T\n'
+	const text = '---\nmetadata:\n  ail: "0.1"\n  ail.depends: ref:api#notes, a.md\n---\n# T\n'
 	const tree = parseInstructionTree(text, 'skills/x/SKILL.md')
 	const front = tree?.root.ail?.frontMatter
 	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
 	expect(slice(front?.versionKey)).toBe('ail')
-	expect(slice(front?.version?.range)).toBe('"1.0"')
-	expect(front?.version?.segments).toEqual(['1', '0'])
+	expect(slice(front?.version?.range)).toBe('"0.1"')
+	expect(front?.version?.segments).toEqual(['0', '1'])
 	expect(slice(front?.dependsKey)).toBe('ail.depends')
 	expect(front?.depends?.items).toEqual(['ref:api#notes', 'a.md'])
 	expect(front?.depends?.ranges.map(slice)).toEqual(['ref:api#notes', 'a.md'])
 	expect(slice(front?.depends?.targets[0]?.parts.prefix)).toBe('ref:')
 	expect(slice(front?.depends?.targets[0]?.parts.id)).toBe('notes')
-	const list = '---\nmetadata:\n  ail: "1.0"\n  ail.depends:\n    - a.md\n    - "b.md"\n---\n# T\n'
+	const list = '---\nmetadata:\n  ail: "0.1"\n  ail.depends:\n    - a.md\n    - "b.md"\n---\n# T\n'
 	const listed = parseInstructionTree(list, 'skills/x/SKILL.md')?.root.ail?.frontMatter
 	const listSlice = (range: { start: number; end: number } | undefined) => list.slice(range?.start, range?.end)
 	expect(listed?.depends?.items).toEqual(['a.md', 'b.md'])
@@ -76,14 +76,14 @@ it('R1, R2: an opted-in file yields Markdown nodes with source ranges', () => {
 	expect(
 		optedIn.slice(fileAnnotation?.ail?.annotation?.tag.range.start, fileAnnotation?.ail?.annotation?.tag.range.end),
 	).toBe('ail')
-	expect(fileAnnotation?.ail?.annotation?.version?.text).toBe('1.0')
-	expect(fileAnnotation?.ail?.annotation?.version?.segments).toEqual(['1', '0'])
+	expect(fileAnnotation?.ail?.annotation?.version?.text).toBe('0.1')
+	expect(fileAnnotation?.ail?.annotation?.version?.segments).toEqual(['0', '1'])
 	expect(
 		optedIn.slice(
 			fileAnnotation?.ail?.annotation?.version?.range.start,
 			fileAnnotation?.ail?.annotation?.version?.range.end,
 		),
-	).toBe('1.0')
+	).toBe('0.1')
 	for (const node of collect(tree.root)) {
 		expect(node.range.start).toBeGreaterThanOrEqual(0)
 		expect(node.range.end).toBeGreaterThanOrEqual(node.range.start)
@@ -151,7 +151,7 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 
 it('a depends item keeps each grammar part of the target', () => {
 	const text =
-		'<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail depends: ref:api#sdd.tool:setup/UC1.2, a.md#notes, #notes -->\n'
+		'<!-- ail 0.1 -->\n# T\n## Notes\n<!-- ail depends: ref:api#sdd.tool:setup/UC1.2, a.md#notes, #notes -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const parts = collect(tree?.root)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])
@@ -177,7 +177,7 @@ it('a depends item keeps each grammar part of the target', () => {
 })
 
 it('an annotation keeps the comment frame and the separators', () => {
-	const text = '<!-- ail 1.0; depends: a.md, b.md -->\n# T\n'
+	const text = '<!-- ail 0.1; depends: a.md, b.md -->\n# T\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const annotation = collect(tree?.root).find((node) => node.ail?.annotation !== undefined)?.ail?.annotation
 	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
@@ -190,7 +190,7 @@ it('an annotation keeps the comment frame and the separators', () => {
 })
 
 it('a prefixed key keeps each name and its source range', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail sdd.state: ready -->\n'
+	const text = '<!-- ail 0.1 -->\n# T\n## Notes\n<!-- ail sdd.state: ready -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const key = collect(tree?.root)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])
@@ -201,7 +201,7 @@ it('a prefixed key keeps each name and its source range', () => {
 })
 
 it('a bold Identifier keeps each grammar part', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n\n## **UC7.1** title\n'
+	const text = '<!-- ail 0.1 -->\n# T\n\n## **UC7.1** title\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const parts = collect(tree?.root).find((node) => node.ail?.identifier === 'UC7.1')?.ail?.identifierParts
 	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
@@ -214,7 +214,7 @@ it('a bold Identifier keeps each grammar part', () => {
 })
 
 it('a declaration keeps the label-end that closed the Identifier', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n\n## **C1**.\n\n- **E2**\n'
+	const text = '<!-- ail 0.1 -->\n# T\n\n## **C1**.\n\n- **E2**\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const heading = collect(tree?.root).find((node) => node.ail?.identifier === 'C1')
 	expect(heading?.ail?.labelEnd?.kind).toBe('period')
@@ -226,7 +226,7 @@ it('a declaration keeps the label-end that closed the Identifier', () => {
 it('R1: ranges stay in the LF-normalized file after front matter', () => {
 	const text = `---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 # Example
 `
@@ -249,7 +249,7 @@ function collect(node: InstructionTreeNode | undefined): InstructionTreeNode[] {
 }
 
 it('a group is one target for each id it names, with its own source range', () => {
-	const text = '<!-- ail 1.0; depends: b.md, a.md#{R1..R2, x/UC1.2} -->\n# T\n'
+	const text = '<!-- ail 0.1; depends: b.md, a.md#{R1..R2, x/UC1.2} -->\n# T\n'
 	const key = collect(parseInstructionTree(text, 'AGENTS.md')?.root).flatMap(
 		(node) => node.ail?.annotation?.keys ?? [],
 	)[0]

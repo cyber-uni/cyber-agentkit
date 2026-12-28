@@ -11,7 +11,7 @@ const cites = ['sdd.from']
 const spec = 'spec/README.md'
 const other = 'spec/verdicts.md'
 
-const home = `<!-- ail 1.0 -->
+const home = `<!-- ail 0.1 -->
 # Spec
 
 ## Rules
@@ -23,7 +23,7 @@ const home = `<!-- ail 1.0 -->
 
 const verdicts = `---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.spec: ./README.md
   sdd.from: spec#R4
 ---
@@ -92,7 +92,7 @@ describe('trace', () => {
 	})
 
 	it('lists the uses that go through an id, marked', () => {
-		const text = '<!-- ail 1.0; depends: #A1/B1 -->\n# T\n\n## **A1** a\n\n### **B1** b\n\nSee [#A1].\n'
+		const text = '<!-- ail 0.1; depends: #A1/B1 -->\n# T\n\n## **A1** a\n\n### **B1** b\n\nSee [#A1].\n'
 		const traced = traceInstructionIdAcross(text, spec, 'A1')
 		expect(traced.status === 'found' && traced.dependents).toEqual([
 			{ target: '#A1/B1', line: 1, through: true },
@@ -115,7 +115,7 @@ describe('delete', () => {
 	})
 })
 
-const sections = `<!-- ail 1.0 -->
+const sections = `<!-- ail 0.1 -->
 # Spec
 
 ## **S1** One
@@ -162,7 +162,7 @@ it('a cited use is never an edge, so it enters no dependency closure', () => {
 
 describe('a cited use in a named other file refuses the whole change', () => {
 	const file = (items: string) => [
-		{ path: other, text: `<!-- ail 1.0 -->\n# Notes\n\n## Row\n<!-- ail sdd.from: ${items} -->\n` },
+		{ path: other, text: `<!-- ail 0.1 -->\n# Notes\n\n## Row\n<!-- ail sdd.from: ${items} -->\n` },
 	]
 	const refused = (target: string) => ({ status: 'unlocated-edge', path: other, target, key: 'sdd.from' })
 	// A range writes only its ends, so an id inside it cannot be changed where it is written.
@@ -218,7 +218,7 @@ describe('a cited use in a named other file refuses the whole change', () => {
 })
 
 it('delete is refused by a cited use that only goes through the id', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n\n## **A1** a\n\n### **B1** b\n\n## C\n<!-- ail from: #A1/B1 -->\n'
+	const text = '<!-- ail 0.1 -->\n# T\n\n## **A1** a\n\n### **B1** b\n\n## C\n<!-- ail from: #A1/B1 -->\n'
 	expect(deleteInstructionId(text, spec, 'A1')).toEqual({
 		status: 'has-dependents',
 		dependents: [{ target: '#A1/B1', line: 9, key: 'from' }],

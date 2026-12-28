@@ -230,7 +230,7 @@ export const optedInSkillFiles: Record<string, string> = {
 name: release-notes
 description: Write or audit release notes for a release. Not for summarizing one pull request.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.depends: "#style"
 ---
 
@@ -268,14 +268,14 @@ Nothing reaches this.
 - **C2.** No merge commit appears.
 - **C3.** Each problem names the line it is on.
 `,
-	'references/write.md': `<!-- ail 1.0; depends: ../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope -->
+	'references/write.md': `<!-- ail 0.1; depends: ../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope -->
 # Write
 
 1. Read the merged pull requests.
 2. Follow [the style guide](style.md).
 `,
 	'references/notes.md': '# Notes\n\nA file that did not opt in.\n',
-	'references/shared.md': `<!-- ail 1.0 -->
+	'references/shared.md': `<!-- ail 0.1 -->
 # Shared
 
 ## A
@@ -288,8 +288,8 @@ Text of a.
 
 Text of b.
 `,
-	'references/extra.md': '<!-- ail 1.0 -->\n# Extra\n\n## X\n<!-- ail depends: #x -->\n\nText of x.\n',
-	'references/guide.md': `<!-- ail 1.0 -->
+	'references/extra.md': '<!-- ail 0.1 -->\n# Extra\n\n## X\n<!-- ail depends: #x -->\n\nText of x.\n',
+	'references/guide.md': `<!-- ail 0.1 -->
 # Guide
 
 ## One
@@ -313,7 +313,7 @@ export const voiceGuide = `---
 name: voice.guide
 description: How the voice reads.
 metadata:
-  ail: "1.0"
+  ail: "0.1"
 ---
 
 # Voice guide

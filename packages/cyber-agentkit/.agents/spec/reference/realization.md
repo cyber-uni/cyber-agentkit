@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.reference: ./README.md
   ail.imports.reference-codes: ../../../src/references/reference-codes.ts
 ---

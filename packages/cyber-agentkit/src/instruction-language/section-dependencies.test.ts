@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 import { covers, type DependencyLookup, sectionDependencies } from './section-dependencies.js'
 
-const head = '<!-- ail 1.0 -->\n'
+const head = '<!-- ail 0.1 -->\n'
 
 /** The files by path, each read and resolved against the others; `ref:<name>` keys are named references. */
 function models(files: Record<string, string>) {
@@ -27,7 +27,7 @@ function models(files: Record<string, string>) {
 }
 
 // only a section that declares a bold ID is a unit here: it owns its text, and is listed
-const main = `<!-- ail 1.0; depends: #A1 -->
+const main = `<!-- ail 0.1; depends: #A1 -->
 # Main
 
 Root text.
@@ -148,7 +148,7 @@ describe('section dependencies', () => {
 		const set = models({
 			'a.md': `${head}# A\n\n## **U1** Uses\n<!-- ail depends: whole.md -->\n`,
 			'whole.md':
-				'<!-- ail 1.0; depends: deep.md -->\n# Whole\n\nRoot.\n\n## **S1** S\n<!-- ail depends: leaf.md -->\n\nS.\n',
+				'<!-- ail 0.1; depends: deep.md -->\n# Whole\n\nRoot.\n\n## **S1** S\n<!-- ail depends: leaf.md -->\n\nS.\n',
 			'deep.md': '# Deep\n',
 			'leaf.md': '# Leaf\n',
 		})

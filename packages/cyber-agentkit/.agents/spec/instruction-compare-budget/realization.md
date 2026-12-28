@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.instruction-cases: ../../../src/instruction-design/instruction-cases.spec.md
   ail.imports.compare-budget: ../../../src/instruction-design/compare-budget.spec.md
   ail.implements.instruction-compare-budget: ./spec.md

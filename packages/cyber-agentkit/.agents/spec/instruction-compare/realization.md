@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-compare: ./README.md
   ail.imports.wording: ../../../src/instruction-design/wording.ts
   ail.imports.find-section: ../../../src/instruction-language/find-section.ts

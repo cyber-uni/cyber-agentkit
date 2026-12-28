@@ -1,6 +1,6 @@
 ---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.history: ./README.md
   ail.imports.section-history-command: ../../../../src/section-history/section-history.command.ts
   ail.imports.check-history: ../../../../src/section-history/check-history.ts

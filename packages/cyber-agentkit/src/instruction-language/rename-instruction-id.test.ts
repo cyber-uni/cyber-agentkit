@@ -3,7 +3,7 @@ import { renameInstructionId } from './rename-instruction-id.js'
 
 const skill = 'skills/example/SKILL.md'
 
-const optedIn = `<!-- ail 1.0 -->
+const optedIn = `<!-- ail 0.1 -->
 # Example
 
 ## Notes

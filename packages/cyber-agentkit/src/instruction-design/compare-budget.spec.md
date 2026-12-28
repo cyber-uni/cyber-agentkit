@@ -3,7 +3,7 @@ tests:
   - compare-budget.test.ts
   - instruction-compare-budget.command.test.ts
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.implements.instruction-compare-budget: ../../.agents/spec/instruction-compare-budget/spec.md
 ---
 

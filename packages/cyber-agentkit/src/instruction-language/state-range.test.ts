@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { instructionModelSchema } from './instruction-model-schema.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
-const file = (...blocks: string[]) => `<!-- ail 1.0 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
+const file = (...blocks: string[]) => `<!-- ail 0.1 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
 const model = (text: string) => parseInstructionFile(text, 'AGENTS.md')!
 /** The text and the line at each state's range, sections first. Offsets are into the LF text with no BOM. */
 const states = (text: string) => {

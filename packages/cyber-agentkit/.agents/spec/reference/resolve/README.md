@@ -1,7 +1,7 @@
 ---
 spec-type: behavioral
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.formats: ../formats/README.md
   ail.imports.skill-design: ../../skill-design/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit

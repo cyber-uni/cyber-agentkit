@@ -18,12 +18,12 @@ const write = (keys: { key: string; values: string[] }[], version?: string) =>
 
 describe('readAnnotationComment (cyber-agentkit#903)', () => {
 	it('answers the version, each key and value, and where each is written', () => {
-		const comment = '<!-- ail 1.0; depends: a.md, #R2; sdd.why: x, y -->'
+		const comment = '<!-- ail 0.1; depends: a.md, #R2; sdd.why: x, y -->'
 		const answer = read(comment)
 		const at = (range: { start: number; end: number }) => comment.slice(range.start, range.end)
 
-		expect(answer.version).toBe('1.0')
-		expect(at(answer.versionRange!)).toBe('1.0')
+		expect(answer.version).toBe('0.1')
+		expect(at(answer.versionRange!)).toBe('0.1')
 		expect(answer.keys.map((one) => [one.key, one.values])).toEqual([
 			['depends', ['a.md', '#R2']],
 			['sdd.why', ['x', 'y']],
@@ -70,9 +70,9 @@ describe('writeAnnotationComment (cyber-agentkit#903)', () => {
 					{ key: 'sdd.from', values: ['#R1', '#{R2, R3}'] },
 					{ key: 'from', values: ['Council'] },
 				],
-				'1.0',
+				'0.1',
 			),
-		).toEqual({ status: 'written', text: '<!-- ail 1.0; sdd.from: #R1, #{R2, R3}; from: Council -->' })
+		).toEqual({ status: 'written', text: '<!-- ail 0.1; sdd.from: #R1, #{R2, R3}; from: Council -->' })
 		expect(write([])).toEqual({ status: 'written', text: '<!-- ail -->' })
 	})
 
@@ -130,7 +130,7 @@ describe('writeAnnotationComment (cyber-agentkit#903)', () => {
 			written++
 			expect(read(answer.text).keys.map(({ key, values }) => ({ key, values }))).toEqual(keys)
 			expect(read(answer.text).unread).toEqual([])
-			const model = parseInstructionFile(`<!-- ail 1.0 -->\n\n- **R1** a\n  ${answer.text}\n`, 'spec.md')!
+			const model = parseInstructionFile(`<!-- ail 0.1 -->\n\n- **R1** a\n  ${answer.text}\n`, 'spec.md')!
 			expect(
 				model.keys.map(({ key, values }) => ({ key, values })),
 				answer.text,
@@ -140,7 +140,7 @@ describe('writeAnnotationComment (cyber-agentkit#903)', () => {
 	})
 
 	it('writes back what it read', () => {
-		const comment = '<!-- ail 1.0; depends: a.md; sdd.why: x, y -->'
+		const comment = '<!-- ail 0.1; depends: a.md; sdd.why: x, y -->'
 
 		expect(writeAnnotationComment(read(comment))).toEqual({ status: 'written', text: comment })
 	})
@@ -153,10 +153,10 @@ describe('the other grammar exports (cyber-agentkit#903)', () => {
 	})
 
 	it('normalizes a file’s text to what positions count from', () => {
-		const text = '\uFEFF<!-- ail 1.0 -->\r\n\r\n- **R1** a\r- **R2** b\r\n'
+		const text = '\uFEFF<!-- ail 0.1 -->\r\n\r\n- **R1** a\r- **R2** b\r\n'
 		const source = normalizeInstructionText(text)
 
-		expect(source).toBe('<!-- ail 1.0 -->\n\n- **R1** a\n- **R2** b\n')
+		expect(source).toBe('<!-- ail 0.1 -->\n\n- **R1** a\n- **R2** b\n')
 		const [, second] = parseInstructionFile(text, 'spec.md')!.entries!
 		expect(source.slice(second!.range.start, second!.range.end)).toContain('**R2** b')
 	})
