@@ -314,8 +314,8 @@ path, when more than one matches. Namespaces are part of the experimental langua
 
 `cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
 an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
-it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own `<!-- ail 0.1 -->` goes before the first
-heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
+it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own opt-in comment, such as `<!-- ail 0.1 -->`, goes before
+the first heading with the version it declares; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
 markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
 does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
 two annotations of one element (other than `depends`, `plugin`, `seal`, and `from`, which are merged) is left as it is,
