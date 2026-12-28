@@ -77,8 +77,9 @@ settled it is. The file stays ordinary Markdown.</p>
 why the version is <code dir="auto">0.1</code>: see <a href="/cyber-agentkit/pr-preview/pr-862/instruction-language/syntax/#versions">what the number promises</a>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="how-you-use-it">How you use it</h2><a class="sl-anchor-link" href="#how-you-use-it"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “How you use it”</span></a></div>
 <ol>
-<li><strong>Install the <a href="/cyber-agentkit/pr-preview/pr-862/instruction-language/start/">editor extension</a>.</strong> It colors AIL in your Markdown files
-and, from version 0.2.0, underlines mistakes as you type. The stores still carry 0.1.0, which only colors.</li>
+<li><strong>Install the <a href="/cyber-agentkit/pr-preview/pr-862/instruction-language/start/">editor extension</a>.</strong> It colors AIL in your Markdown files.
+From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, and states. The stores
+still carry 0.1.0, which only colors.</li>
 <li><strong>Ask your agent for the rest.</strong> It adds the comments, checks the file, and renames or moves sections. For example:
 <ul>
 <li>“Opt AGENTS.md in to the instruction language.”</li>
@@ -88,7 +89,7 @@ and, from version 0.2.0, underlines mistakes as you type. The stores still carry
 </ul>
 </li>
 </ol>
-<p>You don’t need to learn a command. Auto-completion in the editor is not available yet.</p>
+<p>You don’t need to learn a command.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="who-runs-the-commands">Who runs the commands</h2><a class="sl-anchor-link" href="#who-runs-the-commands"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Who runs the commands”</span></a></div>
 <p><code dir="auto">cyber-agentkit</code> has <code dir="auto">instruction</code> and <code dir="auto">reference</code> commands. Agents run them, through the
 <a href="/cyber-agentkit/pr-preview/pr-862/packages/cyber-agentkit/skills/instruction/"><code dir="auto">instruction</code></a> and

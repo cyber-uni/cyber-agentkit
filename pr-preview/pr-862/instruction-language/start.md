@@ -38,11 +38,23 @@ goes away. Only a file that opts in is checked, and VS Code for the web shows co
 Version 0.2.0 is not published yet. The Marketplace and Open VSX carry 0.1.0, which only colors. Until then, ask your agent
 to check the file.
 
-Auto-completion in the editor is not available yet. Neither are go to definition, find references, or rename: ask your
-agent for those.
+## Complete as you type
+
+Extension version 0.4.0 suggests what to write, from the open file alone:
+
+- the ids of the file, each with its heading or first words, after `[#` in the text and after `#` in `depends`
+- the keys that have an effect there, inside an `ail` comment or under `metadata` in front matter
+- the states, such as `(approved)`, after the bold ID of a list item or a paragraph
+
+Type `[#` in the example above and pick `commit-discipline` from the list. VS Code asks by itself after `#`, `(`, a
+space, and similar marks. After a letter, press Ctrl+Space.
+
+Version 0.4.0 is not published yet. Completion does not yet suggest other files or their ids. VS Code for the web has no
+completion. Go to definition, find references, and rename are not available in the editor: ask your agent for those.
 
 Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
 gives Neovim, Vim, Emacs, Sublime Text, and PyCharm the colors and the errors. You build it from the repository.
+It also answers completion requests, which were tried in VS Code only.
 
 ## 3. Ask your agent
 
