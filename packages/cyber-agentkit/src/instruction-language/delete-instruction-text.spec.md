@@ -29,6 +29,7 @@ flowchart TD
   call -->|E10| o10[refused to keep the text]
   call -->|E11| o11[lead-in comment kept]
   call -->|E12| o12[refused to keep a region whole]
+  call -->|E13| o13[refused with every place of an override]
 ```
 
 ## Intent
@@ -60,3 +61,6 @@ none: the command does both.
   <!-- ail sdd.from: delete#R22 -->
 - **E12** (induced) nothing is removed when the removal would take one comment of a region's begin and end pair and leave the other.
   <!-- ail sdd.from: delete#R23 -->
+- **E13** (derived) a place where a named override of the file replaces or removes anything in the removed text refuses the removal and is listed, when the caller tells what reference each file answers.
+  <!-- ail from: delete-across-files#{R24, R26} -->
+  <!-- ail sdd.from: delete-across-files#{R24, R26} -->

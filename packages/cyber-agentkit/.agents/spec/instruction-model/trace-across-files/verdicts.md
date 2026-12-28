@@ -3,8 +3,14 @@
 | Criterion | Verdict | Judged | Date | Commit | Reason | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
 
-## Review rounds
+## Readiness
 
-| Spec | Findings | Left | Judge | Assumption | Showed | Council | Graded | Date | Commit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| README.md | 0 |  | claude-opus-5-6 |  |  |  | 932312fc5459 | 2026-12-24 | f4bb1adf5 |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| README.md | all | K1, N5, R15, R16, R17 | claude-opus-5-6 (same-model) | 2026-12-28 | e9c0ce03a | statements:README.md@bb0c1220463a |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | cb3ff000777e | 2026-12-27 | 88b7ce001 |

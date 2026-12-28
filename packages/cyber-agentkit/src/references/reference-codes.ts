@@ -1,3 +1,5 @@
+import type { ReferenceLayer } from './reference-layers.js'
+
 /**
  * Every code a reference command or library function emits, and this table is its one home: one code,
  * one kind, one description (R104). Adding a code is not breaking; removing or renaming one is.
@@ -49,7 +51,58 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a lower `extends` that builds a different stack (R53); picks written under a managed `extends` that builds it (R109)',
 	},
-	'section-not-held': { kind: 'warning', when: 'a `sections` entry the plugin does not hold (R52)' },
+	'section-not-held': {
+		kind: 'warning',
+		when: 'a `sections` entry the plugin does not hold (R52), or an item of `ail.extends` whose address names no section of its file, or more than one (statement-override R271)',
+	},
+	'extends-item-skipped': {
+		kind: 'warning',
+		when: 'an item of `ail.extends` that can never name a file a guide is laid over (statement-override R271)',
+	},
+	'extends-item-repeated': {
+		kind: 'warning',
+		when: '`ail.extends` naming a file twice, or a whole file and a section of it (statement-override R270)',
+	},
+	'extends-call-invalid': {
+		kind: 'warning',
+		when: 'a call in `ail.extends` with no known function, no target, or a merge operation around another (statement-override R291, R292)',
+	},
+	'extends-written-twice': {
+		kind: 'warning',
+		when: 'a file with both `ail.extends` and the front matter `extends` (statement-override R272)',
+	},
+	'extends-rest-not-used': {
+		kind: 'warning',
+		when: 'a file of which the `extends` or `ail.extends` building the stack takes only sections, and another step would bring in the rest (R246)',
+	},
+	'statement-unmatched': {
+		kind: 'warning',
+		when: 'a `remove` or an `over` with nothing to act on (statement-override R257)',
+	},
+	'statement-changed': {
+		kind: 'warning',
+		when: 'a statement that is not what an override was written over, or is gone (statement-override R273, R279)',
+	},
+	'statement-unpinned': {
+		kind: 'warning',
+		when: 'an override that replaces or removes a statement of the author and does not say what it was written over (statement-override R275)',
+	},
+	'statement-lost': {
+		kind: 'warning',
+		when: 'a labelled statement that goes with one an override changes, or with the whole text of a section (statement-override R253, R260)',
+	},
+	'section-mixed': {
+		kind: 'warning',
+		when: 'a section of an override with labelled statements and other text (statement-override R252)',
+	},
+	'citation-removed': {
+		kind: 'warning',
+		when: 'a citation of a statement a file of the guide removes (statement-override R265)',
+	},
+	'citation-unresolved': {
+		kind: 'warning',
+		when: 'a citation that names no place in the guide, or more than one (statement-override R266)',
+	},
 	'default-not-selected': {
 		kind: 'warning',
 		when: "a plugin answering over a standalone skill's default with no `extends` naming either, and no own `extends` of the plugin naming `default` (R56)",
@@ -281,4 +334,12 @@ export function referenceCodeExit(code: ReferenceCode): 0 | 1 | 2 | undefined {
  */
 export type ReferenceWarning = { code: ReferenceWarningCode; message: string }
 
-export type WarnFn = (code: ReferenceWarningCode, message: string) => void
+/** What `check` asks of a warning about an override (statement-override R281): whose file is wrong, and whether it is so whatever the files below hold. */
+export type WarningOrigin = {
+	layer?: ReferenceLayer | undefined
+	own?: boolean
+	/** For a citation of a removed statement: whose file removed it (statement-override R265, R298). */
+	removedBy?: ReferenceLayer | undefined
+}
+
+export type WarnFn = (code: ReferenceWarningCode, message: string, origin?: WarningOrigin) => void

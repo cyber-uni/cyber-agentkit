@@ -1,13 +1,17 @@
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 import type { Contribution } from './reference-contribution.js'
-import { isMergeOperation, type MergeOperation } from './reference-document.js'
+import { headingLine, isMergeOperation, type MergeOperation, type PickedSection } from './reference-document.js'
+import { addressedLine } from './reference-model.js'
 import { namePattern, type ReferenceName } from './reference-name.js'
 import { composedOutcome, implementedId, isLocked, type Ownership, ownerOf } from './reference-owner.js'
 import type { AmbiguousCause, OperationSource } from './resolve-reference.js'
 
-/** One `sections` entry of a step: a top-level heading, and the operation it applies with when one is written. */
-export type StepSection = { heading: string; merge?: MergeOperation }
+/**
+ * One `sections` entry of a step: a top-level heading, or, for an item of a laid-over list, the address of a section at
+ * any depth; and the operation it applies with when one is written.
+ */
+export type StepSection = { heading: string; address?: true; merge?: MergeOperation }
 
 /**
  * One `extends` entry: a plugin or `default`, with the keys to use for it in place of its own. With
@@ -20,6 +24,8 @@ export type ExtendsStep = {
 	merge?: MergeOperation
 	extends?: ExtendsStep[]
 	sections?: StepSection[]
+	/** The step is an item of a laid-over list (statement-override K52), where a repeat warns and is skipped. */
+	item?: true
 }
 
 /** Reads a step's address: `<plugin>`, `default`, or `<plugin>/<reference>`; `undefined` when it is none of them. */
@@ -122,10 +128,14 @@ export type StackEntry = {
 	/** The reference this entry's file answers: the name being resolved, or the one a `<plugin>/<reference>` step names. */
 	name: string
 	contribution: Contribution
+	/** The name another file cites this one by: `<plugin>/<name>`, or `default/<name>`. */
+	reference: string
 	operation: MergeOperation
 	from: OperationSource
 	/** The step's `sections`: only these top-level sections are contributed (R52). */
-	sections?: StepSection[]
+	sections?: PickedSection[]
+	/** The file applies whole, and `sections` only gives some of its sections another operation (R247). */
+	rest?: boolean
 	/** A data file listed above another one in a written `extends`: it merges over it key by key, whether or not it writes `extends` itself. */
 	layered?: boolean
 }
@@ -146,46 +156,90 @@ type Expansion = {
 	/** Plugins a step's own `extends` would have brought in, had the step not replaced it. */
 	replaced: { target: string; step: string }[]
 	ambiguous?: Ambiguity
+	/** The steps that built it: a laid-over list with no item left gives way to the front matter `extends`. */
+	steps: readonly ExtendsStep[]
+	/** No item of the laid-over list can be used, and there is no `extends` in its place: it counts as not written. */
+	unwritten: boolean
 }
 
 /** Finds the contribution a plugin or `default` holds for a reference. */
 export type Lookup = (target: string, name: string) => Contribution | { reason: string }
 
 /** One step with the reference it addresses, which a bare plugin step takes from the file it sits in. */
-type Placed = { step: ExtendsStep; name: string; key: string }
+type Placed = {
+	step: ExtendsStep
+	name: string
+	key: string
+	/** The sections it takes, each found in the file; absent when it takes the file whole. */
+	sections?: PickedSection[]
+	/** The contribution it names, or why there is none. */
+	found?: Contribution | { reason: string }
+	/** What it has the file build on: the step's own `extends`, else the file's. */
+	builds: Placed[]
+}
+
+/** The file whose steps are read: its label, and the contribution a warning is about. */
+type StepOwner = { who: string; layer?: Contribution['layer'] | undefined }
+
+const defaultKey = 'default'
 
 /**
  * Expands a list of steps bottom first: each step brings its own `extends` beneath it, recursively.
  * A step is a (plugin, reference) pair; a bare plugin takes the name of the file whose `extends` it
- * sits in, and that name follows the file being read down the walk. Under a written list, bringing in
- * stops silently at a step already in the stack; a cycle makes the name ambiguous in both modes, and a
- * diamond is not a cycle, so a shared base applies once. Only a written step may name another
+ * sits in, and that name follows the file being read down the walk. Only a written step may name another
  * reference; the same step in a plugin's or a default's own `extends` is skipped with a warning.
+ *
+ * It reads the whole graph first, then places each file above all it builds on. A file the written list names applies as
+ * the list says; one that others only bring in applies once, at the first place, with all any of them takes of it and has
+ * it build on (R246, R247). A cycle makes the name ambiguous in both modes, and a diamond is not a cycle.
  */
 function expand(
 	top: readonly ExtendsStep[],
-	owner: string,
+	owner: StepOwner & { older?: readonly ExtendsStep[] | undefined },
 	mode: 'written' | 'plugins',
 	refName: string,
 	lookup: Lookup,
 	warn: WarnFn,
-) {
-	const result: Expansion = { entries: [], missing: [], allMissing: false, replaced: [] }
-	const placed = new Set<string>()
-	const inProgress = new Set<string>()
-	const keyOf = (step: ExtendsStep, inner: string) =>
-		step.target === 'default' ? 'default' : `${step.target}/${step.name ?? inner}`
-	const nameOf = (step: ExtendsStep, inner: string) => (step.target === 'default' ? refName : (step.name ?? inner))
+): Expansion {
+	const result: Expansion = {
+		entries: [],
+		missing: [],
+		allMissing: false,
+		replaced: [],
+		steps: top,
+		unwritten: false,
+	}
+	const shownAs = ({ step, name }: Pick<Placed, 'step' | 'name'>) =>
+		step.target === 'default' || name === refName ? step.target : `${step.target}/${name}`
+
+	/** The sections a step takes, found in its file; or, for an item of a list, why the item is skipped (R271). */
+	const locate = ({ step, found }: Placed): PickedSection[] | string | undefined => {
+		if (!step.sections || !found || 'reason' in found) return undefined
+		const picks: PickedSection[] = []
+		for (const { heading, address, merge } of step.sections) {
+			const line = found.whole
+				? undefined
+				: address
+					? addressedLine(found.body, heading)
+					: headingLine(found.body, heading)
+			if (address && line === undefined) return heading
+			picks.push({ heading, ...(line === undefined ? {} : { line }), ...(merge === undefined ? {} : { merge }) })
+		}
+		return picks
+	}
+
 	const normalize = (
 		steps: readonly ExtendsStep[],
-		who: string,
+		{ who, layer }: StepOwner,
 		inner: string,
 		trusted: boolean,
 		self?: string,
 	): Placed[] => {
 		const out: Placed[] = []
 		for (const step of steps) {
-			const item: Placed = { step, name: nameOf(step, inner), key: keyOf(step, inner) }
+			const isDefault = step.target === 'default'
+			const name = isDefault ? refName : (step.name ?? inner)
+			const item: Placed = { step, name, key: isDefault ? defaultKey : `${step.target}/${name}`, builds: [] }
 			if (!trusted && item.name !== inner) {
 				warn(
 					'extends-step-not-allowed',
@@ -197,67 +251,192 @@ function expand(
 				warn('extends-self', `${who} lists itself in its extends; that entry is ignored`)
 				continue
 			}
-			if (out.at(-1)?.key === item.key) continue
-			if (out.some(({ key }) => key === item.key) && !result.ambiguous) {
+			if (!step.item && out.at(-1)?.key === item.key) continue
+			item.found = lookup(step.target, name)
+			const sections = locate(item)
+			if (typeof sections === 'string') {
+				warn(
+					'section-not-held',
+					`${who} lists ${shownAs(item)}${sections}, and that file holds no section of that address, or more than one; that item is skipped`,
+					{ layer },
+				)
+				continue
+			}
+			if (sections) item.sections = sections
+			const same = out.filter(({ key }) => key === item.key)
+			if (step.item) {
+				const first = same.find((one) => sharesText(one, item))
+				if (first) {
+					warn(
+						'extends-item-repeated',
+						`${who} lists ${itemLabel(item, shownAs(item))} after ${itemLabel(first, shownAs(first))} in \`ail.extends\`, which takes the same text; the first counts, and the other is skipped`,
+						{ layer, own: true },
+					)
+					continue
+				}
+			} else if (same.length && !result.ambiguous) {
 				result.ambiguous = { cause: 'repeat', message: `${who}'s extends lists ${stepLabel(step)} at two places` }
 			}
 			out.push(item)
 		}
 		return out
 	}
-	const listed = normalize(top, owner, refName, mode === 'written')
-	const listedKeys = new Set(listed.map(({ key }) => key))
-	const visit = (item: Placed, isTop: boolean, chain: readonly string[], trusted: boolean) => {
-		const { step, name, key } = item
-		if (result.ambiguous || placed.has(key)) return
-		const shown = name === refName ? step.target : `${step.target}/${name}`
+	/** The steps of a file: a laid-over list with no item left gives way to the front matter `extends` (R271). */
+	const stepsOf = (
+		steps: readonly ExtendsStep[],
+		older: readonly ExtendsStep[] | undefined,
+		...rest: [StepOwner, string, boolean, string?]
+	) => {
+		const read = normalize(steps, ...rest)
+		if (read.length || !steps.some((step) => step.item)) return { read, steps }
+		return { read: older ? normalize(older, ...rest) : [], steps: older }
+	}
+
+	const first = stepsOf(top, owner.older, owner, refName, mode === 'written')
+	const listed = first.read
+	result.steps = first.steps ?? []
+	result.unwritten = first.steps === undefined
+	const listedKeys = new Set(mode === 'written' ? listed.map(({ key }) => key) : [])
+	/** Each file that is only brought in, with every step that does so, in the order they are read. */
+	const broughtIn = new Map<string, Placed[]>()
+	const ownRead = new Map<string, Placed[]>()
+
+	const collect = (item: Placed, isListed: boolean, by: string, trusted: boolean) => {
+		const { step, name, key, found } = item
+		const shown = shownAs(item)
+		if (!isListed && listedKeys.has(key)) {
+			warnRest(item, by)
+			return
+		}
+		if (!found || 'reason' in found) {
+			const reason = (found as { reason: string }).reason
+			result.missing.push({ target: step.target, reason })
+			if (step.target !== 'default') {
+				warn(
+					name === refName ? 'extends-step-missing' : 'extends-reference-missing',
+					`the step ${shown} in ${by}'s extends ${reason}; it is skipped`,
+				)
+			}
+			return
+		}
+		if (!isListed) broughtIn.set(key, [...(broughtIn.get(key) ?? []), item])
+		const who = { who: step.target === 'default' ? found.label : `plugin ${shown}`, layer: found.layer }
+		const own = found.steps ?? []
+		if (step.extends) {
+			const kept = new Set(step.extends.map(({ target }) => target))
+			for (const { target } of own) if (!kept.has(target)) result.replaced.push({ target, step: step.target })
+			item.builds = normalize(step.extends, who, name, trusted, key)
+			for (const sub of item.builds) collect(sub, false, who.who, trusted)
+			return
+		}
+		const read = ownRead.get(key)
+		if (read) {
+			item.builds = read
+			return
+		}
+		item.builds = stepsOf(own, found.olderSteps, who, name, false, key).read
+		ownRead.set(key, item.builds)
+		for (const sub of item.builds) collect(sub, false, who.who, false)
+	}
+	/** The rest of a file the list takes only sections of, which another step would bring in (R246). */
+	const warnRest = (item: Placed, by: string) => {
+		const named = listed.filter(({ key }) => key === item.key)
+		if (named.some(({ sections }) => !sections) || !item.found || 'reason' in item.found) return
+		const lines = new Set(named.flatMap(({ sections }) => sections?.map(({ line }) => line) ?? []))
+		const more = item.sections?.filter(({ line }) => line !== undefined && !lines.has(line))
+		if (more?.length === 0) return
+		const taken = named.flatMap(({ sections }) => sections?.map(({ heading }) => `"${heading}"`) ?? [])
+		const shown = shownAs(item)
+		warn(
+			'extends-rest-not-used',
+			`${by} brings in ${more ? `${more.map(({ heading }) => `"${heading}"`).join(', ')} of ${shown}` : `all of ${shown}`}, of which ${owner.who}'s extends takes only ${taken.join(', ')}; the rest is not used, so list ${shown} whole to take it`,
+			{ layer: owner.layer },
+		)
+	}
+	for (const item of listed) collect(item, mode === 'written', owner.who, mode === 'written')
+
+	const placed = new Set<string>()
+	const inProgress = new Set<string>()
+	const place = (item: Placed, isListed: boolean, chain: readonly string[]) => {
+		const { step, name, key, found } = item
+		if (result.ambiguous || (!isListed && placed.has(key))) return
+		const shown = shownAs(item)
 		if (inProgress.has(key)) {
 			result.ambiguous = {
 				cause: 'cycle',
 				message:
 					mode === 'plugins'
 						? `the plugins' own extends form a cycle: ${[...chain, shown].join(' → ')}`
-						: `${owner}'s extends forms a cycle: ${[...chain, shown].join(' → ')}`,
+						: `${owner.who}'s extends forms a cycle: ${[...chain, shown].join(' → ')}`,
 			}
 			return
 		}
-		if (!isTop && listedKeys.has(key)) return
-		const found = lookup(step.target, name)
-		if ('reason' in found) {
-			result.missing.push({ target: step.target, reason: found.reason })
-			if (step.target !== 'default') {
-				warn(
-					name === refName ? 'extends-step-missing' : 'extends-reference-missing',
-					`the step ${shown} in ${chain.at(-1) ?? owner}'s extends ${found.reason}; it is skipped`,
-				)
-			}
-			return
-		}
+		if (!isListed && listedKeys.has(key)) return
+		if (!found || 'reason' in found) return
 		inProgress.add(key)
-		const own = found.steps ?? []
-		if (step.extends) {
-			const kept = new Set(step.extends.map(({ target }) => target))
-			for (const { target } of own) if (!kept.has(target)) result.replaced.push({ target, step: step.target })
-		}
-		const nested = step.extends !== undefined
-		for (const sub of normalize(step.extends ?? own, `plugin ${shown}`, name, trusted && nested, key)) {
-			visit(sub, false, [...chain, shown], trusted && nested)
-		}
+		const uses = isListed ? [item] : (broughtIn.get(key) ?? [item])
+		for (const sub of uses.flatMap(({ builds }) => builds)) place(sub, false, [...chain, shown])
 		inProgress.delete(key)
-		const operation = step.merge ?? found.merge ?? 'patch'
-		const from: OperationSource = step.merge ? 'step' : found.merge ? 'contribution' : 'default'
-		const entry: StackEntry = { target: step.target, name, contribution: found, operation, from }
-		if (step.sections) entry.sections = step.sections
+		if (result.ambiguous) return
+		const entry: StackEntry = {
+			target: step.target,
+			name,
+			reference: `${step.target}/${name}`,
+			contribution: found,
+			...applied(uses, found),
+		}
 		if (mode === 'written' && result.entries.length > 0) entry.layered = true
 		result.entries.push(entry)
 		placed.add(key)
 	}
-	for (const item of listed) visit(item, true, [], mode === 'written')
+	for (const item of listed) place(item, mode === 'written', [])
 	result.allMissing =
 		listed.length > 0 &&
 		listed.every(({ key }) => !placed.has(key)) &&
 		listed.some(({ step }) => step.target !== 'default')
 	return result
+}
+
+/** Whether two steps that name one file take some of the same text: it whole, or one section twice (statement-override R270). */
+function sharesText(one: Placed, other: Placed): boolean {
+	if (!one.sections || !other.sections) return true
+	const lines = new Set(one.sections.map(({ line }) => line))
+	return other.sections.some(({ line }) => lines.has(line))
+}
+
+const itemLabel = ({ step }: Placed, shown: string) => `${shown}${step.sections?.[0]?.heading ?? ''}`
+
+/**
+ * How a file applies: as its one step says, or, when several bring it in (R246, R247), with every section any of them
+ * takes, or whole when one takes it whole. The first that names a section decides its operation, and the rest applies as
+ * the first that takes the file whole says.
+ */
+function applied(
+	uses: readonly Placed[],
+	found: Contribution,
+): Pick<StackEntry, 'operation' | 'from' | 'sections' | 'rest'> {
+	const operationOf = ({ step }: Placed) => step.merge ?? found.merge ?? 'patch'
+	const whole = uses.find(({ sections }) => !sections)
+	const lead = whole ?? (uses[0] as Placed)
+	const operation = operationOf(lead)
+	const from: OperationSource = lead.step.merge ? 'step' : found.merge ? 'contribution' : 'default'
+	if (uses.length === 1) return { operation, from, ...(lead.sections ? { sections: lead.sections } : {}) }
+	const sections = new Map<number | string, PickedSection>()
+	// Under a `replace` or a `remove` of the whole file nothing below is left for a section's operation to act on.
+	const drops = operation === 'replace' || operation === 'remove'
+	for (const use of uses) {
+		for (const { merge, ...pick } of use.sections ?? []) {
+			const key = pick.line ?? pick.heading
+			if (sections.has(key)) continue
+			const own = operationOf(use)
+			if (drops || (merge === undefined && own === operation)) sections.set(key, pick)
+			else sections.set(key, { ...pick, ...(merge === undefined ? { merge: own, yields: true } : { merge }) })
+		}
+	}
+	const picks = [...sections.values()]
+	if (!whole) return { operation, from, sections: picks }
+	const changed = picks.filter(({ merge }) => merge !== undefined)
+	return { operation, from, ...(changed.length ? { sections: changed, rest: true } : {}) }
 }
 
 export type Plan = {
@@ -276,6 +455,8 @@ export type Plan = {
 export type Failure = { status: 'missing' | 'ambiguous'; message: string; cause?: AmbiguousCause }
 
 const noWarn: WarnFn = () => {}
+
+const ownerOfSteps = ({ label, layer, olderSteps }: Contribution) => ({ who: label, layer, older: olderSteps })
 
 /**
  * Decides the stack: the highest written `extends` in the managed, local, repo, and user tiers; else
@@ -298,7 +479,8 @@ export function plan(
 			continue
 		}
 		if (built) {
-			const lower = expand(contribution.steps, contribution.label, 'written', ref.name, lookup, noWarn)
+			const lower = expand(contribution.steps, ownerOfSteps(contribution), 'written', ref.name, lookup, noWarn)
+			if (lower.unwritten) continue
 			if (lower.entries.map((entry) => entryLabel(entry, ref.name)).join(' ') !== built.targets) {
 				contribution.entry.extendsOutcome = `not used (${built.builder.label}'s extends builds the stack)`
 				warn(
@@ -308,8 +490,12 @@ export function plan(
 			}
 			continue
 		}
-		const expansion = expand(contribution.steps, contribution.label, 'written', ref.name, lookup, warn)
+		const expansion = expand(contribution.steps, ownerOfSteps(contribution), 'written', ref.name, lookup, warn)
 		if (expansion.ambiguous) return { status: 'ambiguous', ...expansion.ambiguous }
+		if (expansion.unwritten) {
+			contribution.entry.extendsOutcome = 'not used (no item of its list can be used)'
+			continue
+		}
 		if (expansion.allMissing) {
 			contribution.entry.extendsOutcome = 'not used (every step is missing)'
 			warn('extends-all-missing', `every step in ${contribution.label}'s extends is missing; it is read as not written`)
@@ -320,7 +506,7 @@ export function plan(
 			builtBy: contribution.label,
 			replaced: expansion.replaced,
 			replacedBy: contribution.label,
-			builder: contribution,
+			builder: { ...contribution, steps: [...expansion.steps] },
 			targets: expansion.entries.map((entry) => entryLabel(entry, ref.name)).join(' '),
 		}
 	}
@@ -328,7 +514,14 @@ export function plan(
 	if (ref.plugin !== undefined) {
 		const found = lookup(ref.plugin, ref.name)
 		if ('reason' in found) return { status: 'missing', message: `the plugin ${ref.plugin} ${found.reason}` }
-		const expansion = expand([{ target: ref.plugin }], `plugin ${ref.plugin}`, 'plugins', ref.name, lookup, warn)
+		const expansion = expand(
+			[{ target: ref.plugin }],
+			{ who: `plugin ${ref.plugin}` },
+			'plugins',
+			ref.name,
+			lookup,
+			warn,
+		)
 		if (expansion.ambiguous) return { status: 'ambiguous', ...expansion.ambiguous }
 		return { entries: expansion.entries, builtBy: 'qualified name', replaced: [], replacedBy: '' }
 	}
@@ -344,7 +537,7 @@ function reachOf(
 	const reach = new Map<string, Set<string>>()
 	let ambiguous: Ambiguity | undefined
 	for (const holder of holders) {
-		const closure = expand([{ target: holder }], `plugin ${holder}`, 'plugins', name, lookup, noWarn)
+		const closure = expand([{ target: holder }], { who: `plugin ${holder}` }, 'plugins', name, lookup, noWarn)
 		ambiguous ??= closure.ambiguous
 		const entries = closure.ambiguous ? [] : closure.entries
 		reach.set(
@@ -387,9 +580,9 @@ function place(
 	name: string,
 	warn: WarnFn,
 ): Placement | Failure {
-	const fallback = defaultEntry(defaultContribution, name)
 	const names = [...holders.keys()]
-	if (!names.length) return { entries: fallback, top: undefined, placedByOwnership: false }
+	if (!names.length)
+		return { entries: defaultEntry(defaultContribution, name), top: undefined, placedByOwnership: false }
 	const { reach: written, ambiguous } = reachOf(names, lookup, name)
 	if (ambiguous) return { status: 'ambiguous', ...ambiguous }
 
@@ -422,20 +615,23 @@ function place(
 	})
 	if (tops.length !== 1) return unordered()
 	const top = tops[0] as string
-	const expansion = expand([{ target: top }], `plugin ${top}`, 'plugins', name, placedLookup, warn)
+	const expansion = expand([{ target: top }], { who: `plugin ${top}` }, 'plugins', name, placedLookup, warn)
 	if (expansion.ambiguous) return { status: 'ambiguous', ...expansion.ambiguous }
 	const placed = new Set(expansion.entries.filter((entry) => entry.name === name).map(({ target }) => target))
 	if (names.some((holder) => !placed.has(holder))) return unordered()
-	const entries = expansion.entries
-	if (!placed.has('default')) entries.unshift(...fallback)
-	return { entries, top, placedByOwnership }
+	// A default no plugin places is lowest, above only what its own `extends` names (R8).
+	if (placed.has('default') || !defaultContribution) return { entries: expansion.entries, top, placedByOwnership }
+	const lowest = [{ target: 'default' }, { target: top }]
+	const whole = expand(lowest, { who: `plugin ${top}` }, 'plugins', name, placedLookup, warn)
+	if (whole.ambiguous) return { status: 'ambiguous', ...whole.ambiguous }
+	return { entries: whole.entries, top, placedByOwnership }
 }
 
 function defaultEntry(contribution: Contribution | undefined, name: string): StackEntry[] {
 	if (!contribution) return []
 	const operation = contribution.merge ?? 'patch'
 	const from: OperationSource = contribution.merge ? 'contribution' : 'default'
-	return [{ target: 'default', name, contribution, operation, from }]
+	return [{ target: 'default', name, reference: `default/${name}`, contribution, operation, from }]
 }
 
 /**
@@ -452,6 +648,11 @@ function planFromPlugins(
 ): Plan | Failure {
 	const names = [...holders.keys()]
 	if (!names.length) {
+		// Read for what it says of a step no default may name, or one that is missing.
+		if (defaultContribution?.steps) {
+			const own = expand([{ target: 'default' }], { who: defaultContribution.label }, 'plugins', name, lookup, warn)
+			if (own.ambiguous) return { status: 'ambiguous', ...own.ambiguous }
+		}
 		return { entries: defaultEntry(defaultContribution, name), builtBy: 'none', replaced: [], replacedBy: '' }
 	}
 	const { reach: written, owner, locked } = ownershipOf(holders, lookup, defaultContribution, ownership, name)
@@ -471,7 +672,9 @@ function planFromPlugins(
 		warnChanged(owner, entries, written.get(owner), holders, without, ownership, name, warn)
 	} else if (defaultContribution && !names.some((plugin) => holders.get(plugin)?.steps?.some(namesDefaultStep))) {
 		const base = composedOutcome(defaultEntry(defaultContribution, name))
-		if (composedOutcome(entries) !== base) {
+		// A plugin the default's own `extends` names is below it, so it does not answer over it.
+		const isOver = entries.at(-1)?.target !== 'default'
+		if (isOver && composedOutcome(entries) !== base) {
 			const plugins = names.join(', ')
 			warn(
 				'default-not-selected',
@@ -580,7 +783,7 @@ function planLocked(
 	const who = owner ?? (fallback[0] as StackEntry).contribution.layer.skill
 	let entries: StackEntry[] = []
 	if (owner !== undefined && holders.has(owner)) {
-		const expansion = expand([{ target: owner }], `plugin ${owner}`, 'plugins', name, lookup, warn)
+		const expansion = expand([{ target: owner }], { who: `plugin ${owner}` }, 'plugins', name, lookup, warn)
 		if (expansion.ambiguous) return { status: 'ambiguous', ...expansion.ambiguous }
 		entries = expansion.entries
 	}

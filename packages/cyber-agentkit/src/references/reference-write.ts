@@ -6,6 +6,7 @@ import type { ReferenceWarning } from './reference-codes.js'
 import { parseDocument } from './reference-document.js'
 import { formatOfFile } from './reference-format.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
+import { stepsOfFile } from './reference-laid-over.js'
 import type { ReferenceLayers } from './reference-layers.js'
 import { noticeKey, referenceNotice } from './reference-notice.js'
 import { generatedFrontmatter, recordedSources, sourceCatalog } from './reference-sources.js'
@@ -19,7 +20,7 @@ import {
 	type WriteScope,
 	type WriteTarget,
 } from './reference-write-target.js'
-import { type ResolvedReference, type ResolveOptions, readExtends, resolveReference } from './resolve-reference.js'
+import { type ResolvedReference, type ResolveOptions, resolveReference } from './resolve-reference.js'
 
 export type { WriteScope, WriteTarget } from './reference-write-target.js'
 export { insideRepository } from './reference-write-target.js'
@@ -246,7 +247,10 @@ export function deleteContribution(
 	const steps =
 		frontmatter === undefined
 			? undefined
-			: readExtends(parseDocument(tryRead(frontmatter) ?? '', () => {}).metadata['extends'], () => {})
+			: stepsOfFile(
+					parseDocument(tryRead(frontmatter) ?? '', () => {}),
+					name.name,
+				).steps
 	if (!dryRun) {
 		rmSync(path)
 		if (sidecar) rmSync(sidecar)

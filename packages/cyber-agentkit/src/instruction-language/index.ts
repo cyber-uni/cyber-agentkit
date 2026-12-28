@@ -16,6 +16,7 @@ export type { InstructionDeleteText } from './delete-instruction-text.js'
 export { deleteInstructionText, deleteInstructionTextAcross } from './delete-instruction-text.js'
 export type { FoundSection } from './find-section.js'
 export { findInstructionSection } from './find-section.js'
+export type { InstructionBrokenOverride, InstructionRewrittenAcross } from './follow-overrides.js'
 export type { InstructionIdentifier, InstructionLabelEnd } from './identifier.js'
 export {
 	formatIdentifier,
@@ -42,13 +43,17 @@ export type {
 	InstructionProblem,
 	InstructionProblemCode,
 	InstructionRange,
+	InstructionRemoval,
 	InstructionSection,
 } from './instruction-model.js'
 export { instructionModelSchema } from './instruction-model-schema.js'
+export type { InstructionExtendsFunction } from './laid-over.js'
+export { extendsFunctions } from './laid-over.js'
 export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } from './merge-instruction-section.js'
 export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-instruction-section.js'
 export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'
 export { moveInstructionSection, moveInstructionSectionAcross } from './move-instruction-section.js'
+export type { InstructionReferenceFile, InstructionReferenceOf } from './overrides.js'
 export { parseInstructionFile, sectionReach } from './parse-instruction-file.js'
 export type {
 	InstructionTree,

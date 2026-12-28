@@ -210,6 +210,10 @@ Changed by the fix that keeps reference writes from following links elsewhere: d
 
 Record before 2026-12-23: (induced, UC9, UC18)
 
+cyber-agentkit#942, the agent's reading, not the Council's words. Follows K35 of the parent: a plugin is declined by its file of the name, so a step that names another file of it does not keep it off the list. The state goes from `induced`, which is no longer a state, to `derived`: `reference customize` declines by the plugin's file of the name.
+
+Updated through the command: text.
+
 ## R83
 
 Record before 2026-12-23: (induced, UC18)
@@ -419,6 +423,8 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC9
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+cyber-agentkit#942, the agent's reading, not the Council's words. The Outcome follows K35 of the parent and R114: a plugin is declined by its file of the name, also when a step names another file of that plugin.
 
 ## UC11
 

@@ -1,7 +1,9 @@
-import { type InstructionUse, otherFiles } from './find-uses.js'
+import { type InstructionUse, otherFiles, usesOf } from './find-uses.js'
+import { followOverrides, type InstructionBrokenOverride, type InstructionRewrittenAcross } from './follow-overrides.js'
 import { isIdentifier } from './identifier.js'
 import { type InstructionRealPath, instructionHome, repeatedAmong } from './instruction-home.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
+import type { InstructionReferenceOf } from './overrides.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import type { InstructionResealed } from './renew-seals.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
@@ -48,7 +50,8 @@ export type InstructionSplitFile = {
 /** What splitting a section across named files answers (instruction-split-across-files R1 to R15). */
 export type InstructionSplitAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string; others: InstructionSplitFile[]; resealed?: InstructionResealed[] }
+	| InstructionBrokenOverride
+	| InstructionRewrittenAcross
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
 	/** `uses` is each edge and mention of the split section that `edges` gives no part. */
@@ -75,7 +78,8 @@ export function splitInstructionSection(
  * each named other file, so the edge names the part the author chose (instruction-split-across-files R1 to R15).
  * Answers `not-opted-in` when the split file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written.
  * When the split is refused, no named file is rewritten. The given texts are not changed.
- * `realPath` tells which paths name one file.
+ * `realPath` tells which paths name one file, and `referenceOf` which files are contributions to a reference, so that
+ * each override of the changed file changes with it, and one that cannot refuses the change.
  */
 export function splitInstructionSectionAcross(
 	text: string,
@@ -85,10 +89,11 @@ export function splitInstructionSectionAcross(
 	others: readonly InstructionSplitOther[] = [],
 	realPath?: InstructionRealPath,
 	cites: readonly string[] = [],
+	referenceOf?: InstructionReferenceOf,
 ): InstructionSplitAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites, referenceOf)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planSplit(model, address, choice)
@@ -112,14 +117,28 @@ export function splitInstructionSectionAcross(
 	const part = (use: InstructionUse, file: { edges: InstructionSplitChoice['edges']; model: InstructionModel }) =>
 		partOf(use, plan, moved, { ...choice, edges: file.edges }, file.model)
 	const own = { path, model, text, edges: choice.edges }
+	// An item of an override's list takes the whole section, which no one part is.
+	const taken = files.find((file) =>
+		usesOf(normalizedText(file.text), file.model, home).some(
+			({ edge, idPath }) => edge.kind === 'edge' && edge.relation === 'extends' && idPath === plan.first,
+		),
+	)
+	if (taken !== undefined) return { status: 'broken-override', path: taken.path }
 	const uses = dependentsAcross(home, files, (use, file = own) => part(use, file) === null)
 	if (uses.length > 0) return { status: 'missing-edge', uses }
-	return changeDeclarations(text, home, files, {
+	const changed = changeDeclarations(text, home, files, {
 		address: (use, file = own) => part(use, file) ?? undefined,
 		idPath: (use, file = own) => part(use, file) ?? use.idPath,
 		once: true,
 		edit,
 	})
+	const split = model.sections[plan.split] as InstructionSection
+	const { id, idPath } = split
+	const renamed =
+		id === undefined || idPath === undefined || id === choice.nextId
+			? undefined
+			: { kind: 'section' as const, id, idPath, nextId: choice.nextId }
+	return followOverrides(home, others, changed, { moved: (idPath) => moved.get(idPath) ?? idPath, renamed })
 }
 
 type SplitPlan = {

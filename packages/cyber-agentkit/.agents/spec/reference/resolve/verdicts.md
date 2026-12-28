@@ -30,7 +30,13 @@
 
 ## Readiness
 
-| Spec | Sections | Judge | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| reference/resolve/README.md | all |  | 2026-12-16 | bc42c7ed0 | reference/resolve/README.md@2e9d8c2274b2 |
-| README.md | all | claude-sonnet-5-5 | 2026-12-17 | b5ffe93a7 | README.md@c1a9f7606723 |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| reference/resolve/README.md | all |  |  | 2026-12-16 | bc42c7ed0 | reference/resolve/README.md@2e9d8c2274b2 |
+| README.md | all | R6, R8, R9, R53, R54, R55, R56, R113, R209, R215, R235, R246, R247, R248, UC1.21, UC7.1, UC7.2, UC7.4, Q29, Q30, Q31 | claude-sonnet-5-6 | 2026-12-28 | d422f2ac8 | statements:README.md@2e5b5e90f64f |
+
+## Reader runs
+
+| Spec | Reader | Intent | Date | Commit |
+| --- | --- | --- | --- | --- |
+| README.md | claude-sonnet-5-6 | 3e35bdd5d9c5 | 2026-12-27 | 88b7ce001 |

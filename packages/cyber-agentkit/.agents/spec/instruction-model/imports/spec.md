@@ -35,9 +35,9 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   - **UC1.3** (approved) The target is not there. The check fails, except for a target the check cannot look up.
     <!-- ail from: cyber-agentkit#795 P4, Council 2026-12-22 -->
     <!-- ail sdd.decided-by: cyber-agentkit#795 P4, Council 2026-12-22 -->
-  - **UC1.4** (approved) The file is a reference composed from layers, and two layers declare the same short key. The top layer decides for the whole document.
-    <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
-    <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
+  - **UC1.4** (accepted) The file is a reference composed from layers, and two layers declare the same short key. The top layer decides for the whole document, except for a short key of a file that one of the two lists in `extends`, which belongs only to the file that declares it.
+    <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
+    <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
 
 ### **UC2** (approved) — Say which target a file fulfils (A2.6)
 <!-- ail -->
@@ -89,9 +89,9 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 - **R10** (approved) A short key belongs to the file that declares it in its front matter or its opt-in comment, and no other file sees it. A key written on a section, a paragraph, or an item never declares one: there it is a tool's key (parent K14). (UC1)
   <!-- ail from: cyber-agentkit#795 P3, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
-- **R11** (approved) For a reference composed from layers, the composed document has one set of short keys. When two layers declare the same one, as an import or as an implements, the top layer's declaration replaces the lower one and counts for every use in the document, a lower layer's use included, and that is no second declaration (R4). (UC1.4)
-  <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
+- **R11** (accepted) For a reference composed from layers, the composed document has one set of short keys. When two layers declare the same one, as an import or as an implements, the top layer's declaration replaces the lower one and counts for every use in the document, a lower layer's use included, and that is no second declaration (R4). A short key for a file that the declaring layer lists in `extends` is the exception: it belongs only to the layer that declares it, and another layer's same key neither replaces it nor counts for its uses. (UC1.4)
+  <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
 - **R12** (approved) A declaration is not a dependency: what it names is something a section needs only when a dependency uses the short key. (UC1, UC2)
   <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
@@ -130,8 +130,9 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R6, R13, 34d75f1e9, R29 -->
 - **R27** (induced) The check of a file gives the warning of R16, and the check of a skill says nothing of it. (UC1)
   <!-- ail sdd.from: R16, d7c92d95c -->
-- **R28** (induced) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A layer that replaces what is below keeps none of them. (UC1.4)
-  <!-- ail sdd.from: R11, ad0f7429c -->
+- **R28** (derived) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A key that belongs to one layer only (R11) is left out of this on both sides: it is not kept, and the upper layer's own does not displace the lower one's same key. A citation through it is written as [statement-override](../../reference/statement-override/spec.md) R263 and R264 say. A layer that replaces what is below keeps none of them. (UC1.4)
+  <!-- ail from: R11, ad0f7429c, cyber-agentkit#942 -->
+  <!-- ail sdd.from: R11, ad0f7429c, cyber-agentkit#942 -->
 - **R29** (induced) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
   <!-- ail sdd.from: R13, 34d75f1e9 -->
 - **R30** (induced) A command or a library call that traces or changes an id across files is refused as a whole when the front matter of another file it is given writes a declaration twice (R5). It names that file, and nothing is written. (UC3)

@@ -13,7 +13,13 @@ other file that does not opt in is left as written.
    a destination was named. When other files were named, add `--also <file>` for each.
 3. Report that the section moved, and name the destination, or the file root. Say that `depends` edges that named a
    moved declaration now name it at its new id path, in that file and in each named other file that was rewritten.
+   An override, a named file laid over this one, such as a repository's `.agents/references/<name>.md` over a plugin's
+   reference, follows too: say so for each one rewritten. An `override-unclear` warning means the command could not tell
+   whether a named file is one, so it did not follow: name the file, and say the author must check it by hand. To avoid
+   that, also name with `--also`, before you run the command, each file the override's `extends` lists.
 4. When the command fails, write nothing more, and tell the failures apart: the file does not opt in; an address names
    nothing or more than one section; the destination is the section itself or a subsection under it; the move would
    duplicate an id under the new parent; or an edge or a mention would name something else after the move. Name the
    file and the addresses.
+   `broken-override` means the named override could not follow, and no file changed: name it, and say what the message
+   says to edit there first.

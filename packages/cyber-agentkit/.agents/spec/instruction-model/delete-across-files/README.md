@@ -26,8 +26,9 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ## Key terms
 
-- **K1** (induced) **across-files delete**: the same-file delete of a declaration, refused when a `depends` edge of that file or of a named other file still names that declaration.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K1** (derived) **across-files delete**: the same-file delete of a declaration, refused when a `depends` edge of that file or of a named other file still names that declaration. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), delete, removal with text, and removed text in [delete](../delete/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, delete, trace-across-files -->
 
@@ -41,8 +42,9 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
-- **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice checks.
-  <!-- ail sdd.from: agent-instruction-language -->
+- **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice checks. In an override of the deleted file, one that names that file is not left out ([Overrides](#overrides)).
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail sdd.from: agent-instruction-language, cyber-agentkit#942 -->
 - **N6** (induced) Removing a `depends` edge that still names the declaration. This slice refuses the delete and leaves that edge as written.
   <!-- ail sdd.from: delete#R5; sdd.decided-by: Council 2026-12-22 -->
 
@@ -75,6 +77,8 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
     <!-- ail -->
   - **UC1.6** (assumed) A named other file that does not opt in adds no dependent.
     <!-- ail -->
+  - **UC1.7** (assumed) An override in a named file replaces, removes, or cites the declaration: nothing is rewritten.
+    <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -83,7 +87,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Entry points:** library call, primary; command `instruction delete`.
 - **Inputs:** the same files and address as UC1.
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
-- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses.
+- **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses, and what a named override says of the declaration ([Overrides](#overrides)).
 
 ### **UC3** (directed) — A tool removes a declaration with its text after checking named files (A1, A2)
 
@@ -128,8 +132,9 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R9** (induced) A `depends` edge that names the deleted file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
-- **R10** (induced) When the delete is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R10** (derived) When the delete is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.7)
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#750 -->
 
 **Look-alikes** (UC2)
 
@@ -168,9 +173,19 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R22** (induced) With no other file named, the removal is the one the delete spec describes for one file, and what refuses it there refuses it with named files too. (UC3, UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
+### Overrides
+
+- **R24** (assumed) Which named files are overrides of the deleted file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The deleted file may itself be an override; it is changed like any other file, so without its statement the author's comes back. (UC1, UC3)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R25** (decided) A delete lists where an override replaces, removes, or cites the declaration. (UC1)
+  <!-- ail from: cyber-agentkit#942 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
+- **R26** (assumed) Each such place refuses the delete, as an edge does. When the text is removed too, so does a place that replaces, removes, or cites any declaration in the removed text. (UC1.7, UC3.1)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+
 ## Open questions
 
-None.
+- Q6: Is an override found only among the named files, and does its use refuse the delete (R24, R26, UC1.7)? It is assumed.
 
 ## References
 

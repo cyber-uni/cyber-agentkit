@@ -7,11 +7,23 @@ metadata:
   ail.imports.reference-write: ../../../../src/references/reference-write.ts
   ail.imports.reference-migrate: ../../../../src/references/reference-migrate.ts
   ail.imports.reference-write-location: ../../../../src/references/reference-write-location.ts
+  ail.imports.reference-customize: ../../../../src/references/reference-customize.ts
 ---
 
 # Realization: reference write
 
 The [write](README.md) design criteria are realized in `src/references/`.
+
+## R114
+
+- **R114.1** (induced) command -> customizer: integration test `src/references/reference-customize-statements.command.test.ts` `reference/write R114: a step that names another file of a plugin does not place its file of the name (K35)`.
+  <!-- ail sdd.from: reference-customize -->
+- **R114.2** (induced) command -> customizer: integration test `src/references/reference-customize.command.test.ts` `stops warning once the new plugin is added, and drops it from declined`.
+  <!-- ail sdd.from: reference-customize -->
+- **R114.3** (induced) command -> customizer: integration test `src/references/reference-customize.command.test.ts` `removes declined with the picks (--extends none)`.
+  <!-- ail sdd.from: reference-customize -->
+- **R114.4** (induced) command -> customizer: integration test `src/references/reference-customize-statements.command.test.ts` `R269, reference/write R114: a plugin the picks leave out is recorded as declined beside the list, so a load is quiet`.
+  <!-- ail sdd.from: reference-customize -->
 
 ## R225
 

@@ -34,7 +34,7 @@ function skippedLayer(tier: ReferenceLayer['tier'], dir: string, skipped: string
  * location inside that folder, such as a drop-in `managed-settings.d`, is part of it, not a folder
  * of its own.
  */
-function managedFolders(harness: HarnessId, platform: Platform, env: Env) {
+export function managedFolders(harness: HarnessId, platform: Platform, env: Env) {
 	const path = platform === 'win32' ? win32 : posix
 	const locations = managedPolicyLocations(harness, { platform, env })
 	const folders = [

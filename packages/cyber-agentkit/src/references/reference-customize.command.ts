@@ -49,6 +49,8 @@ export type ReferenceCustomizeReport = {
 	code?: 'no-selection'
 	message?: string
 	extends?: unknown[]
+	/** The picks as the laid-over list `ail.extends` holds them, when the file opted in to the instruction language. */
+	list?: string
 	deleted?: boolean
 	status?: string
 	stack?: string[]
@@ -120,6 +122,7 @@ function report(customized: CustomizeResult, args: CustomizeCommandArgs, home: s
 		code: customized.code,
 		message: customized.message,
 		extends: customized.extends,
+		list: customized.list,
 		deleted: customized.deleted,
 		status: after?.status,
 		stack: after?.trace.stack,
@@ -150,7 +153,11 @@ function text(customized: CustomizeResult, shown: ReferenceCustomizeReport): str
 		return `${shown.path}\n\n${what}. ${shown.answer}\n`
 	}
 	if (customized.action === 'selection') {
-		return `${shown.path}\n\nextends: ${JSON.stringify(customized.extends)}. ${shown.answer}\n`
+		const picks =
+			customized.list === undefined
+				? `extends: ${JSON.stringify(customized.extends)}`
+				: `ail.extends: ${customized.list}`
+		return `${shown.path}\n\n${picks}. ${shown.answer}\n`
 	}
 	const meta = shown.metadataFile ? ` Its record is in ${shown.metadataFile}.` : ''
 	return `${shown.path}\n\n${shown.hint}${meta}\n`

@@ -199,3 +199,7 @@ Induced from `instructionLookup` (cyber-agentkit#795).
 The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
 
 The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.
+
+## E32
+
+Written for cyber-agentkit#942. The failing codes are repeated-extends and invalid-extends-call; unusable-override stays a warning, as an unplaced key does.

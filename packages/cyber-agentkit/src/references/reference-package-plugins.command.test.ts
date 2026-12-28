@@ -136,6 +136,19 @@ describe('package plugins (R115, UC21)', () => {
 		expect((loadJson().projectSections ?? []).map(({ plugin }) => plugin)).toEqual(['alpha', 'jira', 'house'])
 	})
 
+	it('R215: counts a plugin its laid-over list names, whichever of its files, with no warning', async () => {
+		const root = repo()
+		const list = '<!-- ail 1.0; extends: ref:jira/other -->\n\n## House\n\nhouse\n'
+		packageDependencies(root, 'app', {
+			house: { manifest: 'house', documents: { tracker: list } },
+			'jira-plugin': { manifest: 'jira', documents: { tracker: jira } },
+		})
+
+		expect(await load(['tracker'], { root, format: 'json' })).toBe(0)
+		expect((loadJson().projectSections ?? []).map(({ plugin }) => plugin)).toEqual(['jira', 'house'])
+		expect(loadJson().warnings?.map(({ code }) => code) ?? []).not.toContain('extends-step-not-allowed')
+	})
+
 	it('R215: keeps name order, and loads, when the plugins of one package extend each other', async () => {
 		const root = repo()
 		packageDependencies(root, 'app', {

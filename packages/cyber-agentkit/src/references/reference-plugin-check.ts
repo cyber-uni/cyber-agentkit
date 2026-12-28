@@ -30,6 +30,7 @@ export function pluginSourceLayers(
 		plugin,
 		origin: 'host',
 		version: pluginVersion(folder),
+		checked: true,
 	}
 	const others = layers.layers.filter(({ tier, plugin: name }) => tier === 'plugin' && name !== plugin)
 	return { plugin, source: { layers: [own, ...others], harnesses: layers.harnesses, plugins: layers.plugins } }
@@ -59,7 +60,12 @@ export function checkPluginSource(
 	for (const skill of skillsIn([join(folder, 'skills')])) {
 		for (const name of layerNames({ tier: 'default', dir: join(skill.folder, 'references') })) {
 			if (!checked.has(name)) continue
-			const loadedSource = withDefault(source, skill.folder)
+			const joined = withDefault(source, skill.folder)
+			// The skill's default ships with the plugin that is checked, so its mistakes are the plugin's.
+			const loadedSource: ReferenceLayers = {
+				...joined,
+				layers: joined.layers.map((layer) => (layer.tier === 'default' ? { ...layer, checked: true } : layer)),
+			}
 			const loaded = resolveReference(name, loadedSource, resolveOptions)
 			const used = loaded.trace.layers.some(({ tier, outcome }) => tier === 'default' && outcome === 'used')
 			if (loaded.status !== 'found' || !used) continue

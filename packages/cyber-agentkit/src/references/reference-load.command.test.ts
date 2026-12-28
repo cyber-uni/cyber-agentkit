@@ -427,3 +427,15 @@ describe('symlinked skill folders', () => {
 		expect(written()).toBe('linked\n')
 	})
 })
+
+describe('load: the trace of a statement (statement-override R283, R284)', () => {
+	it('says which file each statement of a merged section came from, and which one was removed', async () => {
+		const root = repo()
+		plugins(root, { a: { name: '<!-- ail 1.0 -->\n\n## R\n\n- **R1** one\n- **R2** two\n- **R3** three\n' } })
+		write(root, '.agents/references/name.md', '<!-- ail 1.0 -->\n\n## R\n\n<!-- ail remove: #R3 -->\n\n- **R2** ours\n')
+
+		expect(await load(['name'], { root, trace: true })).toBe(0)
+		expect(errors()).toMatch(/\n {2}R: plugin a.*\n {4}R1: plugin a.*\n {4}R2: repo .*\n/)
+		expect(errors()).toMatch(/\nremoved statements:\n {2}R: R3 removed by repo /)
+	})
+})

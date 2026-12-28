@@ -216,3 +216,16 @@ it('E12: two regions of one name are two pairs, so the end of one and the begin 
 		'<!-- ail 1.0 -->\n# Spec\n\n<!-- p:begin -->\n\n## **S1** A\n\n<!-- p:end -->\n\n<!-- p:begin -->\n\nx\n\n## B\n\n<!-- p:end -->\n'
 	expect(deleteInstructionText(source, spec, 'S1')).toEqual({ status: 'changes-kept-text' })
 })
+
+it('E13: a place where an override replaces or removes something in the removed text refuses the removal', () => {
+	const below = '<!-- ail 1.0 -->\n## Steps\n\n- **R1** One.\n\n## Notes\n'
+	const over = { path: '.agents/references/guide.md', text: '<!-- ail 1.0 -->\n## Steps\n\n- **R1** Mine.\n' }
+	const place = (path: string) =>
+		path === over.path
+			? ({ name: 'guide', tier: 'repo' } as const)
+			: ({ name: 'guide', tier: 'plugin', plugin: 'acme' } as const)
+	const remove = (address: string) =>
+		deleteInstructionTextAcross(below, 'references/guide.md', address, [over], undefined, [], place)
+	expect(remove('steps')).toMatchObject({ status: 'has-dependents', dependents: [{ line: 2 }, { line: 4 }] })
+	expect(remove('notes')).toMatchObject({ status: 'rewritten' })
+})

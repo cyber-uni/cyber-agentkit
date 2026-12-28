@@ -63,9 +63,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K4** (induced) **section id**: a name a file declares for one of its sections, in the section's annotation or through a bold leading label on its heading ([heading-labels](heading-labels/README.md) K1), so the section
   is named by it and not by the rest of its heading text. It is unique only among the sections under the same nearest ancestor with an id, or under the file root.
   <!-- ail sdd.from: agent-instruction-language; sdd.why: the SDD decision of 2026-12-20 on cyber-agentkit#753, [heading-labels](heading-labels/README.md) R1; sdd.decided-by: Council 2026-12-14 P1, Council 2026-12-14 P2 -->
-- **K5** (induced) **edge**: a statement that a section, entry (K12) or file depends on a file, on a section or entry of
-  the same file, or on a section or entry of another opted-in file. An item that names a group of ids (design [Dependency edges](../../../../../docs/agent-instruction-language.md#dependency-edges)) is one edge for each id. A mention ([mentions](mentions/README.md) K1) refers to an id and is not an edge.
-  <!-- ail sdd.from: agent-instruction-language, mentions#R3; sdd.why: R57 makes an address name a section or an entry through one matcher -->
+- **K5** (derived) **edge**: a statement that a section, entry (K12) or file depends on a file, on a section or entry of the same file, or on a section or entry of another opted-in file. Each target in the list a file is laid over (R67), in a call or not, is an edge of the whole file. An item that names a group of ids (design [Dependency edges](../../../../../docs/agent-instruction-language.md#dependency-edges)) is one edge for each id. A mention ([mentions](mentions/README.md) K1) refers to an id and is not an edge.
+  <!-- ail from: agent-instruction-language, mentions#R3, cyber-agentkit#942 -->
+  <!-- ail sdd.from: agent-instruction-language, mentions#R3, cyber-agentkit#942; sdd.why: R57 makes an address name a section or an entry through one matcher -->
 - **K6** (induced) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#address` or `path#address`) is resolved when its address names exactly one section or entry; otherwise it is unresolved, as missing when it names none and as ambiguous when it names more than one. A reference edge (R14) is resolved or unresolved only when the caller passes a lookup by name (N7); without one it is left unchecked. An asset edge is unresolved when it has an address or a name that is no full file name; otherwise it is resolved or unresolved only when the caller passes a lookup of assets, and is left unchecked without one.
   <!-- ail sdd.from: R23, agent-instruction-language; sdd.why: ../../docs/agent-instruction-language.md Dependency edges section and resolve-edges .agents/spec/skill-design/test/README.md E3; sdd.decided-by: Council 2026-12-14 P3, Council 2026-12-14 P4 -->
 - **K7** (induced) **model**: what an opted-in file is read into: its sections, their ids, and
@@ -489,9 +489,19 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail from: Council -->
   <!-- ail -->
 
+### Laid-over files (UC1, UC2)
+
+- **R67** (decided) The model gives the ordered list of files an opted-in file is laid over (`extends`), and each item counts as a dependency of the whole file, which a declaration of a short key does not. (UC2)
+  <!-- ail from: cyber-agentkit#942 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
+- **R68** (assumed) The model gives, for a section, the statements it removes, and for a section or statement, what it was written over. Neither is an edge, and neither is an unknown key. One that stands where it has no effect, or whose values do not fit the IDs, is given as a problem instead. For a target in the list (R67), the model gives the calls it stands in, in order ([statement-override](../reference/statement-override/spec.md) R289). A call [statement-override](../reference/statement-override/spec.md) R291 or R292 gives no meaning is given as a problem. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+- **R69** (assumed) The list (R67) reads the same in each form the design gives it: a list in front matter, a string in front matter written as in the comment, and the opt-in comment. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#942 -->
+
 ## Open questions
 
-None.
+- Q54: Does the model hold `remove` and `over` as records that are no edges, and the calls a target of the list stands in (R68), and does the list read the same in each form (R69)? It is assumed.
 
 ## References
 

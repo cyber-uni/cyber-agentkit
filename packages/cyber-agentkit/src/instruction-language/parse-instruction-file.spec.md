@@ -1,6 +1,7 @@
 ---
 tests:
   - parse-instruction-file.test.ts
+  - laid-over.test.ts
 metadata:
   ail: "1.0"
   ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
@@ -283,3 +284,20 @@ a heading-like line or comment inside it is read as one.
 - **E68** (induced) a heading's bold label with a `.`, such as `**UC3.2**`, declares its
   section's id, and an address may pass through it (`#UC3.2/R1`); an id in a comment under a heading takes no `.`.
   <!-- ail sdd.from: heading-labels#K2 -->
+- **E71** (derived) the items of `ail.extends`, in the opt-in comment, in a front matter list, or in a front matter string, are edges of the whole file with the relation `extends`, in order, each with the functions of the calls it stands in, outermost first, and with its place where the text writes it.
+  <!-- ail from: instruction-model#{R67, R68, R69} -->
+  <!-- ail sdd.from: instruction-model#{R67, R68, R69} -->
+- **E72** (derived) a `remove` under a heading gives the section the ids it names, each with the value of the `over` beside it, and an `over` on a statement gives the statement that value. One that stands where it has no effect, or whose values do not fit the ids, is an `unusable-override` problem, and never an edge or an unknown key.
+  <!-- ail from: instruction-model#R68 -->
+  <!-- ail sdd.from: instruction-model#R68 -->
+
+## Decision graph
+
+The graph shows the statements about a file laid over another.
+
+```mermaid
+flowchart TD
+  A[an opted-in file] --> L{what says it is laid over another}
+  L -->|"E71: its list extends"| X([edges of the whole file, in order, with their calls])
+  L -->|"E72: remove or over"| O([on the section or the statement, or a problem])
+```

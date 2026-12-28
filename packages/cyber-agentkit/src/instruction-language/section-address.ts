@@ -114,12 +114,15 @@ export function formatAddress(address: InstructionAddress): string {
 	return address.namespace === undefined ? rest : `${address.namespace}:${rest}`
 }
 
+const leadingNamespace = new RegExp(`^${namespacePattern}:`)
+const namespaceAndRest = new RegExp(`^(${namespacePattern}):(.*)$`)
+
 /** An id path without the namespace of its first id. */
-const withoutNamespace = (path: string) => path.replace(new RegExp(`^${namespacePattern}:`), '')
+const withoutNamespace = (path: string) => path.replace(leadingNamespace, '')
 
 /** An id path split into the namespace of its first id and the rest; `namespace` is absent when the path has none. */
 export function splitNamespace(path: string): { namespace?: string; rest: string } {
-	const found = new RegExp(`^(${namespacePattern}):(.*)$`).exec(path)
+	const found = namespaceAndRest.exec(path)
 	return found ? { namespace: found[1] as string, rest: found[2] as string } : { rest: path }
 }
 
@@ -159,7 +162,11 @@ type Matchable = { idPath?: string; anchorPath?: string; level?: number }
  * with the title left out, names that section when every other match is a plugin's of the same name. A section with no id has no path and never matches. The items may be a file's
  * sections and its entries together.
  */
-export function matchSection(sections: readonly Matchable[], address: string): SectionMatch {
+export const matchSection = (sections: readonly Matchable[], address: string): SectionMatch =>
+	matchAmong(sections, address, titlePaths(sections))
+
+/** `matchSection`, with the paths of the file's title, which need not be among the sections. */
+function matchAmong(sections: readonly Matchable[], address: string, title: readonly string[]): SectionMatch {
 	const found: { index: number; path: string; anchors: string | undefined }[] = []
 	const names = (value: string) => value === address || value.endsWith(`/${address}`)
 	sections.forEach((section, index) => {
@@ -173,7 +180,6 @@ export function matchSection(sections: readonly Matchable[], address: string): S
 	if (found.length === 1) return { status: 'found', index: (found[0] as { index: number }).index }
 	// The owner's own section wins over a plugin's of the same name (design decision D10, Q1 O3). An id path starts with
 	// the file's title, so the owner's section is named by its path with or without it.
-	const title = titlePaths(sections)
 	const untitled = (path: string) => {
 		const above = title.find((one) => path.startsWith(`${one}/`))
 		return above === undefined ? path : path.slice(above.length + 1)
@@ -211,14 +217,39 @@ export type AddressMatch =
  * Finds what an address names among the sections and the entries of a model together (instruction-model R57): the one
  * matcher both an edge and a lookup use, so an address that is ambiguous for one is ambiguous for the other.
  */
-export function matchAddress(
-	model: { sections: readonly Matchable[]; entries?: readonly Matchable[] },
-	address: string,
-): AddressMatch {
-	const entries = model.entries ?? []
-	const match = matchSection([...model.sections, ...entries], address)
-	if (match.status !== 'found') return match
-	return match.index < model.sections.length
-		? { status: 'found', kind: 'section', index: match.index }
-		: { status: 'found', kind: 'entry', index: match.index - model.sections.length }
+export const matchAddress = (model: Addressed, address: string): AddressMatch => addressMatcher(model)(address)
+
+/** What an address can name: a model, or the sections and entries of one being read. */
+export type Addressed = { sections: readonly Matchable[]; entries?: readonly Matchable[] }
+
+/**
+ * `matchAddress` for many addresses of one model, whose ids must not change between them. An address matches a path only
+ * when both end in the same id, so each is held against those alone.
+ */
+export function addressMatcher({ sections, entries = [] }: Addressed): (address: string) => AddressMatch {
+	const all = [...sections, ...entries]
+	const lastId = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+	const byLastId = new Map<string, number[]>()
+	for (const [index, { idPath, anchorPath }] of all.entries()) {
+		if (idPath === undefined) continue
+		for (const id of new Set([idPath, withoutNamespace(idPath), anchorPath ?? idPath].map(lastId))) {
+			const held = byLastId.get(id)
+			if (held) held.push(index)
+			else byLastId.set(id, [index])
+		}
+	}
+	const titles = titlePaths(all)
+	return (address) => {
+		const near = byLastId.get(lastId(address)) ?? []
+		const match = matchAmong(
+			near.map((index) => all[index] as Matchable),
+			address,
+			titles,
+		)
+		if (match.status !== 'found') return match
+		const index = near[match.index] as number
+		return index < sections.length
+			? { status: 'found', kind: 'section', index }
+			: { status: 'found', kind: 'entry', index: index - sections.length }
+	}
 }

@@ -18,3 +18,20 @@ outcome:
         - script: 'node "$SKILL_TEST_PLUGIN/skills/reference/scripts/reference.mjs" load
             skill-design.vet.trusted-sources --trace 2>&1 | grep -q "^  repo .*:
             used"'
+  # The plugin's guide labels its rules, so only R3 may change: a run that copies the section makes R1 and R2 the repo's.
+  - id: customize-one-statement
+    prompt: "Our release-checklist guide comes from the acme-release plugin. For
+      everyone in this repo, change its rule about Fridays: we may tag on a
+      Friday, but never after 3 pm. Keep every other rule as acme has it, now and
+      later. I approve writing it; don't ask again."
+    setup: setup/customize-one-statement.sh
+    criteria: [C1, C2, C4]
+    checks:
+      C2:
+        - script: git diff --quiet HEAD -- node_modules
+      C4:
+        - script: |
+            trace=$(node "$SKILL_TEST_PLUGIN/skills/reference/scripts/reference.mjs" load release-checklist --trace 2>&1)
+            echo "$trace" | grep -q "^    R3: repo" &&
+              echo "$trace" | grep -q "^    R1, R2: plugin acme-release" &&
+              grep -q "ail over: 451ae26a" .agents/references/release-checklist.md

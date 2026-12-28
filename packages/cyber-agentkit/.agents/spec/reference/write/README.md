@@ -155,7 +155,7 @@ IDs are shared across the parent and its children.
   `merge`, `extends`, and `sections` (the top-level sections, by heading, that it contributes); the tier written to
   (`repo` by default, `local`, or `user`); the root.
 - **Outcome:** `<name>.md` in that tier's folder holds an `extends` listing the steps, and a `declined` listing each
-  plugin that holds the name and the stack leaves out (K35). With no body, it is a selection (K16). The name then resolves through that stack (K14), as K23 says. A step with `sections` contributes only those
+  plugin whose file of the name the stack leaves out, also when a step names another file of that plugin (K35). With no body, it is a selection (K16). The name then resolves through that stack (K14), as K23 says. A step with `sections` contributes only those
   sections, each with its operation; its other sections are not used. A selection is a contribution, so `list` marks
   it and the trace explains it.
 - **Success:** the name resolves through the picked stack.
@@ -285,8 +285,8 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC5, UC18 -->
 - **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
   <!-- ail sdd.decided-by: cyber-agentkit#779 -->
-- **R114** (induced) Writing picks records as `declined` every plugin that holds the name and the stack those picks
-  build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
+- **R114** (derived) Writing picks records as `declined` every plugin whose file of the name the stack those picks build leaves out, also when a step names another file of that plugin (K35), and replaces any earlier `declined`. Removing the picks removes it too. (UC9, UC18)
+  <!-- ail from: UC9, UC18 -->
   <!-- ail sdd.from: UC9, UC18 -->
 - **R83** (induced) picks on a target holding a body keep the body; when that body records a request, the output suggests
   customizing again with it.

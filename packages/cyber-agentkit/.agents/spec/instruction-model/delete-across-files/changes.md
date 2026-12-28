@@ -34,6 +34,8 @@ For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language ta
 
 For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language D8`.
 
+cyber-agentkit#942 (statement-override): an override names the file below it by `ref:`, never by path.
+
 ## R9
 
 For cyber-agentkit#744: cited until 2026-12-23 as `agent instruction language target grammar`.
@@ -60,6 +62,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 Council 2026-12-24, PR cyber-uni/cyber-agentkit#865: "q3 yes. q4 yes." Q4 asked whether the Inputs, Success and Extensions lines of these use cases may be changed to name the cited keys the caller gives, and the mentions and cited items these commands list or rewrite. The lines were edited by hand, as `update` refuses them.
 
+cyber-agentkit#942: the extensions line now names what an override says too.
+
 ## G1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -71,6 +75,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## K1
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+cyber-agentkit#942 (statement-override): an override in a named file is a new kind of use, beside an edge, a mention, and a cited use.
 
 ## K2
 
@@ -113,6 +119,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 ## R10
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+Ready round 1, commit c66ee07e6: C6: the refusal for an override is one of them.
 
 ## R11
 
@@ -241,3 +249,23 @@ Induced from the split of this change, cyber-agentkit#750: the removal is one pi
 ## R23.1
 
 Induced from the split of this change, cyber-agentkit#750: the removal is one piece, and the command an adapter over it.
+
+## R24
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
+
+Ready round 1, commit c66ee07e6: C7, C5, C3, C2: links the one rule, and says what happens to a file that is itself an override.
+
+## R25
+
+cyber-agentkit#942, the design comment, "Left for the build": "`instruction rename`, `delete`, and `trace` do not yet see where an override replaces, removes, or cites a statement." Ready round 1, commit c66ee07e6: Oracle: "in a named file" and removal with text were not in the quoted words; R24 and R26 say them.
+
+## R26
+
+cyber-agentkit#942, the agent's reading, not the Council's words. Options: delete and warn, or refuse. Refused: afterwards a replacement would be read as an added statement, and a `remove` would name nothing. The command never removes a use for the caller (N6).
+
+Ready round 1, commit c66ee07e6: C6: declarations inside removed text, and the extension; that no file is written is R10's.
+
+## UC1.7
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to the criterion, or name it. Named, as the other refusals are.
