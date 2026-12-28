@@ -352,6 +352,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R62; removed sdd.from .agents/spec/instruction-model/README.md R62.
 
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
 ## E67
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R64, ../../docs/agent-instruction-language.md D1, D2)

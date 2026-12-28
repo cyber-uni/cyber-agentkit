@@ -22,8 +22,9 @@ it('E1: a file that does not opt in yields no model', () => {
 it('E2: reads the frontmatter form into sections, ids, and edges', () => {
 	expect(asBefore(parseInstructionFile(fixtures.skillWithFrontmatter, skill))).toEqual({
 		path: skill,
-		version: '1.0',
-		parsedVersion: { segments: ['1', '0'] },
+		version: '0.1',
+		versionLine: 5,
+		parsedVersion: { segments: ['0', '1'] },
 		optIn: 'frontmatter',
 		sections: [
 			{
@@ -111,12 +112,13 @@ it('E2: a quoted version and a list of file edges read', () => {
 	expect(model?.edges.map((edge) => edge.path)).toEqual(['a.md', 'b.md'])
 })
 
-it('E61 (induced, instruction-model#R62): only the string "1.0" is a version this reader knows; any other metadata.ail is an unknown-version problem, and the version is kept as written', () => {
+it('E61 (instruction-model#R62, R70): only the strings "0.1" and "1.0" are versions this reader knows; any other metadata.ail is an unknown-version problem, and the version is kept as written', () => {
 	const file = (ail: string) => `---\nmetadata:\n  ail: ${ail}\n---\n## A\n<!-- c -->\n`
 	for (const [ail, version] of [
 		['"2.0"', '2.0'],
 		['1', '1'],
 		['1.0', '1'],
+		['0.1', '0.1'],
 		['""', ''],
 		['~', 'null'],
 		['"1.0 "', '1.0 '],
@@ -125,18 +127,25 @@ it('E61 (induced, instruction-model#R62): only the string "1.0" is a version thi
 		expect(model?.version).toBe(version)
 		expect(model?.parsedVersion).toEqual(parseVersion(version))
 		expect(model?.problems).toContainEqual(expect.objectContaining({ code: 'unknown-version', line: 3 }))
+		expect(model?.versionLine).toBe(3)
 	}
-	const good = parseInstructionFile(file('"1.0"'), 'S.md')
-	expect(good?.version).toBe('1.0')
-	expect(good?.parsedVersion).toEqual({ segments: ['1', '0'] })
-	expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
+	for (const [version, segments] of [
+		['0.1', ['0', '1']],
+		['1.0', ['1', '0']],
+	] as const) {
+		const good = parseInstructionFile(file(`"${version}"`), 'S.md')
+		expect(good?.version).toBe(version)
+		expect(good?.versionLine).toBe(3)
+		expect(good?.parsedVersion).toEqual({ segments })
+		expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
+		expect(parseInstructionFile(`<!-- ail ${version} -->\n# T\n`, 'AGENTS.md')?.problems).toEqual([])
+	}
 	// the version of the opt-in comment is held to the same rule
 	for (const version of ['2.0', '1', '1.1']) {
 		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- c -->\n`, 'AGENTS.md')
 		expect(model?.version).toBe(version)
 		expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unknown-version', 1]])
 	}
-	expect(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')?.problems).toEqual([])
 })
 
 it('E3: reads the comment form before the first heading, with file edges in the opt-in comment', () => {
@@ -399,13 +408,14 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	// an example that is a fragment, with no opt-in of its own, is read after the opt-in comment
 	const read = (index: number) => {
 		const text = (examples[index] as { text: string }).text
-		return parseInstructionFile(/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`, skill)
+		return parseInstructionFile(/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`, skill)
 	}
 	const noEntries = { keys: [], owned: { root: [], sections: [] } }
 	expect(read(0)).toEqual({
 		path: skill,
-		version: '1.0',
-		parsedVersion: { segments: ['1', '0'] },
+		version: '0.1',
+		versionLine: 5,
+		parsedVersion: { segments: ['0', '1'] },
 		optIn: 'frontmatter',
 		sections: [],
 		edges: [],
@@ -414,8 +424,9 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	})
 	expect(read(1)).toEqual({
 		path: skill,
-		version: '1.0',
-		parsedVersion: { segments: ['1', '0'] },
+		version: '0.1',
+		versionLine: 1,
+		parsedVersion: { segments: ['0', '1'] },
 		optIn: 'comment',
 		sections: [
 			{
@@ -460,8 +471,9 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	const setup = { start: 116, end: 125, startLine: 9, endLine: 9 }
 	expect(asBefore(read(4))).toEqual({
 		path: skill,
-		version: '1.0',
-		parsedVersion: { segments: ['1', '0'] },
+		version: '0.1',
+		versionLine: 1,
+		parsedVersion: { segments: ['0', '1'] },
 		optIn: 'comment',
 		sections: [
 			{ heading: 'Notes', level: 1, id: 'notes', idPath: 'notes', range: notes },
@@ -1530,7 +1542,7 @@ it('E67: a tool that does not read the language sees an opted-in file as it was 
 
 it('E68 (induced, heading-labels R1, K2): a heading label with a dot declares its id, and an address may pass through it', () => {
 	const text =
-		'<!-- ail 1.0 -->\n# T\n\n### **UC3.2** title\n\nSee [#UC3.2] and [#UC3.2/R1].\n\n- **R1** item\n  <!-- ail depends: #UC3.2/R1 -->\n'
+		'<!-- ail 0.1 -->\n# T\n\n### **UC3.2** title\n\nSee [#UC3.2] and [#UC3.2/R1].\n\n- **R1** item\n  <!-- ail depends: #UC3.2/R1 -->\n'
 	const model = parseInstructionFile(text, 'AGENTS.md')
 
 	expect(model?.problems).toEqual([])

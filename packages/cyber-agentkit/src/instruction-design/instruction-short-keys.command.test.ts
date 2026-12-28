@@ -42,7 +42,7 @@ async function run(...args: string[]): Promise<number> {
 
 const body = '# T\n\n## A\n\nText.\n\n## B\n'
 const twice = (rest = body) =>
-	`---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ./a.md\n  ail.imports.ctl: ./b.md\n---\n${rest}`
+	`---\nmetadata:\n  ail: "0.1"\n  ail.imports.ctl: ./a.md\n  ail.imports.ctl: ./b.md\n---\n${rest}`
 
 describe('instruction check on short keys (instruction-check R38, R43, R44)', () => {
 	it('E38: fails on each problem a short key brings, by its own code and line, for one file and for several (R38, R43)', async () => {
@@ -51,7 +51,7 @@ describe('instruction check on short keys (instruction-check R38, R43, R44)', ()
 			'AGENTS.md',
 			`---
 metadata:
-  ail: "1.0"
+  ail: "0.1"
   ail.imports.ctl: there.md
   ail.implements.ctl: there.md
   ail.imports.a.b: there.md
@@ -95,7 +95,7 @@ See [web#other] and [web#123].
 	it('E39: warns of a tool key in the opt-in comment and of nothing for an asset that is there, and passes unless --strict is given (R44)', async () => {
 		write('SKILL.md', '---\nname: s\ndescription: d\n---\n')
 		write('assets/brand.logo', 'x\n')
-		const file = write('AGENTS.md', `<!-- ail 1.0; imports.logo: asset:brand.logo; sdd.state: approved -->\n${body}`)
+		const file = write('AGENTS.md', `<!-- ail 0.1; imports.logo: asset:brand.logo; sdd.state: approved -->\n${body}`)
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toContain('(0 failing, 1 warnings)')
 		expect(printed()).toContain('warning misplaced-tool-key: ')
@@ -105,7 +105,7 @@ See [web#other] and [web#123].
 })
 
 describe('instruction check on asset targets (instruction-check R29)', () => {
-	const file = (name: string) => write(name, `<!-- ail 1.0; imports.t: asset:ak795-t.md; depends: t -->\n${body}`)
+	const file = (name: string) => write(name, `<!-- ail 0.1; imports.t: asset:ak795-t.md; depends: t -->\n${body}`)
 
 	it('E41: fails a dependency on a missing asset, for one file and for several', async () => {
 		const one = file('AGENTS.md')
@@ -117,7 +117,7 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 	})
 
 	it('E41: fails a declared asset that is not there, used or not, and reads as a declared file does', async () => {
-		const unused = write('unused.md', `<!-- ail 1.0; imports.t: asset:ak795-t.md; implements.p: gone.md -->\n${body}`)
+		const unused = write('unused.md', `<!-- ail 0.1; imports.t: asset:ak795-t.md; implements.p: gone.md -->\n${body}`)
 		expect(await run('check', unused)).toBe(1)
 		expect(printed()).toContain(
 			`${unused}:1: error missing-declared-file: the short key \`t\` stands for \`asset:ak795-t.md\`, an asset that is not there, or that more than one plugin holds`,
@@ -140,7 +140,7 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 		write('plug/.claude-plugin/plugin.json', '{"name":"ak795-plug"}')
 		write('plug/skills/s/SKILL.md', '---\nname: s\ndescription: d\n---\n')
 		write('plug/assets/ak795-shared.md', 'x\n')
-		const named = (path: string, name: string) => write(path, `<!-- ail 1.0; depends: asset:${name} -->\n${body}`)
+		const named = (path: string, name: string) => write(path, `<!-- ail 0.1; depends: asset:${name} -->\n${body}`)
 		for (const path of ['plug/skills/s/references/a.md', 'plug/references/r.md'])
 			for (const name of ['ak795-shared.md', 'ak795-plug/ak795-shared.md'])
 				expect([path, name, await run('check', named(path, name))]).toEqual([path, name, 0])
@@ -151,7 +151,7 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 
 describe('front matter that writes a declaration twice (instruction-model/imports R5)', () => {
 	it('E40: fails the check and says why, though the file also holds an opt-in comment (R5, R43)', async () => {
-		for (const text of [twice(), twice(`<!-- ail 1.0 -->\n${body}`)]) {
+		for (const text of [twice(), twice(`<!-- ail 0.1 -->\n${body}`)]) {
 			const file = write('AGENTS.md', text)
 			for (const paths of [[file], [root]]) {
 				expect(await run('check', ...paths)).toBe(1)
@@ -163,7 +163,7 @@ describe('front matter that writes a declaration twice (instruction-model/import
 
 	it('E40: refuses it in every command that needs the model, names it, writes nothing, and none says it does not opt in (R5, R30)', async () => {
 		const file = write('AGENTS.md', twice())
-		const good = write('GOOD.md', `<!-- ail 1.0 -->\n\n${body}`)
+		const good = write('GOOD.md', `<!-- ail 0.1 -->\n\n${body}`)
 		const plugin = dirname(write('plugin/plugin.json', '{"name":"plug"}'))
 		for (const args of [
 			['find', file, 'a'],
@@ -194,7 +194,7 @@ describe('front matter that writes a declaration twice (instruction-model/import
 			expect(said, args.join(' ')).not.toMatch(/not.opt/)
 		}
 		expect(readFileSync(file, 'utf8')).toBe(twice())
-		expect(readFileSync(good, 'utf8')).toBe(`<!-- ail 1.0 -->\n\n${body}`)
+		expect(readFileSync(good, 'utf8')).toBe(`<!-- ail 0.1 -->\n\n${body}`)
 	})
 
 	it('E40: refuses it as a wording a comparison names by a section (R5)', () => {

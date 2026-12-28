@@ -233,7 +233,7 @@ describe('canonical form', () => {
 
 	it("E10: formatting twice gives the bytes once gives, the model is unchanged, and so for each of the design's examples", () => {
 		// a fragment of the design, which has no opt-in of its own, is read after the opt-in comment, as the reader's tests read it
-		const opted = (text: string) => (/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`)
+		const opted = (text: string) => (/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`)
 		const inputs = [
 			...designExamples().map(({ text }) => opted(text)),
 			'Intro.\n<!-- ail 1.0; depends: a.md -->\n# T\n## A\n<!--ail depends: #b-->\n<!-- toc -->\n<!--ail owner: a-->\nText.\n<!--ail owner: p-->\n\n- one\n\n  <!--ail owner: one; sdd.state: induced-->\n## B\n\n<!-- ail owner: b -->\n\n\n',
@@ -261,7 +261,7 @@ describe('canonical form', () => {
 		const runs = prettierRuns.filter(({ name }) => name.startsWith('design: '))
 		expect(runs.map(({ name }) => name)).toEqual(examples.map(({ section }) => `design: ${section}`))
 		examples.forEach(({ text }, index) => {
-			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 0.1 -->\n${text}`
 			expect(runs[index]?.input, 'the recorded run is of this example').toBe(input)
 			const once = format(input, input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md')
 			expect(textOf(once), input).toBe(runs[index]?.prettierOfFormatted)

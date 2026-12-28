@@ -1,3 +1,4 @@
+import { optInMarker } from '../instruction-language/language-version.js'
 import type { DeclaredSections, SectionDestination, SectionMetadata } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
 import {
@@ -142,7 +143,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 	const probe =
 		repo.status === 'judged'
 			? repo
-			: judgeSections({ text: '<!-- ail 1.0 -->\n', path: 'AGENTS.md', plugins: input.plugins })
+			: judgeSections({ text: `${optInMarker}\n`, path: 'AGENTS.md', plugins: input.plugins })
 	const global = input.global ? judgeSections({ ...input.global, plugins: input.plugins }) : undefined
 	const metaOf = new Map<string, { meta: SectionMetadata; text: string }>()
 	for (const plugin of input.plugins)

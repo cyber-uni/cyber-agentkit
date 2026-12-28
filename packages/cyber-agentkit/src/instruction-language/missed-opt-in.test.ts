@@ -23,14 +23,14 @@ describe('a file with ail comments that does not opt in (instruction-check R42)'
 	it('E27: warns of an annotation in a file with no opt-in at all, at the first one, saying what to write', () => {
 		expect(missed(rest.trimStart())).toMatchObject({
 			line: 5,
-			message: expect.stringContaining('`<!-- ail 1.0 -->` before the first heading'),
+			message: expect.stringContaining('`<!-- ail 0.1 -->` before the first heading'),
 		})
 	})
 
 	it('E27: in a file with front matter, which alone can opt it in, says to write the key there', () => {
 		expect(missed('---\nname: s\n---\n\n<!-- ail 1.0 -->\n\n# S\n', 'SKILL.md')).toMatchObject({
 			line: 5,
-			message: expect.stringContaining('`metadata.ail: "1.0"` in its front matter'),
+			message: expect.stringContaining('`metadata.ail: "0.1"` in its front matter'),
 		})
 	})
 

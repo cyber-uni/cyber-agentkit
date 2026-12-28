@@ -8,6 +8,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R64; added sdd.from amend#R70; added sdd.from amend#R72; added sdd.from amend#UC4.13; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R64; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R72; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.13; imports entry amend.
 
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
 ## E2
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R67, .agents/spec/instruction-enhance/amend/README.md UC4.15)
@@ -32,6 +34,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R68; added sdd.from amend#UC4.17; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R68; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.17.
 
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
 ## E6
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/history/README.md R26)
@@ -43,6 +47,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R81, .agents/spec/instruction-enhance/amend/README.md R83, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md UC4.20)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R81; added sdd.from amend#R83; added sdd.from amend#R70; added sdd.from amend#UC4.20; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R81; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R83; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.20.
+
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
 
 ## E8
 
@@ -62,11 +68,15 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R81; added sdd.from amend#R83; added sdd.from amend#R70; added sdd.from amend#UC4.20; added sdd.from instruction-model#R35; added sdd.from instruction-model#R37; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R81; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R83; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.20; removed sdd.from .agents/spec/instruction-model/README.md R35; removed sdd.from .agents/spec/instruction-model/README.md R37.
 
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
+
 ## E11
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R87, .agents/spec/instruction-enhance/amend/README.md R70)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R87; added sdd.from amend#R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R87; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70.
+
+cyber-agentkit#950 moves the language to `0.1` and keeps `1.0` as a deprecated alias of it.
 
 ## E12
 

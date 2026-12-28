@@ -51,7 +51,7 @@ describe('instruction init', () => {
 		const file = write('AGENTS.md', '# Notes\n\n## Setup\n\nSee [the guide](guide.md). Text.\n')
 		expect(await run(['init', '--yes', file])).toBe(0)
 		const written = read(file)
-		expect(written).toContain('<!-- ail 1.0 -->')
+		expect(written).toContain('<!-- ail 0.1 -->')
 		expect(written).toContain('<!-- ail depends: guide.md -->')
 		expect(written).not.toContain('ail id:')
 		expect(written).toContain('Text.')

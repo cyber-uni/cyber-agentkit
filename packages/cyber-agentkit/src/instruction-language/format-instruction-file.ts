@@ -46,7 +46,19 @@ type Group = { key: string; comments: InstructionLayoutComment[] }
  * and its problems unordered, so two renderings of one file compare equal (R19).
  */
 function shape(model: InstructionModel | undefined): string {
-	const drop = new Set(['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message'])
+	const drop = new Set([
+		'range',
+		'reach',
+		'ranges',
+		'root',
+		'line',
+		'versionLine',
+		'startLine',
+		'endLine',
+		'start',
+		'end',
+		'message',
+	])
 	const plain = JSON.parse(JSON.stringify(model ?? null, (key, value) => (drop.has(key) ? undefined : value)))
 	// format moves `id` and `depends` ahead of the other keys (R1), which the other keys' order must not hide (R19)
 	if (plain?.keys) {

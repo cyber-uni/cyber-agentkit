@@ -274,6 +274,20 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 - **R44.1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E39`.
   <!-- ail sdd.from: instruction-command -->
 
+## R52
+
+- **R52.1** (induced) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/language-version.test.ts#E33`.
+  <!-- ail sdd.from: check-instruction-file -->
+- **R52.2** (induced) caller -> commands: integration test `src/instruction-design/instruction-version.command.test.ts` `R52: a file on 1.0 passes the check and the strict check, with a warning that names 0.1`.
+  <!-- ail sdd.from: instruction-command -->
+
+## R53
+
+- **R53.1** (induced) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/language-version.test.ts#E22`.
+  <!-- ail sdd.from: check-instruction-file -->
+- **R53.2** (induced) caller -> commands: integration test `src/instruction-design/instruction-version.command.test.ts` `R53: a version the reader does not know fails the check, and the report says to write 0.1`.
+  <!-- ail sdd.from: instruction-command -->
+
 ## Untraced
 
 - R35

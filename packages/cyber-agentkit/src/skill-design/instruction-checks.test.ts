@@ -5,7 +5,7 @@ import { checkInstructionFile } from '../instruction-language/check-instruction-
 import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
 
-const optIn = (md: string) => md.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+const optIn = (md: string) => md.replace('description:', 'metadata:\n  ail: "0.1"\ndescription:')
 const optedMd = optIn(goodSkillMd)
 const statuses = (files: Record<string, string>) =>
 	Object.fromEntries(
@@ -17,7 +17,7 @@ describe('usesInstructionLanguage', () => {
 		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd }))).toBe(false)
 		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': optedMd }))).toBe(true)
 		expect(
-			usesInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': '<!-- ail 1.0 -->\n# A\n' })),
+			usesInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': '<!-- ail 0.1 -->\n# A\n' })),
 		).toBe(true)
 	})
 })
@@ -70,7 +70,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-2 and INL-3 apply to a reference that opts in, and pass the same id under different parents', () => {
-		const ref = '<!-- ail 1.0 -->\n# A\n\n## **X1** X\n\n### S\n\n## Y\n\n### S\n'
+		const ref = '<!-- ail 0.1 -->\n# A\n\n## **X1** X\n\n### S\n\n## Y\n\n### S\n'
 		expect(statuses({ 'SKILL.md': goodSkillMd, 'references/a.md': ref })).toMatchObject({ 'INL-2': 'pass' })
 		const dup = `${ref}\n## **X1** Z\n`
 		expect(
@@ -98,7 +98,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-4 passes an edge to a section of another file of the skill', () => {
-		const ref = '<!-- ail 1.0 -->\n# A\n\n## X\n'
+		const ref = '<!-- ail 0.1 -->\n# A\n\n## X\n'
 		const md = `${optedMd}\n## Link\n<!-- ail depends: references/a.md#x -->\n`
 		expect(statuses({ 'SKILL.md': md, 'references/a.md': ref })['INL-4']).toBe('pass')
 	})
@@ -127,7 +127,7 @@ describe('checkInstructionLanguage', () => {
 	it('skips the required sections when only a reference opts in', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- ail 1.0 -->\n# A\n',
+			'references/a.md': '<!-- ail 0.1 -->\n# A\n',
 			'evals/evals.yaml': 'cases: []\n',
 		}
 		expect(statuses(files)).toMatchObject({ 'INL-5': 'skipped', 'INL-6': 'skipped' })
@@ -153,7 +153,7 @@ describe('checkInstructionLanguage', () => {
 	it('INL-7: warns for a reference that opts in and is not canonical', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- ail 1.0 -->\n# A\n## Extra\n<!-- ail owner: me -->\nText.\n',
+			'references/a.md': '<!-- ail 0.1 -->\n# A\n## Extra\n<!-- ail owner: me -->\nText.\n',
 		}
 		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-7']).toMatchObject({
 			status: 'fail',
@@ -174,7 +174,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-8: a depends on a file declares a link to a section of it, and a depends on a section does not declare a link to the file', () => {
-		const files = { 'references/api.md': '<!-- ail 1.0 -->\n# API\n\n## Auth\n' }
+		const files = { 'references/api.md': '<!-- ail 0.1 -->\n# API\n\n## Auth\n' }
 		const sectionLink = `${optedMd}\n## Route\n<!-- ail depends: references/api.md -->\n\nSee [auth](references/api.md#auth).\n`
 		expect(statuses({ 'SKILL.md': sectionLink, ...files })['INL-8']).toBe('pass')
 		const fileLink = `${optedMd}\n## Route\n<!-- ail depends: references/api.md#auth -->\n\nSee [api](references/api.md).\n`
@@ -225,7 +225,7 @@ describe('checkInstructionLanguage', () => {
 	it('INL-8: warns for a reference that opts in and links outside its depends', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- ail 1.0 -->\n# A\n\n## Route\n\nSee [b](b.md).\n',
+			'references/a.md': '<!-- ail 0.1 -->\n# A\n\n## Route\n\nSee [b](b.md).\n',
 			'references/b.md': '# B\n',
 		}
 		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-8']).toMatchObject({
@@ -237,7 +237,7 @@ describe('checkInstructionLanguage', () => {
 })
 
 describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R21)', () => {
-	const declares = (lines: string) => optedMd.replace('  ail: "1.0"\n', `  ail: "1.0"\n${lines}`)
+	const declares = (lines: string) => optedMd.replace('  ail: "0.1"\n', `  ail: "0.1"\n${lines}`)
 	const outcomes = (md: string, files: Record<string, string> = {}) =>
 		byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, 'references/a.md': '# A\n', ...files })))
 
@@ -256,7 +256,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 
 	it('E10: INL-1 fails front matter that writes a declaration twice, in SKILL.md and in a reference (R5)', () => {
 		const lines = '  ail.imports.a: references/a.md\n  ail.imports.a: references/b.md\n'
-		const reference = `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# B\n`
+		const reference = `---\nmetadata:\n  ail: "0.1"\n${lines}---\n\n# B\n`
 		for (const [file, found] of [
 			['SKILL.md', outcomes(declares(lines))],
 			['references/b.md', outcomes(goodSkillMd, { 'references/b.md': reference })],
@@ -279,14 +279,14 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 	})
 
 	it('E11: INL-4 says nothing of a declared file that is there, outside the skill folder (R17)', () => {
-		const spec = '<!-- ail 1.0; imports.up: ../../other.md; imports.gone: ../../gone.md -->\n\n# Spec\n'
+		const spec = '<!-- ail 0.1; imports.up: ../../other.md; imports.gone: ../../gone.md -->\n\n# Spec\n'
 		const skill = makeSkill({ 'SKILL.md': optedMd, 'references/a.md': spec })
 		writeFileSync(join(skill.folder, '..', 'other.md'), '# Other\n')
 		const found = byId(checkInstructionLanguage(skill))['INL-4']
 		expect(found?.message).toContain('gone.md')
 		expect(found?.message).not.toContain('other.md')
 		const absolute = (path: string) => {
-			const files = { 'SKILL.md': optedMd, 'references/a.md': `<!-- ail 1.0; imports.up: ${path} -->\n\n# Spec\n` }
+			const files = { 'SKILL.md': optedMd, 'references/a.md': `<!-- ail 0.1; imports.up: ${path} -->\n\n# Spec\n` }
 			return byId(checkInstructionLanguage(makeSkill(files)))['INL-4']
 		}
 		expect(absolute(join(skill.folder, '..', 'other.md'))).toMatchObject({ status: 'pass' })
@@ -294,7 +294,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 	})
 
 	it('E13: INL-3 fails an address on a short key that names more than one section, and INL-4 does not (R19)', () => {
-		const two = '<!-- ail 1.0 -->\n\n# D\n\n## A\n\n\n### X\n\n\n## B\n\n\n### X\n\n'
+		const two = '<!-- ail 0.1 -->\n\n# D\n\n## A\n\n\n### X\n\n\n## B\n\n\n### X\n\n'
 		const found = outcomes(declares('  ail.imports.k: references/d.md\n  ail.depends: k#x\n'), {
 			'references/d.md': two,
 		})
@@ -304,7 +304,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 
 	it('E14: says of a file that writes a declaration twice that it cannot be read, not that it did not opt in (R5)', () => {
 		const lines = '  ail.imports.a: references/a.md\n  ail.imports.a: references/a.md\n'
-		const reference = `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# B\n`
+		const reference = `---\nmetadata:\n  ail: "0.1"\n${lines}---\n\n# B\n`
 		const edge = outcomes(declares('  ail.depends: references/b.md#x\n'), { 'references/b.md': reference })['INL-4']
 		expect(edge?.message).toContain('twice')
 		expect(edge?.message).not.toContain('opt in')
@@ -314,7 +314,7 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 	})
 
 	it('E15: says nothing of a tool key in the opt-in comment (R27)', () => {
-		const files = { 'references/b.md': '<!-- ail 1.0; imports.pic: asset:logo.png; sdd.state: draft -->\n\n# B\n' }
+		const files = { 'references/b.md': '<!-- ail 0.1; imports.pic: asset:logo.png; sdd.state: draft -->\n\n# B\n' }
 		const text = files['references/b.md']
 		const warned = checkInstructionFile(text, 'references/b.md')
 		expect(warned.optedIn && warned.warnings.map(({ code }) => code)).toEqual(['misplaced-tool-key'])
@@ -345,7 +345,7 @@ describe('the opt-in of a skill (skill-design K19)', () => {
 })
 
 describe('asset targets in a skill (instruction-check R29)', () => {
-	const md = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n  ail.depends: t\n')
+	const md = optedMd.replace('  ail: "0.1"\n', '  ail: "0.1"\n  ail.imports.t: asset:t.md\n  ail.depends: t\n')
 
 	it('E16: INL-4 fails a dependency on an asset that is not there, when assets are looked for', () => {
 		const skill = makeSkill({ 'SKILL.md': md })
@@ -365,7 +365,7 @@ describe('asset targets in a skill (instruction-check R29)', () => {
 	})
 
 	it('E16: INL-4 fails a declared asset that is not there, used or not', () => {
-		const unused = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n')
+		const unused = optedMd.replace('  ail: "0.1"\n', '  ail: "0.1"\n  ail.imports.t: asset:t.md\n')
 		const skill = makeSkill({ 'SKILL.md': unused })
 		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-4']).toMatchObject({
 			status: 'fail',

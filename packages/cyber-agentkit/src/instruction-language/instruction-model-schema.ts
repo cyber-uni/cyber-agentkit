@@ -93,9 +93,10 @@ export const instructionModelSchema = {
 	properties: {
 		path: { type: 'string' },
 		version: { type: 'string', minLength: 1 },
+		versionLine: { type: 'integer', minimum: 1, description: 'The line that declares the version.' },
 		parsedVersion: {
 			type: 'object',
-			description: 'The version read as dotted numbers, such as 1.0. Absent when the written version is not one.',
+			description: 'The version read as dotted numbers, such as 0.1. Absent when the written version is not one.',
 			properties: { segments: { type: 'array', items: { type: 'string' } } },
 			additionalProperties: true,
 		},

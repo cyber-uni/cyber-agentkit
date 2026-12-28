@@ -3,7 +3,7 @@ import { checkInstructionFile, checkInstructionModel } from './check-instruction
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
-const head = '<!-- ail 1.0 -->\n# T\n'
+const head = '<!-- ail 0.1 -->\n# T\n'
 
 it('E1: a file that does not opt in is not opted in', () => {
 	expect(checkInstructionFile('# Plain\n\n## A\n', 'AGENTS.md')).toEqual({ optedIn: false })
@@ -81,15 +81,15 @@ it('E7: a core key is never an unknown key; one with no effect is an unplaced-ke
 		expect(result.failing).toEqual([])
 		return result.warnings.map((p) => [p.code, p.line])
 	}
-	expect(codes('<!-- ail 1.0; seal: top -->\n# T\n')).toEqual([['unplaced-key', 1]])
-	expect(codes('<!-- ail 1.0 -->\n<!-- ail seal: top -->\n# T\n')).toEqual([
+	expect(codes('<!-- ail 0.1; seal: top -->\n# T\n')).toEqual([['unplaced-key', 1]])
+	expect(codes('<!-- ail 0.1 -->\n<!-- ail seal: top -->\n# T\n')).toEqual([
 		['multiple-comments', 2],
 		['unplaced-key', 2],
 	])
 	// two versions for the file disagree
-	const versions = checkInstructionFile('<!-- ail 1.0 -->\n<!-- ail 2.0 -->\n# T\n', 'AGENTS.md')
+	const versions = checkInstructionFile('<!-- ail 0.1 -->\n<!-- ail 2.0 -->\n# T\n', 'AGENTS.md')
 	expect(versions.optedIn && versions.failing.map((p) => p.code)).toEqual(['conflicting-annotation'])
-	const message = checkInstructionFile('<!-- ail 1.0; seal: top -->\n# T\n', 'AGENTS.md')
+	const message = checkInstructionFile('<!-- ail 0.1; seal: top -->\n# T\n', 'AGENTS.md')
 	expect(message.optedIn && message.warnings[0]?.message).not.toContain('not known')
 })
 
@@ -128,7 +128,7 @@ it('E10: in the always-loaded profile a namespace is no problem, and two claims 
 })
 
 it("E11: a plugin's claim in a frontmatter skill file fails as an invalid id", () => {
-	const skill = `---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n\n## A\n<!-- ail plugin: plug:a -->\n`
+	const skill = `---\nname: s\ndescription: d\nmetadata:\n  ail: "0.1"\n---\n# S\n\n## A\n<!-- ail plugin: plug:a -->\n`
 	const result = checkInstructionFile(skill, 'SKILL.md')
 	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['invalid-id'])
 	const reference = checkInstructionFile(fixtures.namespacedAgents, 'references/notes.md')
@@ -157,7 +157,7 @@ it("E14: a prefixed key is another tool's and never warns; an unknown bare key s
 	expect(result.warnings.map((p) => [p.code, p.message.includes('`owner`')])).toEqual([['unknown-key', true]])
 	// a prefixed key on an entry or in a comment of its own at the top of the file says nothing either
 	const placed = checkInstructionFile(
-		'<!-- ail 1.0 -->\n<!-- ail sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
+		'<!-- ail 0.1 -->\n<!-- ail sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
 		'AGENTS.md',
 	)
 	expect(placed).toEqual({ optedIn: true, failing: [], warnings: [] })
@@ -228,8 +228,8 @@ it('E19: a tagged comment that follows nothing it can describe is a warning with
 })
 
 it('E30: carries the reason of an edge and of a mention written with a short key, and of two on one line (instruction-model/imports R19)', () => {
-	const dup = '<!-- ail 1.0 -->\n# D\n\n## A\n\n### X\n\n## B\n\n### X\n'
-	const text = '<!-- ail 1.0; imports.k: dup.md; depends: k#x, k#none -->\n# T\n\nSee [k#x] and [k#none].\n'
+	const dup = '<!-- ail 0.1 -->\n# D\n\n## A\n\n### X\n\n## B\n\n### X\n'
+	const text = '<!-- ail 0.1; imports.k: dup.md; depends: k#x, k#none -->\n# T\n\nSee [k#x] and [k#none].\n'
 	const checked = checkInstructionFile(text, 't.md', () => ({ model: parseInstructionFile(dup, 'dup.md') }))
 	expect(checked.optedIn && checked.failing.map(({ code, reason }) => [code, reason])).toEqual([
 		['unresolved-edge', 'ambiguous'],
@@ -240,7 +240,7 @@ it('E30: carries the reason of an edge and of a mention written with a short key
 })
 
 it('E31: says that another file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
-	const checked = checkInstructionFile('<!-- ail 1.0; depends: o.md#a -->\n# T\n', 't.md', () => ({
+	const checked = checkInstructionFile('<!-- ail 0.1; depends: o.md#a -->\n# T\n', 't.md', () => ({
 		model: undefined,
 		repeated: true,
 	}))
@@ -260,7 +260,7 @@ it('E23: two entries that would get the same address fail the check, and a subhe
 })
 
 it('E20: a tagged comment before the first heading of a file that opts in through front matter is a warning with its line (R21)', () => {
-	const text = '---\nname: s\nmetadata:\n  ail: "1.0"\n---\n<!-- ail depends: missing.md -->\n# T\n'
+	const text = '---\nname: s\nmetadata:\n  ail: "0.1"\n---\n<!-- ail depends: missing.md -->\n# T\n'
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([])
@@ -272,7 +272,7 @@ it('E22: an unknown metadata.ail version is a failing unknown-version (instructi
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing.map((p) => p.code)).toEqual(['unknown-version'])
 	expect(result.warnings).toEqual([])
-	const quoted = checkInstructionFile('---\nmetadata:\n  ail: "1.0"\n---\n# T\n', 'S.md')
+	const quoted = checkInstructionFile('---\nmetadata:\n  ail: "0.1"\n---\n# T\n', 'S.md')
 	expect(quoted).toEqual({ optedIn: true, failing: [], warnings: [] })
 })
 
@@ -313,7 +313,7 @@ it('E24: a reference edge from a section or an entry goes unchecked and is no pr
 })
 
 it('E25: a tagged comment with no part that can be read is a warning that names its line and parts', () => {
-	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const head = '<!-- ail 0.1 -->\n# T\n\n'
 	const warned = (comment: string) => {
 		const result = checkInstructionFile(`${head}${comment}\n\nText.\n`, 'AGENTS.md')
 		if (!result.optedIn) throw new Error('not opted in')
@@ -328,7 +328,7 @@ it('E25: a tagged comment with no part that can be read is a warning that names 
 })
 
 it('E26: a front matter edge that resolves to nothing fails the check, and one that resolves passes (R31)', () => {
-	const file = (depends: string) => `---\nmetadata:\n  ail: "1.0"\n  ail.depends: "${depends}"\n---\n# T\n`
+	const file = (depends: string) => `---\nmetadata:\n  ail: "0.1"\n  ail.depends: "${depends}"\n---\n# T\n`
 	const files = (path: string) => (path === 'there.md' ? { model: undefined } : undefined)
 	const gone = checkInstructionFile(file('there.md, gone.md'), 'S.md', files)
 	if (!gone.optedIn) throw new Error('not opted in')

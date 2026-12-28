@@ -19,7 +19,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const head = '<!-- ail 1.0 -->\n# T\n'
+const head = '<!-- ail 0.1 -->\n# T\n'
 const write = (name: string, text: string) => {
 	mkdirSync(root, { recursive: true })
 	writeFileSync(join(root, name), text)
@@ -183,14 +183,14 @@ describe('instruction check report', () => {
 	})
 
 	it('E11: a SKILL.md that opts in through frontmatter is checked and its problems reported', async () => {
-		const skill = '---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n## **A1** A\n## **A1** B\n'
+		const skill = '---\nname: s\ndescription: d\nmetadata:\n  ail: "0.1"\n---\n# S\n## **A1** A\n## **A1** B\n'
 		const file = write('SKILL.md', skill)
 		expect(await run('check', file)).toBe(1)
 		expect(printed()).toMatch(/SKILL\.md:9: error duplicate-id/)
 	})
 
 	it('E12: an annotation key the reader does not know is a warning, a core key with no effect is another, and the check passes', async () => {
-		const core = write('CORE.md', '<!-- ail 1.0; seal: abc -->\n# T\n')
+		const core = write('CORE.md', '<!-- ail 0.1; seal: abc -->\n# T\n')
 		expect(await run('check', core)).toBe(0)
 		expect(printed()).toMatch(/warning unplaced-key/)
 		expect(printed()).not.toMatch(/not known/)
@@ -343,7 +343,7 @@ describe('instruction find', () => {
 		expect(await run('check', file)).toBe(0)
 		const skill = write(
 			'SKILL.md',
-			'---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n\n## A\n<!-- ail plugin: one:a -->\n',
+			'---\nname: s\ndescription: d\nmetadata:\n  ail: "0.1"\n---\n# S\n\n## A\n<!-- ail plugin: one:a -->\n',
 		)
 		expect(await run('check', skill)).toBe(1)
 		expect(errors() + printed()).toMatch(/invalid-id/)
@@ -364,7 +364,7 @@ describe('instruction find', () => {
 	it("E25: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
 		const file = write(
 			'AGENTS.md',
-			`<!-- ail 1.0 -->\n## A\n<!-- ail plugin: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail plugin: two:delegation -->\n\nSecond.\n\n## Delegation\n\n\nOwner's.\n`,
+			`<!-- ail 0.1 -->\n## A\n<!-- ail plugin: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail plugin: two:delegation -->\n\nSecond.\n\n## Delegation\n\n\nOwner's.\n`,
 		)
 		expect(await run('find', file, 'delegation')).toBe(0)
 		expect(printed()).toContain("Owner's.")

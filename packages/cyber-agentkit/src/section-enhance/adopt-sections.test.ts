@@ -29,7 +29,7 @@ describe('adopt sections', () => {
 		const done = adopt(text)
 		expect(done).toMatchObject({ status: 'written', optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
-		expect(written).toBe(`<!-- ail 1.0 -->\n\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`)
+		expect(written).toBe(`<!-- ail 0.1 -->\n\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`)
 		const model = parseInstructionFile(written, 'AGENTS.md')
 		expect(matchSection(model?.sections ?? [], 'plug:s').status).toBe('found')
 	})
@@ -47,20 +47,29 @@ describe('adopt sections', () => {
 		})
 	})
 
+	it('E5: a file on the deprecated version 1.0 keeps it, in either form, and takes only the ids', () => {
+		for (const head of ['<!-- ail 1.0 -->\n\n', '---\nmetadata:\n  ail: "1.0"\n---\n\n']) {
+			const done = adopt(`${head}# Project\n\n## Commits\n${OLD}\n`)
+			expect(done).toMatchObject({ status: 'written', optedIn: false, tagged: ['plug:s'] })
+			expect((done as { text: string }).text.startsWith(head)).toBe(true)
+			expect((done as { text: string }).text).not.toContain('0.1')
+		}
+	})
+
 	it('E3: a section that is not recognised, and every other byte of the file, stay as they were', () => {
 		const text = `# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n${NEW}\n\n## Tail\nEnd.`
 		const written = (adopt(text) as { text: string }).text
 		expect(written).toBe(
-			`<!-- ail 1.0 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n\n## Tail\nEnd.`,
+			`<!-- ail 0.1 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n\n## Tail\nEnd.`,
 		)
 	})
 
 	it('E11: it writes only the tagged forms, and never the untagged comment or `metadata.instruction-lang` (amend R87)', () => {
 		const comment = (adopt(`# Project\n\n## Commits\n${OLD}\n`) as { text: string }).text
-		expect(comment).toContain('<!-- ail 1.0 -->')
+		expect(comment).toContain('<!-- ail 0.1 -->')
 		expect(comment).toContain('<!-- ail plugin: plug:s -->')
 		const framed = (adopt(`---\nname: x\n---\n## Commits\n${OLD}\n`) as { text: string }).text
-		expect(framed).toContain('metadata:\n  ail: "1.0"')
+		expect(framed).toContain('metadata:\n  ail: "0.1"')
 		expect(framed).toContain('<!-- ail plugin: plug:s -->')
 		for (const text of [comment, framed]) expect(text).not.toMatch(/instruction-lang|<!--\s*id:/)
 	})
@@ -71,26 +80,26 @@ describe('adopt sections', () => {
 			status: 'written',
 			optedIn: true,
 			tagged: [],
-			text: `<!-- ail 1.0 -->\n\n${text}`,
+			text: `<!-- ail 0.1 -->\n\n${text}`,
 		})
 	})
 
 	it('E5: a file that has opted in is only tagged: no marker is added, and a file with nothing to tag comes back as it was', () => {
-		const text = `<!-- ail 1.0 -->\n# Project\n\n## Commits\n${NEW}\n`
+		const text = `<!-- ail 0.1 -->\n# Project\n\n## Commits\n${NEW}\n`
 		expect(adopt(text)).toMatchObject({
 			status: 'written',
 			optedIn: false,
 			tagged: ['plug:s'],
-			text: `<!-- ail 1.0 -->\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
+			text: `<!-- ail 0.1 -->\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		})
-		const plain = '<!-- ail 1.0 -->\n# Project\n\nMine.\n'
+		const plain = '<!-- ail 0.1 -->\n# Project\n\nMine.\n'
 		expect(adopt(plain)).toMatchObject({ status: 'written', optedIn: false, tagged: [], text: plain })
 	})
 
 	it('E6: a leading BOM and the CRLF line endings are kept', () => {
 		const done = adopt(`﻿# Project\r\n\r\n## Commits\r\n${NEW}\r\n`)
 		expect((done as { text: string }).text).toBe(
-			`﻿<!-- ail 1.0 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n\r\n<!-- ail plugin: plug:s -->\r\n\r\n${NEW}\r\n`,
+			`﻿<!-- ail 0.1 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n\r\n<!-- ail plugin: plug:s -->\r\n\r\n${NEW}\r\n`,
 		)
 	})
 
@@ -98,27 +107,27 @@ describe('adopt sections', () => {
 		const plain = `---\nname: x\ndescription: >-\n  Folded   text.\n---\n## Commits\n${NEW}\n`
 		const done = adopt(plain)
 		expect((done as { text: string }).text).toBe(
-			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
+			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "0.1"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(done).toMatchObject({ optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
 		expect(parseInstructionFile(written, 'AGENTS.md')?.sections[0]?.idPath).toBe('plug:s')
 		const meta = adopt(`---\nname: x\nmetadata:\n    other: 1\n---\n## Commits\n${NEW}\n`)
-		expect((meta as { text: string }).text).toContain('metadata:\n    ail: "1.0"\n    other: 1\n---')
+		expect((meta as { text: string }).text).toContain('metadata:\n    ail: "0.1"\n    other: 1\n---')
 		expect(adopt(`---\nmetadata: { a: 1 }\n---\n## Commits\n${NEW}\n`)).toMatchObject({
 			status: 'refused',
 			code: 'blocked',
 		})
 		const note = adopt(`---\nmetadata:\n    # note\n  a: 1\n---\n## Commits\n${NEW}\n`)
-		expect((note as { text: string }).text).toContain('metadata:\n  ail: "1.0"\n    # note\n  a: 1\n---')
+		expect((note as { text: string }).text).toContain('metadata:\n  ail: "0.1"\n    # note\n  a: 1\n---')
 		const empty = adopt(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)
 		expect((empty as { text: string }).text).toBe(
-			`---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
+			`---\nmetadata:\n  ail: "0.1"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		const prose = adopt(`---\ndescription: Say ail is on.\n---\n## Commits\n${NEW}\n`)
 		expect(prose).toMatchObject({ status: 'written', optedIn: true })
 		const rule = adopt(`---\n\n## Commits\n${NEW}\n`)
-		expect((rule as { text: string }).text.startsWith('<!-- ail 1.0 -->\n\n---')).toBe(true)
+		expect((rule as { text: string }).text.startsWith('<!-- ail 0.1 -->\n\n---')).toBe(true)
 	})
 
 	it('E8: a nested section takes its last id under a tagged parent, and is left alone when the parent is not tagged', () => {
@@ -134,7 +143,7 @@ describe('adopt sections', () => {
 		const text = `Commits\n-------\n${NEW}\n`
 		const first = adopt(text)
 		expect((first as { text: string }).text).toBe(
-			`<!-- ail 1.0 -->\n\nCommits\n-------\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
+			`<!-- ail 0.1 -->\n\nCommits\n-------\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(adopt(text)).toEqual(first)
 	})
@@ -142,10 +151,10 @@ describe('adopt sections', () => {
 	it('E10: an empty front matter block takes the key inside it, one closed by dots takes it before the dots, and none is turned into body text, also with CRLF', () => {
 		const body = `## Commits\n${NEW}\n`
 		const cases: [string, string][] = [
-			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`],
+			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "0.1"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`],
 			[
 				`---\nname: x\n...\n${body}`,
-				`---\nname: x\nmetadata:\n  ail: "1.0"\n...\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
+				`---\nname: x\nmetadata:\n  ail: "0.1"\n...\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 			],
 		]
 		for (const [text, expected] of cases) {
@@ -224,7 +233,7 @@ describe('adopt sections', () => {
 	})
 
 	it('E14: a file whose front matter writes a declaration twice is refused as one that cannot be read', () => {
-		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# P\n'
+		const text = '---\nmetadata:\n  ail: "0.1"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# P\n'
 		const refused = adoptSections({ text, path: 'AGENTS.md', plugins })
 		expect(refused).toMatchObject({ status: 'refused', code: 'repeated-declaration' })
 		expect('message' in refused && refused.message).not.toContain('opt in')

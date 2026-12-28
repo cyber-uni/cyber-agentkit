@@ -22,95 +22,95 @@ export type PrettierRun = {
 export const prettierRuns: PrettierRun[] = [
 	{
 		name: 'design: Opt-in',
-		input: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "1.0"\n---\n',
-		formatted: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "1.0"\n---\n',
-		prettierOfFormatted: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "1.0"\n---\n',
-		prettier: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "1.0"\n---\n',
-		prettierOfFormattedPrettier: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "1.0"\n---\n',
+		input: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "0.1"\n---\n',
+		formatted: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "0.1"\n---\n',
+		prettierOfFormatted: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "0.1"\n---\n',
+		prettier: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "0.1"\n---\n',
+		prettierOfFormattedPrettier: '---\nname: example-skill\ndescription: ...\nmetadata:\n  ail: "0.1"\n---\n',
 	},
 	{
 		name: 'design: Opt-in',
-		input: '<!-- ail 1.0 -->\n# AGENTS.md\n',
-		formatted: '<!-- ail 1.0 -->\n\n# AGENTS.md\n',
-		prettierOfFormatted: '<!-- ail 1.0 -->\n\n# AGENTS.md\n',
-		prettier: '<!-- ail 1.0 -->\n\n# AGENTS.md\n',
-		prettierOfFormattedPrettier: '<!-- ail 1.0 -->\n\n# AGENTS.md\n',
+		input: '<!-- ail 0.1 -->\n# AGENTS.md\n',
+		formatted: '<!-- ail 0.1 -->\n\n# AGENTS.md\n',
+		prettierOfFormatted: '<!-- ail 0.1 -->\n\n# AGENTS.md\n',
+		prettier: '<!-- ail 0.1 -->\n\n# AGENTS.md\n',
+		prettierOfFormattedPrettier: '<!-- ail 0.1 -->\n\n# AGENTS.md\n',
 	},
 	{
 		name: 'design: Section identifiers',
-		input: '<!-- ail 1.0 -->\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
+		input: '<!-- ail 0.1 -->\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
 		formatted:
-			'<!-- ail 1.0 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
+			'<!-- ail 0.1 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
+			'<!-- ail 0.1 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
 		prettier:
-			'<!-- ail 1.0 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
+			'<!-- ail 0.1 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
+			'<!-- ail 0.1 -->\n\n# AGENTS.md\n\n## Commit Discipline\n\n### References\n\n## Skills\n\n### References\n',
 	},
 	{
 		name: 'design: Section identifiers',
 		input:
-			'<!-- ail 1.0 -->\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
+			'<!-- ail 0.1 -->\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
 		formatted:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
+			'<!-- ail 0.1 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
+			'<!-- ail 0.1 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
 		prettier:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
+			'<!-- ail 0.1 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
+			'<!-- ail 0.1 -->\n\n## Implementation notes\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.from: R5, R27 -->\n\n**R7** Keep one public type per file.\n',
 	},
 	{
 		name: 'design: Dependency edges',
 		input:
-			'<!-- ail 1.0 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
+			'<!-- ail 0.1 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
 		formatted:
-			'<!-- ail 1.0 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
+			'<!-- ail 0.1 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
+			'<!-- ail 0.1 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
 		prettier:
-			'<!-- ail 1.0 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
+			'<!-- ail 0.1 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
+			'<!-- ail 0.1 -->\n\n# Notes\n\n## Implementation notes\n\n<!-- ail depends: references/api.md, #setup, src/client.ts -->\n\n## Setup\n',
 	},
 	{
 		name: 'an annotation directly before the next heading (R22)',
-		input: '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n## B\n<!-- ail owner: b -->\n\nBody.\n',
-		formatted: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
+		input: '<!-- ail 0.1 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n## B\n<!-- ail owner: b -->\n\nBody.\n',
+		formatted: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
-		prettier: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
+		prettier: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\n## B\n\n<!-- ail owner: b -->\n\nBody.\n',
 	},
 	{
 		name: "text before the file's comment (R23)",
-		input: 'Intro.\n\n<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail owner: a -->\nBody.\n',
-		formatted: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\nBody.\n',
-		prettierOfFormatted: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
-		prettier: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
-		prettierOfFormattedPrettier: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
+		input: 'Intro.\n\n<!-- ail 0.1 -->\n# T\n\n## A\n<!-- ail owner: a -->\nBody.\n',
+		formatted: 'Intro.\n\n<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\nBody.\n',
+		prettierOfFormatted: 'Intro.\n\n<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
+		prettier: 'Intro.\n\n<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
+		prettierOfFormattedPrettier: 'Intro.\n\n<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n\nBody.\n',
 	},
 	{
 		name: 'an annotation directly followed by a comment that is not an annotation (R42)',
-		input: '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
-		formatted: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
-		prettierOfFormatted: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
-		prettier: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
-		prettierOfFormattedPrettier: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
+		input: '<!-- ail 0.1 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
+		formatted: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
+		prettierOfFormatted: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
+		prettier: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
+		prettierOfFormattedPrettier: '<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- toc -->\n\nBody.\n',
 	},
 	{
 		name: 'a managed region opened right after an annotation (R42)',
 		input:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\nText.\n<!-- END managed -->\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\nText.\n<!-- END managed -->\n',
 		formatted:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\nText.\n<!-- END managed -->\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\nText.\n<!-- END managed -->\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
 		prettier:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## A\n\n<!-- ail owner: a -->\n<!-- BEGIN managed -->\n\nText.\n<!-- END managed -->\n',
 	},
 ]

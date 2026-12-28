@@ -6,7 +6,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { renameInstructionId } from './rename-instruction-id.js'
 
 const path = 'AGENTS.md'
-const file = (...blocks: string[]) => `<!-- ail 1.0 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
+const file = (...blocks: string[]) => `<!-- ail 0.1 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
 const model = (text: string, at = path) => parseInstructionFile(text, at)!
 const ids = (text: string) => model(text).sections.map((one) => one.id)
 const check = (text: string) => {
@@ -157,8 +157,8 @@ describe('`format` takes the key `id` out (D15)', () => {
 
 	it('rewrites the file edges in front matter', () => {
 		const text =
-			'---\nmetadata:\n  ail: "1.0"\n  ail.depends: "#impl"\n---\n\n# T\n\n## Notes\n\n<!-- ail id: impl -->\n'
-		expect(format(text)).toBe('---\nmetadata:\n  ail: "1.0"\n  ail.depends: "#notes"\n---\n\n# T\n\n## Notes\n')
+			'---\nmetadata:\n  ail: "0.1"\n  ail.depends: "#impl"\n---\n\n# T\n\n## Notes\n\n<!-- ail id: impl -->\n'
+		expect(format(text)).toBe('---\nmetadata:\n  ail: "0.1"\n  ail.depends: "#notes"\n---\n\n# T\n\n## Notes\n')
 	})
 
 	it('drops the id of a list item, and of a paragraph nothing names', () => {
@@ -185,7 +185,7 @@ describe('at most one language comment for each block (D16)', () => {
 			expect(check(text)).toMatchObject({ failing: [], warnings: ['multiple-comments'] })
 			expect(model(text).edges.map((one) => one.target)).toEqual(['a.md', 'b.md'])
 		}
-		const top = '<!-- ail 1.0 -->\n<!-- ail depends: a.md -->\n\n# T\n'
+		const top = '<!-- ail 0.1 -->\n<!-- ail depends: a.md -->\n\n# T\n'
 		expect(check(top).warnings).toEqual(['multiple-comments'])
 	})
 
@@ -221,7 +221,7 @@ describe('at most one language comment for each block (D16)', () => {
 
 describe('deleting a bold ID (D15)', () => {
 	it('takes the space after the label with it', () => {
-		const deleted = deleteInstructionId('<!-- ail 1.0 -->\n\n## **S1** Other\n\nText.\n', 'AGENTS.md', 'S1')
+		const deleted = deleteInstructionId('<!-- ail 0.1 -->\n\n## **S1** Other\n\nText.\n', 'AGENTS.md', 'S1')
 		expect(deleted).toMatchObject({ text: expect.stringContaining('\n## Other\n') })
 	})
 })
@@ -229,7 +229,7 @@ describe('deleting a bold ID (D15)', () => {
 describe('a reference from another file after a migration (D15)', () => {
 	it('is warned of by format, with the address to use', () => {
 		const formatted = formatInstructionFile(
-			'<!-- ail 1.0 -->\n\n# T\n\n## Commit Discipline\n\n<!-- ail id: commits -->\n\nText.\n',
+			'<!-- ail 0.1 -->\n\n# T\n\n## Commit Discipline\n\n<!-- ail id: commits -->\n\nText.\n',
 			'AGENTS.md',
 		)
 		expect(formatted).toMatchObject({
@@ -263,7 +263,7 @@ describe('what else names a section or a paragraph (D15)', () => {
 })
 
 describe("a paragraph's bold ID (D15)", () => {
-	const file = '<!-- ail 1.0 -->\n\n## A\n\n**R7** Keep one type per file.\n'
+	const file = '<!-- ail 0.1 -->\n\n## A\n\n**R7** Keep one type per file.\n'
 
 	it('is renamed', () => {
 		const renamed = renameInstructionId(file, 'AGENTS.md', 'R7', 'R8')

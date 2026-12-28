@@ -19,7 +19,7 @@ afterEach(() => {
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const head = '<!-- ail 0.1 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) =>
 	`## ${heading}\n${id.includes(':') ? `<!-- ail plugin: ${id} -->\n` : ''}\n${body}\n\n`
 /** A file's text as a rewrite of its last section leaves it: one line break at its end (amend#R91). */
@@ -370,7 +370,7 @@ describe('enhance command', () => {
 		})
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
 		expect(read(f.global as string)).toBe(
-			'<!-- ail 1.0 -->\n\n# my global\n\n# G\n\n<!-- ail plugin: plug:g -->\n\nBe brief.\n',
+			'<!-- ail 0.1 -->\n\n# my global\n\n# G\n\n<!-- ail plugin: plug:g -->\n\nBe brief.\n',
 		)
 		expect(read(f.repository)).toBe(head)
 	})
@@ -449,7 +449,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(done.adopted).toMatchObject([{ optedIn: true, tagged: ['plug:s'] }])
 		expect(read(f.repository)).toBe(
-			`---\nname: mine\nmetadata:\n  ail: "1.0"\n---\n# Project\n\n## Whatever\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`,
+			`---\nname: mine\nmetadata:\n  ail: "0.1"\n---\n# Project\n\n## Whatever\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`,
 		)
 		expect(done.plan.repository.status).toBe('judged')
 	})

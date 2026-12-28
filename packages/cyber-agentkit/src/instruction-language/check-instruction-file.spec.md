@@ -1,6 +1,7 @@
 ---
 tests:
   - check-instruction-file.test.ts
+  - language-version.test.ts
   - missed-opt-in.test.ts
 metadata:
   ail: "1.0"
@@ -87,9 +88,9 @@ files are seen only through a lookup the caller passes.
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
   <!-- ail sdd.from: instruction-format#R17, instruction-check#R1, instruction-check#R2 -->
-- **E22** (induced) `metadata.ail` that is not the string `"1.0"`
-  is a failing `unknown-version` problem.
-  <!-- ail sdd.from: instruction-check#R25, instruction-model#R62; sdd.decided-by: cyber-agentkit#755 -->
+- **E22** (derived) `metadata.ail` that is not one of the strings `"0.1"` and `"1.0"`, such as `"2.0"` or the number `0.1`, is a failing `unknown-version` problem, and so is another version in the opt-in comment. Its message names `0.1` as the version to write.
+  <!-- ail from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950 -->
+  <!-- ail sdd.from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755 -->
 - **E23** (induced) two entries that would get the same address fail the check
   however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
   address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
@@ -116,6 +117,9 @@ files are seen only through a lookup the caller passes.
   <!-- ail sdd.from: instruction-check#R1, instruction-model#R26, imports#R19 -->
 - **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
   <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
+- **E33** (derived) a file that declares the deprecated version `1.0`, in front matter or in the comment, is checked as one that declares `0.1`, with one more warning: a `deprecated-version` on the line that declares it, whose message says to write `0.1`. It stays a warning under `strict`, where any other warning fails.
+  <!-- ail from: instruction-check#R52 -->
+  <!-- ail sdd.from: instruction-check#R52 -->
 
 ## Decision graph
 
@@ -126,4 +130,5 @@ flowchart TD
   A[a checked file] --> D{what holds}
   D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
   D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
+  D -->|"E32: the file declares the version 1.0"| O33([a warning, under strict too])
 ```

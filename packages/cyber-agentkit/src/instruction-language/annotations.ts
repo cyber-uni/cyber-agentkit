@@ -48,7 +48,7 @@ export function annotationBody(comment: string): string | undefined {
 
 /**
  * Reads an HTML comment as an annotation: the tag `ail`, then `key: value` keys separated by `;`, each value a list
- * of items separated by `,`. The first part may be a bare version, such as `<!-- ail 1.0; depends: a.md -->`; the reader
+ * of items separated by `,`. The first part may be a bare version, such as `<!-- ail 0.1; depends: a.md -->`; the reader
  * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one with no readable
  * `key: value` key at all, such as `<!-- ail one -->`, answers `undefined`: it is skipped. A part that cannot be read,
  * such as the `b` in `<!-- ail id: a; b -->`, is left out and named in `malformed`, so the keys beside it still count.

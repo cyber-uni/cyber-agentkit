@@ -13,7 +13,7 @@ import { sealInstructionSection, sealInstructionStatement } from './statement-re
 import { statementStates } from './states.js'
 
 const path = 'AGENTS.md'
-const file = (...blocks: string[]) => `<!-- ail 1.0 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
+const file = (...blocks: string[]) => `<!-- ail 0.1 -->\n\n# T\n\n${blocks.join('\n\n')}\n`
 const entry = (text: string, id: string) => parseInstructionFile(text, path)!.entries?.find((one) => one.id === id)
 const problems = (text: string) => {
 	const answer = checkInstructionFile(text, path)
@@ -28,7 +28,7 @@ const sealed = (text: string, address: string, from?: string) => {
 }
 
 /** The example of cyber-agentkit#931. */
-const example = '<!-- ail 1.0 -->\n\n- **R1** (derived) rows are newest first\n- **R2** (approved) export is CSV\n'
+const example = '<!-- ail 0.1 -->\n\n- **R1** (derived) rows are newest first\n- **R2** (approved) export is CSV\n'
 
 describe('sealing a statement (cyber-agentkit#931)', () => {
 	it('seals both statements of the example, and then reports a change of either', () => {
