@@ -58,7 +58,7 @@ AIL comment, and tells the agent to use the `reference` skill
 ([source](https://github.com/cyberuni/cyber-sdd/blob/89dd0b2c94df43fb7b2c681748fff13042115a56/packages/cyber-sdd/skills/sdd/SKILL.md?plain=1#L103-L108)).
 The excerpt is cut short:
 
-```markdown
+```markdown wrap
 ## Steps
 
 <!-- ail depends: #roles, ref:cyber-sdd.controllers, ref:cyber-sdd.delegation, ... -->
