@@ -1,5 +1,14 @@
 # vscode-ail
 
+## 0.3.0
+
+### Minor Changes
+
+- cfc0a65: Check the keys `extends`, `remove`, and `over`, which change single rules of a guide a plugin ships. They no longer show as
+  unknown keys, and an `extends` that names a file twice is underlined as an error.
+- d848761: AIL files now declare version `0.1`. A file that says `1.0` is an `unknown-version` error. Change `1.0` to `0.1` in your
+  files when you upgrade.
+
 ## 0.2.0
 
 ### Minor Changes
