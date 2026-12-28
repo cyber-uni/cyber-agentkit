@@ -85,8 +85,33 @@ An **environment** warning depends on what is installed here, and is listed unde
 `reference-stale`, `reference-renamed`, `alias-not-used`, `rename-invalid`, `reference-hidden`, `repo-hides-user`, and
 `notice-missing`.
 
-`check` adds three of these itself. It warns `reference-hidden` for a repo, user, or project-section file that a
-`replace` or `remove` above it hides (`repo-hides-user` when a repository file hides your user file). It warns
+A file that [changes single rules](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/reference-system/changing-one-rule/) of the guide below it has
+warnings of its own. The ones in this table fail the check when the mistake is in a user, repo, or local file, or in the
+plugin source folder being checked. They only warn in any other file, or when a change to a file below could be the
+cause:
+
+| Warning | Means |
+| --- | --- |
+| `extends-item-skipped` | An item of `ail.extends` can never name a guide, such as a path |
+| `extends-item-repeated` | `ail.extends` names a file twice, or a whole file and a section of it |
+| `extends-call-invalid` | A bracketed item has no known word, no file, or one merge operation around another |
+| `extends-written-twice` | The file has both `ail.extends` and the older `extends` |
+| `statement-unmatched` | A `remove` or an `over` has nothing to act on, or can't be read |
+| `citation-removed` | A mention or a `depends` names a rule that a file of the guide removes |
+
+These never fail it:
+
+| Warning | Means |
+| --- | --- |
+| `statement-unpinned` | A rule replaces or removes the author's with no `over`. The message gives the value to add |
+| `statement-changed` | The author reworded or dropped a rule since `over` was written |
+| `statement-lost` | A labelled rule of the author's goes with a rule or a section text you replaced |
+| `section-mixed` | Your section holds labelled rules and other text |
+| `citation-unresolved` | A mention or a `depends` names no place in the guide, or more than one |
+| `extends-rest-not-used` | The list takes only sections of a file, and another item would bring in the rest |
+
+`check` adds `statement-unpinned` and three others itself. It warns `reference-hidden` for a repo, user, or
+project-section file that a `replace` or `remove` above it hides (`repo-hides-user` when a repository file hides your user file). It warns
 `base-moved` for a plugin's or a skill default's file whose recorded base plugin has moved to a new version. It warns `notice-missing` for a file whose frontmatter has no `notice`; `reference migrate`
 adds it.
 
