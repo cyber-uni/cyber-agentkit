@@ -859,3 +859,19 @@ cyber-agentkit#950: "`instruction check` warns that `1.0` is deprecated and name
 ## R53
 
 cyber-agentkit#950: "Any other version, such as `2.0`, is still an `unknown-version` error, and its message suggests `0.1`."
+
+## R52.1
+
+Derived with R52: the checker adds the warning, so every caller of it gets the same one.
+
+## R52.2
+
+Derived with R52: only the command shows that the check and the strict check pass.
+
+## R53.1
+
+Derived with R53: the message is the parser's, which the check reports as it is.
+
+## R53.2
+
+Derived with R53: the command shows the message to the user.

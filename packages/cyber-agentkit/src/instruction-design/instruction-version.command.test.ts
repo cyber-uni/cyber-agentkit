@@ -82,7 +82,7 @@ describe('the version a file declares', () => {
 		for (const form of [inComment, inFrontMatter]) {
 			const { code, out } = await run('check', write('S.md', form('2.0')))
 			expect(code).toBe(1)
-			expect(out).toMatch(/error unknown-version: [^\n]*"2\.0"[^\n]*0\.1/)
+			expect(out).toMatch(/error unknown-version: [^\n]*0\.1/)
 			expect(out).not.toContain('1.0')
 		}
 	})

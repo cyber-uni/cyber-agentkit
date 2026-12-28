@@ -1685,3 +1685,11 @@ The Council, 2026-12-26, to the report that older statements still describe para
 ## R70
 
 cyber-agentkit#950: "A file that declares `1.0` is read under the same rules as `0.1`", and "treats `1.0` as a deprecated alias of `0.1`". The model already carries the version as written (R62).
+
+## R70.1
+
+Derived with R70: the parser reads both versions.
+
+## R70.2
+
+Derived with R70: the command passes on a file of either version.

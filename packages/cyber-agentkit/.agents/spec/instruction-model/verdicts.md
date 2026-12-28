@@ -58,15 +58,22 @@
 | R59 | holds | edges R59-E1, E2; tests parse-instruction-file E45, E54; section-address E10 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R59@218add3c2c16; instruction-model/realization.md#R59@0a8b2d734707 |
 | R60 | holds | 395 tests in packages/cyber-agentkit/src/instruction-language and src/instruction-design pass; gate --script pass | 2026-12-17 | 45688366a |  | packages/cyber-agentkit/.agents/spec/instruction-model/README.md#R60@98f5ce865276; packages/cyber-agentkit/.agents/spec/instruction-model/realization.md#R60@aec4f4f8dd1f |
 | R61 | holds | edges R61-E1, E2; tests parse-instruction-file E5, E60; heading-annotation-run E1, E2 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R61@db07d316f358; instruction-model/realization.md#R61@360baa34d2d4 |
-| R62 | holds | edges R62-E1, E2; tests parse-instruction-file E61; check-instruction-file E22 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R62@a95c05753a82; instruction-model/realization.md#R62@f93d17cb24ba |
+| R62 | holds | tests parse-instruction-file E61, E68 | 2026-12-28 | d848761b3 |  | .agents/spec/instruction-model/README.md#R62@cf173f11a70b; .agents/spec/instruction-model/realization.md#R62@6218d7eba86e |
 | R63 | holds | edges R63-E1, E2; tests resolve-edges E3; lookup-instruction-file E1 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R63@88e4d70d50f6; instruction-model/realization.md#R63@320f3ce07378 |
 | R64 | holds | edges R64-E1; tests parse-instruction-file E67 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R64@3f0e619b5183; instruction-model/realization.md#R64@9ed1e3c185d3 |
 | R65 | holds | edges R65-E1, E2; tests parse-instruction-file E19; check-instruction-file E3 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R65@bfba2f6a4451; instruction-model/realization.md#R65@b67c5db86ce7 |
 | R66 | holds | edges R66-E1, E2; tests parse-instruction-file E9, E24, E43; find-section E5, E10 passed | 2026-12-22 | dbad1b975 |  | instruction-model/README.md#R66@64f2830e5294; instruction-model/realization.md#R66@0f2f416c1336 |
+| R70 | holds | edges R70.1, R70.2; tests parse-instruction-file E61; instruction-version.command R70 | 2026-12-28 | d848761b3 |  | .agents/spec/instruction-model/README.md#R70@623a5c8ce29c; .agents/spec/instruction-model/realization.md#R70@7d206a9465e4 |
 
 ## Readiness
 
-| Spec | Sections | Judge | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
-| README.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | README.md@41199abd5467 |
+| Spec | Sections | Statements | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- | --- |
+| instruction-model/README.md | all |  |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
+| README.md | all |  | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | README.md@41199abd5467 |
+
+## Review rounds
+
+| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| README.md | 1, 1 | C5, R62: "as written" could mean the source text or the value YAML reads, C5, K2: "the version" had no one referent (both reworded after the round) | claude-sonnet-5-6 | that the words written for one version still have one reading once the reader knows two | the judge's last grade of the reworded K2, R62 and R70 left no finding | C3/C6, R62 and R70: nothing requires the report of an unknown version to name 0.1 as the version to write (fixed by instruction-check R53); C5, R62: "as written" could mean the source text or the value YAML reads, C5, K2: "the version" had no one referent (both reworded after the round) | outcome, outcome |  | f00d4a29ccad | 2026-12-28 | d848761b3 |
