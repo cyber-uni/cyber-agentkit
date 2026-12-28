@@ -35,6 +35,12 @@
 | reference/resolve/README.md | all |  |  | 2026-12-16 | bc42c7ed0 | reference/resolve/README.md@2e9d8c2274b2 |
 | README.md | all | R6, R54 | claude-opus-5-6 (same-model) | 2026-12-28 | f3abdf0ee | statements:README.md@5398c785ee21 |
 
+## Review rounds
+
+| Spec | Findings | Left | Judge | Assumption | Showed | Found | Sorted | Council | Graded | Date | Commit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| README.md | 1 | C6/C7 R246 with R8: how much applies of a file both listed and brought in, in a front matter extends, has two answers, and whether the load warns of the rest is not said | claude-opus-5-6 (same-model) |  |  | C6/C7 R246 with R8: how much applies of a file both listed and brought in, in a front matter extends, has two answers, and whether the load warns of the rest is not said |  |  | cffe595a20cd | 2026-12-28 | 2a9206a9c |
+
 ## Reader runs
 
 | Spec | Reader | Intent | Date | Commit |

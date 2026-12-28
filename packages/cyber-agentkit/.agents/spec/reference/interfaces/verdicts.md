@@ -7,7 +7,7 @@
 
 | Spec | Sections | Statements | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
-| README.md | all | R116 | claude-opus-5-6 (same-model) | 2026-12-28 | d505ec007 | statements:README.md@a2816dec984f |
+| README.md | all | R116 | claude-opus-5-6 (same-model) | 2026-12-28 | 2a9206a9c | statements:README.md@539ac6d0ae73 |
 
 ## Reader runs
 
