@@ -287,6 +287,9 @@ Read this first.
 		const replaced = (heading: string) => `${list}\n# Guide\n\n## ${heading}\n<!-- merge: replace -->\n\nMine.\n`
 		expect(move('checks', 'release', also(replaced('Build')))).toEqual(broken)
 		expect(move('checks', 'release', also(replaced('Release')))).toEqual(broken)
+		const removed = (heading: string) => `${list}\n# Guide\n\n## ${heading}\n<!-- merge: remove -->\n`
+		expect(move('checks', 'release', also(removed('Build')))).toEqual(broken)
+		expect(move('checks', 'release', also(removed('Release')))).toEqual(broken)
 		const taken = `${list.replace('guide', 'guide#build')}\n# Guide\n`
 		expect(move('checks', 'release', also(taken))).toEqual(broken)
 	})
@@ -412,6 +415,8 @@ describe('instruction-model/split-across-files', () => {
 		const broken = { status: 'broken-override', path: repo }
 		const text = `${list}\n# Guide\n\n## Steps\n<!-- merge: replace -->\n\nMine.\n`
 		expect(split([{ path: repo, text }])).toEqual(broken)
+		const removed = `${list}\n# Guide\n\n## Steps\n<!-- merge: remove -->\n`
+		expect(split([{ path: repo, text: removed }])).toEqual(broken)
 		expect(split([{ path: repo, text: `${list.replace('guide', 'guide#steps')}\n# Guide\n` }])).toEqual(broken)
 	})
 })
@@ -526,6 +531,7 @@ ${lead}# Slow
 	it('R12, R24: refuses when it replaces the kept one with all under it, or its list takes the kept or the dropped one', () => {
 		const broken = { status: 'broken-override', path: repo }
 		expect(merge(also(`${list}\n# Guide\n\n## Build\n<!-- merge: replace -->\n\nMine.\n`))).toEqual(broken)
+		expect(merge(also(`${list}\n# Guide\n\n## Build\n<!-- merge: remove -->\n`))).toEqual(broken)
 		for (const id of ['build', 'checks'])
 			expect(merge(also(`${list.replace('guide', `guide#${id}`)}\n# Guide\n`))).toEqual(broken)
 	})

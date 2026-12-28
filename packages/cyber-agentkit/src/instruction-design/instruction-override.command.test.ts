@@ -68,6 +68,26 @@ describe('instruction-model across files, with an override', () => {
 		expect(printed()).toContain(`${other}: could not tell whether it is an override of ${guide}`)
 	})
 
+	it('trace R15, rename R20, delete R26: a user or a local file is an override with no list to say so', async () => {
+		vi.stubEnv('HOME', join(root, 'home'))
+		vi.stubEnv('USERPROFILE', join(root, 'home'))
+		try {
+			for (const folder of ['home/.agents', 'repo/.git/cyber-agentkit']) {
+				const { guide } = files()
+				const own = '<!-- ail 1.0 -->\n# Guide\n\n## Steps\n\n- **R1** Mine.\n'
+				const other = write(`${folder}/references/guide.md`, own)
+				stdout.mockClear()
+				expect(await run(['trace', guide, 'R1', '--also', other])).toBe(0)
+				expect(printed()).toContain(`${other}:6: **R1** (override: replacement)`)
+				expect(await run(['delete', guide, 'R1', '--also', other])).toBe(1)
+				expect(await run(['rename', guide, 'R1', 'R7', '--also', other])).toBe(0)
+				expect(read(other)).toBe(own.replace('R1', 'R7'))
+			}
+		} finally {
+			vi.unstubAllEnvs()
+		}
+	})
+
 	it('delete R25, R26: the command refuses and names the place in the override', async () => {
 		const { guide, repo } = files()
 		expect(await run(['delete', guide, 'R2', '--also', repo])).toBe(1)
