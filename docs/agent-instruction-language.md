@@ -791,7 +791,7 @@ When the plugin's section holds R1 to R3, the agent reads the plugin's R1, this 
 | `implements` | I do what that document asks for |
 | `extends` | I am laid over these files, in this order |
 
-- **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply, unless a listed one builds on it. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section of the file, while what its plugin builds on still comes in whole (assumed). Naming the same item twice, or a whole file and a section of it, fails the check; two sections of one file do not.
+- **`extends` is an ordered list for the whole file,** lowest first, and the last one wins. A plugin it leaves out does not apply, unless a listed one builds on it. An item is a short key or a full `ref:<plugin>/<name>`; `ref:default/<name>` is the skill's own default, and `house#checklist` takes only that section of the file, while what its plugin builds on still comes in (assumed). Naming the same item twice, or a whole file and a section of it, fails the check; two sections of one file do not.
 - **An item can be a call,** a list whose first item is a function and whose others are its targets, as `[combine, house]` (accepted 2026-12-28). A target on its own uses the file's own `merge`, else `patch`. See [Calls](#calls-in-extends).
 - **It counts as a dependency of the whole file.** `imports` does not, and citing a rule needs only `imports`.
 - **`remove` names statements of the file below** that this section leaves out, as `remove: #R2` or `remove: #{R2, R4}`. The ids stand in the file below, so the check of this file alone does not look for them.
