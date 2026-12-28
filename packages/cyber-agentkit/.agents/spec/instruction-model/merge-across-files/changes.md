@@ -78,6 +78,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 cyber-agentkit#942 (statement-override): an override in a named file is a new kind of use, beside an edge, a mention, and a cited use.
 
+Ready round 1, commit c66ee07e6: C5: "that declaration" read as the kept one.
+
 ## K2
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -126,6 +128,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Ready round 1, commit c66ee07e6: C6: the refusal for an override is one of them.
+
 ## R13
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -170,14 +174,24 @@ Placed from cyber-agentkit#933: "The output names each seal it renewed."
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
 
+Ready round 1, commit c66ee07e6: C7, C5, C3, C2: links the one rule, and says what happens to a file that is itself an override.
+
 ## R22
 
-Council 2026-12-27, to the question whether move, split, and merge handle overrides: "It should, but in most cases it will be no op, because overrides typically are overriding references from outside, typically in a different plugin."
+Council 2026-12-27, to the question whether move, split, and merge handle overrides: "It should, but in most cases it will be no op, because overrides typically are overriding references from outside, typically in a different plugin." Ready round 1, commit c66ee07e6: C5, Oracle: "handles" had no failing case, and "in the named files" was not in the quoted words; the Council 2026-12-27 answered whether these commands handle overrides: "It should, but in most cases it will be no op".
 
 ## R23
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: update only the IDs, or also where they stand. Also where they stand: a statement matches only within its section (statement-override R254), so an override left in the old place would turn into an added statement.
 
+Ready round 1, commit c66ee07e6: C7: rename's rule for `over`. C6: an override with no section for the target, citations of the override's own text, and (split) an added statement. Items of the laid-over list are citations by trace-across-files R17, and a statement belongs to the nearest heading above it by statement-override R254.
+
 ## R24
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: write the rest and warn, leave the override as it was, or refuse. Refused: the author can change the override first, and a half-done change would be noticed only when an agent reads the guide.
+
+Ready round 1, commit c66ee07e6: C6: the extension; that no file is written is R12's.
+
+## UC1.7
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to the criterion, or name it. Named, as the other refusals are.

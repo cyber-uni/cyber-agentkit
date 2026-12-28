@@ -24,7 +24,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 ## Key terms
 
-- **K1** (derived) **across-files split**: the same-file split of a section, plus a rewrite of every `depends` edge of each named other file whose path names the split file and whose address named the original section, so that edge names the part the author chose. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
+- **K1** (derived) **across-files split**: the same-file split of a section, plus a rewrite of every `depends` edge of each named other file whose path names the split file and whose address named the original section, so that edge names the part the author chose. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of the original section or a declaration in it counts too, as [Overrides](#overrides) says.
   <!-- ail from: cyber-agentkit#942, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, split in [split](../split/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
@@ -77,6 +77,8 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
     <!-- ail -->
   - **UC1.7** (assumed) A named other file that does not opt in is left as written.
     <!-- ail -->
+  - **UC1.8** (assumed) An override in a named file cannot be kept over the same statements: nothing is rewritten.
+    <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -118,8 +120,9 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R12** (induced) A `depends` edge that names the split file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
-- **R13** (induced) When the split is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.5)
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **R13** (derived) When the split is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.5, UC1.8)
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#705 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
@@ -160,19 +163,19 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 ### Overrides
 
-- **R26** (assumed) A named opted-in file is an override of the split file when both are contributions of one reference and it applies above the split one. A file the caller does not name is not looked at. (UC1)
+- **R26** (assumed) Which named files are overrides of the split file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The split file may itself be an override; it is changed like any other file, so what it says may then stand over nothing. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R27** (decided) A split also handles the overrides in the named files. (UC1)
+- **R27** (decided) A split also updates the overrides of the split file. (UC1)
   <!-- ail from: Council 2026-12-27 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
-- **R28** (assumed) After a split, each override in the named files replaces, removes, and cites the same statements as before: what it says of a statement stands in its section for the part that holds that statement. Its other text and its `over` values stay as written. (UC1)
+- **R28** (assumed) After a split, each override replaces, removes, and cites the same statements as before, in its section for the part that holds each. A statement it adds stays in its section for the part that keeps the id. When the override has no section for that place, the split adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, each citation of the override's own text that the change moves is updated in the named files, and the override's other text stays as written. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R29** (assumed) When a split cannot leave such an override, for example because its section replaces the whole text of the original one, or adds a statement that belongs to neither part, it is refused, names the override, and writes no file. (UC1)
+- **R29** (assumed) When a split cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces the whole text of the original one. (UC1.8)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q7: Is an override found only among the named files, kept over the same statements, and the split refused when that cannot be done (R26, R28, R29)? It is assumed.
+- Q7: Is an override found only among the named files, kept over the same statements, and the split refused when that cannot be done (R26, R28, R29, UC1.8)? It is assumed.
 
 ## References
 

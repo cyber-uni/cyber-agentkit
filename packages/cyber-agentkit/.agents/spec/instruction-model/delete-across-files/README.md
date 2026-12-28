@@ -77,6 +77,8 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
     <!-- ail -->
   - **UC1.6** (assumed) A named other file that does not opt in adds no dependent.
     <!-- ail -->
+  - **UC1.7** (assumed) An override in a named file replaces, removes, or cites the declaration: nothing is rewritten.
+    <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -130,8 +132,9 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R9** (induced) A `depends` edge that names the deleted file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
-- **R10** (induced) When the delete is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4)
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **R10** (derived) When the delete is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.7)
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#750 -->
 
 **Look-alikes** (UC2)
 
@@ -172,17 +175,17 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ### Overrides
 
-- **R24** (assumed) A named opted-in file is an override of the deleted file when both are contributions of one reference and it applies above the deleted one. A file the caller does not name is not looked at. (UC1)
+- **R24** (assumed) Which named files are overrides of the deleted file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The deleted file may itself be an override; it is changed like any other file, so without its statement the author's comes back. (UC1, UC3)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R25** (decided) The answer of a delete lists where an override in a named file replaces, removes, or cites the declaration. (UC1, UC3)
+- **R25** (decided) A delete lists where an override replaces, removes, or cites the declaration. (UC1)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R26** (assumed) Each such place refuses the delete, as an edge does, and no file is written. (UC1, UC3)
+- **R26** (assumed) Each such place refuses the delete, as an edge does. When the text is removed too, so does a place that replaces, removes, or cites any declaration in the removed text. (UC1.7, UC3.1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q6: Is an override found only among the named files, and does its use refuse the delete (R24, R26)? It is assumed.
+- Q6: Is an override found only among the named files, and does its use refuse the delete (R24, R26, UC1.7)? It is assumed.
 
 ## References
 

@@ -116,6 +116,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Ready round 1, commit c66ee07e6: C6: the refusal for an override is one of them.
+
 ## R12
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -160,6 +162,8 @@ Placed from cyber-agentkit#933: "The output names each seal it renewed."
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
 
+Ready round 1, commit c66ee07e6: C7, C5, C3, C2: links the one rule, and says what happens to a file that is itself an override.
+
 ## R20
 
 Council 2026-12-27, to the question whether `instruction rename` also updates overrides in the files named, that is, the override's label, its `remove` ids, and its `over` value: "q8: yes".
@@ -168,10 +172,20 @@ Council 2026-12-27, to the question whether `instruction rename` also updates ov
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: write every value anew, or only one that matched. Only one that matched: otherwise a rename would hide a change by the author that nobody has looked at. Seals follow the same rule (rename R11, R12).
 
+Ready round 1, commit c66ee07e6: C5: whose value it is; the bold ID itself is no part of what the value covers.
+
 ## R22
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave them for `reference check` to report, or rewrite them. Rewritten, as each other mention and edge is. The comment names citing beside replacing and removing.
 
+Ready round 1, commit c66ee07e6: C6: cited items, items of the laid-over list, and citations through the id (trace-across-files R17), and citations of the override's own statement.
+
 ## R23
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: rename the rest and warn, or refuse. Refused, as for an edge that would break.
+
+Ready round 1, commit c66ee07e6: C6, C7: a range, the extension, and naming the override as the sibling specs do; that no file is written is R11's.
+
+## UC1.6
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to the criterion, or name it. Named, as the other refusals are.

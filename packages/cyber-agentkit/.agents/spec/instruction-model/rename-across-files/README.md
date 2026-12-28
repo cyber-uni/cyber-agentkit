@@ -71,6 +71,8 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
     <!-- ail -->
   - **UC1.5** (assumed) A named other file that does not opt in is left as written.
     <!-- ail -->
+  - **UC1.6** (assumed) An override in a named file cannot follow the new id: nothing is rewritten.
+    <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -107,8 +109,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R10** (induced) A `depends` edge that names the renamed file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
-- **R11** (induced) When the rename is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3)
-  <!-- ail sdd.decided-by: cyber-agentkit#704 -->
+- **R11** (derived) When the rename is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.6)
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#704 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#704 -->
 
 **Look-alikes** (UC2)
 
@@ -138,21 +141,21 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 
 ### Overrides
 
-- **R19** (assumed) A named opted-in file is an override of the renamed file when both are contributions of one reference and it applies above the renamed one. A file the caller does not name is not looked at. (UC1)
+- **R19** (assumed) Which named files are overrides of the renamed file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The renamed file may itself be an override; it is changed like any other file, so a replacement whose label it changes becomes an added statement. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R20** (accepted) A rename also updates each override in the named files: the label of its statement, the IDs its `remove` names, and its `over` value. (UC1)
   <!-- ail from: Council 2026-12-27 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
-- **R21** (assumed) An `over` value is updated only when it matched the author's statement before the rename. One that did not match stays as written. (UC1)
+- **R21** (assumed) The `over` values a rename updates are those written over a statement whose words the rename changed, such as one that mentions the id. Each is updated only when it matched before; one that did not match stays as written. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R22** (assumed) A mention or `depends` in an override that names the declaration through the file below follows the rename too. (UC1)
+- **R22** (assumed) Every citation in an override that names the declaration, or goes through its id, follows the rename. When the override's own label changes, so does each citation of it in the named files. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R23** (assumed) A rename that would leave an override naming nothing, or another statement than before, such as when the override already adds one under the new ID, is refused and writes no file. (UC1)
+- **R23** (assumed) A rename that would leave an override naming nothing, or another statement than before, is refused and names the override. That is so when the override already adds a statement under the new ID, or a range in its `remove` takes in the old one. (UC1.6)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q4: Is an override found only among the named files, and do its `over` value, its citations, and a clash behave as written (R19, R21, R22, R23)? It is assumed.
+- Q4: Is an override found only among the named files, and do its `over` value, its citations, and a clash behave as written (R19, R21, R22, R23, UC1.6)? It is assumed.
 
 ## References
 

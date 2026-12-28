@@ -74,6 +74,8 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
     <!-- ail -->
   - **UC1.6** (assumed) A named other file that does not opt in is left as written.
     <!-- ail -->
+  - **UC1.7** (assumed) An override in a named file cannot be kept over the same statements: nothing is rewritten.
+    <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ### **UC2** (assumed) — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -112,8 +114,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R11** (induced) A `depends` edge that names the moved file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
-- **R12** (induced) When the move is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4)
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **R12** (derived) When the move is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.7)
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#705 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
@@ -143,19 +146,19 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 ### Overrides
 
-- **R20** (assumed) A named opted-in file is an override of the moved file when both are contributions of one reference and it applies above the moved one. A file the caller does not name is not looked at. (UC1)
+- **R20** (assumed) Which named files are overrides of the moved file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The moved file may itself be an override; it is changed like any other file, so what it says may then stand over nothing. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R21** (decided) A move also handles the overrides in the named files. (UC1)
+- **R21** (decided) A move also updates the overrides of the moved file. (UC1)
   <!-- ail from: Council 2026-12-27 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
-- **R22** (assumed) After a move, each override in the named files replaces, adds, removes, and cites the same statements as before: its section for the moved one stands where that one now does. Its other text and its `over` values stay as written. (UC1)
+- **R22** (assumed) After a move, each override replaces, adds, removes, and cites the same statements as before, in its section for the place each now has. When the override has no section for that place, the move adds its heading. An `over` value is updated as [rename-across-files](../rename-across-files/README.md) R21 says, each citation of the override's own text that the change moves is updated in the named files, and the override's other text stays as written. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R23** (assumed) When a move cannot leave such an override, for example because its section replaces the whole text of a section that changes, or two of its statements would share an ID, it is refused, names the override, and writes no file. (UC1)
+- **R23** (assumed) When a move cannot keep an override over the same statements, it is refused and names the override. That is so, for example, when its section replaces the whole text of a section that changes, or two of its statements would share an ID. (UC1.7)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q5: Is an override found only among the named files, kept over the same statements, and the move refused when that cannot be done (R20, R22, R23)? It is assumed.
+- Q5: Is an override found only among the named files, kept over the same statements, and the move refused when that cannot be done (R20, R22, R23, UC1.7)? It is assumed.
 
 ## References
 

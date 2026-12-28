@@ -127,17 +127,17 @@ Today a tool that needs every use of an id across files searches each file as te
 
 ### Overrides
 
-- **R15** (assumed) A named opted-in file is an override of the traced file when both are contributions of one reference and it applies above the traced one. A file the caller does not name is not looked at. (UC1)
+- **R15** (assumed) Among the files the caller names, an opted-in one is an override of the traced file when [statement-override](../../reference/statement-override/spec.md) K51 says so. When the named files do not show which of two applies above the other, the file counts as no override, and the answer says that it could not tell. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
-- **R16** (decided) The trace lists where an override in a named file replaces, removes, or cites the declaration. (UC1)
+- **R16** (decided) The trace lists where an override replaces, removes, or cites the declaration. (UC1)
   <!-- ail from: cyber-agentkit#942 -->
   <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **R17** (assumed) A place that replaces or removes the declaration is listed as a kind of its own, not as an edge, a mention, or a cited use. (UC1)
+- **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; a `remove` that names it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list that names it or goes through its id is a citation. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
-- Q5: Is an override found only among the named files, and its use listed as its own kind (R15, R17)? It is assumed.
+- Q5: Is an override found only among the named files, does the answer say when it cannot tell, and is each use listed by its kind (R15, R17)? It is assumed.
 
 ## References
 

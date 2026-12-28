@@ -136,10 +136,16 @@ Council 2026-12-24, issue cyber-uni/cyber-agentkit#750, comment 8043860797: "The
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
 
+Ready round 1, commit c66ee07e6: C7, C5: K51 is the one definition, this is the one rule for the named files, and the undecided case has an answer.
+
 ## R16
 
-cyber-agentkit#942, the design comment, "Left for the build": "`instruction rename`, `delete`, and `trace` do not yet see where an override replaces, removes, or cites a statement."
+cyber-agentkit#942, the design comment, "Left for the build": "`instruction rename`, `delete`, and `trace` do not yet see where an override replaces, removes, or cites a statement." Ready round 1, commit c66ee07e6: Oracle: "in a named file" was not in the quoted words; R15 says it.
 
 ## R17
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: count it as a cited use, or as a kind of its own. Its own: a cited key is one the caller names, and this one needs no naming. The approved rules on cited keys stay as they are.
+
+Ready round 1, commit c66ee07e6: C6, C5: what an override of a section is, items of the list, citations through the id, and what the listing tells apart. The one rule for the other across-files specs too.
+
+Ready round 1, commit c66ee07e6: the same ID in another section is no replacement.

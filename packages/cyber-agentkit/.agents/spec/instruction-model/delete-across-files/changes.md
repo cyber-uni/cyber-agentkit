@@ -120,6 +120,8 @@ Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 la
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
 
+Ready round 1, commit c66ee07e6: C6: the refusal for an override is one of them.
+
 ## R11
 
 Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
@@ -252,10 +254,18 @@ Induced from the split of this change, cyber-agentkit#750: the removal is one pi
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: find overrides by searching the plugins and tiers, by a path in the list, or among the named files only. Among the named files: the Council says most cases will be no-ops because the author's file is in another plugin, and these commands never search for files.
 
+Ready round 1, commit c66ee07e6: C7, C5, C3, C2: links the one rule, and says what happens to a file that is itself an override.
+
 ## R25
 
-cyber-agentkit#942, the design comment, "Left for the build": "`instruction rename`, `delete`, and `trace` do not yet see where an override replaces, removes, or cites a statement."
+cyber-agentkit#942, the design comment, "Left for the build": "`instruction rename`, `delete`, and `trace` do not yet see where an override replaces, removes, or cites a statement." Ready round 1, commit c66ee07e6: Oracle: "in a named file" and removal with text were not in the quoted words; R24 and R26 say them.
 
 ## R26
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: delete and warn, or refuse. Refused: afterwards a replacement would be read as an added statement, and a `remove` would name nothing. The command never removes a use for the caller (N6).
+
+Ready round 1, commit c66ee07e6: C6: declarations inside removed text, and the extension; that no file is written is R10's.
+
+## UC1.7
+
+cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to the criterion, or name it. Named, as the other refusals are.

@@ -14881,6 +14881,11 @@
 				"R10": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#750",
 							"resolved": []
@@ -15182,6 +15187,15 @@
 				},
 				"UC1.6": {
 					"references": []
+				},
+				"UC1.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
 				},
 				"UC2": {
 					"references": []
@@ -19015,6 +19029,11 @@
 				"R12": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
 							"resolved": []
@@ -19172,6 +19191,15 @@
 				},
 				"UC1.6": {
 					"references": []
+				},
+				"UC1.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
 				},
 				"UC2": {
 					"references": []
@@ -19857,6 +19885,11 @@
 				"R12": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
 							"resolved": []
@@ -20011,6 +20044,15 @@
 				},
 				"UC1.6": {
 					"references": []
+				},
+				"UC1.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
 				},
 				"UC2": {
 					"references": []
@@ -24396,6 +24438,11 @@
 				"R11": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#704",
 							"resolved": []
@@ -24556,6 +24603,15 @@
 				},
 				"UC1.5": {
 					"references": []
+				},
+				"UC1.6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
 				},
 				"UC2": {
 					"references": []
@@ -25627,6 +25683,11 @@
 				"R13": {
 					"references": [
 						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#705",
 							"resolved": []
@@ -25829,6 +25890,15 @@
 				},
 				"UC1.7": {
 					"references": []
+				},
+				"UC1.8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
 				},
 				"UC2": {
 					"references": []
@@ -28150,6 +28220,11 @@
 						{
 							"list": "sdd.from",
 							"item": "resolve-reference",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
 							"resolved": []
 						},
 						{
@@ -31514,6 +31589,10 @@
 				"R63",
 				"UC6.2"
 			]
+		},
+		".agents/spec/reference/interfaces/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/reference/README.md": {
 			"statements": {
@@ -35048,6 +35127,15 @@
 						}
 					]
 				},
+				"R286": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
 				"UC38": {
 					"references": [
 						{
@@ -35085,6 +35173,15 @@
 					]
 				},
 				"UC38.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
+				"UC38.5": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -35147,6 +35244,15 @@
 						}
 					]
 				},
+				"UC41.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
 				"UC42": {
 					"references": [
 						{
@@ -35163,6 +35269,10 @@
 				"R1",
 				"UC1"
 			]
+		},
+		".agents/spec/reference/statement-override/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/reference/verdicts.md": {
 			"statements": {},
