@@ -19227,6 +19227,10 @@
 				"Q5"
 			]
 		},
+		".agents/spec/instruction-model/merge-across-files/realization.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/merge-across-files/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -20078,6 +20082,10 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/move-across-files/realization.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/move-across-files/verdicts.md": {
 			"statements": {},
@@ -24646,6 +24654,10 @@
 				"Q3"
 			]
 		},
+		".agents/spec/instruction-model/rename-across-files/realization.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/rename-across-files/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -25935,6 +25947,10 @@
 				"Q5"
 			]
 		},
+		".agents/spec/instruction-model/split-across-files/realization.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/split-across-files/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -26914,6 +26930,10 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/trace-across-files/realization.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/instruction-model/trace-across-files/verdicts.md": {
 			"statements": {},
@@ -31613,6 +31633,10 @@
 				"UC6.2"
 			]
 		},
+		".agents/spec/reference/interfaces/realization.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/reference/interfaces/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -34622,6 +34646,10 @@
 				"R200",
 				"R201"
 			]
+		},
+		".agents/spec/reference/statement-override/realization.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/reference/statement-override/spec.md": {
 			"statements": {

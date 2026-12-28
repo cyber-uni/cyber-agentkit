@@ -3,12 +3,19 @@ metadata:
   ail: "1.0"
   ail.implements.delete-across-files: ./README.md
   ail.imports.delete-instruction-text: ../../../../src/instruction-language/delete-instruction-text.ts
+  ail.imports.overrides: ../../../../src/instruction-language/overrides.ts
+  ail.imports.reference-place: ../../../../src/references/reference-place.ts
 ---
 
 # Realization: delete-across-files
 
 The realization of the [instruction-delete-across-files](README.md) spec: for each criterion on removing an entry or a section with its text, a
 collaboration graph over the pieces that carry it out. The rest are not traced yet.
+
+## R10
+
+- **R10.1** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+  <!-- ail sdd.from: overrides -->
 
 ## R16
 
@@ -49,6 +56,29 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 - **R23.1** (induced) caller -> command: integration test `src/instruction-design/instruction-delete.command.test.ts` `without --with-text, --yes changes nothing about the delete of the id`.
   <!-- ail sdd.from: delete-instruction-text -->
 
+## R24
+
+- **R24.1** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+  <!-- ail sdd.from: overrides -->
+- **R24.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: with its text, what an override says of anything under it counts too`.
+  <!-- ail sdd.from: overrides -->
+- **R24.3** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R24: a deleted file that is an override itself is changed like any other`.
+  <!-- ail sdd.from: overrides -->
+
+## R25
+
+- **R25.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
+  <!-- ail sdd.from: reference-place -->
+- **R25.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+  <!-- ail sdd.from: overrides -->
+
+## R26
+
+- **R26.1** (derived) command -> place: integration test `src/instruction-design/instruction-override.command.test.ts` `delete R25, R26: the command refuses and names the place in the override`.
+  <!-- ail sdd.from: reference-place -->
+- **R26.2** (derived) trace -> overrides: integration test `src/instruction-language/override-uses.test.ts` `R10, R24, R25, R26: a statement an override replaces, removes, or cites is not deleted, and each place is named`.
+  <!-- ail sdd.from: overrides -->
+
 ## Untraced
 
 - R1
@@ -60,7 +90,6 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 - R7
 - R8
 - R9
-- R10
 - R11
 - R12
 - R14
