@@ -283,8 +283,6 @@ export type InstructionModel = {
 	path: string
 	/** The declared language version, such as `0.1`. */
 	version: string
-	/** The 1-based line that declares it. */
-	versionLine: number
 	/** The version read as dotted numbers. Absent when the written version is not one, such as `null`. */
 	parsedVersion?: InstructionVersion
 	/** Where the file declared it: the `metadata.ail` of its frontmatter, or the version of the annotation before its first heading. */

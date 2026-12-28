@@ -42,42 +42,6 @@ const inComment = (version: string) => `<!-- ail ${version} -->\n\n${body}`
 const inFrontMatter = (version: string) => `---\nname: s\nmetadata:\n  ail: "${version}"\n---\n\n${body}`
 
 describe('the version a file declares', () => {
-	it('R70: a file on 0.1 and one on 1.0 give the same model but for the version', async () => {
-		const tree = async (text: string) => {
-			const { code, out } = await run('tree', write('S.md', text), '--full', '--format', 'json')
-			expect(code).toBe(0)
-			return out
-		}
-		for (const form of [inComment, inFrontMatter]) {
-			const old = await tree(form('1.0'))
-			const now = await tree(form('0.1'))
-			expect(old).toContain('1.0')
-			expect(now).not.toContain('1.0')
-			const unversioned = (out: string) => out.replaceAll(/1\.0|0\.1/g, 'V').replaceAll(/"segments":\s*\[[^\]]*\]/g, '')
-			expect(unversioned(now)).toBe(unversioned(old))
-		}
-	})
-
-	it('R52: a file on 1.0 passes the check and the strict check, with a warning that names 0.1', async () => {
-		for (const [form, line] of [
-			[inComment, 1],
-			[inFrontMatter, 4],
-		] as const) {
-			const old = write('OLD.md', form('1.0'))
-			const now = write('NOW.md', form('0.1'))
-			for (const strict of [[], ['--strict']]) {
-				const warned = await run('check', old, ...strict)
-				expect(warned.code).toBe(0)
-				expect(warned.out).toMatch(new RegExp(`OLD\\.md:${line}: warning [^\n]*deprecated[^\n]*0\\.1`))
-				const quiet = await run('check', now, ...strict)
-				expect(quiet.code).toBe(0)
-				expect(quiet.out).not.toContain('warning ')
-				// over several files too
-				expect((await run('check', old, now, ...strict)).code).toBe(0)
-			}
-		}
-	})
-
 	it('R53: a version the reader does not know fails the check, and the report says to write 0.1', async () => {
 		for (const form of [inComment, inFrontMatter]) {
 			const { code, out } = await run('check', write('S.md', form('2.0')))
@@ -87,14 +51,20 @@ describe('the version a file declares', () => {
 		}
 	})
 
-	it('init writes 0.1 in either form, and leaves a file on 1.0 as it is', async () => {
+	it('R53: 1.0 is a version the reader does not know', async () => {
+		for (const form of [inComment, inFrontMatter]) {
+			const { code, out } = await run('check', write('S.md', form('1.0')))
+			expect(code).toBe(1)
+			expect(out).toMatch(/error unknown-version: [^\n]*write [^\n]*0\.1/)
+		}
+	})
+
+	it('init writes 0.1 in either form', async () => {
 		const plain = write('AGENTS.md', '# T\n')
 		const skill = write('SKILL.md', '---\nname: s\n---\n\n# T\n')
-		const old = write('OLD.md', inComment('1.0'))
-		for (const file of [plain, skill, old]) expect((await run('init', file, '--yes')).code).toBe(0)
+		for (const file of [plain, skill]) expect((await run('init', file, '--yes')).code).toBe(0)
 		expect(readFileSync(plain, 'utf8')).toBe('<!-- ail 0.1 -->\n\n# T\n')
 		expect(readFileSync(skill, 'utf8')).toContain('metadata:\n  ail: "0.1"\n')
-		expect(readFileSync(old, 'utf8')).toBe(inComment('1.0'))
 		expect((await run('check', '--strict', plain, skill)).code).toBe(0)
 	})
 })

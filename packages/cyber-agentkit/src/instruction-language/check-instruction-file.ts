@@ -1,6 +1,5 @@
 import { coreKeys, isPrefixedKey } from './annotations.js'
 import type { InstructionEdgeReason, InstructionModel, InstructionProblemCode } from './instruction-model.js'
-import { deprecatedLanguageVersion, languageVersion, optInKey } from './language-version.js'
 import { findMissedOptIn } from './missed-opt-in.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
@@ -26,14 +25,11 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'broken-seal',
 ]
 
-/** The warnings `strict` leaves as warnings: a file on the deprecated version passes until the alias is dropped (instruction-check R52). */
-const neverFailingCodes: readonly InstructionCheckProblem['code'][] = ['deprecated-version']
-
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
 	severity: 'error' | 'warning' | 'info'
-	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect, `deprecated-version` for a file that declares the deprecated version, or `missed-opt-in` for `ail` comments in a file that does not opt in. */
-	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key' | 'deprecated-version' | 'missed-opt-in'
+	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect, or `missed-opt-in` for `ail` comments in a file that does not opt in. */
+	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key' | 'missed-opt-in'
 	message: string
 	/** The index in the model's `sections` of the section it sits in; absent for one of the whole file. */
 	section?: number
@@ -58,7 +54,7 @@ export type InstructionCheckOptions = {
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
  * not a name, an edge or a mention of nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
- * another file stays unchecked. With `strict`, a warning, except one of a deprecated version, is among the failing ones and keeps its severity. It is pure and changes nothing.
+ * another file stays unchecked. With `strict`, a warning is among the failing ones and keeps its severity. It is pure and changes nothing.
  */
 export function checkInstructionFile(
 	text: string,
@@ -114,29 +110,12 @@ export function checkInstructionModel(
 				...(one.section === undefined ? {} : { section: one.section }),
 				line: one.line,
 			})),
-		...(parsed.version === deprecatedLanguageVersion ? [deprecatedVersion(parsed)] : []),
 	]
-	const fails = ({ severity, code }: InstructionCheckProblem) =>
-		severity === 'error' || (strict && severity === 'warning' && !neverFailingCodes.includes(code))
+	const fails = ({ severity }: InstructionCheckProblem) => severity === 'error' || (strict && severity === 'warning')
 	const byLine = (a: InstructionCheckProblem, b: InstructionCheckProblem) => a.line - b.line
 	return {
 		optedIn: true,
 		failing: all.filter(fails).sort(byLine),
 		warnings: all.filter((p) => !fails(p)).sort(byLine),
-	}
-}
-
-/**
- * The warning of a file on the deprecated version. The check adds it, and the model holds no problem of it, so what
- * reads a file its reader cannot edit, such as `reference load`, stays quiet.
- */
-function deprecatedVersion({ optIn, versionLine }: InstructionModel): InstructionCheckProblem {
-	const fix =
-		optIn === 'frontmatter' ? `\`${optInKey}\` (quoted, as a string)` : `\`${languageVersion}\` in the opt-in comment`
-	return {
-		severity: 'warning',
-		code: 'deprecated-version',
-		message: `the language version \`${deprecatedLanguageVersion}\` is deprecated and read as \`${languageVersion}\`, so write ${fix}`,
-		line: versionLine,
 	}
 }

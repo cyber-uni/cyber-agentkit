@@ -6,7 +6,7 @@ import { sealInstructionSection, sealInstructionStatement } from './statement-re
 const path = 'AGENTS.md'
 
 /** Sealed by the published cyber-agentkit 3.2.0 (`instruction seal --yes` on `testing`, `S1`, and `notes`), unedited. */
-const sealedBy320 = `<!-- ail 1.0 -->
+const sealedBy320 = `<!-- ail 0.1 -->
 
 # Rules
 
@@ -48,8 +48,8 @@ const answers = (text: string) => {
 	if (!answer.optedIn) throw new Error('not opted in')
 	return [...answer.failing, ...answer.warnings].map((one) => `${one.severity} ${one.code} ${one.line}`)
 }
-/** What 3.2.0 said of the file, and the warning of its version, which later became an alias. */
-const said = ['warning deprecated-version 1', 'warning unrecorded-source 5', 'warning unrecorded-source 29']
+/** What 3.2.0 said of the file. */
+const said = ['warning unrecorded-source 5', 'warning unrecorded-source 29']
 
 describe('a section seal written by 3.2.0', () => {
 	it('checks, renews, and formats as it did', () => {

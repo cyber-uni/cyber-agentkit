@@ -588,12 +588,12 @@ function checkCommand(plugin: ReferencePlugin | undefined): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			'Check agent instruction files, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`, except the warning that the version `1.0` is deprecated. A file that does not opt in is valid, with a warning when it holds an `ail` comment, as a file whose opt-in is misspelled does. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped). A path that is missing or cannot be read fails, and the others are still checked. Changes no file.',
+			'Check agent instruction files, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid, with a warning when it holds an `ail` comment, as a file whose opt-in is misspelled does. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped). A path that is missing or cannot be read fails, and the others are still checked. Changes no file.',
 		arguments: [{ name: 'paths', description: 'The instruction files and folders.', type: t.array(t.string()) }],
 		options: {
 			strict: {
 				description:
-					'Fail on a warning too, such as an unknown key that may be a typo. For CI. A file on the deprecated version `1.0`, and a note that asks nothing of the author, still pass.',
+					'Fail on a warning too, such as an unknown key that may be a typo. For CI. A note that asks nothing of the author still passes.',
 				type: t.boolean().optional(),
 			},
 		},

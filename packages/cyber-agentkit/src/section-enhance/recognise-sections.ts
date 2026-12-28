@@ -55,7 +55,7 @@ function headingOf(wording: string): string | undefined {
  */
 export function sourceOf(text: string): { source: string; optedIn: boolean; shift: number; blocked?: string } {
 	const plain = normalizeText(text)
-	// Only a version the reader knows opts a file in (#755), and a file on the deprecated one keeps it. A model with any
+	// Only a version the reader knows opts a file in (#755). A model with any
 	// other `metadata.ail` is an unknown-version file, not an opted-in one.
 	if (isKnownVersion(parseInstructionFile(plain, 'AGENTS.md')?.version))
 		return { source: plain, optedIn: true, shift: 0 }

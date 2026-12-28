@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
 import { checkInstructionFile } from './check-instruction-file.js'
-import { formatInstructionFile } from './format-instruction-file.js'
 
 const front = (ail: string) => `---\nname: s\nmetadata:\n  ail: ${ail}\n---\n\n# T\n`
 const comment = (version: string) => `Intro.\n\n<!-- ail ${version} -->\n\n# T\n`
@@ -13,25 +12,7 @@ function checked(text: string, strict = false) {
 	return { failing: brief(answer.failing), warnings: brief(answer.warnings), messages }
 }
 
-it('E33: a file on 1.0 is warned of its version, in either form and under strict, and one on 0.1 is not', () => {
-	for (const strict of [false, true]) {
-		expect(checked(front('"0.1"'), strict)).toEqual({ failing: [], warnings: [], messages: [] })
-		expect(checked(comment('0.1'), strict)).toEqual({ failing: [], warnings: [], messages: [] })
-		expect(checked(front('"1.0"'), strict)).toMatchObject({ failing: [], warnings: ['warning deprecated-version 4'] })
-		expect(checked(comment('1.0'), strict)).toMatchObject({ failing: [], warnings: ['warning deprecated-version 3'] })
-	}
-	expect(checked(front('"1.0"')).messages).toEqual([expect.stringContaining('write `ail: "0.1"`')])
-	expect(checked(comment('1.0')).messages).toEqual([expect.stringContaining('write `0.1` in the opt-in comment')])
-})
-
-it('E33: strict still fails every other problem of a file on 1.0', () => {
-	expect(checked('<!-- ail 1.0 -->\n\n# T\n\n<!-- ail depnds: a.md -->\n', true)).toMatchObject({
-		failing: ['warning unknown-key 5'],
-		warnings: ['warning deprecated-version 1'],
-	})
-})
-
-it('E22: a version the reader does not know fails, and the message says to write 0.1 and never 1.0', () => {
+it('E22: a version the reader does not know fails, and the message says to write 0.1', () => {
 	for (const text of [front('"2.0"'), front('0.1'), front('1.0'), comment('2.0'), comment('0.2')]) {
 		const { failing, warnings, messages } = checked(text)
 		expect(failing).toEqual([expect.stringMatching(/^error unknown-version /)])
@@ -41,20 +22,14 @@ it('E22: a version the reader does not know fails, and the message says to write
 	}
 })
 
-it('E34: 1.0 and 0.1 on one file do not disagree, and format keeps the first; an unknown version beside one does', () => {
-	const two = (first: string, second: string) => `<!-- ail ${first} -->\n\n<!-- ail ${second} -->\n\n# T\n`
-	for (const [first, second] of [
-		['1.0', '0.1'],
-		['0.1', '1.0'],
+it('E22: 1.0 is an unknown version, in either form', () => {
+	for (const [text, line] of [
+		[front('"1.0"'), 4],
+		[comment('1.0'), 3],
 	] as const) {
-		const { failing, warnings } = checked(two(first, second))
-		expect(failing).toEqual([])
-		expect(warnings).toContain('warning multiple-comments 3')
-		expect(warnings.includes('warning deprecated-version 1')).toBe(first === '1.0')
-		expect(warnings).toHaveLength(first === '1.0' ? 2 : 1)
-		expect(formatInstructionFile(two(first, second), 'AGENTS.md')).toMatchObject({
-			text: `<!-- ail ${first} -->\n\n# T\n`,
-		})
+		const { failing, warnings, messages } = checked(text)
+		expect(failing).toEqual([`error unknown-version ${line}`])
+		expect(warnings).toEqual([])
+		expect(messages[0]).toMatch(/write `(<!-- ail 0\.1 -->|ail: "0\.1")`/)
 	}
-	expect(checked(two('0.1', '2.0')).failing).toEqual(['error conflicting-annotation 3'])
 })

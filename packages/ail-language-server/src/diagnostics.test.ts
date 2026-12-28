@@ -95,7 +95,7 @@ describe('a file that opts in', () => {
 		expect(await served(text)).toEqual(expected)
 	})
 
-	it('gets an error for a version it does not know, a warning for the deprecated 1.0, and nothing for 0.1', async () => {
+	it('gets an error for a version it does not know, 1.0 included, and nothing for 0.1', async () => {
 		const text = (version: string) => `<!-- ail ${version} -->\n\n# T\n`
 		expect(await served(text('2.0'))).toEqual([['error', 'unknown-version', 1, expect.stringContaining('0.1')]])
 		const uri = client.uriOf(join(root, 'AGENTS.md'))
@@ -105,7 +105,7 @@ describe('a file that opts in', () => {
 			return client.diagnosticsAfter(seen, uri)
 		}
 		expect(await typed('1.0')).toMatchObject([
-			{ code: 'deprecated-version', severity: 2, message: expect.stringContaining('0.1') },
+			{ code: 'unknown-version', severity: 1, message: expect.stringContaining('0.1') },
 		])
 		expect(await typed('0.1')).toEqual([])
 	})

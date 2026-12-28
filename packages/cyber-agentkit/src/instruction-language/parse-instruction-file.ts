@@ -673,10 +673,8 @@ function readInstruction(
 			const at = first.section === undefined ? {} : { section: first.section }
 			const values = new Map<string, Set<string>>()
 			const add = (name: string, value: string) => values.set(name, (values.get(name) ?? new Set()).add(value))
-			const versions = block.flatMap(({ annotation }) => annotation.version ?? [])
-			// Two versions read under the same rules do not disagree, as when the layers of a reference declare one each (R70).
-			if (!versions.every(isKnownVersion)) for (const version of versions) add('version', version)
 			for (const { annotation } of block) {
+				if (annotation.version !== undefined) add('version', annotation.version)
 				for (const { key, items } of annotation.keys)
 					if (key === 'from' || key === 'seal' || key === 'plugin') add(key, items.join(', '))
 			}
@@ -1111,7 +1109,6 @@ function readInstruction(
 		path: filePath,
 		version,
 		...(parsedVersion === undefined ? {} : { parsedVersion }),
-		versionLine,
 		optIn,
 		sections,
 		edges,

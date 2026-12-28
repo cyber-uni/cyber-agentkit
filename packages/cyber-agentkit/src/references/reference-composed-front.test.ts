@@ -22,10 +22,10 @@ const name = 'guide'
 const doc = (front: string, body: string) => `---\n${front}\n---\n\n${body}`
 const resolve = (...layers: ReferenceLayer[]) => resolveReference(name, layers)
 const base = '## Create\n<!-- ail plugin: p:create -->\n\nbase create\n\n## Close\n\nbase close\n'
-const optInComment = '<!-- ail 1.0 -->'
+const optInComment = '<!-- ail 0.1 -->'
 /** The id path the instruction parser reads for a document's first section: a claim is read only in an `AGENTS.md`. */
 const idOf = (body: string) => parseInstructionFile(`${optInComment}\n\n${body}`, 'AGENTS.md')?.sections[0]?.idPath
-const optIn = 'metadata:\n  ail: "1.0"\n  owner: base'
+const optIn = 'metadata:\n  ail: "0.1"\n  owner: base'
 
 describe('section ids through composition (resolve R170 to R173)', () => {
 	it('R170, R171: a layered reference keeps a section id after its heading, one blank line between', () => {
@@ -419,7 +419,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 			layer('plugin', { [`${name}.md`]: doc(optIn, base) }, 'a'),
 		)
 
-		expect(resolved.metadata).toEqual({ metadata: { ail: '1.0', owner: 'mine', extra: 1 } })
+		expect(resolved.metadata).toEqual({ metadata: { ail: '0.1', owner: 'mine', extra: 1 } })
 	})
 
 	it('R174: an override that sets the opt-in replaces it', () => {
@@ -438,7 +438,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 		)
 
 		expect(resolved.warnings.map(({ code }) => code)).toEqual(['frontmatter-invalid'])
-		expect(resolved.metadata).toEqual({ description: 'mine', metadata: { ail: '1.0', owner: 'base' } })
+		expect(resolved.metadata).toEqual({ description: 'mine', metadata: { ail: '0.1', owner: 'base' } })
 		expect(resolved.content).toContain('mine')
 	})
 
@@ -470,7 +470,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 			],
 		] as const) {
 			const resolved = resolve(layer('plugin', { [`${name}.md`]: doc(front, '## Create\n\nmine\n') }, 'b'), {
-				...layer('default', { [`${name}.default.md`]: `<!-- ail 1.0 -->\n${base}` }),
+				...layer('default', { [`${name}.default.md`]: `<!-- ail 0.1 -->\n${base}` }),
 				skill: 'demo',
 			})
 			// `reference load --metadata` prints the composed front matter as before: `notice` is left out there, while
@@ -492,7 +492,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 })
 
 describe('an upper annotation set replaces the lower one across layers (resolve R171, R173, R178)', () => {
-	const head = '<!-- ail 1.0 -->\n'
+	const head = '<!-- ail 0.1 -->\n'
 	const tone = (annotations: string, text = 'base') => `## Tone\n\n${annotations}\n\n${text}\n`
 	const ids = (content: string | undefined) =>
 		parseInstructionFile(content ?? '', `ref:${name}`)?.sections.map(({ id }) => id)
@@ -685,7 +685,7 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 
 describe('composed output in the canonical form of format (resolve R171, R173, R184, R186)', () => {
 	const canonical = [
-		'<!-- ail 1.0 -->',
+		'<!-- ail 0.1 -->',
 		'# Guide',
 		'## Tone\n\n<!-- toc: false -->\n<!-- ail depends: #style; plugin: p:tone -->\n\nbase tone',
 		'### Voice\n\n<!-- ail plugin: p:voice -->\n\nbase voice',
@@ -1150,12 +1150,12 @@ describe('composed output is canonical (annotations R201)', () => {
 		const body = `## A\n\nBase.\n\n${items}\n## B\n<!-- ail owner: b -->\n\nEnd.\n`
 		const upper = layer('repo', { [`${name}.md`]: '## A\n<!-- merge: combine -->\n\nMine.\n' })
 		const lower = (text: string) => layer('plugin', { [`${name}.md`]: text }, 'a')
-		const comment = resolve(upper, lower(`<!-- ail\n  1.0 -->\n\n${body}`)).content ?? ''
+		const comment = resolve(upper, lower(`<!-- ail\n  0.1 -->\n\n${body}`)).content ?? ''
 
 		expect(comment).toContain(`${optInComment}\n\n## A\n`)
 		expect(comment).toContain('- **R1** item\n  <!-- ail depends: #b -->\n')
 		expect(formatInstructionFile(comment, 'AGENTS.md')).toEqual({ status: 'canonical', text: comment })
-		const front = '---\nmetadata:\n  ail: "1.0"\n---\n'
+		const front = '---\nmetadata:\n  ail: "0.1"\n---\n'
 		const byFront = resolve(upper, lower(`${front}\n${body}`)).content ?? ''
 		expect(byFront).toContain('- **R1** item\n  <!-- ail depends: #b -->\n')
 		expect(byFront.startsWith('---')).toBe(false)
@@ -1165,22 +1165,6 @@ describe('composed output is canonical (annotations R201)', () => {
 		})
 		// a file that does not opt in keeps its text as written
 		expect(resolve(upper, lower(body)).content).toContain(items)
-	})
-
-	it('R201: layers that declare 0.1 and the deprecated 1.0 combine as two of one version do, without a warning', () => {
-		const file = (version: string, body: string) => `<!-- ail ${version} -->\n\n# T\n\n## A\n\n${body}\n`
-		for (const [below, above] of [
-			['1.0', '0.1'],
-			['0.1', '1.0'],
-		] as const) {
-			const composed = resolve(
-				layer('repo', { [`${name}.md`]: `---\nmerge: combine\n---\n\n${file(above, 'Mine.')}` }),
-				layer('plugin', { [`${name}.md`]: file(below, 'Base.') }, 'a'),
-			)
-			expect(composed.warnings).toEqual([])
-			expect(composed.content?.match(/<!-- ail/g)).toHaveLength(1)
-			expect(formatInstructionFile(composed.content as string, 'reference.md').status).toBe('canonical')
-		}
 	})
 
 	it('R201: the notice of a combined section stands before the file comment', () => {
@@ -1226,7 +1210,7 @@ describe('composed output is canonical (annotations R201)', () => {
 		expect(same.content?.match(/<!-- ail plugin: p:a -->/g)).toHaveLength(1)
 	})
 
-	const optInFront = '---\nmetadata:\n  ail: "1.0"\n---\n'
+	const optInFront = '---\nmetadata:\n  ail: "0.1"\n---\n'
 
 	it.each([
 		['front matter', optInFront],

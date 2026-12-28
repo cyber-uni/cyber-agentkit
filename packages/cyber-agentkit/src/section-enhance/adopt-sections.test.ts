@@ -47,15 +47,6 @@ describe('adopt sections', () => {
 		})
 	})
 
-	it('E5: a file on the deprecated version 1.0 keeps it, in either form, and takes only the claims', () => {
-		for (const head of ['<!-- ail 1.0 -->\n\n', '---\nmetadata:\n  ail: "1.0"\n---\n\n']) {
-			const done = adopt(`${head}# Project\n\n## Commits\n${OLD}\n`)
-			expect(done).toMatchObject({ status: 'written', optedIn: false, tagged: ['plug:s'] })
-			expect((done as { text: string }).text.startsWith(head)).toBe(true)
-			expect((done as { text: string }).text).not.toContain('0.1')
-		}
-	})
-
 	it('E3: a section that is not recognised, and every other byte of the file, stay as they were', () => {
 		const text = `# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n${NEW}\n\n## Tail\nEnd.`
 		const written = (adopt(text) as { text: string }).text
