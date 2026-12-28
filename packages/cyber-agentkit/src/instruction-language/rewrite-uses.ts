@@ -319,11 +319,14 @@ function wrongUse(
 	return undefined
 }
 
+/** What an answer says of one file: no other files, and no override among them. */
+type OneFile<Answer> =
+	| Exclude<Answer, { others: unknown } | { status: 'broken-override' }>
+	| Omit<Extract<Answer, { others: unknown }>, 'others'>
+
 /** The answer for one file of an answer that also covers others. */
-export function withoutOthers<Answer extends { status: string }>(
-	answer: Answer,
-): Exclude<Answer, { others: unknown }> | Omit<Extract<Answer, { others: unknown }>, 'others'> {
-	if (!('others' in answer)) return answer as Exclude<Answer, { others: unknown }>
+export function withoutOthers<Answer extends { status: string }>(answer: Answer): OneFile<Answer> {
+	if (!('others' in answer)) return answer as OneFile<Answer>
 	const { others: _others, ...own } = answer
-	return own as Omit<Extract<Answer, { others: unknown }>, 'others'>
+	return own as OneFile<Answer>
 }

@@ -20,7 +20,7 @@ export type InstructionDelete =
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
 	| InstructionNoModel
-	| { status: 'rewritten'; text: string }
+	| { status: 'rewritten'; text: string; unclear?: string[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
@@ -79,5 +79,6 @@ export function deleteInstructionIdAcross(
 			return span === undefined ? { status: 'not-found' as const } : replaceSpans(source, [span])
 		},
 	})
-	return changed.status === 'rewritten' ? { status: 'rewritten', text: changed.text } : changed
+	const unclear = home.unclear.length === 0 ? {} : { unclear: [...home.unclear] }
+	return changed.status === 'rewritten' ? { status: 'rewritten', text: changed.text, ...unclear } : changed
 }

@@ -800,10 +800,7 @@ function traceCommand(): cli.Command {
 					(one) =>
 						`${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}${inKey(one)}${one.through ? ' (through)' : ''}${one.override ? ` (override: ${one.override})` : ''}`,
 				),
-				...(traced.unclear ?? []).map(
-					(one) =>
-						`${one}: could not tell whether it is an override of ${args.file}: neither lists the other, so name every file its list leads to`,
-				),
+				...(traced.unclear ?? []).map((one) => unclearLine(one, args.file)),
 			]
 			return result(
 				{
@@ -918,8 +915,18 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others, realPath, args.cites)
+			const renamed = renameInstructionIdAcross(
+				text,
+				path,
+				args.id,
+				args.nextId,
+				others,
+				realPath,
+				args.cites,
+				referencePlace,
+			)
 			refuseRepeated(renamed)
+			refuseBrokenOverride(renamed, args.file)
 			if (renamed.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -938,6 +945,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				return fail('invalid-id', `${args.nextId} is not a valid id for the declaration ${args.id} names`)
 			if (renamed.status === 'duplicate-id')
 				return fail('duplicate-id', `${args.nextId} is already declared in ${args.file}`)
+			warnUnclear(renamed, args.file)
 			writeChange(writeFile, { path, text }, others, renamed)
 			return result(
 				{
@@ -1144,6 +1152,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'has-dependents',
 					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}${inKey(one)}${one.override ? ` (override: ${one.override})` : ''}`).join(', ')}`,
 				)
+			warnUnclear(deleted, args.file)
 			const removed = 'removed' in deleted ? deleted.removed : undefined
 			if (removed !== undefined && args.yes !== true)
 				return result(
@@ -1206,8 +1215,18 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others, realPath, args.cites)
+			const moved = moveInstructionSectionAcross(
+				text,
+				path,
+				args.id,
+				args.to,
+				others,
+				realPath,
+				args.cites,
+				referencePlace,
+			)
 			refuseRepeated(moved)
+			refuseBrokenOverride(moved, args.file)
 			if (moved.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1233,6 +1252,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				return fail('duplicate-id', `moving ${args.id} would duplicate an id under the new parent of ${args.file}`)
 			if (moved.status === 'invalid-level')
 				return fail('invalid-level', `moving ${args.id} would write a heading level outside 1 to 6`)
+			warnUnclear(moved, args.file)
 			writeChange(writeFile, { path, text }, others, moved)
 			const dest = args.to === undefined ? 'the file root' : args.to
 			return result(
@@ -1357,8 +1377,10 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: edgesIn(file.path) })),
 				realPath,
 				args.cites,
+				referencePlace,
 			)
 			refuseRepeated(split)
+			refuseBrokenOverride(split, args.file)
 			if (split.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1386,6 +1408,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
+			warnUnclear(split, args.file)
 			writeChange(writeFile, { path, text }, alsoFiles, split)
 			return result(
 				{
@@ -1451,8 +1474,18 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		) {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
-			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others, realPath, args.cites)
+			const merged = mergeInstructionSectionAcross(
+				text,
+				path,
+				args.keep,
+				args.from,
+				others,
+				realPath,
+				args.cites,
+				referencePlace,
+			)
 			refuseRepeated(merged)
+			refuseBrokenOverride(merged, args.file)
 			if (merged.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1484,6 +1517,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'invalid-level',
 					`merging ${args.from} into ${args.keep} would write a heading level outside 1 to 6`,
 				)
+			warnUnclear(merged, args.file)
 			writeChange(writeFile, { path, text }, others, merged)
 			return result(
 				{
@@ -1830,6 +1864,26 @@ function stoppedAt({ status, path, target, key }: InstructionUnlocatedEdge | Ins
 	return status === 'unlocated-edge'
 		? `${path} names ${named} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
 		: `${path} names ${named}, which would name nothing, or another section or entry, after the change, so no file was changed; write that target as a full id path and run the command again`
+}
+
+/** Fails for an override that would not stand over the same statements after a change of the file below it. */
+function refuseBrokenOverride<Answer extends { status: string }>(
+	answer: Answer,
+	file: string,
+): asserts answer is Exclude<Answer, { status: 'broken-override' }> {
+	if (answer.status === 'broken-override' && 'path' in answer)
+		fail(
+			'broken-override',
+			`${answer.path} is laid over ${file}, and after this change it would no longer replace, add, remove, or cite the same statements, so no file was changed; edit that override first, such as a \`remove\` range, an item of \`extends\` with a section, or a section with a \`merge\` marker, and run the command again`,
+		)
+}
+
+const unclearLine = (path: string, file: string) =>
+	`${path}: could not tell whether it is an override of ${file}, so it counts as none: neither lists the other, or its list leads to a file that was not named`
+
+/** Warns of each named file that may be an override of the changed one, and was not changed as one. */
+function warnUnclear({ unclear = [] }: { unclear?: string[] }, file: string): void {
+	for (const path of unclear) process.stderr.write(`warning: override-unclear: ${unclearLine(path, file)}\n`)
 }
 
 /** Writes the files a change rewrote, or fails and puts back the ones it wrote. */

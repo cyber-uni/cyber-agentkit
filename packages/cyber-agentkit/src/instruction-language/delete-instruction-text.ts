@@ -15,7 +15,7 @@ import { dependentsAcross, type InstructionTraceDependent, type InstructionTrace
 export type InstructionDeleteText =
 	| InstructionNoModel
 	/** `text` is the file without the removed text, and `removed` is that text. */
-	| { status: 'rewritten'; text: string; removed: string }
+	| { status: 'rewritten'; text: string; removed: string; unclear?: string[] }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
@@ -87,6 +87,7 @@ export function deleteInstructionTextAcross(
 		status: 'rewritten',
 		text: asWritten(text, next),
 		removed: writtenLines(text, firstLine, lastLine),
+		...(home.unclear.length === 0 ? {} : { unclear: [...home.unclear] }),
 	}
 }
 

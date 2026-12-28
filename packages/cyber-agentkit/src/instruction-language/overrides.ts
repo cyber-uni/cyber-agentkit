@@ -2,6 +2,7 @@ import { frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type { InstructionModel, InstructionRemoval } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
+import { fingerprint } from './states.js'
 
 /*
  * What one file says of another it is laid over (design D17): whether it is an override of it, and which of its
@@ -136,7 +137,10 @@ export function readInstruction(text: string, path: string): ReadInstruction | u
 				.join('\n')
 				.trim(),
 		),
-		printOf: (entry) => read.model.entries?.[entry]?.covered,
+		printOf: (entry) => {
+			const covered = read.layout.coveredStatements.get(entry)
+			return covered === undefined ? undefined : fingerprint(covered)
+		},
 		merge: typeof front?.merge === 'string' ? front.merge : 'patch',
 	}
 }

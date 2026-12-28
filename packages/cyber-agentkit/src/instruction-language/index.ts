@@ -16,6 +16,7 @@ export type { InstructionDeleteText } from './delete-instruction-text.js'
 export { deleteInstructionText, deleteInstructionTextAcross } from './delete-instruction-text.js'
 export type { FoundSection } from './find-section.js'
 export { findInstructionSection } from './find-section.js'
+export type { InstructionBrokenOverride, InstructionRewrittenAcross } from './follow-overrides.js'
 export type { InstructionIdentifier, InstructionLabelEnd } from './identifier.js'
 export {
 	formatIdentifier,

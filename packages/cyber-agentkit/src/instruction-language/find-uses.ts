@@ -62,6 +62,21 @@ export function writtenAt(use: InstructionUse, idPath: string): number | undefin
 	return at < 0 ? undefined : at
 }
 
+/** The full id path a use has once what is at `from` is at `to`, when the use names a declaration there. */
+export function followed(use: InstructionUse, from: string, to: string): string | undefined {
+	return under(use.idPath, from) ? `${to}${use.idPath.slice(from.length)}` : undefined
+}
+
+/** The address of a use once the declaration at `idPath` is `nextId`, when the address writes that declaration's id. */
+export function renamedAddress(use: InstructionUse, idPath: string, nextId: string): string | undefined {
+	const at = writtenAt(use, idPath)
+	if (at === undefined) return undefined
+	const { namespace, rest } = splitNamespace(use.address)
+	const ids = rest.split('/')
+	ids[at] = nextId
+	return `${namespace === undefined ? '' : `${namespace}:`}${ids.join('/')}`
+}
+
 /** The named files other than `home` that opt in, each once. */
 export function otherFiles<File extends InstructionFileText>(home: InstructionHome, others: readonly File[]): File[] {
 	const seen = new Set([home.fileOf(home.path)])
