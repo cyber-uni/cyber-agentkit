@@ -298,6 +298,8 @@ This page says what an override does. The syntax is the design's: [agent instruc
 - Q12: Is a valid seal kept valid when merging rewrote only a citation (R282)? It is assumed.
 - Q13: Does the trace name removed statements too (R284)? It is assumed.
 - Q20: Do several targets, nested calls, an unknown function, and a call with no target act as written (R291, R292)? It is assumed.
+- Q23: (kept open by the Council's choice, a known issue) When picks that `reference customize` keeps in the front matter `extends` take two sections of one file as two steps in a row (R285), which sections count? Today only the first step's do, with no warning. One step that names both sections works. Recommend: keep the first and warn. Unsure: a warning is new behavior.
+- Q24: (kept open by the Council's choice, a known issue) When such picks list one file at two separate places (R285), the name is `ambiguous` and no guide loads, while UC40.1 says a guide whose list repeats a file still loads. Recommend: say that UC40.1 is about a laid-over list. Unsure: no use case names the other outcome.
 
 ## References
 
