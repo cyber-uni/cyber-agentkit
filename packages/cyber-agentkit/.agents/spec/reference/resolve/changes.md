@@ -1150,6 +1150,8 @@ cyber-agentkit#942, the agent's reading after the Council's answer of 2026-12-28
 
 Ready round 1 of the new count, commit c9c9ced88: F2, R8 and this gave two answers for what a file both listed and brought in builds on. The agent's reading, not the Council's words: the listed step decides, as it does for how much applies. The loader does so: for `[{house: {extends: [{base: {extends: [core]}}]}}, base]`, core stays out, with the warning of R113 when core holds the name.
 
+Ready round 2 of the new count, commit 488bb31ac: the clause that handed the warning to R113 is cut. The agent's reading, not the Council's words: R113 covers only a plugin's file of the name, left out by a `repo`, `local`, or `user` `extends` that does not decline it, so the clause promised warnings R113 does not give. R113 alone says when a file left out draws a warning.
+
 ## R248
 
 Ready round 7, commit b7a310570: no statement said it. The accepted work of cyber-agentkit#309 did, and the loader does it.
