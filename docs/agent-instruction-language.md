@@ -142,7 +142,7 @@ A file opts in by declaring `ail` with a version (currently `"0.1"`, see [Langua
 
   The comment before the first heading is the file's annotation, `<!-- ail [version][; keys] -->`. It may carry keys too, such as `<!-- ail 0.1; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
 
-In frontmatter the version is the string `"0.1"`. The string `"1.0"`, which files declared before, is a deprecated alias of it ([Language versions](#language-versions)). Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `0.1` without quotes, empty, `null`) is an `unknown-version` problem that fails the check and says to write `"0.1"`: the model carries the version as written, so the file is not read as a known version. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)). The version that opts a file in through the comment is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` problem too.
+In frontmatter the version is the string `"0.1"`. Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `0.1` without quotes, empty, `null`) is an `unknown-version` problem that fails the check and says to write `"0.1"` ([Language versions](#language-versions)): the model carries the version as written, so the file is not read as a known version. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)). The version that opts a file in through the comment is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` problem too.
 
 A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
@@ -755,8 +755,6 @@ The version is `0.1`, because the language is experimental ([cyber-agentkit#950]
 
 - **While the language is `0.x`, a breaking syntax change raises the minor number:** `0.1` becomes `0.2`. An addition that breaks no existing file, such as a new key, does not.
 - **`1.0` means we stop making changes that break existing files.**
-
-Files declared `1.0` before this. It is a deprecated alias of `0.1`: the file is read under the same rules, and `instruction check` warns with `deprecated-version` and names `0.1`. The warning never fails the check, `--strict` included, so a repository can convert its files once each tool it uses reads `0.1`. Only the check gives it: a command that reads a file for another purpose, such as `reference load`, says nothing, since its reader may not be able to edit the file. A command that edits a file on `1.0` leaves its version as written. The next major release of `cyber-agentkit` drops the alias, and `1.0` is then free to mean the stable language.
 
 ## Compatibility and migration
 

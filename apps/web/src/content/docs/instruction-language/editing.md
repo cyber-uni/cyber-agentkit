@@ -31,7 +31,7 @@ notes.md:5: warning unknown-key: the annotation key `depnds` is not known, so it
 notes.md: failed (1 failing, 1 warnings)
 ```
 
-An error always fails the check. A warning fails it only with `--strict`, and `deprecated-version` not even then. Use `--strict` in CI: a misspelled `depnds` is
+An error always fails the check. A warning fails it only with `--strict`. Use `--strict` in CI: a misspelled `depnds` is
 only a warning, and without that option the dependency is lost with nothing failing.
 
 A file that doesn't opt in isn't checked, and passes. If it has a comment that starts with `ail`, its opt-in is probably
@@ -63,7 +63,6 @@ count.
 
 | Problem | Means |
 | --- | --- |
-| `deprecated-version` | The opt-in says `1.0`. It is read as `0.1`: write `0.1`. It never fails the check, even with `--strict` |
 | `unknown-key` | A key AIL doesn't know, most often a typo |
 | `removed-id-key` | The comment has the key `id`, which is no longer read. `format` takes it out |
 | `multiple-comments` | One block has two `ail` comments. `format` merges them |

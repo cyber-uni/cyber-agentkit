@@ -16,9 +16,7 @@ the formal grammar and the reason for each decision.
 
 ### Versions
 
-`0.1` is the current version. Any other fails the check, except `1.0`: files declared it before, and it is read as `0.1`
-until the next major release of `cyber-agentkit`. `instruction check` warns about it and never fails for it, even with
-`--strict`. To fix the warning, write `0.1`.
+`0.1` is the only version. Any other fails the check.
 
 - While the version is `0.x`, a syntax change that breaks existing files raises the minor number, such as `0.1` to `0.2`.
 - `1.0` will mean we stop making changes that break existing files.
