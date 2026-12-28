@@ -12,7 +12,7 @@ One part of a file can refer to another in two ways:
 | Seen on the page | No | Yes |
 | Can name a whole file | Yes | No |
 | Makes a skill's eval case re-run when its target changes | Yes | No |
-| Checked, traced, and updated by the commands | Yes | Yes |
+| Checked, traced, and updated by the tools | Yes | Yes |
 
 **Ask one question: if the target changes, could this text be wrong or incomplete?** If so, write `depends`. If you
 only point the reader there, write a mention.
@@ -133,7 +133,8 @@ about both.
 
 ## See who refers to what
 
-`trace` lists both kinds. Name the other files to search with `--also`:
+Ask your agent what depends on a section or a rule. It runs `trace`, which lists both kinds. `--also` names the other files
+to search:
 
 ```text
 $ cyber-agentkit instruction trace spec.md UC1/R1 --format text

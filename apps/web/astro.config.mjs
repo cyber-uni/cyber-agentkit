@@ -100,7 +100,7 @@ export default defineConfig({
 						{ label: 'Ids and addresses', slug: 'instruction-language/ids' },
 						{ label: 'Dependencies and mentions', slug: 'instruction-language/references' },
 						{ label: 'AIL in skills and AGENTS.md', slug: 'instruction-language/files' },
-						{ label: 'Checking and editing', slug: 'instruction-language/editing' },
+						{ label: 'Commands and CI', slug: 'instruction-language/editing' },
 						{ label: 'Syntax reference', slug: 'instruction-language/syntax' },
 					],
 				},
