@@ -856,7 +856,7 @@ For cyber-agentkit#931, on the spec judge's finding: two seals that disagree are
 
 ## R49
 
-cyber-agentkit#942, the design comment: "Listing a file twice is an error."
+cyber-agentkit#942, the design comment: "Listing a file twice is an error." Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations on what a repeat is, and that `instruction check` fails while `load` goes on: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." That sets the state.
 
 ## R50
 

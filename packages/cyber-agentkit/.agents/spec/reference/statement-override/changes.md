@@ -14,7 +14,7 @@ Ready round 1, commit c66ee07e6: C7 of the across-files specs: six of them defin
 
 ## K52
 
-cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section."
+cyber-agentkit#942, the design comment: "It is an ordered list for the whole file, lowest first"; "An item is a short name from `imports`, or a full `ref:<plugin>/<name>`. `ref:default/<name>` is the skill's own default. `house#checklist` takes only that section." Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." It adds the last sentence.
 
 ## K53
 
@@ -32,10 +32,6 @@ cyber-agentkit#942, the design comment: "**Q5.** Left out. It is separate from m
 
 cyber-agentkit#942, the design comment: "If the author later uses the same id, the override replaces the author's rule. `load` cannot tell, but `reference check` then warns, because the override has no `over`."
 
-## N31
-
-cyber-agentkit#942, the agent's reading, not the Council's words. Options: give an item an operation, or leave that to the older line. Left out: the comment gives an item no such part, and says "The old `extends:` line keeps working".
-
 ## UC38
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: one use case for replace, add, and remove, or three. One: the person has one goal, a guide that differs in a few rules. The issue lists "Replace one statement and keep the others in its section", "Add a statement to a section without copying the section", and "Remove one statement".
@@ -47,6 +43,12 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: fold 
 ## UC40
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: extend resolve's UC7, or state the list here. Here: this list is one part of one file being laid over another, and UC7 stays true of the older line.
+
+Follows R268 and R287: Trigger.
+
+Follows R268 and R287: Inputs.
+
+Follows R268 and R287: Success.
 
 ## UC41
 
@@ -150,6 +152,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge
 
 Ready round 1, commit c66ee07e6: C7, C6: the operation of a whole file was not covered, nor an ID the section below holds twice (reader test 16).
 
+Follows R287: an item can set an operation.
+
 ## R259
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: merge a project section by ID, or leave it. Left: a project section is not laid over the main document, it follows it, and its `extends` and `merge` are ignored with a warning today (resolve R110).
@@ -184,7 +188,7 @@ Ready round 1, commit c66ee07e6: C6, Oracle: sections, whole files, only-importe
 
 ## R265
 
-cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`."
+cyber-agentkit#942, the design comment: "A citation of a removed statement warns when the guide loads, and fails `reference check`." Council 2026-12-27, to the question whether `reference check` only warns when a project section holds the citation, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." Council 2026-12-27, to the question whether it only warns when the author's own file holds it and still fails when the override's own file does: "q15 agree". The two add the exceptions and set the state.
 
 ## R266
 
@@ -198,15 +202,17 @@ cyber-agentkit#942, the design comment: "It is an ordered list for the whole fil
 
 ## R268
 
-cyber-agentkit#942, the design comment: "The list is the choice: a plugin it leaves out does not apply."
+cyber-agentkit#942, the design comment: "The list is the choice: a plugin it leaves out does not apply." Council 2026-12-27, to the question whether a plugin that a listed plugin itself extends still applies when the list leaves it out, as with `extends` today, with the recommendation yes: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system." It adds the exception and sets the state.
 
 ## R269
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: give the list rules of its own, or those of `extends`. Those of `extends`: it is the same choice written in the language, and a second set of rules would make a guide depend on which form a file uses.
 
+cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: apply all sections of a file at one place, or each at its own. Its own: the Council said two sections of one file are no repeat, and the list is an order (R267). This is beyond what the front matter `extends` can say.
+
 ## R270
 
-cyber-agentkit#942, the agent's reading, not the Council's words. Options: make the name `ambiguous`, as a repeat in the front matter `extends` does (resolve R54), or answer with a warning. A warning: `instruction check` already fails the file ([instruction-check](../../instruction-check/README.md)), and the agent should not lose its guide for it.
+Council 2026-12-27, on two sections of one file in the list: "Technically, yes, but I have not considered it. But I don't see why not either." Then, to the recommendations that a repeat is the same item twice or a whole file plus a section of it, and that `load` warns and goes on while `instruction check` fails: "I agree to your recommendation, and I think that also matches the existing behavior of the customization system."
 
 ## R271
 
@@ -260,6 +266,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: pass 
 
 Ready round 1, commit c66ee07e6: C7 with interfaces UC6.8: a plugin update alone could fail the check of a repository.
 
+Council 2026-12-27 on project sections (R265); R259 warns there too, and interfaces R118 never fails a name for it. R270 no longer needs its own word: a repeat is the override's own mistake, so the check fails on it as `instruction check` does.
+
 ## R282
 
 cyber-agentkit#942, the agent's reading, not the Council's words. Options: leave seals as written, drop them, or renew them for a rewritten citation. Renewed, as `instruction rename` does (rename R11, R12): the words changed only because the tool rewrote them. The comment names the gap: "The seal of a whole section can look broken in the merged guide, when its unlabelled text cites a file below."
@@ -278,6 +286,8 @@ cyber-agentkit#942, the agent's reading, not the Council's words. Options: alway
 
 Ready round 1, commit c66ee07e6: C6: both forms could be left, and the old list would still count.
 
+Follows R287: a pick with a merge operation no longer needs the front matter form.
+
 ## R286
 
 cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: record a removal too, or only a replacement. A removal too: the author can give the removed ID to another rule just as well. A statement lost with its section was never named by the override, and R253 already warns.
@@ -289,3 +299,11 @@ cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), 
 ## UC41.2
 
 cyber-agentkit#942, the agent's reading after Ready round 1 (commit c66ee07e6), not the Council's words. Options: leave it to UC41, or name it. Named: R279 decides a path of its own.
+
+## R287
+
+Council 2026-12-27, to the question whether the new list should let a mode be set for each file: "q16: yes. We are switching over the syntax and should support the same capability." The three are what a front matter step can say today, and the default is the one it has today; N31, which left the operation out, was removed.
+
+## R288
+
+cyber-agentkit#942, the agent's reading after the Council's answers of 2026-12-27, not the Council's words. Options: give a step's own list a form, or say it with the order of the list. The order: a throwaway run of the stack builder compared eight cases. Five gave the same stack at once, and one gave it after naming the shared file before the earlier item. With the item's plugin missing, the step skips its files and the list keeps them. Where one of the files itself builds on the item, the step is a cycle and the list resolves.

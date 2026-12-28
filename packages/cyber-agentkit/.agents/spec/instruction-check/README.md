@@ -230,16 +230,15 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R48** (assumed) The check fails an opted-in file with a statement that holds two seals that disagree, as it does for a section. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
-- **R49** (decided) A file that names one file twice in the list it is laid over fails the check. (UC1)
-  <!-- ail from: cyber-agentkit#942 -->
-  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
+- **R49** (accepted) A file whose list of files it is laid over repeats a file, as [statement-override](../reference/statement-override/spec.md) R270 says, fails the check. (UC1)
+  <!-- ail from: cyber-agentkit#942, Council 2026-12-27 -->
+  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
 - **R50** (assumed) The check of one file does not report an ID that its `remove` names, whether or not the file below holds it. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 
 ## Open questions
 
 - Q30: Is an ID under `remove` left to `reference check`, and is a file listed twice one more failing problem (K1, R50)? It is assumed.
-- Q31: Do two sections of one file in the list name that file twice (R49)? This is Q14 of [statement-override](../reference/statement-override/spec.md). Recommend: no, only the same item, or a whole file beside a section of it. Unsure: the Council's words "Listing a file twice is an error" and "`house#checklist` takes only that section" can be read either way together.
 
 ## References
 

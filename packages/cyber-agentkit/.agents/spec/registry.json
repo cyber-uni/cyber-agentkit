@@ -2854,6 +2854,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#942",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
+							"resolved": []
 						}
 					]
 				},
@@ -34599,6 +34604,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#942",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
+							"resolved": []
 						}
 					]
 				},
@@ -34653,15 +34663,6 @@
 						},
 						{
 							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#942",
-							"resolved": []
-						}
-					]
-				},
-				"N31": {
-					"references": [
-						{
-							"list": "sdd.from",
 							"item": "cyber-agentkit#942",
 							"resolved": []
 						}
@@ -34899,6 +34900,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#942",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
+							"resolved": []
 						}
 					]
 				},
@@ -34936,6 +34942,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#942",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
+							"resolved": []
 						}
 					]
 				},
@@ -34953,6 +34964,11 @@
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
 							"resolved": []
 						}
 					]
@@ -35136,6 +35152,29 @@
 						}
 					]
 				},
+				"R287": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-27",
+							"resolved": []
+						}
+					]
+				},
+				"R288": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#942",
+							"resolved": []
+						}
+					]
+				},
 				"UC38": {
 					"references": [
 						{
@@ -35266,6 +35305,7 @@
 			"retired": [
 				"K1",
 				"N1",
+				"N31",
 				"R1",
 				"UC1"
 			]
