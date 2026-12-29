@@ -15,6 +15,6 @@ Gives `instruction check` and `instruction format` the model of the other file a
 resolves the same way in both, and tells them nothing when the path is a folder or cannot be read, so the edge is
 reported unresolved.
 
-- **E1** (induced) a path to a file gives that file's model, parsed as `instruction check` parses
+- **E1** (derived) a path to a file gives that file's model, parsed as `instruction check` parses
   it; a folder, a missing path, or a file that cannot be read gives nothing.
   <!-- ail sdd.from: instruction-format#R17, instruction-model#R63 -->

@@ -14,9 +14,9 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A heading of any level in an opted-in file declares its entry id only through a bold leading label, so `### **UC18** (induced) — title` declares `UC18`.
+- **G1** (decided) A heading of any level in an opted-in file declares its entry id only through a bold leading label, so `### **UC18** (induced) — title` declares `UC18`.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **G2** (directed) A bare label in a heading does not declare an id, so a heading that names a use case no longer declares its id a second time.
+- **G2** (decided) A bare label in a heading does not declare an id, so a heading that names a use case no longer declares its id a second time.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 
 Today a heading's id is read from its text in a form the reader does not share with the list-item form, so the two recognizers differ. SDD reads the leading label itself and waits for AIL to read it, so the two recognizers can become one.
@@ -32,11 +32,11 @@ Today a heading's id is read from its text in a form the reader does not share w
 
 ## Non-goals
 
-- **N1** (directed) List items (the [labels](../labels/README.md) slice, already specified), table rows, paragraphs, and fenced code. Table rows never declare an id ([D15](../../../../../../docs/agent-instruction-language.md#d15-every-id-is-visible)).
+- **N1** (decided) List items (the [labels](../labels/README.md) slice, already specified), table rows, paragraphs, and fenced code. Table rows never declare an id ([D15](../../../../../../docs/agent-instruction-language.md#d15-every-id-is-visible)).
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **N2** (directed) Issue [#755](https://github.com/cyber-uni/cyber-agentkit/issues/755) is not specified here.
+- **N2** (decided) Issue [#755](https://github.com/cyber-uni/cyber-agentkit/issues/755) is not specified here.
   <!-- ail -->
-- **N3** (directed) No implementation: `parseInstructionFile` is not changed by this spec.
+- **N3** (decided) No implementation: `parseInstructionFile` is not changed by this spec.
   <!-- ail -->
 - **N4** (assumed) Changing how a file opts in. The opt-in is the one instruction-model states.
   <!-- ail -->
@@ -58,11 +58,11 @@ Today a heading's id is read from its text in a form the reader does not share w
 - **Inputs:** the file.
 - **Success:** the heading's id is the label.
 - **Extensions:**
-  - **UC1.1** (directed) A bare label heading, `### UC18 — title`, does not declare an id.
+  - **UC1.1** (decided) A bare label heading, `### UC18 — title`, does not declare an id.
     <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-  - **UC1.2** (directed) A backticked label heading, `` ### `UC18` — title ``, does not declare an id.
+  - **UC1.2** (decided) A backticked label heading, `` ### `UC18` — title ``, does not declare an id.
     <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-  - **UC1.3** (induced) A bold label followed by a comma or semicolon, such as `### **UC18**, cited here`, does not declare an id.
+  - **UC1.3** (derived) A bold label followed by a comma or semicolon, such as `### **UC18**, cited here`, does not declare an id.
     <!-- ail sdd.from: UC1.1, K1 -->
 
 ### **UC2** (assumed) — The reader gives a heading its id from its label (A1)
@@ -89,24 +89,24 @@ Today a heading's id is read from its text in a form the reader does not share w
 
 **Declaration** (UC1, UC2)
 
-- **R1** (directed) In an opted-in file, a heading of any level (one to six `#`) declares its entry id only through its bold leading label (K1), and `### **UC18** (induced) — title` declares `UC18`. (UC1, UC2)
+- **R1** (decided) In an opted-in file, a heading of any level (one to six `#`) declares its entry id only through its bold leading label (K1), and `### **UC18** (induced) — title` declares `UC18`. (UC1, UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **R2** (directed) A bare label at the start of a heading's text, such as `### UC18`, does not declare an id. (UC1.1)
+- **R2** (decided) A bare label at the start of a heading's text, such as `### UC18`, does not declare an id. (UC1.1)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **R3** (directed) A backticked label at the start of a heading's text does not declare an id. (UC1.2)
+- **R3** (decided) A backticked label at the start of a heading's text does not declare an id. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **R4** (induced) A bold label followed by a comma or semicolon does not declare an id. (UC1.3)
+- **R4** (derived) A bold label followed by a comma or semicolon does not declare an id. (UC1.3)
   <!-- ail sdd.from: labels#R4 -->
-- **R5** (induced) Only a label of the form K2 declares an id: a bold text of any other form, such as `### **Note**`, declares nothing. (UC1, UC2)
+- **R5** (derived) Only a label of the form K2 declares an id: a bold text of any other form, such as `### **Note**`, declares nothing. (UC1, UC2)
   <!-- ail sdd.from: labels#R5 -->
-- **R6** (induced) An entry from a bold heading label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
+- **R6** (derived) An entry from a bold heading label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
   <!-- ail sdd.from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
 - **R7** (accepted) List items keep the rule of the [labels](../labels/README.md) slice, table rows and fenced code keep their current rules in this slice, and a paragraph takes its id as [instruction-model](../README.md) R44 says. (UC2)
   <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
 
 **Opt-in** (UC3)
 
-- **R8** (directed) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 0.1 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
+- **R8** (decided) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 0.1 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
   <!-- ail sdd.from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
 
 ## Open questions

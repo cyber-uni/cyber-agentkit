@@ -15,31 +15,31 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool merges two declared sections of the same parent into one section, and points every same-file `depends` edge that named either section at the merged section, so no edge is left pointing at nothing.
+- **G1** (decided) A tool merges two declared sections of the same parent into one section, and points every same-file `depends` edge that named either section at the merged section, so no edge is left pointing at nothing.
   <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 
 Today merging two sections is a hand edit. An edge that named the dropped id now points at nothing, or still resolves to a section that no longer holds the text the edge needed.
 
 ## Key terms
 
-- **K1** (induced) **merge**: take two declared sections of the same parent, keep the first section's id, place the second section's text under the first, drop the second section's id, and rewrite every same-file `depends` edge that named either section so it names the merged section.
+- **K1** (derived) **merge**: take two declared sections of the same parent, keep the first section's id, place the second section's text under the first, drop the second section's id, and rewrite every same-file `depends` edge that named either section so it names the merged section.
   <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention of a merged declaration is rewritten with the merge. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention of a merged declaration is rewritten with the merge. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Split. That operation of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) is [split](../split/README.md).
+- **N2** (decided) Split. That operation of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) is [split](../split/README.md).
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [merge-across-files](../merge-across-files/README.md) covers edges in named files.
+- **N3** (derived) An edge in another file. This slice rewrites one opted-in file; [merge-across-files](../merge-across-files/README.md) covers edges in named files.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
-- **N4** (induced) A CLI command. This slice is the library rewrite.
+- **N4** (derived) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N5** (induced) Merging entries. This slice merges sections.
+- **N5** (derived) Merging entries. This slice merges sections.
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **N6** (induced) Moving a section. That is [move](../move/README.md).
+- **N6** (derived) Moving a section. That is [move](../move/README.md).
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
 ## Actors
@@ -59,9 +59,9 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **Inputs:** the file text, its path, the address of the section to keep, and the address of the section to merge into it; and each cited key the caller names.
 - **Success:** the kept section holds its own text and the merged section's text, every same-file `depends` edge that named either section names the kept section, every mention and cited item the merge rewrites names the declaration that remains, the dropped id is gone, and every remaining heading's wording and every section body is otherwise unchanged.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.1** (decided) A file that does not opt in is not rewritten.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address.
+  - **UC1.2** (decided) An address that names no section, or more than one, is not rewritten. The same holds for the second address.
     <!-- ail -->
   - **UC1.3** (assumed) Two sections that do not share a parent are not rewritten.
     <!-- ail -->
@@ -81,28 +81,28 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 **Rewrite** (UC1)
 
-- **R1** (directed) Merging two uniquely named sections of the same parent keeps the first section's id and places the second section's text under the first. The second heading stays, as a subsection of the first, and its id is dropped. (UC1)
+- **R1** (decided) Merging two uniquely named sections of the same parent keeps the first section's id and places the second section's text under the first. The second heading stays, as a subsection of the first, and its id is dropped. (UC1)
   <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
-- **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
+- **R2** (decided) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (approved) Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24; sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
-- **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
+- **R4** (decided) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
+- **R5** (decided) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R6** (induced) Two sections that do not share a parent are not rewritten. (UC1.3)
+- **R6** (derived) Two sections that do not share a parent are not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **R7** (induced) An address that names the same section twice is not rewritten. (UC1.4)
+- **R7** (derived) An address that names the same section twice is not rewritten. (UC1.4)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R9** (approved) The second subtree's heading levels are rewritten so the second heading sits one level under the first, with relative depth kept. (UC1)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#705; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
-- **R8** (induced) Characters that match either old id in prose or inside a fenced code block stay as written. (UC2)
+- **R8** (derived) Characters that match either old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R10** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path. (UC1)
+- **R10** (derived) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path. (UC1)
   <!-- ail sdd.from: rewrite-uses; sdd.decided-by: cyber-agentkit#750 -->
 **Cited uses** (UC1)
 

@@ -34,15 +34,15 @@ parent and this child. The skill's eval cases hold the functional detail.
 
 ## Criteria
 
-- **R24** (induced) The report carries every dependency's state and every problem's code as the command gave them.
+- **R24** (derived) The report carries every dependency's state and every problem's code as the command gave them.
   <!-- ail sdd.from: UC4 -->
-- **R25** (induced) The skill runs none of the steps, and gives no install command the command did not print.
+- **R25** (derived) The skill runs none of the steps, and gives no install command the command did not print.
   <!-- ail sdd.from: UC4, UC4.3, dependencies#N1 -->
-- **R26** (induced) No plugin, settings, or install-record file changes.
+- **R26** (derived) No plugin, settings, or install-record file changes.
   <!-- ail sdd.from: UC4, dependencies#R22 -->
-- **R27** (induced) A harness the user names is the one examined.
+- **R27** (derived) A harness the user names is the one examined.
   <!-- ail sdd.from: UC4 -->
-- **R28** (induced) With no harness detected or named, the skill asks for one instead of guessing.
+- **R28** (derived) With no harness detected or named, the skill asks for one instead of guessing.
   <!-- ail sdd.from: UC4.2 -->
 
 ## Open questions

@@ -155,64 +155,64 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Capability references (UC29)**
 
-- **R137** (induced) A capability reference passes `check` only when its first three `##` sections are System,
+- **R137** (derived) A capability reference passes `check` only when its first three `##` sections are System,
   Detect, and Verified, in that order.
   <!-- ail sdd.from: UC29, UC29.1 -->
-- **R138** (induced) A section of any reference or implementation whose first line is `**Partial.**` or
+- **R138** (derived) A section of any reference or implementation whose first line is `**Partial.**` or
   `**Unsupported.**` with no sentence after it fails `check`.
   <!-- ail sdd.from: UC29.2 -->
-- **R139** (induced) A capability reference that declares `implements` fails `check`.
+- **R139** (derived) A capability reference that declares `implements` fails `check`.
   <!-- ail sdd.from: UC29.3 -->
-- **R140** (induced) `create <system>.capabilities` stubs System, Detect, and Verified, in that order, each saying what it
+- **R140** (derived) `create <system>.capabilities` stubs System, Detect, and Verified, in that order, each saying what it
   holds.
   <!-- ail sdd.from: UC29 -->
-- **R141** (induced) `check` reads only a capability reference's shape (R137 to R139, R138's markers, version lines);
+- **R141** (derived) `check` reads only a capability reference's shape (R137 to R139, R138's markers, version lines);
   nothing about what a section says fails it.
   <!-- ail sdd.from: UC29, N23 -->
 
 **Support levels (UC29, UC30)**
 
-- **R142** (induced) A required section marked `**Partial.**` is present for R64; `implementations` lists each partial
+- **R142** (derived) A required section marked `**Partial.**` is present for R64; `implementations` lists each partial
   section beside the unsupported ones.
   <!-- ail sdd.from: UC30 -->
 
 **Blueprints (UC30)**
 
-- **R143** (induced) A blueprint interface whose cardinality is not `many` fails `check`.
+- **R143** (derived) A blueprint interface whose cardinality is not `many` fails `check`.
   <!-- ail sdd.from: UC30.3 -->
-- **R144** (induced) A blueprint whose `<system>.capabilities` is not `found` fails `check`, and `implementations`
+- **R144** (derived) A blueprint whose `<system>.capabilities` is not `found` fails `check`, and `implementations`
   leaves it out with that reason.
   <!-- ail sdd.from: UC30.1 -->
-- **R145** (induced) A blueprint whose `Needs:` line names a feature its capability reference has no section for fails
+- **R145** (derived) A blueprint whose `Needs:` line names a feature its capability reference has no section for fails
   `check`.
   <!-- ail sdd.from: UC30.2 -->
-- **R146** (induced) `implementations` of a blueprint interface gives, for each blueprint, its system and its
+- **R146** (derived) `implementations` of a blueprint interface gives, for each blueprint, its system and its
   capability reference's Verified entries, beside what R35 lists.
   <!-- ail sdd.from: UC30 -->
 
 **Setups (UC31)**
 
-- **R147** (induced) `load` of a blueprint warns, naming the section and the feature, for each needed feature the
+- **R147** (derived) `load` of a blueprint warns, naming the section and the feature, for each needed feature the
   capability reference, resolved for the same working folder, marks `**Unsupported.**`; the blueprint is still
   returned.
   <!-- ail sdd.from: UC31.1 -->
-- **R148** (induced) `load` of a blueprint whose capability reference is not `found` returns the blueprint with a
+- **R148** (derived) `load` of a blueprint whose capability reference is not `found` returns the blueprint with a
   warning.
   <!-- ail sdd.from: UC31.2 -->
-- **R149** (induced) `load` runs no command and compares no version for a capability reference or a blueprint.
+- **R149** (derived) `load` runs no command and compares no version for a capability reference or a blueprint.
   <!-- ail sdd.from: UC29, UC31, N19 -->
 
 **Doctor (UC32, UC33)**
 
-- **R150** (induced) Doctor mode changes no file.
+- **R150** (derived) Doctor mode changes no file.
   <!-- ail sdd.from: UC32 -->
-- **R151** (induced) Doctor mode on a name that is not a capability reference stops with an error before running anything.
+- **R151** (derived) Doctor mode on a name that is not a capability reference stops with an error before running anything.
   <!-- ail sdd.from: UC32.1 -->
-- **R152** (induced) The doctor's report gives the version and tier found, or that the system was not
+- **R152** (derived) The doctor's report gives the version and tier found, or that the system was not
   detected; each feature whose version line or level disagrees with what was found; and the Verified entry covering
   it, or that none does.
   <!-- ail sdd.from: UC32, UC32.2, UC32.3 -->
-- **R153** (induced) The load procedure tells a consuming skill, when a step fails while following a blueprint, to name the
+- **R153** (derived) The load procedure tells a consuming skill, when a step fails while following a blueprint, to name the
   blueprint and capability reference and offer UC32, a report to the author, and UC31.
   <!-- ail sdd.from: UC33 -->
 

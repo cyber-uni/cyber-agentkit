@@ -18,7 +18,7 @@ IDs are shared across the parent and its children.
   one interface's namespace, so these would need implementations found by what a document declares. In this version
   `implements` names one interface (UC6.3).
   <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N18** (induced) A general pattern over names in `customize`. Its only wildcard is a family (K39): `*` as the last segment, matching
+- **N18** (derived) A general pattern over names in `customize`. Its only wildcard is a family (K39): `*` as the last segment, matching
   interfaces. Plain documents and implementations are customized one name at a time; `list` takes any `*` pattern.
   <!-- ail sdd.from: ../../../../src/references/reference-list.command.ts -->
 
@@ -157,58 +157,58 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Interfaces (UC6)**
 
-- **R64** (induced) A `required` section that an implementation leaves out, or marks unsupported, fails the check. Every
+- **R64** (derived) A `required` section that an implementation leaves out, or marks unsupported, fails the check. Every
   other section is optional. An implementation may hold sections the interface does not list, anywhere; the listed
   sections that are present must appear in the listed order. `holds` is never checked.
   <!-- ail sdd.from: UC6 -->
-- **R34** (induced) An optional listed section left out, or marked unsupported, is listed as unsupported.
+- **R34** (derived) An optional listed section left out, or marked unsupported, is listed as unsupported.
   <!-- ail sdd.from: UC6 -->
-- **R35** (induced) `implementations <id>` lists an implementation only when it passes `check` for that interface; every other candidate is left out, with each reason available. A candidate is a plugin's implementation, listed by its qualified name, or a `repo`, `local`, or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize` (R111), listed by its bare name with its tier; the consuming skill loads it by that name (`UC12.2`). When a plugin also holds that `<id>.<key>`, only the bare name is listed, since loading it returns the `repo`, `local`, or `user` one; the plugin's is left out, with that reason. A skill's default is never listed. `implementations` of an unknown interface is an error; with nothing listed it is an empty answer, not an error.
+- **R35** (derived) `implementations <id>` lists an implementation only when it passes `check` for that interface; every other candidate is left out, with each reason available. A candidate is a plugin's implementation, listed by its qualified name, or a `repo`, `local`, or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize` (R111), listed by its bare name with its tier; the consuming skill loads it by that name (`UC12.2`). When a plugin also holds that `<id>.<key>`, only the bare name is listed, since loading it returns the `repo`, `local`, or `user` one; the plugin's is left out, with that reason. A skill's default is never listed. `implementations` of an unknown interface is an error; with nothing listed it is an empty answer, not an error.
   <!-- ail sdd.from: UC6 -->
-- **R36** (induced) `check` with no names covers every name found. A name several plugins hold is also checked as each
+- **R36** (derived) `check` with no names covers every name found. A name several plugins hold is also checked as each
   `<plugin>/<name>`, and each skill's default as its skill loads it.
   <!-- ail sdd.from: UC6 -->
-- **R37** (induced) `load` prints a document that fails its interface check, with a warning naming the failed
+- **R37** (derived) `load` prints a document that fails its interface check, with a warning naming the failed
   check.
   <!-- ail sdd.from: resolve#UC1, UC15 -->
-- **R86** (induced) `check` warns when a plugin or default file extends another plugin and the version it recorded
+- **R86** (derived) `check` warns when a plugin or default file extends another plugin and the version it recorded
   differs from that plugin's installed version, and the check still passes. `load` gives no such warning.
   <!-- ail sdd.from: UC6 -->
 - **R87** (assumed) Two plugins holding the same `<id>.<key>` of a `many` interface make that name `ambiguous`: both are left out of `implementations` until a customizer picks one (`UC9`), and then only the pick is listed. A plugin's implementation of a `one` interface that replaces the owner's (`merge: replace`, or none written, resolve R236) answers alone, with the warning of resolve R237, unless the name is locked (resolve R240).
   <!-- ail sdd.from: UC15, cyber-agentkit#929 -->
-- **R112** (induced) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
+- **R112** (derived) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
   <!-- ail sdd.from: UC6 -->
 - **R116** (derived) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails it, whether it is a plain document, an interface document, or an implementation; any other warning is passed on. For an override's statements and the list it is laid over, [statement-override](../statement-override/spec.md) R265, R274, R275, R280, R281, and R298 say what fails and what only warns. A plain document passes when composing it raises no defect.
   <!-- ail from: UC6, cyber-agentkit#942; sdd.from: UC6, cyber-agentkit#942 -->
-- **R117** (induced) A checked name that is `missing`, `ambiguous`, or `invalid` fails, except a name a `remove` turned
+- **R117** (derived) A checked name that is `missing`, `ambiguous`, or `invalid` fails, except a name a `remove` turned
   off, which is listed `missing` and passes.
   <!-- ail sdd.from: UC6 -->
-- **R129** (induced) For a `one` interface, `implementations` reports the implementation in use: the pin of the
+- **R129** (derived) For a `one` interface, `implementations` reports the implementation in use: the pin of the
   listed candidate, or `default`, that a load of the name builds on, or none when the name is not `found`.
   <!-- ail sdd.from: UC6, UC24 -->
-- **R118** (induced) `check` passes on every warning `load` raises for a name's project sections, each naming its file,
+- **R118** (derived) `check` passes on every warning `load` raises for a name's project sections, each naming its file,
   and never fails a name for one.
   <!-- ail sdd.from: UC6 -->
 
 **Families (UC24)**
 
-- **R130** (induced) A family (K39) matches every interface whose id starts with its prefix and a dot, at any depth, and
+- **R130** (derived) A family (K39) matches every interface whose id starts with its prefix and a dot, at any depth, and
   nothing else.
   <!-- ail sdd.from: UC24 -->
-- **R131** (induced) `customize <family>` with steps writes, for each matched `one` interface those steps can answer,
+- **R131** (derived) `customize <family>` with steps writes, for each matched `one` interface those steps can answer,
   the same file `customize <id>` with those steps writes, in the tier asked.
   <!-- ail sdd.from: UC24 -->
-- **R132** (induced) An interface no step can answer keeps the contribution it had, and the result names it.
+- **R132** (derived) An interface no step can answer keeps the contribution it had, and the result names it.
   <!-- ail sdd.from: UC24.1 -->
-- **R133** (induced) A matched `many` interface is skipped by `customize` and named in the result.
+- **R133** (derived) A matched `many` interface is skipped by `customize` and named in the result.
   <!-- ail sdd.from: UC24.2 -->
-- **R134** (induced) `implementations <family>` lists each matched interface, in name order, with what
+- **R134** (derived) `implementations <family>` lists each matched interface, in name order, with what
   `implementations <id>` lists for it.
   <!-- ail sdd.from: UC24 -->
-- **R135** (induced) A family matching no interface, or a `customize` step with `sections` on a family, is an
+- **R135** (derived) A family matching no interface, or a `customize` step with `sections` on a family, is an
   error, and nothing is written.
   <!-- ail sdd.from: UC24.3, UC24.4 -->
-- **R136** (induced) `*` anywhere but the last segment makes the name `invalid`, and a family given to any command
+- **R136** (derived) `*` anywhere but the last segment makes the name `invalid`, and a family given to any command
   other than `customize` and `implementations` is `invalid`.
   <!-- ail sdd.from: UC24.5 -->
 

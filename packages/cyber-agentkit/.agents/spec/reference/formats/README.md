@@ -26,12 +26,12 @@ name.
 
 **Non-goals (this child):**
 
-- **N10** (induced) Merging inside a TOML or text file. Only JSON and YAML files merge, key by key.
+- **N10** (derived) Merging inside a TOML or text file. Only JSON and YAML files merge, key by key.
   <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->
 - **N11** (approved) Creating or editing a non-Markdown reference through `create`; an author writes the file by hand, and a
   customizer generates one with `customize` (UC18).
   <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N12** (induced) Validating the content against a schema. A JSON or YAML file is parsed only to merge it; the answer is text.
+- **N12** (derived) Validating the content against a schema. A JSON or YAML file is parsed only to merge it; the answer is text.
   <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->
 
 **Key terms:**
@@ -81,24 +81,24 @@ name.
 
 ## Criteria
 
-- **R65** (induced) A non-Markdown name is answered in every tier but `project`, whose sections are Markdown only (R99); the
+- **R65** (derived) A non-Markdown name is answered in every tier but `project`, whose sections are Markdown only (R99); the
   content is the file's text unchanged. A metadata file (K31) never answers a name.
   <!-- ail sdd.from: UC13 -->
-- **R66** (induced) A result reports its `format` (K29).
+- **R66** (derived) A result reports its `format` (K29).
   <!-- ail sdd.from: UC13 -->
-- **R67** (induced) Two files for a name in one folder: one answers, the other is warned about.
+- **R67** (derived) Two files for a name in one folder: one answers, the other is warned about.
   <!-- ail sdd.from: resolve#UC1.6, UC13.1 -->
-- **R68** (induced) The highest non-Markdown contribution replaces all below it. A Markdown contribution above it
+- **R68** (derived) The highest non-Markdown contribution replaces all below it. A Markdown contribution above it
   is not used and is warned about, unless it is `merge: remove`.
   <!-- ail sdd.from: UC13.2, UC13.3 -->
-- **R92** (induced) `customize` with a request for a non-Markdown name writes the whole document, never a delta, and
+- **R92** (derived) `customize` with a request for a non-Markdown name writes the whole document, never a delta, and
   records its picks, sources with installed versions, and request in the metadata file. It goes stale as usual (K26).
   <!-- ail sdd.from: UC13.7 -->
-- **R95** (induced) `delete` on a non-Markdown name leaves no orphan metadata file behind.
+- **R95** (derived) `delete` on a non-Markdown name leaves no orphan metadata file behind.
   <!-- ail sdd.from: UC13, write#UC11 -->
-- **R71** (induced) Markdown output is unchanged for every name that no non-Markdown file answers.
+- **R71** (derived) Markdown output is unchanged for every name that no non-Markdown file answers.
   <!-- ail sdd.from: UC13 -->
-- **R72** (induced) No reference command reads an `assets/` folder or accepts a path.
+- **R72** (derived) No reference command reads an `assets/` folder or accepts a path.
   <!-- ail sdd.from: UC13 -->
 
 ## Open questions

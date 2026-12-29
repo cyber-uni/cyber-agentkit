@@ -13,16 +13,16 @@ own: [annotations](annotations/realization.md), [resolve](resolve/realization.md
 
 ## R2
 
-- **R2.1** (induced) document -> statements: integration test `src/references/reference-statement-override.test.ts` `reference R2: a load pinned to a plugin takes its version, with the override of one statement over it`.
+- **R2.1** (derived) document -> statements: integration test `src/references/reference-statement-override.test.ts` `reference R2: a load pinned to a plugin takes its version, with the override of one statement over it`.
   <!-- ail sdd.from: reference-statements -->
-- **R2.2** (induced) document -> statements: integration test `src/references/reference-project-sections.test.ts` `reference R2: a load pinned to a plugin still has the project section and the managed file over it`.
+- **R2.2** (derived) document -> statements: integration test `src/references/reference-project-sections.test.ts` `reference R2: a load pinned to a plugin still has the project section and the managed file over it`.
   <!-- ail sdd.from: reference-statements -->
-- **R2.3** (induced) document -> statements: integration test `src/references/resolve-reference.test.ts` `builds that plugin's own stack; a written extends is not used`.
+- **R2.3** (derived) document -> statements: integration test `src/references/resolve-reference.test.ts` `builds that plugin's own stack; a written extends is not used`.
   <!-- ail sdd.from: reference-statements -->
 
 ## R219
 
-- **R219.1** (induced) resolver -> legacy: integration test `src/references/reference-legacy.test.ts` `R219: reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix`.
+- **R219.1** (derived) resolver -> legacy: integration test `src/references/reference-legacy.test.ts` `R219: reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix`.
   <!-- ail sdd.from: reference-codes -->
-- **R219.2** (induced) resolver -> aliases: integration test `src/references/reference-aliases.test.ts` `R219: resolves an older name as the name listing it, with reference-renamed, and names the alias in the trace (R96, R98)`.
+- **R219.2** (derived) resolver -> aliases: integration test `src/references/reference-aliases.test.ts` `R219: resolves an older name as the name listing it, with reference-renamed, and names the alias in the trace (R96, R98)`.
   <!-- ail sdd.from: reference-codes -->

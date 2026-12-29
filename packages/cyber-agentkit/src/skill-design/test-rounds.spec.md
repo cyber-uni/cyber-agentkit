@@ -16,35 +16,35 @@ before the rest is paid for.
 
 ## Actors
 
-- **A1** (induced) `skill test`, which plans a test's cases and runs them.
+- **A1** (derived) `skill test`, which plans a test's cases and runs them.
   <!-- ail sdd.from: test-rounds -->
 
 ## Use cases
 
-- Trigger (induced) a test is planned.
+- Trigger (derived) a test is planned.
   <!-- ail sdd.from: test-rounds -->
-- Entry node (induced) `P` in the flowchart.
+- Entry node (derived) `P` in the flowchart.
   <!-- ail sdd.from: test-rounds -->
-- Entry points (induced) `planRounds`.
+- Entry points (derived) `planRounds`.
   <!-- ail sdd.from: test-rounds -->
-- Inputs (induced) the cases, each one's scope and weight, the cases that failed last time, and the scopes that share a changed input.
+- Inputs (derived) the cases, each one's scope and weight, the cases that failed last time, and the scopes that share a changed input.
   <!-- ail sdd.from: test-rounds -->
-- Success (induced) the rounds, in the order they run.
+- Success (derived) the rounds, in the order they run.
   <!-- ail sdd.from: test-rounds -->
-- Extensions (induced) none, a test with no case has no round.
+- Extensions (derived) none, a test with no case has no round.
   <!-- ail sdd.from: test-rounds -->
 
-- Trigger (induced) the planned test starts.
+- Trigger (derived) the planned test starts.
   <!-- ail sdd.from: test-rounds -->
-- Entry node (induced) `R` in the flowchart.
+- Entry node (derived) `R` in the flowchart.
   <!-- ail sdd.from: test-rounds -->
-- Entry points (induced) `runRounds`.
+- Entry points (derived) `runRounds`.
   <!-- ail sdd.from: test-rounds -->
-- Inputs (induced) the rounds, what runs one, and whether to keep going after a failure.
+- Inputs (derived) the rounds, what runs one, and whether to keep going after a failure.
   <!-- ail sdd.from: test-rounds -->
-- Success (induced) what ran, what failed, and what was not reached.
+- Success (derived) what ran, what failed, and what was not reached.
   <!-- ail sdd.from: test-rounds -->
-- Extensions (induced) none, a round that cannot run ends the test with its reason.
+- Extensions (derived) none, a round that cannot run ends the test with its reason.
   <!-- ail sdd.from: test-rounds -->
 
 ## Decision graph
@@ -64,17 +64,17 @@ flowchart TD
 
 ## Criteria
 
-- **E1** (induced) A round holds at most four cases, all of one scope and one category.
+- **E1** (derived) A round holds at most four cases, all of one scope and one category.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R241 -->
-- **E2** (induced) The cases that failed in the last result come first, then the rest, each part heaviest weight first and grouped by scope within a weight. No case is in two rounds.
+- **E2** (derived) The cases that failed in the last result come first, then the rest, each part heaviest weight first and grouped by scope within a weight. No case is in two rounds.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R242 -->
-- **E3** (induced) When two or more scopes hold the same changed input and still have a case left, one round after the failed ones holds one case of each, for up to four scopes, the heaviest first. The root scope counts as holding the shared text of `SKILL.md` when its own text changed with it.
+- **E3** (derived) When two or more scopes hold the same changed input and still have a case left, one round after the failed ones holds one case of each, for up to four scopes, the heaviest first. The root scope counts as holding the shared text of `SKILL.md` when its own text changed with it.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R243 -->
-- **E4** (induced) A round is cut where the next case would take it over a batch's ceiling. A case over the ceiling alone is a round of its own.
+- **E4** (derived) A round is cut where the next case would take it over a batch's ceiling. A case over the ceiling alone is a round of its own.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R251 -->
-- **E5** (induced) Each round starts after the one before it ended, and none starts after a round with a failed case, unless the run was told to keep going.
+- **E5** (derived) Each round starts after the one before it ended, and none starts after a round with a failed case, unless the run was told to keep going.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R244 -->
-- **E6** (induced) The report names the failed cases, how many rounds ran of how many, and the cases not reached. A failure that stops a batch counts the rounds and cases of the batches after it too.
+- **E6** (derived) The report names the failed cases, how many rounds ran of how many, and the cases not reached. A failure that stops a batch counts the rounds and cases of the batches after it too.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R246 -->
-- **E7** (induced) A resume takes up the stopped test's rounds in their order, each cut to its cases with runs left. The first is the rest of the round the usage limit cut off.
+- **E7** (derived) A resume takes up the stopped test's rounds in their order, each cut to its cases with runs left. The first is the rest of the round the usage limit cut off.
   <!-- ail sdd.from: test-rounds; sdd.serves: test#R163 -->

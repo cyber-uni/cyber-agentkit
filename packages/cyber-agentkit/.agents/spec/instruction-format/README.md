@@ -32,9 +32,9 @@ The capability renders an opted-in file in one canonical form, through the model
 
 Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and file annotation: [instruction-model](../instruction-model/README.md) K2, K3, K12, K16, and K15.
 
-- **K1** (induced) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
+- **K1** (derived) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
   <!-- ail sdd.decided-by: cyber-agentkit#660 Q35, cyber-agentkit#660 Q36, cyber-agentkit#660 Q38, cyber-agentkit#660 Q39 -->
-- **K2** (induced) **refused file**: an opted-in file for which the model reports any error `instruction check` would fail on, or in which format finds one of three more: a tagged comment the model skips, the same key (a version included) in two comments it would merge, or a rendering whose model would differ from the input's (R25). Format refuses for a skipped tagged comment where `instruction check` only warns.
+- **K2** (derived) **refused file**: an opted-in file for which the model reports any error `instruction check` would fail on, or in which format finds one of three more: a tagged comment the model skips, the same key (a version included) in two comments it would merge, or a rendering whose model would differ from the input's (R25). Format refuses for a skipped tagged comment where `instruction check` only warns.
   <!-- ail sdd.from: instruction-model#K1, instruction-model#R43; sdd.why: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
 
 ## Non-goals
@@ -49,7 +49,7 @@ Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and 
   <!-- ail -->
 - **N5** (assumed) Reading or rewriting front matter, including `metadata.ail`. Format changes only annotation comments in the body.
   <!-- ail -->
-- **N6** (induced) Assigning ids, renaming an id, opting a file in, and moving, splitting, or merging sections.
+- **N6** (derived) Assigning ids, renaming an id, opting a file in, and moving, splitting, or merging sections.
   <!-- ail sdd.from: agent-instruction-language#D11 -->
 
 ## Actors
@@ -74,7 +74,7 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
 - **Extensions:**
   - **UC1.1** (approved) a file does not opt in: format skips it and leaves it unchanged.
     <!-- ail from: cyber-agentkit#660 {Q61, O119}; sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
-  - **UC1.2** (induced) a file already in canonical form: format leaves it byte for byte.
+  - **UC1.2** (derived) a file already in canonical form: format leaves it byte for byte.
     <!-- ail sdd.from: R13; sdd.serves: G2 -->
   - **UC1.3** (approved) a refused file: format leaves it unchanged and reports its errors.
     <!-- ail from: cyber-agentkit#660 {Q62, O122}; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
@@ -150,25 +150,25 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
 - **R23** (assumed) In a file without front matter, the file's own comment is the first line of the file when no text precedes the first heading, followed by one blank line; when text precedes the heading, the comment goes right before the heading. Either way the file's comment is followed by one blank line, since Prettier inserts it before a heading (spike c1). (UC1) Revised 2026-12-17, #660 Q70 O143, evidence: spike c1.
   <!-- ail sdd.from: R2 -->
 
-- **R41** (induced) For any opted-in file that is not refused: (a) Prettier's Markdown formatting of a file in canonical form leaves it in canonical form, so `--check` passes after Prettier; and (b) formatting a file Prettier has formatted gives a file Prettier leaves unchanged. Shown on the design's examples and on one fixture file per case: an annotation directly before the next heading (R22), text before the file's comment (R23), an annotation directly followed by a comment that is not an annotation, and a managed region opened right after an annotation (R42); each fixture is formatted, run through Prettier 3.10.3, and checked as (a) and (b) say. A change Prettier makes inside a body, such as a blank line after a managed region's opening marker, is Prettier formatting the author's content (N1) and is outside (a) and (b), which compare only the whitespace around annotations. Evidence: the Oracle's Prettier 3.10.3 spikes c1 to c5 (scratch files, not kept; the fixtures replace them). (UC1, UC1.2) Widened 2026-12-17, #660 Q70 O143: it claimed only the design's examples.
+- **R41** (derived) For any opted-in file that is not refused: (a) Prettier's Markdown formatting of a file in canonical form leaves it in canonical form, so `--check` passes after Prettier; and (b) formatting a file Prettier has formatted gives a file Prettier leaves unchanged. Shown on the design's examples and on one fixture file per case: an annotation directly before the next heading (R22), text before the file's comment (R23), an annotation directly followed by a comment that is not an annotation, and a managed region opened right after an annotation (R42); each fixture is formatted, run through Prettier 3.10.3, and checked as (a) and (b) say. A change Prettier makes inside a body, such as a blank line after a managed region's opening marker, is Prettier formatting the author's content (N1) and is outside (a) and (b), which compare only the whitespace around annotations. Evidence: the Oracle's Prettier 3.10.3 spikes c1 to c5 (scratch files, not kept; the fixtures replace them). (UC1, UC1.2) Widened 2026-12-17, #660 Q70 O143: it claimed only the design's examples.
   <!-- ail sdd.decided-by: cyber-agentkit#660 {Q70, O143} -->
-- **R25** (induced) A rendering whose model would differ from the input's is not written: the file is refused (K2) and left unchanged. (UC1.3)
+- **R25** (derived) A rendering whose model would differ from the input's is not written: the file is refused (K2) and left unchanged. (UC1.3)
   <!-- ail sdd.from: R19, K2; sdd.why: the build's tests, [realization](realization.md) -->
-- **R26** (induced) When any annotation of an element has text after its `-->`, format leaves all that element's annotations as written: it does not merge them and applies no blank-line rule there. (UC1)
+- **R26** (derived) When any annotation of an element has text after its `-->`, format leaves all that element's annotations as written: it does not merge them and applies no blank-line rule there. (UC1)
   <!-- ail sdd.from: R1, R11; sdd.why: the build's tests -->
-- **R27** (induced) A comment that is not an `ail` annotation, found among an element's annotations, stays where it is, byte for byte; the merged annotation is written at the place of the element's first annotation, and the blank lines R5 gives a heading go around the run of comment lines, not inside it: a heading and its comments stay on consecutive lines, and after the last comment format keeps the blank the source had, or none ([heading-block](../instruction-model/heading-block/README.md) R2, R4). (UC1) Refined 2026-12-17 by R42. Revised 2026-12-21, #742.
+- **R27** (derived) A comment that is not an `ail` annotation, found among an element's annotations, stays where it is, byte for byte; the merged annotation is written at the place of the element's first annotation, and the blank lines R5 gives a heading go around the run of comment lines, not inside it: a heading and its comments stay on consecutive lines, and after the last comment format keeps the blank the source had, or none ([heading-block](../instruction-model/heading-block/README.md) R2, R4). (UC1) Refined 2026-12-17 by R42. Revised 2026-12-21, #742.
   <!-- ail sdd.from: R11, R1, R6; sdd.why: approved R6, Q38 "format never touches a line inside a section except an annotation" -->
-- **R42** (induced) When the line after an annotation is a comment that is not an annotation, format adds no blank line between them. For a heading, comments of the heading run are written on consecutive lines, and after the last of them format keeps the blank the source had, or none ([heading-block](../instruction-model/heading-block/README.md) R2, R4). After a paragraph's or a list item's annotation, format never adds or removes a line after a comment that is not an annotation, so a managed region there is left as written (the one final newline of R22 and R32 excepted). This refines R27 and R5. (UC1) Revised 2026-12-21, #742, #743.
+- **R42** (derived) When the line after an annotation is a comment that is not an annotation, format adds no blank line between them. For a heading, comments of the heading run are written on consecutive lines, and after the last of them format keeps the blank the source had, or none ([heading-block](../instruction-model/heading-block/README.md) R2, R4). After a paragraph's or a list item's annotation, format never adds or removes a line after a comment that is not an annotation, so a managed region there is left as written (the one final newline of R22 and R32 excepted). This refines R27 and R5. (UC1) Revised 2026-12-21, #742, #743.
   <!-- ail sdd.from: R27, R5, R6, N1; sdd.why: spikes c3 to c5 of Prettier 3.10.3 -->
-- **R28** (induced) In a file with no heading, the file annotation goes on the first body line, followed by one blank line. (UC1)
+- **R28** (derived) In a file with no heading, the file annotation goes on the first body line, followed by one blank line. (UC1)
   <!-- ail sdd.from: R2, R23; sdd.why: the build's tests -->
-- **R29** (induced) A list item's annotation is indented to the column where the item's text starts. (UC1)
+- **R29** (derived) A list item's annotation is indented to the column where the item's text starts. (UC1)
   <!-- ail sdd.from: R7; sdd.why: the build's tests -->
-- **R30** (induced) A malformed tagged comment, such as `<!-- ail id -->`, is not an annotation: format keeps it byte for byte and does not refuse the file for it. (UC1)
+- **R30** (derived) A malformed tagged comment, such as `<!-- ail id -->`, is not an annotation: format keeps it byte for byte and does not refuse the file for it. (UC1)
   <!-- ail sdd.from: R11; sdd.why: the build's tests -->
-- **R31** (induced) A version written on a section's annotation is kept and written first. (UC1)
+- **R31** (derived) A version written on a section's annotation is kept and written first. (UC1)
   <!-- ail sdd.from: R1, R20; sdd.why: the build's tests -->
-- **R32** (induced) Whitespace-only lines at the end of the file are removed, leaving one newline. This is the one line outside an annotation that format changes, so R6 admits it. (UC1)
+- **R32** (derived) Whitespace-only lines at the end of the file are removed, leaving one newline. This is the one line outside an annotation that format changes, so R6 admits it. (UC1)
   <!-- ail sdd.from: R5; sdd.why: the build's tests -->
 
 **Files and CI** (UC1, UC2)
@@ -179,7 +179,7 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
   <!-- ail from: cyber-agentkit#660 {Q61, O119}; sdd.decided-by: cyber-agentkit#660 {Q61, O119} -->
 - **R16** (approved) The check fails on a fixture that is not canonical, and it passes when every opted-in file is canonical, so a CI job fails a pull request with a non-canonical one. (UC2)
   <!-- ail from: cyber-agentkit#660; sdd.decided-by: cyber-agentkit#660 -->
-- **R44** (directed) For each non-canonical file `--check` lists, it names the first line that format would change. (UC2)
+- **R44** (decided) For each non-canonical file `--check` lists, it names the first line that format would change. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#774 -->
 - **R17** (approved) For a refused file (K2; the Council's words: a file the model reports errors in), format leaves the file unchanged and reports its errors, as `instruction check` would. Format never risks dropping a comment it can't place. (UC1.3, UC2.2)
   <!-- ail from: cyber-agentkit#660 {Q62, O122}; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
@@ -189,19 +189,19 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
   <!-- ail sdd.from: UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4 -->
 - **R18** (assumed) The command tells apart a file formatted, a file already canonical, a file skipped, a refused file, a path not found, and a path that exists but cannot be read, and the same input gives the same answer each time. (UC1, UC2)
   <!-- ail sdd.from: UC1.4, UC2.2 -->
-- **R35** (induced) In a git repository, a file git tracks is still read even when it matches an ignore pattern. (UC1, UC2)
+- **R35** (derived) In a git repository, a file git tracks is still read even when it matches an ignore pattern. (UC1, UC2)
   <!-- ail sdd.from: R34; sdd.why: the build's tests -->
-- **R36** (induced) A folder that git ignores, named directly, gives no files. (UC1, UC2)
+- **R36** (derived) A folder that git ignores, named directly, gives no files. (UC1, UC2)
   <!-- ail sdd.from: R34; sdd.why: the build's tests -->
-- **R37** (induced) A nested repository or a submodule inside the walked folder is listed as git lists it, with no special handling. (UC1, UC2)
+- **R37** (derived) A nested repository or a submodule inside the walked folder is listed as git lists it, with no special handling. (UC1, UC2)
   <!-- ail sdd.from: R34; sdd.why: the build's tests -->
-- **R38** (induced) Outside a git repository, or when git is not available, the walk skips nothing for git's sake; hidden folders and `node_modules` are skipped as R21 says, in a repository or not. (UC1, UC2)
+- **R38** (derived) Outside a git repository, or when git is not available, the walk skips nothing for git's sake; hidden folders and `node_modules` are skipped as R21 says, in a repository or not. (UC1, UC2)
   <!-- ail sdd.from: R21, R34; sdd.why: the build's tests -->
-- **R43** (induced) Inside a git repository, a folder walk does not enter a folder git ignores as a whole, so a folder it cannot read that git ignores does not fail the run, whether it is met in the walk or named directly (R36); a file git tracks is still read (R35). (UC1, UC2)
+- **R43** (derived) Inside a git repository, a folder walk does not enter a folder git ignores as a whole, so a folder it cannot read that git ignores does not fail the run, whether it is met in the walk or named directly (R36); a file git tracks is still read (R35). (UC1, UC2)
   <!-- ail sdd.from: R34, R36; sdd.why: an unreadable git-ignored folder such as a root-owned `pgdata/` made `format --check .` fail as unreadable -->
-- **R39** (induced) A refusal because the rendering would change the model (R25) is reported on line 1 of the file, since it concerns the whole file. (UC1.3, UC2.2)
+- **R39** (derived) A refusal because the rendering would change the model (R25) is reported on line 1 of the file, since it concerns the whole file. (UC1.3, UC2.2)
   <!-- ail sdd.from: R25, R17; sdd.why: the build's tests -->
-- **R40** (induced) A run given no path is a usage error: it fails, and is told apart from a failure on a file. (UC1.8, UC2.5)
+- **R40** (derived) A run given no path is a usage error: it fails, and is told apart from a failure on a file. (UC1.8, UC2.5)
   <!-- ail sdd.from: UC1.8, UC2.5, R14; sdd.why: the build's tests -->
 
 ## Open questions

@@ -15,27 +15,27 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool renames a declared id in an opted-in file and updates every same-file `depends` edge that names it, leaving every other character of the file as written.
+- **G1** (decided) A tool renames a declared id in an opted-in file and updates every same-file `depends` edge that names it, leaving every other character of the file as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750, cyber-agentkit#704 -->
 
 Today renaming an id is a text search. The same characters in prose or in a fenced code block change too, and a `depends` edge that used a trailing id path is easy to miss.
 
 ## Key terms
 
-- **K1** (induced) **rename**: replace a declared id with a new id of the same kind, and rewrite every same-file `depends` address that named the old declaration so it names the new one.
+- **K1** (derived) **rename**: replace a declared id with a new id of the same kind, and rewrite every same-file `depends` address that named the old declaration so it names the new one.
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Delete, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are later slices.
+- **N2** (decided) Delete, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are later slices.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [rename-across-files](../rename-across-files/README.md) covers edges in named files.
+- **N3** (derived) An edge in another file. This slice rewrites one opted-in file; [rename-across-files](../rename-across-files/README.md) covers edges in named files.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
-- **N4** (induced) A CLI command. This slice is the library rewrite.
+- **N4** (derived) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 ## Actors
@@ -55,9 +55,9 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 - **Inputs:** the file text, its path, the address of the declaration, and the new id; and each cited key the caller names.
 - **Success:** the declaration holds the new id, every same-file `depends` edge that named it names the new id, every mention and cited item the rename rewrites names the declaration, or goes through it, under the new id, and every other character is unchanged.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.1** (decided) A file that does not opt in is not rewritten.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no declaration, or more than one, is not rewritten.
+  - **UC1.2** (decided) An address that names no declaration, or more than one, is not rewritten.
     <!-- ail -->
   - **UC1.3** (assumed) A new id that is not valid for that declaration, or that would duplicate another id, is not rewritten.
     <!-- ail -->
@@ -75,24 +75,24 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 
 **Rewrite** (UC1)
 
-- **R1** (directed) Renaming a uniquely named declaration writes the new id at that declaration. (UC1)
+- **R1** (decided) Renaming a uniquely named declaration writes the new id at that declaration. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
-- **R2** (directed) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
+- **R2** (decided) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **R3** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, and the seals it renews, is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#865, Council 2026-12-24; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
-- **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
+- **R4** (decided) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R5** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
+- **R5** (decided) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R6** (induced) A new id that is not valid for that declaration, or that would duplicate another id under the same parent, is not rewritten. (UC1.3)
+- **R6** (derived) A new id that is not valid for that declaration, or that would duplicate another id under the same parent, is not rewritten. (UC1.3)
   <!-- ail sdd.from: instruction-model -->
 
 **Look-alikes** (UC2)
 
-- **R7** (induced) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
+- **R7** (derived) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R8** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
+- **R8** (derived) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 **Cited uses** (UC1)
 

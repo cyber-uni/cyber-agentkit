@@ -23,83 +23,83 @@ library function `judgeSections` (pure, over the file's text and each plugin's d
 data. A plugin section is found in the file by its history key, which is its address, and compared with the plugin's
 current wording and history through `classify` of `prose-update`, unchanged. It writes nothing.
 
-- **E1** (induced) each section of a plugin, from the library function and from the subcommand
+- **E1** (derived) each section of a plugin, from the library function and from the subcommand
   alike, comes back with one verdict: `current` for `up-to-date`, `outdated` for `update` of a text equal to a retired
   wording, `edited` for any other `update` and for `conflict`, `owner's own` for `owners` and for a text that shares no sentence with the wording (E16), `can't tell` for
   `undetermined`, and `missing` for a section the file does not
   hold.
   <!-- ail sdd.from: judge#R10, judge#R11, judge#R12, judge#UC3 -->
-- **E2** (induced) a section whose history holds no retired wording is judged with its current
+- **E2** (derived) a section whose history holds no retired wording is judged with its current
   wording as the only history entry.
   <!-- ail sdd.from: judge#R12, instruction-enhance#K3; sdd.decided-by: cyber-agentkit#691 Q18 -->
-- **E3** (induced) an `edited` verdict whose change collides with the current wording carries each
+- **E3** (derived) an `edited` verdict whose change collides with the current wording carries each
   collision as the sentence texts of the base, the found text, and the offered wording.
   <!-- ail sdd.from: instruction-enhance#K3, judge#R12 -->
-- **E4** (induced) a section is found by its history key, so a reworded heading gives the same verdict.
+- **E4** (derived) a section is found by its history key, so a reworded heading gives the same verdict.
   <!-- ail sdd.from: judge#R13 -->
-- **E5** (induced) the found text and each wording are compared without their heading line and the comments
+- **E5** (derived) the found text and each wording are compared without their heading line and the comments
   below it, and the found text is the section's own text plus that of the subsections that declare no id, never that
   of a subsection with an id.
   <!-- ail sdd.from: judge#R36 -->
-- **E6** (induced) a file that does not opt in answers status `not-opted-in` with no verdicts.
+- **E6** (derived) a file that does not opt in answers status `not-opted-in` with no verdicts.
   <!-- ail sdd.from: judge#R14, judge#UC3.1 -->
-- **E7** (induced) a plugin section the file holds twice (`held-twice`), or holds under the owner's own
+- **E7** (derived) a plugin section the file holds twice (`held-twice`), or holds under the owner's own
   section (`not-accepted`), as the model reports `duplicate-id` and
   `invalid-id`, is listed under `misplaced` with its case and line, has no verdict, and is never `missing`.
   <!-- ail sdd.from: judge#R14, judge#UC3.2 -->
-- **E8** (induced) a plugin's section file that lost its marker, is malformed, or has an
+- **E8** (derived) a plugin's section file that lost its marker, is malformed, or has an
   id `retire` refuses is listed under `unjudged` with its code, and never judged.
   <!-- ail sdd.from: instruction-enhance#R34, instruction-enhance#R39, history#R35 -->
-- **E9** (induced) judging changes no file, and the same inputs give the same result.
+- **E9** (derived) judging changes no file, and the same inputs give the same result.
   <!-- ail sdd.from: judge#R15, instruction-enhance#R2 -->
-- **E10** (induced) a file or a plugin that cannot be read fails with the code of the problem (`file-unreadable`
+- **E10** (derived) a file or a plugin that cannot be read fails with the code of the problem (`file-unreadable`
   or the code of the declared-sections reader); the subcommand writes it to stderr and exits non-zero. Whenever judging
   ran the exit is 0, whatever the verdicts.
   <!-- ail sdd.from: judge#UC3 -->
-- **E11** (induced) a subsection of the found text with a heading that neither the current wording nor a
+- **E11** (derived) a subsection of the found text with a heading that neither the current wording nor a
   retired one holds counts as sentences the owner added: the current wording with one is `current`, a retired wording
   with one is `edited`. When nothing else of the found text stays, the text is judged as it is.
   <!-- ail sdd.from: judge#R36, instruction-enhance#K3 -->
-- **E12** (induced) a found text that ties two retired wordings is `can't tell`.
+- **E12** (derived) a found text that ties two retired wordings is `can't tell`.
   <!-- ail sdd.from: judge#R12 -->
-- **E13** (induced) a history with entries that do not parse is listed under `invalidHistory`
+- **E13** (derived) a history with entries that do not parse is listed under `invalidHistory`
   with the history check's hint, and its section is judged on the entries that do.
   <!-- ail sdd.from: judge#R12, history#R35 -->
-- **E14** (induced) a plugin wording that is only a heading is listed under `unjudged` as
+- **E14** (derived) a plugin wording that is only a heading is listed under `unjudged` as
   `section-wording-empty` and not judged: `can't tell` is for a tied base or an empty found section.
   <!-- ail sdd.from: instruction-enhance#K3, judge#R12 -->
-- **E15** (induced) each plugin's sections and histories are read from the folder its manifest
+- **E15** (derived) each plugin's sections and histories are read from the folder its manifest
   declares, whatever it is named.
   <!-- ail sdd.from: instruction-enhance#R1, instruction-enhance#R23 -->
-- **E16** (induced) a found text with sentences, none of which is a sentence of the current wording or of a
+- **E16** (derived) a found text with sentences, none of which is a sentence of the current wording or of a
   retired one (headings apart), is `owner's own`, whatever subsections the wording has; `classify` is not asked.
   <!-- ail sdd.from: judge#R12, instruction-enhance#K3 -->
-- **E17** (induced) the model's ancestors of a duplicated id are walked as the model walks them, lowering
+- **E17** (derived) the model's ancestors of a duplicated id are walked as the model walks them, lowering
   the level at each ancestor with no id, so an owner's duplicate elsewhere is not taken for a plugin section held twice.
   <!-- ail sdd.from: judge#R14, judge#UC3.2 -->
-- **E18** (induced) a section the file holds answers its own text without the heading line (`found`);
+- **E18** (derived) a section the file holds answers its own text without the heading line (`found`);
   an `outdated` section, and an `edited` one whose edits merge, also answer `merged`: that text with the plugin's
   newer wording taken and the owner's sentences kept, the owner's added subsections after it. A section with
   collisions answers no `merged`.
   <!-- ail sdd.from: amend#R47, judge#R12 -->
-- **E19** (induced) the text of the global agent instructions file is judged as any instruction file is, with
+- **E19** (derived) the text of the global agent instructions file is judged as any instruction file is, with
   the same six verdicts.
   <!-- ail sdd.from: judge#R50 -->
-- **E22** (induced) an `AGENTS.md` that opts in through frontmatter is
+- **E22** (derived) an `AGENTS.md` that opts in through frontmatter is
   judged as one that opts in with the comment form, and the last section before a managed region at the end of the
   file is judged on the text it has without the region.
   <!-- ail sdd.from: instruction-model#R39, instruction-model#R40, amend#R68 -->
-- **E20** (induced) a section's found text leaves out the comments on the first non-blank
+- **E20** (derived) a section's found text leaves out the comments on the first non-blank
   line after its heading and the lines right after it, so a section in the canonical form of instruction-format R5, a
   blank line between the heading and its id comment, is judged as the same section without that blank line.
   <!-- ail sdd.from: amend#R88, instruction-model#R42 -->
-- **E21** (induced) the found text and each wording
+- **E21** (derived) the found text and each wording
   leave out the run of comments under the heading that stays with it (`heading-annotation-run.spec.md`): the annotation's
   run whole, another tool's comment and a comment over several lines in it too, including a comment after a blank line
   when the run holds an annotation, or comments on the line right after the heading. Another tool's comment after a
   blank line, with no annotation in its run, is the section's text. CRLF line ends are read the same.
   <!-- ail sdd.from: judge#R36, instruction-model#R42, instruction-model#R61 -->
-- **E23** (induced) A file whose front matter writes a declaration of a short key twice gives the status `repeated-declaration` with the line of the second one and what is wrong, no verdicts, and not `not-opted-in`.
+- **E23** (derived) A file whose front matter writes a declaration of a short key twice gives the status `repeated-declaration` with the line of the second one and what is wrong, no verdicts, and not `not-opted-in`.
   <!-- ail sdd.from: imports#R5 -->
 
 ## Decision graph

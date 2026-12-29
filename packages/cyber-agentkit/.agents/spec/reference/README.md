@@ -276,16 +276,16 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 **Adapters**
 
-- **R43** (induced) Exit values follow clibuilder's `axi` contract. Exit 0: the command did what was asked or
+- **R43** (derived) Exit values follow clibuilder's `axi` contract. Exit 0: the command did what was asked or
   answered, a no-op and an empty answer included; a name not `found` is a status in the answer, not a failure. Exit 1:
   the command was called correctly but could not complete. Exit 2: it was called incorrectly, and retrying cannot help.
   <!-- ail sdd.from: resolve#UC1, UC8, interfaces#UC6 -->
-- **R44** (induced) In text, one name prints its resolved reference; several print each in the order asked, each marked with its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative to the root.
+- **R44** (derived) In text, one name prints its resolved reference; several print each in the order asked, each marked with its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative to the root.
   <!-- ail sdd.from: resolve#UC1 -->
 
 **Names**
 
-- **R1** (induced) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
+- **R1** (derived) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
   other names still resolve.
   <!-- ail sdd.from: resolve#UC1 -->
 - **R2** (derived) A load of `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the `user`, `repo`, and `local` contributions still apply over it, as K23 orders them, and the managed one over the result (K27); its project sections still follow it.
@@ -293,11 +293,11 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 **Consumers (UC8)**
 
-- **R39** (induced) Every failure and warning carries a stable `code`, following clibuilder's `axi` error contract. A
+- **R39** (derived) Every failure and warning carries a stable `code`, following clibuilder's `axi` error contract. A
   name not `found` is `missing`, `ambiguous`, or `invalid`, and a stale generated document warns (UC4.6 acts on it).
   The human wording is not a contract.
   <!-- ail sdd.from: UC8 -->
-- **R219** (induced) This rule defines two warning codes, and every other rule links to it. A contribution
+- **R219** (derived) This rule defines two warning codes, and every other rule links to it. A contribution
   in a legacy form warns with the code `reference-legacy-format` (resolve R119), and a load of a name a plugin's rename table
   lists as older warns with `reference-renamed` (resolve R120). Consumers, such as the reference skill's Migrate mode, act on
   these codes, so neither code changes. (UC8)
@@ -305,7 +305,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 **Read-only reads**
 
-- **R19** (induced) `load`, `where`, `list`, `search`, `check`, `implementations`, and `migrate` without
+- **R19** (derived) `load`, `where`, `list`, `search`, `check`, `implementations`, and `migrate` without
   `--write` create, change, or delete no file. Only `create`, `customize`, `delete`, and `migrate --write` write; none
   writes in the managed tier or an installed copy of a plugin or skill.
   <!-- ail sdd.from: interfaces#UC6 -->

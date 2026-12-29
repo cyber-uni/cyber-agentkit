@@ -89,37 +89,37 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail from: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22; sdd.decided-by: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **R17** (approved) A file a skill's run loads, which is its instructions and each reference they lead to, declares no path outside the skill's folder. The check of the skill reports one as it reports any other path outside the folder; a check of the file alone does not know the skill. A file beside them that no run loads, such as a maintainer's spec of the skill, may declare one. (UC1)
   <!-- ail from: cyber-agentkit#795 P7, Council 2026-12-22; sdd.decided-by: cyber-agentkit#795 P7, Council 2026-12-22 -->
-- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29, or for a name that names no asset (R9), is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
+- **R18** (derived) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29, or for a name that names no asset (R9), is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
   <!-- ail sdd.from: instruction-model#R10, 34d75f1e9, R29 -->
-- **R19** (induced) For an edge or a mention written with a short key, the model gives both the text as the author wrote it and the target it stands for, so a tool can show the one and follow the other. (UC1, UC3)
+- **R19** (derived) For an edge or a mention written with a short key, the model gives both the text as the author wrote it and the target it stands for, so a tool can show the one and follow the other. (UC1, UC3)
   <!-- ail sdd.from: instruction-model#R26 -->
-- **R20** (induced) Opting a file in proposes no dependency for a link that a dependency already covers through a short key, and proposes no declaration. (UC1)
+- **R20** (derived) Opting a file in proposes no dependency for a link that a dependency already covers through a short key, and proposes no declaration. (UC1)
   <!-- ail sdd.from: R1, instruction-init#R4 -->
-- **R21** (induced) A link that a dependency covers through a short key is a declared link, so the check of a skill's undeclared links says nothing about it. (UC1)
+- **R21** (derived) A link that a dependency covers through a short key is a declared link, so the check of a skill's undeclared links says nothing about it. (UC1)
   <!-- ail sdd.from: R1, undeclared-links#R5 -->
-- **R22** (induced) Formatting a file keeps each declaration and each use of a short key as written, and never merges a comment that holds a tool's keys into the opt-in comment. (UC1, UC3)
+- **R22** (derived) Formatting a file keeps each declaration and each use of a short key as written, and never merges a comment that holds a tool's keys into the opt-in comment. (UC1, UC3)
   <!-- ail sdd.from: R15, mentions#R10, R16 -->
-- **R23** (induced) In a file read by its path, a declared path starts from the folder that a dependency's path in that file starts from. In a reference loaded by name, however many layers it has, a path names no file, whether a dependency writes it or a short key stands for it, so a use of that short key is an edge that does not resolve. A short key for a URL or for a reference by name works there, and an upper layer can redirect it. (UC1, UC1.3, UC1.4)
+- **R23** (derived) In a file read by its path, a declared path starts from the folder that a dependency's path in that file starts from. In a reference loaded by name, however many layers it has, a path names no file, whether a dependency writes it or a short key stands for it, so a use of that short key is an edge that does not resolve. A short key for a URL or for a reference by name works there, and an upper layer can redirect it. (UC1, UC1.3, UC1.4)
   <!-- ail sdd.from: R1 -->
-- **R24** (induced) One layer of a reference, checked or explained by itself, has only the short keys it declares. A use of one that only another layer declares is reported there like any use of a target that does not exist. (UC1.4)
+- **R24** (derived) One layer of a reference, checked or explained by itself, has only the short keys it declares. A use of one that only another layer declares is reported there like any use of a target that does not exist. (UC1.4)
   <!-- ail sdd.from: R10, instruction-explain#N9 -->
-- **R25** (induced) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a whole number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
+- **R25** (derived) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a whole number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
   <!-- ail sdd.from: R14, 34d75f1e9 -->
-- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13, R29, or a name that names no asset, R9) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
+- **R26** (derived) A use of a short key whose declaration cannot be used (R6, R13, R29, or a name that names no asset, R9) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
   <!-- ail sdd.from: R6, R13, 34d75f1e9, R29 -->
-- **R27** (induced) The check of a file gives the warning of R16, and the check of a skill says nothing of it. (UC1)
+- **R27** (derived) The check of a file gives the warning of R16, and the check of a skill says nothing of it. (UC1)
   <!-- ail sdd.from: R16, d7c92d95c -->
 - **R28** (derived) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A key that belongs to one layer only (R11) is left out of this on both sides: it is not kept, and the upper layer's own does not displace the lower one's same key. A citation through it is written as [statement-override](../../reference/statement-override/spec.md) R263 and R264 say. A layer that replaces what is below keeps none of them. (UC1.4)
   <!-- ail from: R11, ad0f7429c, cyber-agentkit#942; sdd.from: R11, ad0f7429c, cyber-agentkit#942 -->
-- **R29** (induced) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
+- **R29** (derived) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
   <!-- ail sdd.from: R13, 34d75f1e9 -->
-- **R30** (induced) A command or a library call that traces or changes an id across files is refused as a whole when the front matter of another file it is given writes a declaration twice (R5). It names that file, and nothing is written. (UC3)
+- **R30** (derived) A command or a library call that traces or changes an id across files is refused as a whole when the front matter of another file it is given writes a declaration twice (R5). It names that file, and nothing is written. (UC3)
   <!-- ail sdd.from: R5, R15, 58c85e0f7 -->
-- **R31** (induced) A comma in a declared URL is part of the URL unless whitespace follows it, and with whitespace it makes a list (R6). In the opt-in comment a `;` ends the declaration, so a URL that holds one is declared in front matter or written with `%3B`. (UC1, UC1.2)
+- **R31** (derived) A comma in a declared URL is part of the URL unless whitespace follows it, and with whitespace it makes a list (R6). In the opt-in comment a `;` ends the declaration, so a URL that holds one is declared in front matter or written with `%3B`. (UC1, UC1.2)
   <!-- ail sdd.from: R6, f2fe17e42 -->
-- **R32** (induced) In a group after a short key for a URL, a member with `..` in it is a range, read as in any other group, and one that is no range is an address not of the form R7 gives. Outside a group, `..` is part of the name. (UC1, UC1.2)
+- **R32** (derived) In a group after a short key for a URL, a member with `..` in it is a range, read as in any other group, and one that is no range is an address not of the form R7 gives. Outside a group, `..` is part of the name. (UC1, UC1.2)
   <!-- ail sdd.from: R1, R7 -->
-- **R33** (induced) The form of address that R7 gives holds only for a short key whose declaration names a URL and can be used. After any other short key, one whose declaration cannot be used (R26) included, square brackets hold a mention only when the address has the form it has after a path. (UC1, UC1.2)
+- **R33** (derived) The form of address that R7 gives holds only for a short key whose declaration names a URL and can be used. After any other short key, one whose declaration cannot be used (R26) included, square brackets hold a mention only when the address has the form it has after a path. (UC1, UC1.2)
   <!-- ail sdd.from: R7, R26 -->
 - **R34** (assumed) An asset name that more than one plugin holds, with nothing to choose between them, counts as an asset that is not there. (UC1.3)
   <!-- ail sdd.from: R9 -->

@@ -86,7 +86,7 @@ Actors are assumed: the Council named the change, not the actors.
     <!-- ail -->
   - **UC2.3** (assumed) An existing comparison is switched from its heading name to its id: the earlier cases and results stay under the heading anchor, and the id path starts with none.
     <!-- ail -->
-  - **UC2.4** (induced) The author gives an explicit name for the comparison (the `--name` option): that name is used in place of the default name taken from the id path or the heading.
+  - **UC2.4** (derived) The author gives an explicit name for the comparison (the `--name` option): that name is used in place of the default name taken from the id path or the heading.
     <!-- ail sdd.from: instruction-compare -->
 
 ## Criteria
@@ -110,7 +110,7 @@ Actors are assumed: the Council named the change, not the actors.
   <!-- ail sdd.from: instruction-model#R12 -->
 - **R7** (assumed) A name that matches nothing fails naming and says so, told apart from an ambiguous address. (UC1.6)
   <!-- ail -->
-- **R10** (induced) A section named by id gives the same wording text as the same section named by heading, so one section has the same text, and the same hash, under either name. (UC1.1, UC1.2)
+- **R10** (derived) A section named by id gives the same wording text as the same section named by heading, so one section has the same text, and the same hash, under either name. (UC1.1, UC1.2)
   <!-- ail sdd.from: wording; sdd.serves: R6, R8 -->
 
 **Cases and results** (UC2)

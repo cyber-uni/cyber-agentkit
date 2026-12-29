@@ -15,29 +15,29 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool asks where a declared id sits in an opted-in file and which `depends` edges in that file name it, so a later rename or delete can find those places without searching the raw text.
+- **G1** (decided) A tool asks where a declared id sits in an opted-in file and which `depends` edges in that file name it, so a later rename or delete can find those places without searching the raw text.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 Today a tool that needs every use of an id searches the file as text. The same characters in prose or in a fenced code block look like a use, and a real `depends` edge is easy to miss. The syntax tree already holds the declarations and the edges; this slice reads them.
 
 ## Key terms
 
-- **K1** (induced) **trace**: the declaration an address names in one opted-in file, every `depends` edge of that file whose address names the same declaration, the mentions of it, its cited uses (K3), and the uses that go through its id.
+- **K1** (derived) **trace**: the declaration an address names in one opted-in file, every `depends` edge of that file whose address names the same declaration, the mentions of it, its cited uses (K3), and the uses that go through its id.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, syntax-tree -->
 - **K3** (approved) **cited key**: a key whose items the commands follow to the ids they name: AIL's own `from`, and each other key the caller names.
   <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24; sdd.from: cyber-agentkit#750, cyber-agentkit#865; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750, cyber-agentkit#865 -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this trace first.
+- **N2** (decided) Rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this trace first.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N3** (induced) An edge into another file. This slice traces one opted-in file; [trace-across-files](../trace-across-files/README.md) lists the edges of named files.
+- **N3** (derived) An edge into another file. This slice traces one opted-in file; [trace-across-files](../trace-across-files/README.md) lists the edges of named files.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
-- **N4** (induced) A CLI command. This slice is the library read.
+- **N4** (derived) A CLI command. This slice is the library read.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 ## Actors
@@ -58,9 +58,9 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **Inputs:** the file text, its path, and an address (an id, an id path, or its trailing part); and each cited key the caller names.
 - **Success:** the trace names the declaration, its source range, and every same-file `depends` edge whose address names that declaration. It also names each mention and each cited use of the declaration, and each use that goes through its id.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in yields no trace.
+  - **UC1.1** (decided) A file that does not opt in yields no trace.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no declaration is not found.
+  - **UC1.2** (decided) An address that names no declaration is not found.
     <!-- ail -->
   - **UC1.3** (assumed) An address that names more than one declaration is ambiguous, with each full id path.
     <!-- ail -->
@@ -78,20 +78,20 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 **Trace** (UC1)
 
-- **R1** (directed) An opted-in file yields a trace for an address that names one section or entry. The trace holds that declaration's kind, id, id path, and source range. (UC1)
+- **R1** (decided) An opted-in file yields a trace for an address that names one section or entry. The trace holds that declaration's kind, id, id path, and source range. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R2** (directed) The trace lists every `depends` edge of the same file whose address names that declaration, each with the edge's target as written and its line. (UC1)
+- **R2** (decided) The trace lists every `depends` edge of the same file whose address names that declaration, each with the edge's target as written and its line. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R3** (directed) A file that does not opt in yields no trace. (UC1.1)
+- **R3** (decided) A file that does not opt in yields no trace. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R4** (directed) An address that names no section or entry is not found. (UC1.2)
+- **R4** (decided) An address that names no section or entry is not found. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R5** (induced) An address that names more than one section or entry is ambiguous, and the trace holds each match's full id path. (UC1.3)
+- **R5** (derived) An address that names more than one section or entry is ambiguous, and the trace holds each match's full id path. (UC1.3)
   <!-- ail sdd.from: instruction-model -->
 
 **Look-alikes** (UC2)
 
-- **R6** (induced) Characters that match the id in prose or inside a fenced code block are not dependents. (UC2)
+- **R6** (derived) Characters that match the id in prose or inside a fenced code block are not dependents. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 **Cited uses** (UC1)
 
@@ -115,7 +115,7 @@ Today a tool that needs every use of an id searches the file as text. The same c
   <!-- ail -->
 - **R17** (assumed) An item with no `#` that is a bare Identifier, such as `R4` or `UC1.2`, and is not a declared short key, names that id in the file that holds it. For a cited item this is an exception to [imports](../imports/spec.md) R3, under which a name with a `.` is a path. (UC1)
   <!-- ail -->
-- **R18** (induced) In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list. When the caller names `from`, `metadata.from` is read this way too. (UC1)
+- **R18** (derived) In front matter only a key the caller names is read, as `metadata.<key>` with a string or a list. When the caller names `from`, `metadata.from` is read this way too. (UC1)
   <!-- ail sdd.from: cited-uses -->
 
 ## Open questions

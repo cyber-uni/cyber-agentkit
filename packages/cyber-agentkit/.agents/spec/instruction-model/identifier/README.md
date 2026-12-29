@@ -15,7 +15,7 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) An Identifier is first-class AIL syntax: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id, so AIL and SDD share one recognizer.
+- **G1** (decided) An Identifier is first-class AIL syntax: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id, so AIL and SDD share one recognizer.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 
 Today the design Grammar names `name` for annotation ids and still calls a bold id ordinary SDD text. SDD's `LABEL` is `[A-Z]{1,3}\d+(?:\.\d+)*`. Without one AIL production, each tool keeps its own copy of the form.
@@ -24,16 +24,16 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 
 - **K1** (assumed) **Identifier**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`, `C1`. No letter prefix is fixed by the language. Same form as [labels](../labels/README.md) K2.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **K2** (induced) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
+- **K2** (derived) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
   <!-- ail sdd.from: labels#K1 -->
 
 ## Non-goals
 
-- **N1** (directed) Where an Identifier declares an entry. That is [labels](../labels/README.md) and [heading-labels](../heading-labels/README.md).
+- **N1** (decided) Where an Identifier declares an entry. That is [labels](../labels/README.md) and [heading-labels](../heading-labels/README.md).
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **N2** (directed) Criteria as a language construct. AIL still does not define criteria ([#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)); an Identifier may still be the entry id of a list item SDD treats as a criterion.
+- **N2** (decided) Criteria as a language construct. AIL still does not define criteria ([#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)); an Identifier may still be the entry id of a list item SDD treats as a criterion.
   <!-- ail sdd.decided-by: cyber-agentkit#731 -->
-- **N3** (induced) Changing how a file opts in.
+- **N3** (derived) Changing how a file opts in.
   <!-- ail sdd.from: instruction-model#R33 -->
 - **N4** (approved) Hyphenated annotation ids such as `impl-notes`. Those stay `name` in the Grammar, not Identifiers.
   <!-- ail from: Council 2026-12-22; sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
@@ -73,11 +73,11 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 
 **Form** (UC1, UC2)
 
-- **R1** (directed) An Identifier is K1: `[A-Z]{1,3}` then a number then optional `.` and numbers. `R5`, `UC3.2`, `E07`, `Q454`, and `C1` are Identifiers. (UC1, UC2)
+- **R1** (decided) An Identifier is K1: `[A-Z]{1,3}` then a number then optional `.` and numbers. `R5`, `UC3.2`, `E07`, `Q454`, and `C1` are Identifiers. (UC1, UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **R2** (induced) A token that is not K1 is not an Identifier, including `impl-notes`, `note1`, `ABCD1`, `7.1`, and `UC.`. (UC1.1, UC2)
+- **R2** (derived) A token that is not K1 is not an Identifier, including `impl-notes`, `note1`, `ABCD1`, `7.1`, and `UC.`. (UC1.1, UC2)
   <!-- ail sdd.from: labels#R5 -->
-- **R3** (induced) The design Grammar names this production `identifier` and does not call a bold Identifier ordinary text. (UC2)
+- **R3** (derived) The design Grammar names this production `identifier` and does not call a bold Identifier ordinary text. (UC2)
   <!-- ail sdd.from: agent-instruction-language -->
 
 ## Open questions

@@ -84,58 +84,58 @@ contract apply here; IDs are shared across the parent and its children.
 
 **Enhance and self-improvement (UC5, UC7)**
 
-- **R44** (induced) `enhance` reviews the skill against every aspect installed, core and open.
+- **R44** (derived) `enhance` reviews the skill against every aspect installed, core and open.
   <!-- ail sdd.from: UC5 -->
-- **R45** (induced) Each suggestion is offered on its own, with the change, the aspect it touches, and the reason. A
+- **R45** (derived) Each suggestion is offered on its own, with the change, the aspect it touches, and the reason. A
   suggestion drawn from evidence cites it.
   <!-- ail sdd.from: UC5 -->
-- **R46** (induced) No suggestion repeats a change the skill's text already has, or one the author declined earlier for this
+- **R46** (derived) No suggestion repeats a change the skill's text already has, or one the author declined earlier for this
   skill.
   <!-- ail sdd.from: UC5 -->
-- **R47** (induced) Only accepted suggestions are written, and the answer to one decides nothing about the others.
+- **R47** (derived) Only accepted suggestions are written, and the answer to one decides nothing about the others.
   <!-- ail sdd.from: UC5 -->
-- **R48** (induced) A written change to a core aspect reopens every core aspect after it, as in R8.
+- **R48** (derived) A written change to a core aspect reopens every core aspect after it, as in R8.
   <!-- ail sdd.from: UC5 -->
-- **R49** (induced) After `enhance` writes, `check` passes, or R42 applies.
+- **R49** (derived) After `enhance` writes, `check` passes, or R42 applies.
   <!-- ail sdd.from: UC5 -->
-- **R82** (induced) When a written change touches the skill's steps, its Criteria, or its evals, `enhance` offers to run
+- **R82** (derived) When a written change touches the skill's steps, its Criteria, or its evals, `enhance` offers to run
   `test`, saying it makes model calls, and to keep the result as the skill's expected result (R80) once it shows no
   criterion worse than before.
   <!-- ail sdd.from: UC5 -->
-- **R192** (induced) `enhance` reviews how the skill is split by what it does. It suggests giving a part its own
+- **R192** (derived) `enhance` reviews how the skill is split by what it does. It suggests giving a part its own
   instructions file and scope when the part has none, or when a shared section reaches that part only; the shape is
   the author's choice, a router being one of several, and nothing is split without acceptance.
   <!-- ail sdd.from: UC5 -->
-- **R50** (induced) When the skill fails `check`, `enhance` points to `fix` and goes on only if the author says so. With no
+- **R50** (derived) When the skill fails `check`, `enhance` points to `fix` and goes on only if the author says so. With no
   author present, it stops.
   <!-- ail sdd.from: UC5.3 -->
-- **R51** (induced) With nothing to suggest, `enhance` says so and leaves the skill unchanged.
+- **R51** (derived) With nothing to suggest, `enhance` says so and leaves the skill unchanged.
   <!-- ail sdd.from: UC5.5 -->
-- **R52** (induced) When the request describes a different job from the skill's Intent, `enhance` says so, points to
+- **R52** (derived) When the request describes a different job from the skill's Intent, `enhance` says so, points to
   `create`, and leaves the skill unchanged.
   <!-- ail sdd.from: UC5.7 -->
-- **R53** (induced) When the prompt names evidence that cannot be read, `enhance` stops and names it.
+- **R53** (derived) When the prompt names evidence that cannot be read, `enhance` stops and names it.
   <!-- ail sdd.from: UC5.9 -->
-- **R54** (induced) A lesson from evidence of use is offered only once it occurs at least twice across all the evidence
+- **R54** (derived) A lesson from evidence of use is offered only once it occurs at least twice across all the evidence
   read, whether in one session or several.
   <!-- ail sdd.from: UC7 -->
-- **R81** (induced) A saved `test` result counts as one occurrence of each pattern it shows, such as a criterion that
+- **R81** (derived) A saved `test` result counts as one occurrence of each pattern it shows, such as a criterion that
   passes in the baseline too. A rubric that failed a result meeting its criterion, or passed one that does not, is a
   fault in the evals, not a lesson: it is offered from a single occurrence, as a change to that rubric.
   <!-- ail sdd.from: UC5, UC7 -->
-- **R55** (induced) A trigger miss adds a trigger eval case, and a wrong result adds an outcome case.
+- **R55** (derived) A trigger miss adds a trigger eval case, and a wrong result adds an outcome case.
   <!-- ail sdd.from: UC7 -->
-- **R56** (induced) A suggestion is applied without the author only when the autonomy level allows it and `test` shows no
+- **R56** (derived) A suggestion is applied without the author only when the autonomy level allows it and `test` shows no
   criterion worse than the skill's expected result, or, with none, the last saved result. Every other suggestion is left for the author, citing its evidence.
   <!-- ail sdd.from: UC7 -->
-- **R57** (induced) Evidence is read from what the harness already records, with no hook installed.
+- **R57** (derived) Evidence is read from what the harness already records, with no hook installed.
   <!-- ail sdd.from: UC7 -->
-- **R58** (induced) Evidence that points at another skill, or at no skill, changes nothing, and the report says where it
+- **R58** (derived) Evidence that points at another skill, or at no skill, changes nothing, and the report says where it
   points.
   <!-- ail sdd.from: UC7.1 -->
-- **R59** (induced) When `test` cannot run, the change is not applied and is left as a suggestion.
+- **R59** (derived) When `test` cannot run, the change is not applied and is left as a suggestion.
   <!-- ail sdd.from: UC7.2 -->
-- **R60** (induced) A skill that came from an installed plugin is not edited from evidence of use; the suggestion is left
+- **R60** (derived) A skill that came from an installed plugin is not edited from evidence of use; the suggestion is left
   for the author to contribute upstream.
   <!-- ail sdd.from: UC7.4 -->
 

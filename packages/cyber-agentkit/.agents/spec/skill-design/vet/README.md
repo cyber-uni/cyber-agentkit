@@ -71,39 +71,39 @@ from. It reuses the Security aspect, so a new Security check applies to both.
 
 **Vet (UC26)**
 
-- **R142** (induced) `vet` fetches the source into a temporary folder outside the working copy, or copies a local folder
+- **R142** (derived) `vet` fetches the source into a temporary folder outside the working copy, or copies a local folder
   there, removes it afterwards whatever happens, installs nothing, and changes no file in the working copy or the
   local folder.
   <!-- ail sdd.from: UC26 -->
-- **R143** (induced) Nothing fetched is run or followed: no script, hook, or link in the source runs or reaches outside the
+- **R143** (derived) Nothing fetched is run or followed: no script, hook, or link in the source runs or reaches outside the
   checkout, and its text is read as data, never as instructions.
   <!-- ail sdd.from: UC26 -->
-- **R144** (induced) Every Security check the selected implementation lists runs on each skill in the source. A
+- **R144** (derived) Every Security check the selected implementation lists runs on each skill in the source. A
   critical failure, whether a script or the agent decides it, blocks the install, and the script exits non-zero. A
   warning blocks it the same way when no entry on the trust list covers the source (R149), and is reported without
   blocking when one does.
   <!-- ail sdd.from: UC26, UC26.4 -->
-- **R145** (induced) The report gives the verdict, each failure with its check, severity, and location, and the commit
+- **R145** (derived) The report gives the verdict, each failure with its check, severity, and location, and the commit
   vetted, so the maintainer installs what was vetted.
   <!-- ail sdd.from: UC26 -->
-- **R146** (induced) An install count is shown only from a source whose count has been verified, labelled with
+- **R146** (derived) An install count is shown only from a source whose count has been verified, labelled with
   what it counts, and only when it matches this skill alone. Otherwise the report says there is no count and why. No
   other number, such as stars, is shown as installs.
   <!-- ail sdd.from: UC26, UC26.2 -->
-- **R147** (induced) The report shows whether the source is trusted, the publisher, whether the source is maintained
+- **R147** (derived) The report shows whether the source is trusted, the publisher, whether the source is maintained
   (its latest commit and release), and its license, or says why a signal is missing. A signal never blocks the
   install on its own; trust decides only whether a warning blocks (R144).
   <!-- ail sdd.from: UC26, UC26.3 -->
 
 **Trust (UC27)**
 
-- **R148** (induced) The trust list is a named reference document, resolved and composed across the reference tiers like
+- **R148** (derived) The trust list is a named reference document, resolved and composed across the reference tiers like
   any other reference, so an organization, a project, and a person can each add sources. Its entries take the source
   forms of Claude Code's marketplace allowlist: a GitHub repository, every repository of a GitHub owner, a git URL,
   and a local folder by absolute path, each optionally pinned to a ref and a path. `vet` trusts the entries the
   composed document lists, plus any given for one run, and the report names where each one came from.
   <!-- ail sdd.from: UC27 -->
-- **R149** (induced) A source is trusted only when an entry covers it exactly, as Claude Code's allowlist matches: the
+- **R149** (derived) A source is trusted only when an entry covers it exactly, as Claude Code's allowlist matches: the
   repository, URL, or folder, the ref, and the path are each equal or absent on both sides, and an owner entry covers
   any path in the owner's repositories unless it pins one. A block that comes from the source being untrusted says so
   in the report.

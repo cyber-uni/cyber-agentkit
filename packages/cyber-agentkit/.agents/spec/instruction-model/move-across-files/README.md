@@ -16,7 +16,7 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool moves a declared section, with the subsections under it, under another parent of the same opted-in file, and updates every `depends` edge that named a declaration in that moved text, in that file and in the other files the caller names, so the edge still names that declaration at its new id path.
+- **G1** (decided) A tool moves a declared section, with the subsections under it, under another parent of the same opted-in file, and updates every `depends` edge that named a declaration in that moved text, in that file and in the other files the caller names, so the edge still names that declaration at its new id path.
   <!-- ail sdd.decided-by: cyber-agentkit#750, cyber-agentkit#705 -->
 
 Today a same-file move leaves a `depends` edge in another file pointing at the old id path. An agent doing the move may miss that edge, and `instruction check` can only report the damage after the fact.
@@ -25,22 +25,22 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 - **K1** (derived) **across-files move**: the same-file move of a section, plus a rewrite of every `depends` edge of each named other file whose path names the moved file and whose address named a declaration in the moved text. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
   <!-- ail from: cyber-agentkit#942, cyber-agentkit#705, cyber-agentkit#750; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, move in [move](../move/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, move in [move](../move/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, move, trace-across-files -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Split and merge across files. Those operations need their own later slices.
+- **N2** (decided) Split and merge across files. Those operations need their own later slices.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to update.
+- **N3** (derived) Walking a directory for files the caller did not name. The caller names the files to update.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
+- **N4** (derived) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
 - **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites. In an override of the moved file, one that names that file is not left out ([Overrides](#overrides)).
   <!-- ail from: agent-instruction-language, cyber-agentkit#942; sdd.from: agent-instruction-language, cyber-agentkit#942 -->
-- **N6** (induced) Moving a section into another file. This slice moves a section inside one opted-in file and rewrites named other files' edges.
+- **N6** (derived) Moving a section into another file. This slice moves a section inside one opted-in file and rewrites named other files' edges.
   <!-- ail sdd.from: move#N3 -->
 
 ## Actors
@@ -60,9 +60,9 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **Inputs:** the file text, its path, the address of the section to move, the destination address or the file root, and the text and path of each other file to update; and each cited key the caller names.
 - **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, every `depends` edge of a named other file whose path and address named such a declaration names it at its new id path, every mention and cited item of a moved declaration still names it, each override in the named files stands over the statements it stood over, and every other character of those files is unchanged.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.1** (decided) A file that does not opt in is not rewritten.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address.
+  - **UC1.2** (decided) An address that names no section, or more than one, is not rewritten. The same holds for the destination address.
     <!-- ail -->
   - **UC1.3** (assumed) A destination that is the section itself, or a subsection under it, is not rewritten.
     <!-- ail -->
@@ -88,34 +88,34 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 **Rewrite** (UC1)
 
-- **R1** (directed) Moving a uniquely named section places that section and every subsection under it under the destination, as [move](../move/README.md) R1 says. (UC1)
+- **R1** (decided) Moving a uniquely named section places that section and every subsection under it under the destination, as [move](../move/README.md) R1 says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite, as [move](../move/README.md) R2 says. (UC1)
+- **R2** (decided) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite, as [move](../move/README.md) R2 says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
-- **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
+- **R3** (decided) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.from: move#R2; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R4** (decided) Every character outside the moved section text, those edges, and the mentions and cited items the move rewrites, the seals it renews, and what it updates in an override, is unchanged, in the moved file and in each named other file. Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
   <!-- ail from: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27; sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
-- **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
+- **R5** (decided) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
+- **R6** (decided) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R7** (induced) A destination that is the section itself, or a subsection under it, is not rewritten. (UC1.3)
+- **R7** (derived) A destination that is the section itself, or a subsection under it, is not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **R8** (induced) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
+- **R8** (derived) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model -->
-- **R9** (induced) With no other file named, the rewrite is the same-file move. (UC1.5)
+- **R9** (derived) With no other file named, the rewrite is the same-file move. (UC1.5)
   <!-- ail sdd.from: move#R1 -->
 - **R10** (approved) A named other file that does not opt in is left as written. It does not stop the move. (UC1.6)
   <!-- ail from: Council 2026-12-22; sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
-- **R11** (induced) A `depends` edge that names the moved file as a whole, with no address, is left as written. (UC1)
+- **R11** (derived) A `depends` edge that names the moved file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
 - **R12** (derived) When the move is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.7)
   <!-- ail from: cyber-agentkit#942, cyber-agentkit#705; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
-- **R13** (induced) Characters that match an old id path in prose or inside a fenced code block of a named other file stay as written. (UC2)
+- **R13** (derived) Characters that match an old id path in prose or inside a fenced code block of a named other file stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 **Adapters** (UC1)

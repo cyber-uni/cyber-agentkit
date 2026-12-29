@@ -12,57 +12,57 @@ collaboration graph over the pieces that carry it out. The rest are not traced y
 
 ## R11
 
-- **R11.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E1`, `src/instruction-language/delete-instruction-text.test.ts#E2`.
+- **R11.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E1`, `src/instruction-language/delete-instruction-text.test.ts#E2`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R13
 
-- **R13.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E3`.
+- **R13.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E3`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R14
 
-- **R14.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E4`.
+- **R14.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E4`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R15
 
-- **R15.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E9`.
+- **R15.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E9`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R17
 
-- **R17.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E7`, `src/instruction-language/delete-instruction-text.test.ts#E8`.
+- **R17.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E7`, `src/instruction-language/delete-instruction-text.test.ts#E8`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R18
 
-- **R18.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E1`, `src/instruction-language/delete-instruction-text.test.ts#E8`.
+- **R18.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E1`, `src/instruction-language/delete-instruction-text.test.ts#E8`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R19
 
-- **R19.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E6`.
+- **R19.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E6`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R20
 
-- **R20.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E2`.
+- **R20.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E2`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R21
 
-- **R21.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E10`.
+- **R21.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E10`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R22
 
-- **R22.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E11`.
+- **R22.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E11`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## R23
 
-- **R23.1** (induced) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E12`.
+- **R23.1** (derived) caller -> removal: [delete-with-text intent](../../../../src/instruction-language/delete-instruction-text.spec.md#intent). Tests: vitest tests `src/instruction-language/delete-instruction-text.test.ts#E12`.
   <!-- ail sdd.from: delete-instruction-text -->
 
 ## Untraced

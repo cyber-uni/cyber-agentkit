@@ -29,7 +29,7 @@ IDs are shared across the parent and its children.
   document and over each project section (K27). Every project section in a folder git does not ignore is inlined (N17).
   No contribution's frontmatter is part of it. A section's annotation comments are part of it, and merge markers are not (R202). The main document's
   composed front matter (K49) is read apart from it.
-- Success (induced) each name asked for comes back with its status and, when `found`, the document its contributions compose; a fault in one name leaves the others answered.
+- Success (derived) each name asked for comes back with its status and, when `found`, the document its contributions compose; a fault in one name leaves the others answered.
   <!-- ail sdd.from: UC1 -->
 - **Extensions:** each name resolves on its own; a fault in one never stops the others.
   - **UC1.1** (assumed) No contribution answers: status `missing`, with the reason: no tier holds the name; the plugin a qualified
@@ -85,7 +85,7 @@ IDs are shared across the parent and its children.
   applied; every layer checked, highest first, with its outcome (K7) and the reason when it was not used; each project
   section with its folder; and, for a generated document, each recorded source and its versions. The resolved reference
   itself is unchanged. What `where` gives is as R203 to R213 say.
-- Success (induced) the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
+- Success (derived) the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
   <!-- ail sdd.from: UC2 -->
 - **Extensions:**
   - **UC2.5** (assumed) `where` on an ambiguous name: as R210 says.
@@ -112,7 +112,7 @@ IDs are shared across the parent and its children.
   generated document's as generated, and a project section's row names its folder. `search` resolves each name as
   `load` would, and reads each project section, then gives matches best first, each with its name, description, and
   match kind; a match in a project section also carries its folder.
-- Success (induced) the person finds the names that exist, each with its description and status, and the ones matching a query.
+- Success (derived) the person finds the names that exist, each with its description and status, and the ones matching a query.
   <!-- ail sdd.from: UC3 -->
 - **Extensions:**
   - **UC3.1** (assumed) Nothing matches: axi's empty answer, saying zero explicitly. It is not an error.
@@ -145,7 +145,7 @@ IDs are shared across the parent and its children.
   `user` one's, else the own `extends` of the plugins and the default. The `user`, `repo`, and `local` contributions apply over the stack in the order
   K23 gives, and the managed one over the result (K27). A plugin's file of the name, or the default, that the stack leaves out is
   `not used`, also when a step names another file of that plugin (R53, R113). So a house-style plugin changes what a generic skill reads without forking it.
-- Success (induced) a contribution builds on the ones it names, so the name resolves to the document its steps compose.
+- Success (derived) a contribution builds on the ones it names, so the name resolves to the document its steps compose.
   <!-- ail sdd.from: UC7 -->
 - **Extensions:**
   - **UC7.1** (assumed) A step cannot be used, a lower `extends` differs, or a file lists itself: the step is skipped or the entry ignored, with a warning, except a `default` step that R55 skips without one (R53, R54, R55, R248).
@@ -173,7 +173,7 @@ IDs are shared across the parent and its children.
   project section with its merge operation (K27), and what it changed in each section (UC2). Placing the file is outside
   this capability: it is written like any other contribution, in the managed folder that harness detection finds for
   each harness.
-- Success (induced) the person sees that the managed contribution is in effect, and what it applied over.
+- Success (derived) the person sees that the managed contribution is in effect, and what it applied over.
   <!-- ail sdd.from: UC10 -->
 - **Extensions:**
   - **UC10.1** (assumed) The harness keeps its managed content where it cannot be read locally (an MDM domain, or a server): the
@@ -202,7 +202,7 @@ IDs are shared across the parent and its children.
   the skill's load line gets updated. A contribution filed under an older name in the managed, `local`, `repo`,
   `user`, or `project` tier applies as one of the new name, with a warning naming the file to rename. `list` and `search` show
   only the new name; the trace names the alias used.
-- Success (induced) a load of an older name resolves the new name, with a warning naming it.
+- Success (derived) a load of an older name resolves the new name, with a warning naming it.
   <!-- ail sdd.from: UC19 -->
 - **Extensions:**
   - **UC19.1** (assumed) A contribution still holds the older name as its own (an old copy of a plugin, say): as R98 says.
@@ -240,7 +240,7 @@ IDs are shared across the parent and its children.
   that package's folder (R44), ahead of the folder's own project section, with the managed contribution applied over it
   as over any project section (K27). The main document is the same from every working folder, so work in the package
   follows the plugin's version, and work elsewhere does not see it as theirs (R90).
-- Success (induced) the package's plugin answers for the name within its folder, as a package plugin.
+- Success (derived) the package's plugin answers for the name within its folder, as a package plugin.
   <!-- ail sdd.from: UC21 -->
 - **Extensions:**
   - **UC21.1** (assumed) The plugin tier already holds the plugin (the harness enables it, or the root declares it), so it is in the main
@@ -268,50 +268,50 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Composition**
 
-- **R202** (induced) Composition carries each section's annotation comments and reads its merge
+- **R202** (derived) Composition carries each section's annotation comments and reads its merge
   marker as [annotations](../annotations/README.md) says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#746 -->
 - **R3** (assumed) The stack applies bottom first in K17 order, each contribution over the result of everything below it with its own operation; the `user`, `repo`, and `local` contributions then apply over it in the order K23 gives, and the managed one over the result (K27), each with its own operation. With no `merge` written anywhere, every contribution patches, except as R236 says. Load delivers the project sections in path order, so an inner folder's section follows an outer one's; which wins where they conflict is the agent's ordering rule (R90).
   <!-- ail sdd.from: UC1, cyber-agentkit#929 -->
-- **R100** (induced) When more than one of `local`, `repo`, and `user` holds a contribution, each applies, the `repo` one over the `user` one and the `local` one over both; a `replace` or `remove` in one makes those below it `shadowed`. Only the highest one's `extends` is used (R8).
+- **R100** (derived) When more than one of `local`, `repo`, and `user` holds a contribution, each applies, the `repo` one over the `user` one and the `local` one over both; a `replace` or `remove` in one makes those below it `shadowed`. Only the highest one's `extends` is used (R8).
   <!-- ail sdd.from: UC1, UC2 -->
-- **R99** (induced) Project sections follow the main document, each marked with its `folder` (R44), never composed into
+- **R99** (derived) Project sections follow the main document, each marked with its `folder` (R44), never composed into
   it. The managed contribution applies over each project section by heading path: a managed section that matches none
   of the project section's is not added to it, and a managed `replace` or `remove` drops every project section. With no
   main document but a project section, the name is `found` with only its project sections. A name whose main document
   is not Markdown gets no project sections, and warns for each one it skips.
   <!-- ail sdd.from: UC1, UC10 -->
-- **R110** (induced) A project section carries no `merge`, `extends`, `implements`, or `aliases` (K24). Load ignores each such
+- **R110** (derived) A project section carries no `merge`, `extends`, `implements`, or `aliases` (K24). Load ignores each such
   key with a warning, and still delivers the section.
   <!-- ail sdd.from: UC1 -->
 - **R6** (derived) Where two sections merge by statement, and for how the sections of two opted-in files match, [statement-override](../statement-override/spec.md) R246 and R254 hold instead. `patch` keeps what is below and puts each section's text in place of the text it matches by heading path, unless that text is empty. On a matched section, the subsections the contribution does not match are kept, and the ones it matches are replaced, recursively. A section that matches nothing is added at the end of its parent section (at the end of the document, for a top-level one). A section's id comment is kept as R173 says.
   <!-- ail from: UC1, cyber-agentkit#942; sdd.from: UC1, cyber-agentkit#942 -->
-- **R5** (induced) `combine` keeps what is below and adds each section's text after the text it matches, lower first, so the
+- **R5** (derived) `combine` keeps what is below and adds each section's text after the text it matches, lower first, so the
   later text wins where they conflict. When combined text was joined, the resolved reference says so once, before the
   first section whose text was joined, as R173 places it.
   <!-- ail sdd.from: UC1 -->
-- **R4** (induced) `replace` drops everything below; each contribution below is `shadowed`.
+- **R4** (derived) `replace` drops everything below; each contribution below is `shadowed`.
   <!-- ail sdd.from: UC1 -->
-- **R49** (induced) `remove` drops everything below, and its body is ignored with a warning. When no contribution above it (a
+- **R49** (derived) `remove` drops everything below, and its body is ignored with a warning. When no contribution above it (a
   managed one included) has a body, there is no main document: the name is `missing` and reported as turned off, unless
   a project section answers (R99). A managed `remove` drops the project sections too, so the name is `missing`.
   <!-- ail sdd.from: UC1 -->
-- **R223** (induced) A Markdown contribution reads the same whatever line endings its file
+- **R223** (derived) A Markdown contribution reads the same whatever line endings its file
   has: a Windows line ending is read as a plain one, so composing files that differ only in their line endings gives the
   same text, sections, and warnings. Loading changes no file. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#781 -->
-- **R224** (induced) A reference reads the same with and without a byte order mark at the
+- **R224** (derived) A reference reads the same with and without a byte order mark at the
   start of its files, in Markdown and in the other formats. A command that edits a file's front matter changes the block
   that is there, and keeps the mark first. A bundled copy holds no mark. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#785 -->
-- **R42** (induced) A merge marker under a heading applies that operation to that section alone; a section with no marker
+- **R42** (derived) A merge marker under a heading applies that operation to that section alone; a section with no marker
   takes its document's operation.
   <!-- ail sdd.from: UC1 -->
-- **R50** (induced) A contribution with no body changes nothing, except with `remove`.
+- **R50** (derived) A contribution with no body changes nothing, except with `remove`.
   <!-- ail sdd.from: UC1 -->
-- **R105** (induced) A contribution with malformed frontmatter still answers, with a warning and the documented default.
+- **R105** (derived) A contribution with malformed frontmatter still answers, with a warning and the documented default.
   <!-- ail sdd.from: UC1 -->
-- **R7** (induced) An unknown `merge` value or marker is read as `patch`, with a warning. An explicit marker that matches
+- **R7** (derived) An unknown `merge` value or marker is read as `patch`, with a warning. An explicit marker that matches
   nothing below warns, and its text goes at the end of its parent section (nothing, for `remove`); an unmarked section
   that matches nothing does not warn. A document repeating a heading warns, and the first is matched.
   <!-- ail sdd.from: UC1 -->
@@ -336,7 +336,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail from: UC1; sdd.from: UC1 -->
 - **R113** (derived) When the `repo`, `local`, or `user` `extends` builds the stack, a plugin's file of the name that the stack leaves out is `not used`, with a warning naming the plugin and how to add that file or leave it out, unless that contribution declines the plugin (K35). It warns also when a step names another file of that plugin: `extends: [house/extra-rules]` leaves out house's own file of the name. A declined plugin's file of the name is `not used` with no warning. A managed `extends` that builds the stack raises no such warning, since a customizer cannot change it (R109). For a `user` `extends`, only the harness's enabled plugins count (R84). A written `extends` with no `declined` declines nothing.
   <!-- ail from: UC1; sdd.from: UC1 -->
-- **R106** (induced) A malformed `extends` counts as not written, with a warning.
+- **R106** (derived) A malformed `extends` counts as not written, with a warning.
   <!-- ail sdd.from: UC7 -->
 - **R56** (assumed) A plugin's contribution answering over the default of a loading skill that is in no plugin, when its text or composed front matter differs from that default and no written `extends` names a file of the plugin, or the default, still answers, with a `default-not-selected` warning naming the plugin and how to pick. A plugin whose own `extends` names `default` has placed the default itself, so the warning does not fire for it. In a skill that a plugin ships, R237 says what is warned.
   <!-- ail sdd.from: UC1, cyber-agentkit#929 -->
@@ -345,99 +345,99 @@ Edge IDs are in [graph.md](./graph.md).
 
 - **R9** (derived) The trace reports every layer checked, highest first, with where it came from, the file matched, the operation applied and where that came from, and its outcome: used, shadowed (by which contribution), not used (and why), not read (and why, a project section in an ignored folder included), stale, ambiguous, or missing. A plugin's file of another name that a step names (R8) is reported apart from that plugin's file of the name, each with its own outcome. It names the detected harnesses. It gives each project section with its folder, and the package plugin that supplied it, and for a generated document each recorded source with its recorded and installed plugin versions, and the request.
   <!-- ail from: UC2; sdd.from: UC2 -->
-- **R101** (induced) At load, a generated `repo`, `local`, or `user` document, or a project section, is `stale` when a recorded source's plugin version differs from the installed one, or a recorded source is gone. It is still used, with a warning naming each changed or missing source and how to revise it. A `user` document records only the harness's enabled plugins as sources (R84), so a plugin found only through a repository's `package.json` (R13) is never one of its sources, and its absence in another repository never makes the document stale. A plugin's or a default's own file that records `sources` is never stale at load: only `check` compares it (R86). A contribution that records no sources is never stale.
+- **R101** (derived) At load, a generated `repo`, `local`, or `user` document, or a project section, is `stale` when a recorded source's plugin version differs from the installed one, or a recorded source is gone. It is still used, with a warning naming each changed or missing source and how to revise it. A `user` document records only the harness's enabled plugins as sources (R84), so a plugin found only through a repository's `package.json` (R13) is never one of its sources, and its absence in another repository never makes the document stale. A plugin's or a default's own file that records `sources` is never stale at load: only `check` compares it (R86). A contribution that records no sources is never stale.
   <!-- ail sdd.from: UC1, UC2 -->
 
 **Where (UC2)**
 
-- **R203** (directed) For each of the `repo`, `local`, and `user` tiers, `where` gives the one file a customization or a selection is written to: the file that answers the name there now, or else the file a write creates. For a name whose main document is not Markdown, that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). Asked for an older name, it gives the file under the name that resolves (R98). (UC2)
+- **R203** (decided) For each of the `repo`, `local`, and `user` tiers, `where` gives the one file a customization or a selection is written to: the file that answers the name there now, or else the file a write creates. For a name whose main document is not Markdown, that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). Asked for an older name, it gives the file under the name that resolves (R98). (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#767, cyber-agentkit#747, cyber-agentkit#805 -->
-- **R204** (directed) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none where loading delivers no project section: for a name whose main document is not Markdown (R99), an
+- **R204** (decided) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none where loading delivers no project section: for a name whose main document is not Markdown (R99), an
   interface, or an `ambiguous` name, and in a folder that is in another repository or leads outside the root, or whose
   file git ignores. (UC2)
   <!-- ail sdd.from: R203; sdd.decided-by: cyber-agentkit#767, cyber-agentkit#747 -->
-- **R205** (induced) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
+- **R205** (derived) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
   gives no file. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R206** (induced) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user in every repository, only the user in every worktree of this repository, or everyone working in the folder. (UC2)
+- **R206** (derived) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user in every repository, only the user in every worktree of this repository, or everyone working in the folder. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R207** (induced) `where` gives the heading paths of the main document, which a section operation can target. A name that
+- **R207** (derived) `where` gives the heading paths of the main document, which a section operation can target. A name that
   is not `found`, or whose main document is not Markdown, gets none. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R208** (induced) `where` never offers a plugin's or a default's file as a place to write. (UC2.6)
+- **R208** (derived) `where` never offers a plugin's or a default's file as a place to write. (UC2.6)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R209** (derived) `where` reports the plugins' files and the `default` the stack uses, bottom first, as read-only, telling apart two files of one plugin. (UC2, UC2.6)
   <!-- ail from: cyber-agentkit#747; sdd.decided-by: cyber-agentkit#747 -->
-- **R210** (induced) An `ambiguous` name is an answer of `where`, not a failure: it gives each option (R8) and still gives the
+- **R210** (derived) An `ambiguous` name is an answer of `where`, not a failure: it gives each option (R8) and still gives the
   files a selection is written to. (UC2.5)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R211** (induced) For a name that is not valid, `where` answers `invalid` and gives no file. (UC2)
+- **R211** (derived) For a name that is not valid, `where` answers `invalid` and gives no file. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R212** (induced) `where` marks a `repo`, `local`, or `user` file hidden when a `replace` with a body, or a `remove`, above it would drop it, file there or not, and names the hiding contribution. (UC2.10)
+- **R212** (derived) `where` marks a `repo`, `local`, or `user` file hidden when a `replace` with a body, or a `remove`, above it would drop it, file there or not, and names the hiding contribution. (UC2.10)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R213** (induced) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
+- **R213** (derived) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
   `remove`. (UC2.10)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R220** (induced) `where` leaves out a place whose file loading would not read, and says why. Besides R204's cases, that is a `repo`, `local`, or `user` folder where a Markdown file whose text is not used answers a name whose main document is not Markdown, since a data file beside it is not read either, and one above the document that answers an interface (R14). A file a contribution above hides is not left out: R212 marks it. (UC2)
+- **R220** (derived) `where` leaves out a place whose file loading would not read, and says why. Besides R204's cases, that is a `repo`, `local`, or `user` folder where a Markdown file whose text is not used answers a name whose main document is not Markdown, since a data file beside it is not read either, and one above the document that answers an interface (R14). A file a contribution above hides is not left out: R212 marks it. (UC2)
   <!-- ail sdd.from: R203, R204, R14, formats#R67; sdd.decided-by: cyber-agentkit#767 -->
 
 **Legacy forms (UC1.22)**
 
-- **R119** (induced) A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins` read as `patch`, `overrides` changes nothing, a project-folder selection's `extends` is ignored, a skill's `references/<name>.md` is not read as its default, and a qualified-name override in the `repo`, `local`, or `user` tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its warning, and its `migrate` row, say that no released version read it, so the override never applied, and that applying the plan turns it on. Each such warning carries a stable code of its own ([reference](../README.md) R219) for a legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the file, the form, its 2.0 form, and `reference migrate`. The default layout warns only when the skill's folder is given and holds no `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
+- **R119** (derived) A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins` read as `patch`, `overrides` changes nothing, a project-folder selection's `extends` is ignored, a skill's `references/<name>.md` is not read as its default, and a qualified-name override in the `repo`, `local`, or `user` tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its warning, and its `migrate` row, say that no released version read it, so the override never applied, and that applying the plan turns it on. Each such warning carries a stable code of its own ([reference](../README.md) R219) for a legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the file, the form, its 2.0 form, and `reference migrate`. The default layout warns only when the skill's folder is given and holds no `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
   <!-- ail sdd.from: UC1 -->
 
 **Layers**
 
-- **R12** (induced) The layers load in this order: the stack, then `user`, then `repo`, then `local`, then managed. The `project` tier holds the folders below the root. Managed is read for the detected harness only; when detection names no harness, or more than one, none is read, and the trace says so. The library keeps no managed folder of its own.
+- **R12** (derived) The layers load in this order: the stack, then `user`, then `repo`, then `local`, then managed. The `project` tier holds the folders below the root. Managed is read for the detected harness only; when detection names no harness, or more than one, none is read, and the trace says so. The library keeps no managed folder of its own.
   <!-- ail sdd.from: UC1 -->
-- **R13** (induced) The plugin tier holds, for the detected harness, each enabled plugin's references, and the declared
+- **R13** (derived) The plugin tier holds, for the detected harness, each enabled plugin's references, and the declared
   dependencies of the root's `package.json` that are plugins and ship references. Any other dependency adds no plugin
   layer, and a `package.json` below the root adds none either: its plugins are package plugins (R115).
   <!-- ail sdd.from: UC1 -->
-- **R115** (induced) A package plugin (K36) declared by a `package.json` in a folder git does not ignore, and by no
+- **R115** (derived) A package plugin (K36) declared by a `package.json` in a folder git does not ignore, and by no
   package outside that folder, adds its contribution of a name as a project section for that package's folder, ahead
   of the folder's own section. A plugin the plugin tier holds adds none. Keys the plugin's file carries for the stack
   are left out without a warning.
   <!-- ail sdd.from: UC21 -->
-- **R214** (induced) Each package plugin one package declares that holds the name adds its own project section for that
+- **R214** (derived) Each package plugin one package declares that holds the name adds its own project section for that
   package's folder. (UC21.4)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R215** (derived) Within one folder, a package plugin's section follows those of the plugins its own `extends` names, whichever of their files a step names, a step that R248 would skip in a stack included, with no warning for it here; otherwise the sections are in the order of the plugins' names. A cycle among them does not fail the load, and gives the same order on every load. (UC21.4)
   <!-- ail from: cyber-agentkit#747, cyber-agentkit#735; sdd.decided-by: cyber-agentkit#747, cyber-agentkit#735 -->
-- **R216** (induced) A declared package that is not a plugin, or a package plugin that ships no Markdown contribution of the
+- **R216** (derived) A declared package that is not a plugin, or a package plugin that ships no Markdown contribution of the
   name, adds no section and raises no warning. (UC21.6)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R217** (induced) A generated project section records, as one of its sources, the package plugin whose section reaches its
+- **R217** (derived) A generated project section records, as one of its sources, the package plugin whose section reaches its
   folder. (UC21.7)
   <!-- ail sdd.decided-by: cyber-agentkit#747 -->
-- **R14** (induced) An interface document is never composed: `extends` and `merge` on it are ignored with a warning, a higher contribution of it is ignored with a warning, and the lowest answers; two plugins holding it make it `ambiguous`. A skill's default of an interface (`<id>.interface.default.md`, K13) is the lowest only when no plugin and no other tier holds the interface. It never answers over a plugin's copy or a repo, local, or user copy, which is traced `not used` with that reason, and it draws no warning.
+- **R14** (derived) An interface document is never composed: `extends` and `merge` on it are ignored with a warning, a higher contribution of it is ignored with a warning, and the lowest answers; two plugins holding it make it `ambiguous`. A skill's default of an interface (`<id>.interface.default.md`, K13) is the lowest only when no plugin and no other tier holds the interface. It never answers over a plugin's copy or a repo, local, or user copy, which is traced `not used` with that reason, and it draws no warning.
   <!-- ail sdd.from: UC1 -->
-- **R15** (induced) A layer skipped for a reason appears in the trace with that reason and adds no contribution.
+- **R15** (derived) A layer skipped for a reason appears in the trace with that reason and adds no contribution.
   <!-- ail sdd.from: UC2 -->
-- **R20** (induced) No `governances/` folder is read, in any tier or skill folder.
+- **R20** (derived) No `governances/` folder is read, in any tier or skill folder.
   <!-- ail sdd.from: UC1, UC2 -->
 
 **Finding**
 
-- **R16** (induced) `list` has one row per name, with its description and, when not `found`, its status and options. With
+- **R16** (derived) `list` has one row per name, with its description and, when not `found`, its status and options. With
   a trace, it has one row per name per layer holding it, and one per installed skill holding a default of it. Two
   installed skills of one name in different folders, each holding a default of the name, get a row each: the harnesses
   disagree on which copy runs, so neither is chosen.
   <!-- ail sdd.from: UC3 -->
-- **R17** (induced) `search` gives matches best first: a match on the name (the whole name, then a prefix, then a close name) before one on the description, then a heading, then the body; ties go by name, then by folder. A name resolves as `load` would, and each default as its skill
+- **R17** (derived) `search` gives matches best first: a match on the name (the whole name, then a prefix, then a close name) before one on the description, then a heading, then the body; ties go by name, then by folder. A name resolves as `load` would, and each default as its skill
   loads it, before it is searched; a name a `remove` turned off is left out. Each project section is searched too, and a
   match in one carries its folder.
   <!-- ail sdd.from: UC3 -->
-- **R18** (induced) `list` and `search` with no match give axi's empty answer, an explicit zero; it is not an error.
+- **R18** (derived) `list` and `search` with no match give axi's empty answer, an explicit zero; it is not an error.
   <!-- ail sdd.from: UC3 -->
-- **R58** (induced) Defaults are found in the skill folders the detected harness reads. On a harness whose skill folders
+- **R58** (derived) Defaults are found in the skill folders the detected harness reads. On a harness whose skill folders
   are not verified, no defaults are listed, and the answer says so. Where each harness keeps a plugin's skills:
   `.research/skill-resolution` A and B.
   <!-- ail sdd.from: UC3 -->
 
 **Renames (UC19)**
 
-- **R96** (induced) `aliases` on a plugin's or a default's contribution of a name, or on an interface document, lists
+- **R96** (derived) `aliases` on a plugin's or a default's contribution of a name, or on an interface document, lists
   older names. A load of an older name resolves the name listing it, with a warning naming it, and a qualified older
   name resolves as the same plugin's new name. Aliases are not followed transitively; an invalid one, or `aliases` in
   any other tier, is ignored with a warning (in a project section, R110). On an interface document, `aliases` lists the
@@ -445,18 +445,18 @@ Edge IDs are in [graph.md](./graph.md).
   names `<old id>` and `<old id>.<key>` follow the alias like any renamed name, each with a warning. For a non-Markdown
   name, the owner lists them in its metadata file (K31).
   <!-- ail sdd.from: UC19 -->
-- **R97** (induced) A contribution filed under an older name in the managed, `repo`, `local`, `user`, or `project` tier applies as one of the new name, with a warning naming its path and the new name. A file under the new name in the same folder wins, and the older one is ignored with a warning.
+- **R97** (derived) A contribution filed under an older name in the managed, `repo`, `local`, `user`, or `project` tier applies as one of the new name, with a warning naming its path and the new name. A file under the new name in the same folder wins, and the older one is ignored with a warning.
   <!-- ail sdd.from: UC19 -->
-- **R98** (induced) A name a contribution holds as its own is never read as an alias, with a warning that the alias is
+- **R98** (derived) A name a contribution holds as its own is never read as an alias, with a warning that the alias is
   not used. An alias two names list is `ambiguous`, with both as options. `list` and `search` show only the new name,
   and the trace names the alias used.
   <!-- ail sdd.from: UC19 -->
-- **R120** (induced) A load of a name a plugin's rename table (K38) lists as older, and that no contribution holds as
+- **R120** (derived) A load of a name a plugin's rename table (K38) lists as older, and that no contribution holds as
   its own, warns that the name is renamed, naming the new name, the plugin, and `reference migrate`. It still answers as
   that name. An entry that is not a pair of valid bare names is ignored, with a warning. Each warning carries a stable
   code ([reference](../README.md) R219).
   <!-- ail sdd.from: UC19 -->
-- **R128** (induced) An alias on an interface document is also an older name of the document. A load of
+- **R128** (derived) An alias on an interface document is also an older name of the document. A load of
   `<old id>.interface` resolves `<id>.interface`. No implementation of a `many` interface is named `<old id>`, so for
   one a load of `<old id>` resolves the interface document too: a plain document that becomes a `many` interface keeps
   its name. For a `one` interface, `<old id>` is the implementation's older name (R96). A file filed under either older
@@ -464,7 +464,7 @@ Edge IDs are in [graph.md](./graph.md).
   R14 says. `check <older name>` checks the interface document, and `implementations <old id>` lists
   the interface's implementations, each with a warning that the name is renamed.
   <!-- ail sdd.from: UC19 -->
-- **R154** (induced) A qualified alias `<old plugin>/<name>` on another plugin's or a default's contribution (not an
+- **R154** (derived) A qualified alias `<old plugin>/<name>` on another plugin's or a default's contribution (not an
   interface document) says the name moved from the old plugin. While the old plugin holds no such name, a load of
   `<old plugin>/<name>` resolves the owner's name, pinned to the owner's plugin, with a warning that the name is
   renamed, naming the new pin; the bare older name is not renamed by it. When the old plugin still holds the name, it answers as
@@ -472,15 +472,15 @@ Edge IDs are in [graph.md](./graph.md).
   old plugin for a moved name is missing, and its warning names the new pin, with a warning that the name is renamed,
   pointing to `reference migrate`. A qualified alias naming the owner's own plugin is invalid (R96).
   <!-- ail sdd.from: UC19 -->
-- **R229** (directed) A `local` contribution lives in the git folder a clone's worktrees share, so every worktree of the clone reads the same one and none can commit it. It is lost when the clone is deleted. (UC1)
+- **R229** (decided) A `local` contribution lives in the git folder a clone's worktrees share, so every worktree of the clone reads the same one and none can commit it. It is lost when the clone is deleted. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#805 -->
-- **R230** (directed) The `local` contribution applies over the `repo` one, and the managed one applies over it. (UC1)
+- **R230** (decided) The `local` contribution applies over the `repo` one, and the managed one applies over it. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#805 -->
-- **R231** (directed) The tier for one person in one repository is named `local`. (UC1)
+- **R231** (decided) The tier for one person in one repository is named `local`. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#805 -->
-- **R232** (induced) Outside a git repository there is no `local` tier: loading passes over it with no warning, `where` gives no file for it, and a write to it is refused, says why, and writes nothing. (UC1, UC2)
+- **R232** (derived) Outside a git repository there is no `local` tier: loading passes over it with no warning, `where` gives no file for it, and a write to it is refused, says why, and writes nothing. (UC1, UC2)
   <!-- ail sdd.from: cyber-agentkit#805 -->
-- **R233** (directed) A `local` contribution never sets how `skill test` contains the commands it runs: the test passes over a `skill-design.test.sandbox` or a sandbox template there, and says so. Every other reference is read from the tier.
+- **R233** (decided) A `local` contribution never sets how `skill test` contains the commands it runs: the test passes over a `skill-design.test.sandbox` or a sandbox template there, and says so. Every other reference is read from the tier.
   <!-- ail sdd.decided-by: cyber-agentkit#805; sdd.serves: UC1 -->
 - **R234** (assumed) The **owner** of a name is the plugin whose skill loads it, when that plugin holds the name; a loading skill's plugin that holds only the skill default also owns it. For an implementation, meaning every plugin holding the name declares `implements`, the owner is instead the single plugin holding the interface document `<name>.interface`, or, for `<id>.<key>`, the document of that `many` interface. When none of these tells an owner, as in a load by hand of a name with no interface, the plugin every other holder builds on stands as owner; with no such plugin, the name has no owner it can tell. R242 says which of two plugins that share a name is taken. (UC1)
   <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC1 -->

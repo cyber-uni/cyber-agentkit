@@ -14,17 +14,17 @@ Reads an asset name and says which kinds it can be, without reading a file, and 
 
 ## Criteria
 
-- **E1** (induced) a file name after an optional `<plugin>/` that ends in a bare-name extension is a full file name.
+- **E1** (derived) a file name after an optional `<plugin>/` that ends in a bare-name extension is a full file name.
   <!-- ail sdd.from: asset#{R81, R90} -->
-- **E2** (induced) another file name that holds a `.` is a full file name only when a file of that name is held, and carries why it is no bare name when it is none.
+- **E2** (derived) another file name that holds a `.` is a full file name only when a file of that name is held, and carries why it is no bare name when it is none.
   <!-- ail sdd.from: asset#{R83, R90} -->
-- **E3** (induced) a name with no `.`, or one ending `.select`, is never a full file name.
+- **E3** (derived) a name with no `.`, or one ending `.select`, is never a full file name.
   <!-- ail sdd.from: asset#{R89, R92} -->
-- **E4** (induced) a name with any other character, a deeper folder, or `..` as a part is invalid.
+- **E4** (derived) a name with any other character, a deeper folder, or `..` as a part is invalid.
   <!-- ail sdd.from: asset#R90 -->
-- **E5** (induced) a text file with an extension of no format of its own has the format `txt`, and a file that holds a zero byte is binary.
+- **E5** (derived) a text file with an extension of no format of its own has the format `txt`, and a file that holds a zero byte is binary.
   <!-- ail sdd.from: asset#{R81, R85} -->
-- **E6** (induced) `parseFullAssetName` takes a name as a full file name only: for one the loader takes as a full file name it answers a name that only the file of exactly that name answers, with no bare name to fall back to, and it answers nothing for any other name.
+- **E6** (derived) `parseFullAssetName` takes a name as a full file name only: for one the loader takes as a full file name it answers a name that only the file of exactly that name answers, with no bare name to fall back to, and it answers nothing for any other name.
   <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph

@@ -17,7 +17,7 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool renames a declared id in an opted-in file and updates every `depends` edge that names it, in that file and in the other files the caller names, leaving every other character of those files as written.
+- **G1** (decided) A tool renames a declared id in an opted-in file and updates every `depends` edge that names it, in that file and in the other files the caller names, leaving every other character of those files as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750, cyber-agentkit#704 -->
 
 Today a same-file rename leaves a `depends` edge in another file pointing at the old id. An agent doing the rename may miss that edge, and `instruction check` can only report the damage after the fact.
@@ -26,18 +26,18 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 
 - **K1** (derived) **across-files rename**: the same-file rename of a declaration, plus a rewrite of every `depends` edge of each named other file whose path and address name that same declaration. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
   <!-- ail from: cyber-agentkit#942, cyber-agentkit#704, cyber-agentkit#750; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), rename in [rename](../rename/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), rename in [rename](../rename/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, rename, trace-across-files -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Delete, move, split, and merge across files. Those operations need their own later slices.
+- **N2** (decided) Delete, move, split, and merge across files. Those operations need their own later slices.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to update.
+- **N3** (derived) Walking a directory for files the caller did not name. The caller names the files to update.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
+- **N4** (derived) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
   <!-- ail sdd.from: agent-instruction-language -->
 - **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites. In an override of the renamed file, one that names that file is not left out ([Overrides](#overrides)).
   <!-- ail from: agent-instruction-language, cyber-agentkit#942; sdd.from: agent-instruction-language, cyber-agentkit#942 -->
@@ -59,9 +59,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **Inputs:** the file text, its path, the address of the declaration, the new id, and the text and path of each other file to update; and each cited key the caller names.
 - **Success:** the declaration holds the new id, every same-file `depends` edge that named it names the new id, every `depends` edge of a named other file whose path and address named that declaration names the new id, every mention and cited item the rename rewrites names the declaration, or goes through it, under the new id, each override in the named files says of the new id what it said of the old one, and every other character of those files is unchanged.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.1** (decided) A file that does not opt in is not rewritten.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no declaration, or more than one, is not rewritten.
+  - **UC1.2** (decided) An address that names no declaration, or more than one, is not rewritten.
     <!-- ail -->
   - **UC1.3** (assumed) A new id that is not valid for that declaration, or that would duplicate another id, is not rewritten.
     <!-- ail -->
@@ -85,32 +85,32 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 
 **Rewrite** (UC1)
 
-- **R1** (directed) Renaming a uniquely named declaration writes the new id at that declaration, as [rename](../rename/README.md) R1 says. (UC1)
+- **R1** (decided) Renaming a uniquely named declaration writes the new id at that declaration, as [rename](../rename/README.md) R1 says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
-- **R2** (directed) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite, as [rename](../rename/README.md) R2 says. (UC1)
+- **R2** (decided) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite, as [rename](../rename/README.md) R2 says. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the renamed file and whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
+- **R3** (decided) Every `depends` edge of each named other opted-in file whose path names the renamed file and whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
 - **R4** (accepted) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, the seals it renews, and what it updates in an override, is unchanged, in the renamed file and in each named other file. (UC1)
   <!-- ail from: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
-- **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
+- **R5** (decided) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R6** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
+- **R6** (decided) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R7** (induced) A new id that is not valid for that declaration, or that would duplicate another id of the same kind, is not rewritten. (UC1.3)
+- **R7** (derived) A new id that is not valid for that declaration, or that would duplicate another id of the same kind, is not rewritten. (UC1.3)
   <!-- ail sdd.from: instruction-model -->
-- **R8** (induced) With no other file named, the rewrite is the same-file rename. (UC1.4)
+- **R8** (derived) With no other file named, the rewrite is the same-file rename. (UC1.4)
   <!-- ail sdd.from: rename#R1 -->
 - **R9** (approved) A named other file that does not opt in is left as written. It does not stop the rename. (UC1.5)
   <!-- ail from: Council 2026-12-22; sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
-- **R10** (induced) A `depends` edge that names the renamed file as a whole, with no address, is left as written. (UC1)
+- **R10** (derived) A `depends` edge that names the renamed file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
 - **R11** (derived) When the rename is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.6)
   <!-- ail from: cyber-agentkit#942, cyber-agentkit#704; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#704 -->
 
 **Look-alikes** (UC2)
 
-- **R12** (induced) Characters that match the old id in prose or inside a fenced code block of a named other file stay as written. (UC2)
+- **R12** (derived) Characters that match the old id in prose or inside a fenced code block of a named other file stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 **Adapters** (UC1)

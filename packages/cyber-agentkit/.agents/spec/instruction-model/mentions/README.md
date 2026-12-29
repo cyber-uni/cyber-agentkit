@@ -15,7 +15,7 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) An opted-in file can mark a mention of a declared id, in the same file or another, as a reference. `instruction check` reports a mention that resolves to nothing, without knowing what kind of thing the target is.
+- **G1** (decided) An opted-in file can mark a mention of a declared id, in the same file or another, as a reference. `instruction check` reports a mention that resolves to nothing, without knowing what kind of thing the target is.
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
 
 Today the language can point at an id only with a `depends` edge or a Markdown link a check compares to those edges. Both mean "this section needs that content". A verdict row that names R4 after R4 is gone has no language form, so nothing reports it.
@@ -24,16 +24,16 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 
 - **K1** (approved) **mention**: a target with an address, in square brackets, in the text of an opted-in file, such as `[#R4]` or `[spec.md#auth]`. It refers to a declared id and is not a `depends` edge. The check resolves it as it resolves an edge: to one section or entry, or to nothing.
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
   <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier -->
 
 ## Non-goals
 
-- **N1** (directed) Criteria as a language construct. A mention targets a section or entry id; SDD decides that the id is a criterion.
+- **N1** (decided) Criteria as a language construct. A mention targets a section or entry id; SDD decides that the id is a criterion.
   <!-- ail sdd.decided-by: cyber-agentkit#731, cyber-agentkit#739 -->
 - **N2** (approved) A mention of a whole file. A target with no address is a dependency or a link.
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
-- **N3** (induced) Changing `depends`. An edge still means the source needs the target's content.
+- **N3** (derived) Changing `depends`. An edge still means the source needs the target's content.
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
 
 ## Actors
@@ -53,9 +53,9 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **Inputs:** the opted-in file, and any other opted-in file the mention names.
 - **Success:** the check reports the mention as resolving to nothing.
 - **Extensions:**
-  - **UC1.1** (directed) A mention of a section or entry that still exists resolves.
+  - **UC1.1** (decided) A mention of a section or entry that still exists resolves.
     <!-- ail -->
-  - **UC1.2** (directed) A mention into another opted-in file (`path#address`) is checked the same way as one inside the file.
+  - **UC1.2** (decided) A mention into another opted-in file (`path#address`) is checked the same way as one inside the file.
     <!-- ail -->
 
 ### **UC2** (assumed) — A mention is not a dependency (A2)
@@ -84,15 +84,15 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 
 **Resolution** (UC1)
 
-- **R1** (directed) A mention names a section or entry by address (instruction-model K9, K13). When it matches none, the model reports it unresolved, and `instruction check` reports that. (UC1)
+- **R1** (decided) A mention names a section or entry by address (instruction-model K9, K13). When it matches none, the model reports it unresolved, and `instruction check` reports that. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
-- **R2** (directed) A mention into another opted-in file is resolved against that file's declared ids. A mention into a file that did not opt in is unresolved. (UC1.2)
+- **R2** (decided) A mention into another opted-in file is resolved against that file's declared ids. A mention into a file that did not opt in is unresolved. (UC1.2)
   <!-- ail sdd.from: instruction-model#R6; sdd.decided-by: cyber-agentkit#739 -->
 - **R3** (approved) A mention is not a `depends` edge, and what it names does not count toward an eval case's input hash. (UC2)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
 - **R4** (approved) A mention is read in a paragraph, a list item, and a table cell. A heading, a code block, inline code, a comment, and a Markdown link hold none. (UC1, UC2)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
-- **R5** (induced) Text that is written as a mention and that Markdown reads as a link or a link definition gets a warning that says so. (UC1)
+- **R5** (derived) Text that is written as a mention and that Markdown reads as a link or a link definition gets a warning that says so. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
 
 **Change** (UC3)
@@ -105,9 +105,9 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **R9** (approved) The syntax tree holds each mention on the paragraph it sits in, and the model holds its source range. (UC3)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **R10** (induced) Opting a file in proposes no mention, and formatting a file leaves each one as written. (UC2)
+- **R10** (derived) Opting a file in proposes no mention, and formatting a file leaves each one as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#739, cyber-agentkit#703 -->
-- **R11** (induced) A mention through a short key for a URL names a part of that page. No declared id stands for it, so it is not resolved, and the check reports nothing for it, as [imports](../imports/spec.md) R7 says. (UC1)
+- **R11** (derived) A mention through a short key for a URL names a part of that page. No declared id stands for it, so it is not resolved, and the check reports nothing for it, as [imports](../imports/spec.md) R7 says. (UC1)
   <!-- ail sdd.from: R1, imports#R7 -->
 
 ## Open questions

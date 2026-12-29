@@ -74,51 +74,51 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 **Autonomy (UC10)**
 
-- **R90** (induced) With no setting and an author present, `create` is `apply`, `fix` is `apply-safe`, and `enhance` is
+- **R90** (derived) With no setting and an author present, `create` is `apply`, `fix` is `apply-safe`, and `enhance` is
   `ask`.
   `skillify` has no level of its own: the `create` it runs acts at `create`'s level.
   <!-- ail sdd.from: UC10 -->
-- **R150** (induced) Each `create`, `fix`, and `enhance` run states its level, whether the author, the reference, or the
+- **R150** (derived) Each `create`, `fix`, and `enhance` run states its level, whether the author, the reference, or the
   situation set it, and why, before its first change. With no author present and no level set, it takes `apply`
   (`apply-safe` on a skill from an installed plugin), finishes without asking, and reports each decision it made and
   whether `check` and `test` showed it safe.
   <!-- ail sdd.from: UC10 -->
-- **R62** (induced) At `apply-safe`, a command applies only the changes after which `check` and `test` pass with no
+- **R62** (derived) At `apply-safe`, a command applies only the changes after which `check` and `test` pass with no
   criterion worse, and asks about the rest; with no author present, it reports the rest. At `apply`, it applies every
   change except those R74 keeps for the author, and reports each one.
   <!-- ail sdd.from: UC10 -->
-- **R74** (induced) A decision only the author can make (R13, R41, or removing or weakening a criterion) stops
+- **R74** (derived) A decision only the author can make (R13, R41, or removing or weakening a criterion) stops
   the run at every level, whatever else the level applies on its own, with the Stop outcome R167 states. With no
   author present, nothing that depends on it is applied, and the run reports the work done so far and the decision.
   <!-- ail sdd.from: skillify#UC2, UC10, fix#UC4.3 -->
-- **R63** (induced) A level set for `check` or `test` has no effect, and `/skill` says so.
+- **R63** (derived) A level set for `check` or `test` has no effect, and `/skill` says so.
   <!-- ail sdd.from: UC10.1 -->
-- **R64** (induced) A level that names no known value leaves that command to derive its level, and `/skill` says so.
+- **R64** (derived) A level that names no known value leaves that command to derive its level, and `/skill` says so.
   <!-- ail sdd.from: UC10.2 -->
-- **R151** (induced) The `skill` test cases cover a run with an author present and a run with none.
+- **R151** (derived) The `skill` test cases cover a run with an author present and a run with none.
   <!-- ail sdd.from: UC10 -->
-- **R65** (induced) The level is read from the reference `skill-design.autonomy`, which the wildcard
+- **R65** (derived) The level is read from the reference `skill-design.autonomy`, which the wildcard
   `skill-design.aspects.*` does not match.
   <!-- ail sdd.from: UC10 -->
-- **R66** (induced) `/skill customize` lists the `skill-design` references, and the author picks which to
+- **R66** (derived) `/skill customize` lists the `skill-design` references, and the author picks which to
   customize in one answer instead of being asked about each in turn.
   <!-- ail sdd.from: UC8, UC9, UC10 -->
-- **R92** (induced) `/skill customize` shows each swappable aspect with the implementation in use and the ones
+- **R92** (derived) `/skill customize` shows each swappable aspect with the implementation in use and the ones
   available, and each command's autonomy level, before it asks.
   <!-- ail sdd.from: UC8, UC9, UC10 -->
-- **R93** (induced) `/skill customize` writes through the `reference` skill: every file it changes is one
+- **R93** (derived) `/skill customize` writes through the `reference` skill: every file it changes is one
   `reference customize` writes for the same picks, and it writes no reference file itself.
   <!-- ail sdd.from: UC8, UC9, UC10 -->
 
 **Aspects and implementations (UC8, UC9)**
 
-- **R68** (induced) After a pick for one aspect, the next command uses it for that aspect, and every other aspect behaves as
+- **R68** (derived) After a pick for one aspect, the next command uses it for that aspect, and every other aspect behaves as
   before.
   <!-- ail sdd.from: UC8, skill-design#UC11 -->
-- **R69** (induced) One `customize` on `skill-design.aspects.*` writes a pick for every aspect it matches, and one
+- **R69** (derived) One `customize` on `skill-design.aspects.*` writes a pick for every aspect it matches, and one
   `implementations` on it lists each aspect with the implementation it uses and the ones available.
   <!-- ail sdd.from: UC9 -->
-- **R70** (induced) When one plugin is picked for every aspect and lacks some, those aspects keep their current pick, and
+- **R70** (derived) When one plugin is picked for every aspect and lacks some, those aspects keep their current pick, and
   the result names them.
   <!-- ail sdd.from: UC9.1 -->
 

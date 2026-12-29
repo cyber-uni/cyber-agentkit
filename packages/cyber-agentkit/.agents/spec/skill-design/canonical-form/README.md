@@ -13,27 +13,27 @@ Child of [skill-design](../README.md). Canonical form is [instruction-format](..
 
 ## What
 
-- **G1** (directed) `skill check` warns, without failing, when a file of an opted-in skill is not in canonical form, and names the format command that writes that form.
+- **G1** (decided) `skill check` warns, without failing, when a file of an opted-in skill is not in canonical form, and names the format command that writes that form.
   <!-- ail sdd.decided-by: cyber-agentkit#710, cyber-agentkit#658 -->
 
 Today `skill check` reports structural problems of an opted-in skill and says nothing when an id comment, a `depends` comment, or the spacing around them has drifted from canonical form. An agent that edits a skill can leave that drift, and the next reader sees two layouts for one file. Format already knows the form; `skill check` does not ask it.
 
 ## Key terms
 
-- **K1** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1 **canonical form**.
+- **K1** (derived) Shared: [instruction-format](../../instruction-format/README.md) K1 **canonical form**.
   <!-- ail sdd.from: instruction-format#K1 -->
 - **K2** (assumed) **opted-in skill file**: `SKILL.md`, or a Markdown file under `references/`, that opts in to the instruction language.
   <!-- ail -->
 
 ## Non-goals
 
-- **N1** (directed) Failing `skill check` because a file is not canonical. The warning never fails the check.
+- **N1** (decided) Failing `skill check` because a file is not canonical. The warning never fails the check.
   <!-- ail sdd.decided-by: cyber-agentkit#710, cyber-agentkit#658 -->
-- **N2** (directed) Rewriting the file. Format writes canonical form; this check only reports.
+- **N2** (decided) Rewriting the file. Format writes canonical form; this check only reports.
   <!-- ail sdd.from: instruction-format#G1 -->
-- **N3** (induced) A skill that does not opt in. It keeps today's checks and gets no warning about form.
+- **N3** (derived) A skill that does not opt in. It keeps today's checks and gets no warning about form.
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
-- **N4** (induced) A file format refuses. Structural checks already report those problems; this check does not add a second report of them.
+- **N4** (derived) A file format refuses. Structural checks already report those problems; this check does not add a second report of them.
   <!-- ail sdd.from: instruction-format#K2 -->
 
 ## Actors
@@ -53,24 +53,24 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 - **Inputs:** the skill folder.
 - **Success:** the check warns, names the file and the format command, and still exits as it would without that warning.
 - **Extensions:**
-  - **UC1.1** (directed) Every opted-in file of the skill is canonical: the check prints nothing about form.
+  - **UC1.1** (decided) Every opted-in file of the skill is canonical: the check prints nothing about form.
     <!-- ail -->
-  - **UC1.2** (directed) The skill does not opt in: the check reports no instruction-language aspect and no warning about form.
+  - **UC1.2** (decided) The skill does not opt in: the check reports no instruction-language aspect and no warning about form.
     <!-- ail -->
 
 ## Criteria
 
 **Warning** (UC1)
 
-- **R1** (directed) When an opted-in skill file is not in canonical form, `skill check` warns, names that file, and names `instruction format` as the command that writes the form. (UC1)
+- **R1** (decided) When an opted-in skill file is not in canonical form, `skill check` warns, names that file, and names `instruction format` as the command that writes the form. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
-- **R2** (directed) That warning never fails `skill check`. (UC1, N1)
+- **R2** (decided) That warning never fails `skill check`. (UC1, N1)
   <!-- ail sdd.decided-by: cyber-agentkit#710, cyber-agentkit#658 -->
-- **R3** (directed) When every opted-in skill file is canonical, `skill check` prints nothing about form. (UC1.1)
+- **R3** (decided) When every opted-in skill file is canonical, `skill check` prints nothing about form. (UC1.1)
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
-- **R4** (directed) A skill that does not opt in gets no warning about form. (UC1.2)
+- **R4** (decided) A skill that does not opt in gets no warning about form. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
-- **R5** (induced) A file format refuses is left to the structural checks; this warning is not raised for it. (N4)
+- **R5** (derived) A file format refuses is left to the structural checks; this warning is not raised for it. (N4)
   <!-- ail sdd.from: instruction-format#K2; sdd.serves: UC1 -->
 
 ## Open questions

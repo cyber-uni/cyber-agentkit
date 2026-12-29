@@ -14,10 +14,10 @@ Delivers the formatter over the `format` command of the `instruction` group: `fo
 folders, rewrites each opted-in file in canonical form in place, and with `--check` writes nothing and fails when a file
 is not canonical, so a CI job can fail a pull request. Every path is handled; each answer says what became of each file.
 
-- **E1** (induced) `format <file>` rewrites an opted-in file in place in canonical form and
+- **E1** (derived) `format <file>` rewrites an opted-in file in place in canonical form and
   reports it `formatted`; a file already canonical is reported `canonical` and its bytes stay.
   <!-- ail sdd.from: instruction-format#R14, instruction-format#UC1 -->
-- **E2** (induced) a file that does not opt in, one with only the untagged form
+- **E2** (derived) a file that does not opt in, one with only the untagged form
   included, is reported `skipped` and left unchanged.
   <!-- ail sdd.from: instruction-format#R14, instruction-format#R8, instruction-format#UC1.1, instruction-format#UC1.5 -->
 - **E3** (assumed) a folder is walked for `.md` files in name order, hidden folders and
@@ -29,10 +29,10 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   its files are not walked). Outside a repository, or without git, nothing is ignored; hidden folders and `node_modules`
   are skipped in a repository or not.
   <!-- ail sdd.from: instruction-format#R21, instruction-format#R34 -->
-- **E4** (induced) `--check` writes nothing, reports each opted-in file that is not
+- **E4** (derived) `--check` writes nothing, reports each opted-in file that is not
   canonical as `not-canonical`, and exits 1 when it reports one; it exits 0 when every opted-in file is canonical.
   <!-- ail sdd.from: instruction-format#R15, instruction-format#R16, instruction-format#UC2 -->
-- **E5** (induced) a refused file is reported `refused` with its problems, each with its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1. Assets are looked for as `check` looks for them, so a file that names one that is not there is refused.
+- **E5** (derived) a refused file is reported `refused` with its problems, each with its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1. Assets are looked for as `check` looks for them, so a file that names one that is not there is refused.
   <!-- ail sdd.from: instruction-format#R17, instruction-format#UC1.3, instruction-format#UC2.2 -->
 - **E6** (assumed) a path that does not exist is reported `not-found`,
   and one that cannot be read `unreadable`, with the reason (a folder that cannot be read is one `unreadable` entry, its siblings still walked); every other path is still formatted or checked, every
@@ -41,7 +41,7 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
 - **E7** (assumed) a file that cannot be written is reported `unwritable` with the reason,
   stays as it was, and the run exits 1.
   <!-- ail sdd.from: instruction-format#R24, instruction-format#UC1.7 -->
-- **E8** (induced) each file's status is one of `formatted`, `canonical`, `not-canonical`,
+- **E8** (derived) each file's status is one of `formatted`, `canonical`, `not-canonical`,
   `skipped`, `refused`, `not-found`, `unreadable`, `unwritable`, given one line per path in text, named there as in the counts (`not-canonical`), and as `files` in
   `--format json`, in the order the paths were given; a failing run gives the same report, and the same input gives the
   same answer each time.
@@ -49,12 +49,12 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
 - **E9** (assumed) a run given no path fails with a usage error (exit 2, not 0), with or
   without `--check`, and formats nothing.
   <!-- ail sdd.from: instruction-format#UC1.8, instruction-format#UC2.5 -->
-- **E10** (induced) each example of the design document, written as a file (a fragment with no
+- **E10** (derived) each example of the design document, written as a file (a fragment with no
   opt-in of its own after the opt-in comment) beside the files its edges name, formats through the command and the
   lookup it reads other files with: the run passes, the formatted file's model equals the input's, and a second run with
   `--check` reports it `canonical` and changes no byte. Without a file an edge names, the lookup finds nothing and the
   file is refused.
   <!-- ail sdd.from: instruction-format#R13, instruction-format#R19 -->
-- **E11** (induced) with `--check`, the `reason` of a `not-canonical` file names the first line format
+- **E11** (derived) with `--check`, the `reason` of a `not-canonical` file names the first line format
   would change, in text after the status and in JSON.
   <!-- ail sdd.from: instruction-format#R44 -->

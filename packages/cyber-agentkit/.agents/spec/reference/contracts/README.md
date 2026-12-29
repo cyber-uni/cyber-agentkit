@@ -98,27 +98,27 @@ version to one text, and a function and a command check a report's opening lines
 
 Edge IDs are in [graph.md](./graph.md).
 
-- **R156** (induced) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
+- **R156** (derived) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
   a contract; a malformed block, or a name that is not `<id>.contract`, fails `check`.
   <!-- ail sdd.from: UC34, UC34.1 -->
-- **R157** (induced) A contract fails `check` when a listed party has no top-level section, or the parties are out of
+- **R157** (derived) A contract fails `check` when a listed party has no top-level section, or the parties are out of
   the listed order.
   <!-- ail sdd.from: UC34.2 -->
-- **R158** (induced) A contract whose body carries a `Version:` line outside a code fence fails `check`.
+- **R158** (derived) A contract whose body carries a `Version:` line outside a code fence fails `check`.
   <!-- ail sdd.from: UC34.3 -->
-- **R159** (induced) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
+- **R159** (derived) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
   section, heading included, exactly as the composed document holds it.
   <!-- ail sdd.from: UC35 -->
-- **R160** (induced) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
+- **R160** (derived) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
   exits 1 with a code and prints nothing else.
   <!-- ail sdd.from: UC35.1 -->
-- **R161** (induced) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
+- **R161** (derived) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
   <!-- ail sdd.from: UC36 -->
-- **R162** (induced) With `--since <ref>`, a contract file in the repository whose body differs from its
+- **R162** (derived) With `--since <ref>`, a contract file in the repository whose body differs from its
   copy at the ref while its version is not higher fails `check`; a file absent at the ref passes, and frontmatter and
   trailing whitespace are not compared.
   <!-- ail sdd.from: UC36, UC36.1, UC36.2 -->
-- **R163** (induced) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
+- **R163** (derived) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
   `Model:` line, then `Status: done` or `Status: blocked`; otherwise it gives the first wrong line, exit 0.
   <!-- ail sdd.from: UC37 -->
 

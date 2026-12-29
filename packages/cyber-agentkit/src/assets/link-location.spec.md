@@ -15,13 +15,13 @@ Says where a read or a write of a path lands once every link is followed, so a c
 
 ## Criteria
 
-- **E1** (induced) chains of links, relative targets, and linked parent folders are followed, to a path that need not exist.
+- **E1** (derived) chains of links, relative targets, and linked parent folders are followed, to a path that need not exist.
   <!-- ail sdd.from: asset#R2, link-location -->
-- **E2** (induced) a dangling link gives its target, with the parents that do not exist, and the link is named as dangling.
+- **E2** (derived) a dangling link gives its target, with the parents that do not exist, and the link is named as dangling.
   <!-- ail sdd.from: asset#R2, link-location -->
-- **E3** (induced) links that loop give no location.
+- **E3** (derived) links that loop give no location.
   <!-- ail sdd.from: asset#R2, link-location -->
-- **E4** (induced) the location names each link followed, where the links before it lead.
+- **E4** (derived) the location names each link followed, where the links before it lead.
   <!-- ail sdd.from: asset#R2, link-location -->
 
 ## Decision graph

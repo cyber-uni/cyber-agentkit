@@ -15,33 +15,33 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 ## What
 
-- **G1** (directed) A tool deletes a declared id in an opted-in file, leaving every other character of the file as written.
+- **G1** (decided) A tool deletes a declared id in an opted-in file, leaving every other character of the file as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **G2** (directed) A tool removes a declared entry or section completely, its words included, only when nothing outside what goes still names an id in it.
+- **G2** (decided) A tool removes a declared entry or section completely, its words included, only when nothing outside what goes still names an id in it.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 Today deleting an id is a text search. The same characters in prose or in a fenced code block change too, and a `depends` edge that still names the old id is easy to miss.
 
 ## Key terms
 
-- **K1** (induced) **delete**: remove a declared id from its declaration so that address no longer names a section or an entry, leaving the rest of that section or entry as written.
+- **K1** (derived) **delete**: remove a declared id from its declaration so that address no longer names a section or an entry, leaving the rest of that section or entry as written.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K5, K9, K12, K13, K16, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
+- **K2** (derived) Shared: [instruction-model](../README.md) K4, K5, K9, K12, K13, K16, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
   <!-- ail sdd.from: instruction-model#{K4, K5, K16}, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
-- **K3** (induced) **removal with text**: taking out the whole section or entry an address names, its words included, where a delete takes out its id alone.
+- **K3** (derived) **removal with text**: taking out the whole section or entry an address names, its words included, where a delete takes out its id alone.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **K4** (induced) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above, or to where instruction-model R40 ends the last section before a managed region, except the comments R22 keeps; and for both, the comments that describe something in it.
+- **K4** (derived) **removed text**: for an entry, its paragraph or list item with everything nested in it; for a section, its heading and everything up to the next heading at its level or above, or to where instruction-model R40 ends the last section before a managed region, except the comments R22 keeps; and for both, the comments that describe something in it.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention of the id counts for the delete. The [mentions](../mentions/README.md) spec states the rule.
+- **N1** (decided) Mentions. A mention of the id counts for the delete. The [mentions](../mentions/README.md) spec states the rule.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
-- **N2** (directed) Rename, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are other slices.
+- **N2** (decided) Rename, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are other slices.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [delete-across-files](../delete-across-files/README.md) covers edges in named files.
+- **N3** (derived) An edge in another file. This slice rewrites one opted-in file; [delete-across-files](../delete-across-files/README.md) covers edges in named files.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
-- **N4** (induced) A CLI command. This slice is the library rewrite.
+- **N4** (derived) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 ## Actors
@@ -61,9 +61,9 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **Inputs:** the file text, its path, and the address of the declaration; and each cited key the caller names.
 - **Success:** that declaration no longer holds the id, and every other character is unchanged.
 - **Extensions:**
-  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.1** (decided) A file that does not opt in is not rewritten.
     <!-- ail -->
-  - **UC1.2** (directed) An address that names no declaration, or more than one, is not rewritten.
+  - **UC1.2** (decided) An address that names no declaration, or more than one, is not rewritten.
     <!-- ail -->
   - **UC1.3** (assumed) A same-file `depends` edge that still names the declaration is not rewritten, and the file is left as it was.
     <!-- ail -->
@@ -81,18 +81,18 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
-- Trigger (directed) a tool asks to remove the declaration an address names, its text included.
+- Trigger (decided) a tool asks to remove the declaration an address names, its text included.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- Entry points (directed) library call, primary.
+- Entry points (decided) library call, primary.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- Inputs (directed) the file text, its path, the address of the declaration, and each cited key the caller names.
+- Inputs (decided) the file text, its path, the address of the declaration, and each cited key the caller names.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- Success (directed) the removed text is gone, the answer holds it, and the rest of the file is as R17 says.
+- Success (decided) the removed text is gone, the answer holds it, and the rest of the file is as R17 says.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - Extensions:
-  - **UC3.1** (directed) A file that does not opt in, or an address that names no declaration or more than one, removes nothing.
+  - **UC3.1** (decided) A file that does not opt in, or an address that names no declaration or more than one, removes nothing.
     <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-  - **UC3.2** (directed) A use outside the removed text that names an id in it removes nothing.
+  - **UC3.2** (decided) A use outside the removed text that names an id in it removes nothing.
     <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
   - **UC3.3** (assumed) The text that stays would not read as it did: nothing is removed, and the answer says that is why.
     <!-- ail sdd.from: cyber-agentkit#750 -->
@@ -101,24 +101,24 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 **Rewrite** (UC1)
 
-- **R1** (directed) Deleting a uniquely named declaration leaves that declaration without the id, so the address no longer names a section or an entry. (UC1)
+- **R1** (decided) Deleting a uniquely named declaration leaves that declaration without the id, so the address no longer names a section or an entry. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R2** (directed) Every character outside the rewritten declaration is unchanged. (UC1)
+- **R2** (decided) Every character outside the rewritten declaration is unchanged. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R3** (directed) A file that does not opt in is not rewritten. (UC1.1)
+- **R3** (decided) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
-- **R4** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
+- **R4** (decided) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
   <!-- ail sdd.from: instruction-model#R48 -->
-- **R5** (induced) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
+- **R5** (derived) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R7** (approved) When the removed `id` was the only key of its annotation, the comment is removed, not left as an empty tagged comment. (UC1)
   <!-- ail from: Council 2026-12-22, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 **Look-alikes** (UC2)
 
-- **R6** (induced) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
+- **R6** (derived) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **R8** (induced) An edge or a mention whose address goes through the deleted id, such as `#a/b` for `a`, counts as naming it. (UC1)
+- **R8** (derived) An edge or a mention whose address goes through the deleted id, such as `#a/b` for `a`, counts as naming it. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 **Cited uses** (UC1)
@@ -128,21 +128,21 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ### UC3
 
-- **R11** (directed) Removal with text takes the removed text of the address out of the file. (UC3)
+- **R11** (decided) Removal with text takes the removed text of the address out of the file. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R13** (directed) While a depends edge, a mention, or a cited use outside the removed text names a declaration in it, or goes through its id, nothing is removed, and one answer lists every such use. (UC3)
+- **R13** (decided) While a depends edge, a mention, or a cited use outside the removed text names a declaration in it, or goes through its id, nothing is removed, and one answer lists every such use. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R14** (directed) A use inside the removed text does not count. (UC3)
+- **R14** (decided) A use inside the removed text does not count. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R15** (induced) A declaration is in the removed text when its own text lies there, whatever its address. (UC3)
+- **R15** (derived) A declaration is in the removed text when its own text lies there, whatever its address. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R17** (assumed) Every character outside the removed text stays as written, except that where two blank lines would meet, one is left. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
-- **R18** (induced) The answer of a removal holds the removed text. (UC3)
+- **R18** (derived) The answer of a removal holds the removed text. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R19** (directed) A file that does not opt in, or an address that names no declaration or more than one, removes nothing. (UC3)
+- **R19** (decided) A file that does not opt in, or an address that names no declaration or more than one, removes nothing. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
-- **R20** (induced) A section named by its heading anchor alone can be removed with its text. (UC3)
+- **R20** (derived) A section named by its heading anchor alone can be removed with its text. (UC3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R21** (assumed) Nothing is removed, and the answer tells this refusal apart from every other, when any of these would happen to the text that stays: a Markdown block or link changes kind or goes, or a section or entry changes its id, state, source (the `from` record), seal, edges, or keys, state and seal as decision D14 of the design defines them. Two exceptions: two lists left side by side may become one, and the items of an ordered list may be renumbered; and when two declarations repeat an id and one is removed, the other may take the id. (UC3.3)
   <!-- ail sdd.from: UC3, cyber-agentkit#750 -->
