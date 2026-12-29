@@ -15,21 +15,21 @@ The by-name commands over a resolved asset. Covers what `load` prints when the f
 ## Criteria
 
 - **E1** (derived) in text, one binary name prints its path on stdout, says on stderr that the file is binary, and exits 0.
-  <!-- ail sdd.from: asset#R85 -->
+  <!-- ail from: asset#R85 -->
 - **E2** (derived) with several names, the block of a binary one carries the path in an attribute.
-  <!-- ail sdd.from: asset#R85 -->
+  <!-- ail from: asset#R85 -->
 - **E3** (derived) structured output gives the `path` of a binary file and no `content`.
-  <!-- ail sdd.from: asset#R85 -->
+  <!-- ail from: asset#R85 -->
 - **E4** (derived) `names` with `--default` lists the skill's own files too.
-  <!-- ail sdd.from: asset#{R8, R86} -->
+  <!-- ail from: asset#{R8, R86} -->
 - **E5** (derived) structured output keeps the empty `content` of an empty file.
-  <!-- ail sdd.from: asset#R94 -->
+  <!-- ail from: asset#R94 -->
 - **E6** (derived) the path in a block's attribute has `&`, `"`, and `<` escaped.
-  <!-- ail sdd.from: asset#R85 -->
+  <!-- ail from: asset#R85 -->
 - **E7** (derived) `load` shows the `not-utf8` warning on stderr in text and among the warnings in structured output, and exits 0.
-  <!-- ail sdd.from: asset#R102 -->
+  <!-- ail from: asset#R102 -->
 - **E8** (derived) an ambiguous name with no option says why in the structured output of `load`, in `where`, and in its `names` row; one with options adds nothing.
-  <!-- ail sdd.from: asset#R100 -->
+  <!-- ail from: asset#R100 -->
 
 ## Decision graph
 

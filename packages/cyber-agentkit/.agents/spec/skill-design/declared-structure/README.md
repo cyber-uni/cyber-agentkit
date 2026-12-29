@@ -22,13 +22,13 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 ## Key terms
 
 - **K1** (derived) **declared-edge inputs**: the inputs [skill-design/test](../test/README.md) R224 to R227 give each scope of a skill that opts in.
-  <!-- ail sdd.from: test#R224; sdd.decided-by: cyber-agentkit#662 -->
+  <!-- ail from: test#R224; sdd.decided-by: cyber-agentkit#662 -->
 - **K2** (derived) **guessed inputs**: the inputs [skill-design/test](../test/README.md) R178 gives each scope of a skill that does not opt in.
-  <!-- ail sdd.from: test#R178 -->
+  <!-- ail from: test#R178 -->
 - **K3** (derived) **source**: the way the measured inputs were taken: declared edges, or guessed headings and links.
   <!-- ail sdd.decided-by: cyber-agentkit#663 -->
 - **K4** (derived) Shared: [skill-design](../README.md) K11, K19, and [skill-design/test](../test/README.md) R178, R181, R224 to R227.
-  <!-- ail sdd.from: skill-design#{K11, K19}, test#R178, test#R181, test#R224 -->
+  <!-- ail from: skill-design#{K11, K19}, test#R178, test#R181, test#R224 -->
 
 ## Non-goals
 
@@ -85,13 +85,13 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 **Measure** (UC1, UC2)
 
 - **R1** (decided) For a skill that opts in, isolation and blast radius are computed from the declared-edge inputs of each scope. (UC1, K1)
-  <!-- ail sdd.from: test#R224; sdd.decided-by: cyber-agentkit#663 -->
+  <!-- ail from: test#R224; sdd.decided-by: cyber-agentkit#663 -->
 - **R2** (decided) For a skill that does not opt in, isolation and blast radius are computed from the guessed inputs of each scope. (UC1.1, N5, K2)
-  <!-- ail sdd.from: test#R178; sdd.decided-by: cyber-agentkit#663 -->
+  <!-- ail from: test#R178; sdd.decided-by: cyber-agentkit#663 -->
 - **R3** (decided) A section with an id that no declared edge of a scope reaches is no input of that scope, so an edit to it does not add that scope's cases to the section's blast radius. (UC2, K1)
-  <!-- ail sdd.from: test#R224; sdd.decided-by: cyber-agentkit#663 -->
+  <!-- ail from: test#R224; sdd.decided-by: cyber-agentkit#663 -->
 - **R4** (derived) The trigger scope keeps the inputs [skill-design/test](../test/README.md) R228 gives it. (UC1, K4)
-  <!-- ail sdd.from: test#R228 -->
+  <!-- ail from: test#R228 -->
 
 **Report** (UC1, UC2)
 

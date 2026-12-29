@@ -15,7 +15,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ### **UC29** — Update a skill for a reason the work names (A9)
 
-<!-- ail sdd.from: skill-update -->
+<!-- ail from: skill-update -->
 
 (derived)
 
@@ -46,16 +46,16 @@ contract apply here; IDs are shared across the parent and its children.
 
 - **R188** (derived) `update` changes only what the work names, and adds a case for each behavior it adds or alters, with
   an ID, in the scope of the part it changes.
-  <!-- ail sdd.from: UC29 -->
+  <!-- ail from: UC29 -->
 - **R189** (derived) After the change, `update` runs `check`, then `test` on the stale cases only, and its report names
   each scope that ran with the input that changed, and the scopes that stayed current.
-  <!-- ail sdd.from: UC29 -->
+  <!-- ail from: UC29 -->
 - **R190** (derived) When an edit to a shared section concerns only some parts, `update` proposes moving that text
   into their instructions files, and applies the move only as the autonomy level allows.
-  <!-- ail sdd.from: UC29.2 -->
+  <!-- ail from: UC29.2 -->
 - **R191** (derived) When the change asks for a different job from the skill's Intent, `update` changes nothing and
   stops with the Stop outcome R167 states.
-  <!-- ail sdd.from: UC29.1 -->
+  <!-- ail from: UC29.1 -->
 
 UC29.3 is R166 with R177's selection, and UC29.4 is R43's rule; neither is restated here.
 

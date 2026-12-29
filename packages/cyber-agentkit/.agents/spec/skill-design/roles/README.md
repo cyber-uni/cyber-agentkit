@@ -77,7 +77,7 @@ A10, A11, and A18, in the [parent](../README.md).
 
 ### **UC30** — Hand work to a role (A10)
 
-<!-- ail sdd.from: skill-skill -->
+<!-- ail from: skill-skill -->
 
 (derived)
 
@@ -110,7 +110,7 @@ A10, A11, and A18, in the [parent](../README.md).
 
 ### **UC31** — Customize the roles (A18)
 
-<!-- ail sdd.from: skill-skill -->
+<!-- ail from: skill-skill -->
 
 (derived)
 
@@ -132,7 +132,7 @@ A10, A11, and A18, in the [parent](../README.md).
 
 ### **UC32** — Declare the tier and effort of an eval case (A11)
 
-<!-- ail sdd.from: skill-skill -->
+<!-- ail from: skill-skill -->
 
 (derived)
 
@@ -158,7 +158,7 @@ A10, A11, and A18, in the [parent](../README.md).
     says so.
     <!-- ail -->
   - **UC32.4** (approved) The author names a model for the test, or for the case. A case's own model or tier wins over a model named for the test (R161). A model named for the test wins over a tier the file declares, a case's model wins over any declared tier, and the report names the model used.
-    <!-- ail from: Council 2026-12-24 Q21; sdd.decided-by: Council 2026-12-24 Q21 -->
+    <!-- ail sdd.decided-by: Council 2026-12-24 Q21 -->
   - **UC32.5** (assumed) A case failed. The declaration stays as written: the tooling never changes a case's tier or effort in
     response to an outcome. The author can raise it by editing the case, and the next result is a new result.
     <!-- ail -->
@@ -173,75 +173,75 @@ A10, A11, and A18, in the [parent](../README.md).
 - **R202** (derived) The roles are `writer`, `read-checker`, `triager`, `judge`, and `runs`, listed in one reference,
   `skill-design.roles`, each with a tier and an optional effort, and every command that hands work to a subagent names
   one of them.
-  <!-- ail sdd.from: UC30, UC31 -->
+  <!-- ail from: UC30, UC31 -->
 - **R203** (derived) The shipped defaults are the table under "The roles".
-  <!-- ail sdd.from: UC30 -->
+  <!-- ail from: UC30 -->
 - **R204** (derived) A role entry names a tier, never a model of one harness.
-  <!-- ail sdd.from: UC30, UC31 -->
+  <!-- ail from: UC30, UC31 -->
 - **R205** (derived) The effort names are `low`, `medium`, `high`, `xhigh`, and `max`; "extra high" and "extra-high" are
   read as `xhigh` (UC31.2).
-  <!-- ail sdd.from: UC31 -->
+  <!-- ail from: UC31 -->
 
 **Triager**
 
 - **R206** (derived) Triage, and the cause-finding step of `fix`, go to the `triager`. When the invoking session is
   below the triager's tier, the subagent starts on that tier; otherwise the session is the triager.
-  <!-- ail sdd.from: UC30, UC30.4 -->
+  <!-- ail from: UC30, UC30.4 -->
 - **R207** (derived) The triager finds the cause before any case, fixture, or prompt is changed, and hands the writer the
   cause with the change it points to.
-  <!-- ail sdd.from: UC30 -->
+  <!-- ail from: UC30 -->
 
 **Rules that stay**
 
 - **R208** (derived) A `runs` or `judge` hand-off never moves to a stronger tier or a higher effort because a case failed.
-  <!-- ail sdd.from: UC30.6 -->
+  <!-- ail from: UC30.6 -->
 - **R209** (derived) After two drafts fail `check`, the writer moves up one tier at the same effort and never back to a
   tier that failed; after two failures on `top` the command stops.
-  <!-- ail sdd.from: UC30.5 -->
+  <!-- ail from: UC30.5 -->
 - **R210** (derived) A `read-checker` never moves to a stronger tier or a higher effort because a check failed.
-  <!-- ail sdd.from: UC30.7 -->
+  <!-- ail from: UC30.7 -->
 
 **Declaring a tier and effort per case**
 
 - **R215** (derived) An eval case may declare `tier`, `effort`, or both for its runs, and an eval file may declare them for
   all its cases as top-level `tier` and `effort` beside `runs` and `threshold`, with the names of K13 and K14; "extra high" and "extra-high" are read as `xhigh`.
-  <!-- ail sdd.from: UC32 -->
+  <!-- ail from: UC32 -->
 - **R216** (derived) Each part resolves on its own, highest first: the case, the eval file, the `runs` entry of
   `skill-design.roles`, then the default (`mid`, no effort).
-  <!-- ail sdd.from: UC32 -->
+  <!-- ail from: UC32 -->
 - **R217** (approved) A case's own model or tier wins over a model named for the test, as R161 says. A model named for the test wins over a tier the eval file declares, and a case's model wins over any declared tier. A case keeps its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
-  <!-- ail from: Council 2026-12-24 Q21; sdd.from: UC32.4; sdd.decided-by: Council 2026-12-24 Q21 -->
+  <!-- ail from: UC32.4; sdd.decided-by: Council 2026-12-24 Q21 -->
 - **R218** (derived) The report shows, for each case row, the tier and effort it asked for and the model it actually
   ran on, or that it fell back (R214).
-  <!-- ail sdd.from: UC32, UC30 -->
+  <!-- ail from: UC32, UC30 -->
 - **R219** (derived) A case or an eval file never sets the `judge`; the judge comes from the role list only.
-  <!-- ail sdd.from: UC32.6 -->
+  <!-- ail from: UC32.6 -->
 - **R220** (derived) A case's tier may be a list, a single value being a list of one. Each entry is one run row with its own
   runs, result, and report row, and the pass or fail of each is reported per model, never combined into one.
-  <!-- ail sdd.from: UC32.2 -->
+  <!-- ail from: UC32.2 -->
 - **R221** (derived) Until the build that runs a list, a list longer than one is reported as not run, names its entries,
   and starts no run.
-  <!-- ail sdd.from: UC32.2 -->
+  <!-- ail from: UC32.2 -->
 - **R222** (derived) The tooling never changes a case's declared tier or effort, or the judge, in response to an
   outcome. Only an edit to the case changes it. This restates R208.
-  <!-- ail sdd.from: UC32.5, UC30.6 -->
+  <!-- ail from: UC32.5, UC30.6 -->
 - **R223** (derived) A declaration that cannot be read is ignored, its part falls back a level, and the report names it.
-  <!-- ail sdd.from: UC32.1 -->
+  <!-- ail from: UC32.1 -->
 
 **Customizing**
 
 - **R211** (derived) A tier or effort set at the `repo`, `local`, or `user` tier of `skill-design.roles` changes that role's next hand-off and no other role's. An entry changes only the parts it names.
-  <!-- ail sdd.from: UC31 -->
+  <!-- ail from: UC31 -->
 - **R212** (derived) An entry the list cannot read is ignored, its part falls back to the default, and the report names it.
-  <!-- ail sdd.from: UC31.1 -->
+  <!-- ail from: UC31.1 -->
 
 **Report**
 
 - **R213** (derived) The report of a command names each role it used with its tier, its effort (or "harness default"), and
   the model the harness resolved them to.
-  <!-- ail sdd.from: UC30 -->
+  <!-- ail from: UC30 -->
 - **R214** (derived) When a role fell back (K16), the report says which role, what was asked, and what ran.
-  <!-- ail sdd.from: UC30.1, UC30.2, UC30.3 -->
+  <!-- ail from: UC30.1, UC30.2, UC30.3 -->
 
 ## Open questions
 

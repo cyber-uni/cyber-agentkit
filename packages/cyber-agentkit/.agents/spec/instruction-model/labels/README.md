@@ -99,14 +99,14 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 - **R5** (assumed) Only a label of the form K2 declares an id: a bold text of any other form, such as `**Note**`, declares nothing. (UC1, UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **R6** (derived) An entry from a bold label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
-  <!-- ail sdd.from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
+  <!-- ail from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
 - **R7** (accepted) Headings, table rows, and fenced code keep their current rules in this slice, and a paragraph takes its id as [instruction-model](../README.md) R44 says. (UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
+  <!-- ail from: cyber-agentkit#931, N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
 
 **Opt-in** (UC3)
 
 - **R8** (decided) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 0.1 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
-  <!-- ail sdd.from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
+  <!-- ail from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
 
 ## Open questions
 

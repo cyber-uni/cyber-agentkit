@@ -23,7 +23,7 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 - **K1** (derived) **annotate**: set one key of a declaration to a list of items, in place of all it held, or remove the key.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, K14, and K16.
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, instruction-model#K14, instruction-model#K16 -->
+  <!-- ail from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, instruction-model#K14, instruction-model#K16 -->
 
 ## Non-goals
 

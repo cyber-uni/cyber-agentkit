@@ -24,7 +24,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **K1** (derived) **syntax tree**: the Markdown nodes of an opted-in file, each with its source range, plus the AIL nodes that overlay them: annotations, Identifiers, sections, entries, and edges.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K2, K3, K4, K12, and Identifier in [identifier](../identifier/README.md).
-  <!-- ail sdd.from: instruction-model#K2, instruction-model#K3, instruction-model#K4, instruction-model#K12, identifier -->
+  <!-- ail from: instruction-model#K2, instruction-model#K3, instruction-model#K4, instruction-model#K12, identifier -->
 
 ## Non-goals
 
@@ -33,7 +33,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **N2** (decided) Mention syntax. The [mentions](../mentions/README.md) spec covers it ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **N3** (approved) Removing `parseInstructionFile`. The model stays the published view, and is read from the same Markdown parse as the tree.
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 - **N4** (derived) A CLI command. This slice is the library read.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
@@ -84,7 +84,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **R3** (decided) An `ail` annotation, a bold leading Identifier on a list item or heading, a section, an entry, and a `depends` edge are AIL nodes on the tree, each pointing at the Markdown node it overlays. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750, cyber-agentkit#753 -->
 - **R4** (decided) A file that does not opt in yields no tree. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R5** (derived) Text inside a fenced code block is not an AIL node. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 

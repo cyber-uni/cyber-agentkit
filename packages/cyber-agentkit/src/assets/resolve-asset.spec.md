@@ -15,37 +15,37 @@ Decides whether a name is a full file name or a bare one, the only place that do
 ## Criteria
 
 - **E1** (derived) a full file name is answered by the file of exactly that name from the highest tier that holds one, whatever its extension, an empty file included.
-  <!-- ail sdd.from: asset#{R81, R94} -->
+  <!-- ail from: asset#{R81, R94} -->
 - **E2** (derived) a name that can be either is a full file name when a file of exactly that name is in any folder read, or, qualified, in that plugin's folder; otherwise it is a bare name.
-  <!-- ail sdd.from: asset#{R83, R84} -->
+  <!-- ail from: asset#{R83, R84} -->
 - **E3** (derived) a bare name finds only a file with a bare-name extension, within one folder the first in their order.
-  <!-- ail sdd.from: asset#{R82, R92} -->
+  <!-- ail from: asset#{R82, R92} -->
 - **E4** (derived) a selection decides only the name it was made for.
-  <!-- ail sdd.from: asset#{R88, R89} -->
+  <!-- ail from: asset#{R88, R89} -->
 - **E5** (derived) a binary file is found with the format `binary`, its absolute path, and no content, through `loadAsset` too.
-  <!-- ail sdd.from: asset#R85 -->
+  <!-- ail from: asset#R85 -->
 - **E6** (derived) a name that is no bare name and no held file is invalid.
-  <!-- ail sdd.from: asset#R90 -->
+  <!-- ail from: asset#R90 -->
 - **E7** (derived) a bare name passes over an empty file for one in a lower tier.
-  <!-- ail sdd.from: asset#R92 -->
+  <!-- ail from: asset#R92 -->
 - **E8** (derived) a file another of its folder answers before is warned as ignored for the bare name, under the code `file-ignored`.
-  <!-- ail sdd.from: asset#R92 -->
+  <!-- ail from: asset#R92 -->
 - **E9** (derived) for `<plugin>/<name>` a project file answers over the plugin's, and the name is missing when the plugin does not hold it, even with a project file.
-  <!-- ail sdd.from: asset#R95 -->
+  <!-- ail from: asset#R95 -->
 - **E10** (derived) a selection ignored for naming a plugin without the asset hides a lower one, and one with unreadable text does not.
-  <!-- ail sdd.from: asset#R79 -->
+  <!-- ail from: asset#R79 -->
 - **E11** (derived) a plugin's empty file counts as held for ambiguity.
-  <!-- ail sdd.from: asset#R92 -->
+  <!-- ail from: asset#R92 -->
 - **E12** (derived) a selection that names an empty file still holds for a bare name, and is warned `selection-empty`.
-  <!-- ail sdd.from: asset#R101 -->
+  <!-- ail from: asset#R101 -->
 - **E13** (derived) a text file that answers and is not valid UTF-8 is warned `not-utf8`; a binary one is not.
-  <!-- ail sdd.from: asset#R102 -->
+  <!-- ail from: asset#R102 -->
 - **E14** (derived) the `default-in-tier` warning says that a default asset is a file in the skill’s own `assets/` folder.
-  <!-- ail sdd.from: asset#R104 -->
+  <!-- ail from: asset#R104 -->
 - **E15** (derived) an `ambiguous` bare name offers no option whose file is empty, and suggests no `select` when every one is.
-  <!-- ail sdd.from: asset#R100 -->
+  <!-- ail from: asset#R100 -->
 - **E16** (derived) `assetTargetFile` answers the file that the resolver answers a full file name with, and nothing when the name is missing, ambiguous, or no full file name.
-  <!-- ail sdd.from: 11d0b4a32 -->
+  <!-- ail from: 11d0b4a32 -->
 
 ## Decision graph
 

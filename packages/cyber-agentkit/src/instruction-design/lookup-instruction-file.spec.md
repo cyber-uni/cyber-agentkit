@@ -17,4 +17,4 @@ reported unresolved.
 
 - **E1** (derived) a path to a file gives that file's model, parsed as `instruction check` parses
   it; a folder, a missing path, or a file that cannot be read gives nothing.
-  <!-- ail sdd.from: instruction-format#R17, instruction-model#R63 -->
+  <!-- ail from: instruction-format#R17, instruction-model#R63 -->

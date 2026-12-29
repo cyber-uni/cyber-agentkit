@@ -16,31 +16,31 @@ Writes and removes the selection file of a name.
 ## Criteria
 
 - **E1** (derived) a full file name is selected among the plugins and the skill that hold a file of exactly that name, in `<name>.select`; an option that holds none is refused.
-  <!-- ail sdd.from: asset#{R79, R88} -->
+  <!-- ail from: asset#{R79, R88} -->
 - **E2** (derived) a project selection file whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`: nothing is written or removed.
-  <!-- ail sdd.from: asset#R79, select-asset -->
+  <!-- ail from: asset#R79, select-asset -->
 - **E3** (derived) in the user scope, a link is followed wherever it leads.
-  <!-- ail sdd.from: asset#R79, select-asset -->
+  <!-- ail from: asset#R79, select-asset -->
 - **E4** (derived) a project selection that a link leads into a `.git` or `node_modules` folder is refused with `path-invalid`: nothing is written or removed.
-  <!-- ail sdd.from: asset#R79, select-asset -->
+  <!-- ail from: asset#R79, select-asset -->
 - **E5** (derived) writing a selection whose folder does not exist because a link leads there is refused with `path-invalid`, naming the link.
-  <!-- ail sdd.from: asset#R79, select-asset -->
+  <!-- ail from: asset#R79, select-asset -->
 - **E6** (derived) a selection that reaches the `.git` or `node_modules` of the repository is refused when that folder is itself a link.
-  <!-- ail sdd.from: asset#R97, select-asset -->
+  <!-- ail from: asset#R97, select-asset -->
 - **E7** (derived) a selection link inside the git repository is followed from a nested workspace root.
-  <!-- ail sdd.from: asset#K11, select-asset -->
+  <!-- ail from: asset#K11, select-asset -->
 - **E8** (derived) in the home folder, links under the project `assets/` folder are followed.
-  <!-- ail sdd.from: asset#R99, select-asset -->
+  <!-- ail from: asset#R99, select-asset -->
 - **E9** (derived) the root's own links are followed before the repository is looked for.
-  <!-- ail sdd.from: asset#K11, select-asset -->
+  <!-- ail from: asset#K11, select-asset -->
 - **E10** (derived) clearing removes a selection link that dangles.
-  <!-- ail sdd.from: asset#R79, select-asset -->
+  <!-- ail from: asset#R79, select-asset -->
 - **E11** (derived) a selection that a link takes to a place inside `node_modules` at any depth is refused.
-  <!-- ail sdd.from: asset#R97, select-asset -->
+  <!-- ail from: asset#R97, select-asset -->
 - **E12** (derived) a project `assets/` folder that is a link to a folder that does not exist is refused, naming the link.
-  <!-- ail sdd.from: asset#R98, select-asset -->
+  <!-- ail from: asset#R98, select-asset -->
 - **E13** (derived) for a bare name, an option whose file is empty is refused, saying so, and is not listed; a full file name keeps it.
-  <!-- ail sdd.from: asset#R100 -->
+  <!-- ail from: asset#R100 -->
 
 ## Decision graph
 

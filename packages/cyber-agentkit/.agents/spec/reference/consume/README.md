@@ -14,7 +14,7 @@ IDs are shared across the parent and its children.
 
 ### **UC4** — Act on what a load reports (A1.2, A7.1, A7.2)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
 
 (derived)
 
@@ -55,7 +55,7 @@ IDs are shared across the parent and its children.
 
 ### **UC12** — Wire a skill to load references (A6.1)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
 
 (derived)
 
@@ -88,7 +88,7 @@ IDs are shared across the parent and its children.
 
 ### **UC17** — Follow the reference in order of precedence (A1.3)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
 
 (derived)
 
@@ -117,7 +117,7 @@ IDs are shared across the parent and its children.
 
 ### **UC25** — Keep a skill's bundled default copies in step with its plugin (A6.1)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
 
 (derived)
 
@@ -154,7 +154,7 @@ IDs are shared across the parent and its children.
 
 ### **UC28** — Advise on what a text hard-codes, and list what it loads (A6.1)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
 
 (derived)
 
@@ -190,34 +190,34 @@ instruction, not by what an agent does.
 
 - **R21** (derived) The skill reads its own default of a name only when the command did not run, never for a name the
   command reported, whatever its status.
-  <!-- ail sdd.from: UC4 -->
+  <!-- ail from: UC4 -->
 - **R59** (derived) With a user present, an `ambiguous` name lists every option, the skill's default included, even when
   one is left; the pick is recorded at the scope the user chose, the repository unless they say otherwise, and the name
   loads from it. With no user, it is not loaded, and the user is told to settle it.
-  <!-- ail sdd.from: UC4 -->
+  <!-- ail from: UC4 -->
 - **R22** (derived) Every name read from a fallback, and every name not loaded, is reported to the user with the reason,
   except a name a `remove` turned off; nothing is reported when every name came
   from the command.
-  <!-- ail sdd.from: UC4 -->
+  <!-- ail from: UC4 -->
 - **R23** (derived) An `invalid` name's path is never read.
-  <!-- ail sdd.from: UC4 -->
+  <!-- ail from: UC4 -->
 - **R88** (derived) Every warning a load returns is passed on to the user, one line each. A stale warning
   also names the plugins that changed and says Customize mode revises the document from its recorded request. A
   `reference-legacy-format` or `reference-renamed` warning ([reference](../README.md) R219) also says Migrate mode updates the file.
-  <!-- ail sdd.from: UC4 -->
+  <!-- ail from: UC4 -->
 
 **Load (UC12, UC17)**
 
 - **R89** (derived) The load line names the references and "the `reference` skill of `cyber-agentkit`", or, for an interface, "the implementations of the `<id>` interface"; for a skill written for one harness, it may add that harness's typed form of the skill. When the agent cannot tell the caller's folder, Load runs without the skill's default and tells the user.
-  <!-- ail sdd.from: UC12 -->
+  <!-- ail from: UC12 -->
 - **R90** (derived) With the loaded references, Load states the order to follow where instructions conflict: company and
   team instructions, then a single feature's own document, then the resolved reference, or the default read by fallback
   (UC4.4); within it, the project section for the folder the work is in over the main document, an inner folder's
   over an outer one's, and in one folder its own section over a package plugin's (K36).
-  <!-- ail sdd.from: UC17 -->
+  <!-- ail from: UC17 -->
 - **R91** (derived) Load tells the agent to follow a project section whenever its work is in that folder, from the moment
   the work moves there, without loading again.
-  <!-- ail sdd.from: UC17 -->
+  <!-- ail from: UC17 -->
 
 ## Open questions
 

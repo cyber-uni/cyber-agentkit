@@ -22,9 +22,9 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 ## Key terms
 
 - **K1** (derived) **move**: take a section and every subsection under it, place that text under another parent of the same file, and rewrite every same-file `depends` address that named a declaration in the moved text so it names the same declaration at its new id path.
-  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
+  <!-- ail from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
+  <!-- ail from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
 
 ## Non-goals
 
@@ -83,21 +83,21 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 **Rewrite** (UC1)
 
 - **R1** (decided) Moving a uniquely named section places that section and every subsection under it under the destination. The moved section's id path is the destination's id path, then `/`, then its own id, or its own id when the destination is the file root. (UC1)
-  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
+  <!-- ail from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
 - **R2** (decided) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. Each rewritten edge is written as the new full id path. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R3** (approved) Apart from the mentions and cited items the move rewrites, the wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail from: cyber-agentkit#865, Council 2026-12-24; sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
 - **R4** (decided) A file that does not opt in is not rewritten. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R5** (decided) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
-  <!-- ail sdd.from: instruction-model#R48 -->
+  <!-- ail from: instruction-model#R48 -->
 - **R6** (derived) A destination that is the section itself, or a subsection under it, is not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R7** (derived) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
-  <!-- ail sdd.from: instruction-model -->
+  <!-- ail from: instruction-model -->
 - **R9** (approved) When the destination is a section, the moved subtree's heading levels are rewritten so the moved section sits one level under it, with relative depth kept. (UC1)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#705; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
+  <!-- ail from: cyber-agentkit#705; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R10** (derived) At the file root, the moved section sits under no section with an id. Its heading level is raised when its own level would put it under one. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
@@ -110,15 +110,15 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 **Cited uses** (UC1)
 
 - **R12** (approved) A move follows the ids in the moved text into each cited key ([trace](../trace/README.md) K3): after it, each cited use names the declaration it named before. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R13** (assumed) A cited item is rewritten as an edge is. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The move is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than it names now, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
 - **R14** (assumed) When the move changes words that a valid seal covers, by rewriting a mention or by changing a heading level inside the moved section, it writes that seal again for the new words. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 - **R15** (assumed) A seal that was broken before the move is left as written. So is the seal of a section the move takes words out of or adds words to: what was sealed changed, and it is left broken. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 - **R16** (assumed) The answer names each seal the move renewed, by file, address, and line. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 
 ## Open questions
 

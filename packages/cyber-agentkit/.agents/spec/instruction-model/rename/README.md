@@ -25,7 +25,7 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 - **K1** (derived) **rename**: replace a declared id with a new id of the same kind, and rewrite every same-file `depends` address that named the old declaration so it names the new one.
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
+  <!-- ail from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
 
 ## Non-goals
 
@@ -84,13 +84,13 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 - **R2** (decided) Every same-file `depends` edge whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **R3** (approved) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, and the seals it renews, is unchanged. (UC1)
-  <!-- ail from: cyber-agentkit#865, Council 2026-12-24; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933 -->
 - **R4** (decided) A file that does not opt in is not rewritten. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R5** (decided) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
-  <!-- ail sdd.from: instruction-model#R48 -->
+  <!-- ail from: instruction-model#R48 -->
 - **R6** (derived) A new id that is not valid for that declaration, or that would duplicate another id under the same parent, is not rewritten. (UC1.3)
-  <!-- ail sdd.from: instruction-model -->
+  <!-- ail from: instruction-model -->
 
 **Look-alikes** (UC2)
 
@@ -101,15 +101,15 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 **Cited uses** (UC1)
 
 - **R9** (approved) A rename follows the id into each cited key ([trace](../trace/README.md) K3): after it, each cited item that named the declaration or went through its id does so under the new id, so none is left stale. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R10** (assumed) A cited item is rewritten as a mention is: it keeps its short key and the rest of its id path, and a bare item stays bare, or is written with `#` when the new id is not a bare Identifier. The rename is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than it names now, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
 - **R11** (assumed) When the rename changes words that a valid seal covers, a section's or a statement's, the heading it rewrites included, it writes that seal again for the new words. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 - **R12** (assumed) A seal that was broken before the rename is left as written. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 - **R13** (assumed) The answer names each seal the rename renewed, by file, address, and line. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 
 ## Open questions
 

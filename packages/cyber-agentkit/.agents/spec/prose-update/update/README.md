@@ -13,7 +13,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ### **UC5** — Recommend updated prose (A2, A3)
 
-<!-- ail sdd.from: prose-update-skill -->
+<!-- ail from: prose-update-skill -->
 
 (derived)
 
@@ -33,7 +33,7 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ### **UC1** — Get the mechanical facts and the merged text (A2, A1)
 
-<!-- ail sdd.from: prose-update-skill -->
+<!-- ail from: prose-update-skill -->
 
 (derived)
 

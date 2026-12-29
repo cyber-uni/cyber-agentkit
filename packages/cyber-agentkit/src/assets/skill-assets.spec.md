@@ -17,37 +17,37 @@ Lists, shows, writes, and deletes the files of one skill's `assets/` folder, and
 ## Criteria
 
 - **E1** (derived) a path whose real location, a dangling link's target included, is outside `assets/` is refused with `path-invalid` before anything is written; links that loop are refused too.
-  <!-- ail sdd.from: asset#{R2, UC1.6}, skill-assets -->
+  <!-- ail from: asset#{R2, UC1.6}, skill-assets -->
 - **E2** (derived) `create`, `update`, and `delete` are refused with `path-invalid` when the real location of `assets/` is outside the repository.
-  <!-- ail sdd.from: asset#R2, skill-assets -->
+  <!-- ail from: asset#R2, skill-assets -->
 - **E3** (derived) `create` at a path that holds a link, dangling or not, is refused and writes nothing through it.
-  <!-- ail sdd.from: asset#R2, skill-assets -->
+  <!-- ail from: asset#R2, skill-assets -->
 - **E4** (derived) `update` through a link that stays inside `assets/` writes to the file it links to.
-  <!-- ail sdd.from: asset#UC1.6, skill-assets -->
+  <!-- ail from: asset#UC1.6, skill-assets -->
 - **E5** (derived) a write that links lead into a `.git` or `node_modules` folder below the repository, in any case of letters, is refused with `path-invalid`.
-  <!-- ail sdd.from: asset#R2, skill-assets, project-location -->
+  <!-- ail from: asset#R2, skill-assets, project-location -->
 - **E6** (derived) a folder of either name that no link leads to, and a link that stays inside the repository and leads to neither, are written to.
-  <!-- ail sdd.from: asset#R2, skill-assets, project-location -->
+  <!-- ail from: asset#R2, skill-assets, project-location -->
 - **E7** (derived) a path through a linked folder that stays inside `assets/` is shown, written, and deleted as any path, and `list` lists no file through it.
-  <!-- ail sdd.from: asset#UC1.6, skill-assets -->
+  <!-- ail from: asset#UC1.6, skill-assets -->
 - **E8** (derived) once a link in the repository is followed, a location in a `.git` or `node_modules` folder at any depth, or at or below the repository's own two, is refused.
-  <!-- ail sdd.from: asset#R97, skill-assets, project-location -->
+  <!-- ail from: asset#R97, skill-assets, project-location -->
 - **E9** (derived) that holds when `.git` or `node_modules` is itself a link to another folder.
-  <!-- ail sdd.from: asset#R97, skill-assets, project-location -->
+  <!-- ail from: asset#R97, skill-assets, project-location -->
 - **E10** (derived) a link that goes by `node_modules` to a workspace folder is written through, and a worktree's git folder is refused as outside the repository.
-  <!-- ail sdd.from: asset#R97, skill-assets, project-location -->
+  <!-- ail from: asset#R97, skill-assets, project-location -->
 - **E11** (derived) the repository is the nearest folder at or above the root that holds `.git`, above a nested workspace root.
-  <!-- ail sdd.from: asset#K11, skill-assets, project-location -->
+  <!-- ail from: asset#K11, skill-assets, project-location -->
 - **E12** (derived) a `create` below a dangling link that stays in bounds is refused with `path-invalid`, naming the link.
-  <!-- ail sdd.from: asset#R98, skill-assets -->
+  <!-- ail from: asset#R98, skill-assets -->
 - **E13** (derived) a linked path that reaches a nested `node_modules` folder, or the `.git` folder of a submodule, is refused.
-  <!-- ail sdd.from: asset#R97, skill-assets, project-location -->
+  <!-- ail from: asset#R97, skill-assets, project-location -->
 - **E14** (derived) a link that only leads to the repository does not count.
-  <!-- ail sdd.from: asset#R97, skill-assets, project-location -->
+  <!-- ail from: asset#R97, skill-assets, project-location -->
 - **E15** (derived) a skill folder reached through a link is written like any other: a folder of either name below `assets/` that no link there leads to is written.
-  <!-- ail sdd.from: asset#R97, skill-assets -->
+  <!-- ail from: asset#R97, skill-assets -->
 - **E16** (derived) what a link at `assets/` or below leads into a tool folder, and a skill folder led into one by a link, stay refused.
-  <!-- ail sdd.from: asset#R97, skill-assets -->
+  <!-- ail from: asset#R97, skill-assets -->
 
 ## Decision graph
 

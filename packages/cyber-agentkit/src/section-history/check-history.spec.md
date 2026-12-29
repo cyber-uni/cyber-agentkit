@@ -17,51 +17,51 @@ whitespace removed (history#R26); the front matter is not part of it. It is pure
 
 - **E1** (derived) a section whose wording changed passes when the newest entry of its history
   now equals its wording at the baseline, even when that entry was added before the baseline.
-  <!-- ail sdd.from: history#R6, history#R7, history#R25, history#R37 -->
+  <!-- ail from: history#R6, history#R7, history#R25, history#R37 -->
 - **E2** (derived) a changed section whose history gained no entry fails `history-entry-missing`, naming its
   history key.
-  <!-- ail sdd.from: history#R6 -->
+  <!-- ail from: history#R6 -->
 - **E3** (derived) a changed section whose newest entry holds other text than its wording at the baseline
   fails `history-entry-differs`.
-  <!-- ail sdd.from: history#R25 -->
+  <!-- ail from: history#R25 -->
 - **E4** (derived) a section that did not change passes, and a plugin with no changed section passes with
   nothing named.
-  <!-- ail sdd.from: history#R7 -->
+  <!-- ail from: history#R7 -->
 - **E5** (derived) a section with no counterpart at the baseline requires nothing.
-  <!-- ail sdd.from: history#UC2.1 -->
+  <!-- ail from: history#UC2.1 -->
 - **E6** (derived) a section removed since the baseline requires nothing.
-  <!-- ail sdd.from: history#UC2.2 -->
+  <!-- ail from: history#UC2.2 -->
 - **E7** (derived) a difference in trailing whitespace alone is no change, and the entry holds the
   wording without it.
-  <!-- ail sdd.from: history#R6, history#R26 -->
+  <!-- ail from: history#R6, history#R26 -->
 - **E8** (derived) a renamed id is a removed section and a new one, so it requires nothing and its
   history starts empty.
-  <!-- ail sdd.from: history#R4, history#UC1.2 -->
+  <!-- ail from: history#R4, history#UC1.2 -->
 - **E9** (derived) a changed section whose newest entry equals its wording at the baseline passes even
   when the entry predates the baseline.
-  <!-- ail sdd.from: history#R37, history#R25 -->
+  <!-- ail from: history#R37, history#R25 -->
 - **E10** (derived) leading blank lines are not part of the wording.
-  <!-- ail sdd.from: history#R26 -->
+  <!-- ail from: history#R26 -->
 - **E11** (derived) a history file beside an `<id>.md` that lost the marker fails `section-marker-lost`,
   naming its history key, told apart from a missing entry; it is not counted as changed and changes no file. It fails
   the check, since otherwise the section would be silently dropped (R27) and its changes go unrequired.
-  <!-- ail sdd.from: history#R35, history#R9 -->
+  <!-- ail from: history#R35, history#R9 -->
 - **E12** (derived) when a failing section's history holds an entry that does not parse, the message says how
   many, where the first is, and what an entry looks like.
-  <!-- ail sdd.from: history#R6 -->
+  <!-- ail from: history#R6 -->
 - **E13** (derived) the same inputs give the same verdicts and text.
-  <!-- ail sdd.from: instruction-enhance#R2 -->
+  <!-- ail from: instruction-enhance#R2 -->
 - **E14** (derived) each malformed section of the current tree fails
   `section-body-malformed`, naming its history key and the rule it broke (no leading heading line, a later heading at the first heading's level or higher, or an id comment),
   told apart from a history failure; a malformed section of the baseline fails nothing.
-  <!-- ail sdd.from: instruction-enhance#R34, history#R9 -->
+  <!-- ail from: instruction-enhance#R34, history#R9 -->
 - **E15** (derived) a marked file whose id path is not one `retire` accepts fails
   `section-id-invalid`, naming its history key, told apart from a history failure.
-  <!-- ail sdd.from: instruction-enhance#R39, history#R9 -->
+  <!-- ail from: instruction-enhance#R39, history#R9 -->
 - **E16** (derived) the newest entry's wording, trimmed as a section's is, is compared with the wording
   at the baseline; when the newest entry differs but a lower entry equals the baseline wording, the message says so.
-  <!-- ail sdd.from: history#R25, history#R26 -->
+  <!-- ail from: history#R25, history#R26 -->
 - **E17** (derived) each section of the current tree whose `destination` is neither
   `global` nor `repository` fails `section-destination-invalid`, naming the value, apart from a missing entry; a
   baseline's invalid destination does not fail.
-  <!-- ail sdd.from: instruction-enhance#R42, instruction-enhance#K6 -->
+  <!-- ail from: instruction-enhance#R42, instruction-enhance#K6 -->

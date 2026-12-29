@@ -25,9 +25,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 ## Key terms
 
 - **K1** (derived) **across-files rename**: the same-file rename of a declaration, plus a rewrite of every `depends` edge of each named other file whose path and address name that same declaration. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
-  <!-- ail from: cyber-agentkit#942, cyber-agentkit#704, cyber-agentkit#750; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#704, cyber-agentkit#750; sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), rename in [rename](../rename/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, rename, trace-across-files -->
+  <!-- ail from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, rename, trace-across-files -->
 
 ## Non-goals
 
@@ -38,9 +38,9 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **N3** (derived) Walking a directory for files the caller did not name. The caller names the files to update.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (derived) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
-  <!-- ail sdd.from: agent-instruction-language -->
+  <!-- ail from: agent-instruction-language -->
 - **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites. In an override of the renamed file, one that names that file is not left out ([Overrides](#overrides)).
-  <!-- ail from: agent-instruction-language, cyber-agentkit#942; sdd.from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
 
 ## Actors
 
@@ -72,7 +72,7 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   - **UC1.5** (assumed) A named other file that does not opt in is left as written.
     <!-- ail -->
   - **UC1.6** (assumed) An override in a named file cannot follow the new id: nothing is rewritten.
-    <!-- ail sdd.from: cyber-agentkit#942 -->
+    <!-- ail from: cyber-agentkit#942 -->
 
 ### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
@@ -96,21 +96,21 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **R3** (decided) Every `depends` edge of each named other opted-in file whose path names the renamed file and whose address named that declaration names the new id after the rewrite. An address that used an id path keeps the rest of that path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#704 -->
 - **R4** (accepted) Every character outside the rewritten declaration, those edges, and the mentions and cited items the rename rewrites, the seals it renews, and what it updates in an override, is unchanged, in the renamed file and in each named other file. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, cyber-agentkit#933; sdd.decided-by: cyber-agentkit#750, Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#933, Council 2026-12-27 -->
 - **R5** (decided) A file that does not opt in is not rewritten. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R6** (decided) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
-  <!-- ail sdd.from: instruction-model#R48 -->
+  <!-- ail from: instruction-model#R48 -->
 - **R7** (derived) A new id that is not valid for that declaration, or that would duplicate another id of the same kind, is not rewritten. (UC1.3)
-  <!-- ail sdd.from: instruction-model -->
+  <!-- ail from: instruction-model -->
 - **R8** (derived) With no other file named, the rewrite is the same-file rename. (UC1.4)
-  <!-- ail sdd.from: rename#R1 -->
+  <!-- ail from: rename#R1 -->
 - **R9** (approved) A named other file that does not opt in is left as written. It does not stop the rename. (UC1.5)
-  <!-- ail from: Council 2026-12-22; sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
+  <!-- ail from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R10** (derived) A `depends` edge that names the renamed file as a whole, with no address, is left as written. (UC1)
-  <!-- ail sdd.from: agent-instruction-language -->
+  <!-- ail from: agent-instruction-language -->
 - **R11** (derived) When the rename is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.6)
-  <!-- ail from: cyber-agentkit#942, cyber-agentkit#704; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#704 -->
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#704; sdd.decided-by: cyber-agentkit#704 -->
 
 **Look-alikes** (UC2)
 
@@ -120,33 +120,33 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 **Adapters** (UC1)
 
 - **R13** (approved) The command `instruction rename` with no other file named writes as the same-file rename does. With other files named, it writes each rewritten named file, and writes none of them when the rename is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.4)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#704, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#704, cyber-agentkit#750 -->
 
 ### Cited uses
 
 - **R14** (approved) A rename follows the id into each cited key ([trace](../trace/README.md) K3) of each named other opted-in file: after it, each cited item there that named the declaration or went through its id does so under the new id. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R15** (approved) The command `instruction rename` takes each cited key the caller names, and reads those keys in the changed file and in each named other file. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R16** (assumed) A cited use in a named other file whose range cannot be rewritten, or that would break, that is, name nothing, more than one declaration, or another declaration than it names now, refuses the rename with the same code as for an edge. The refusal names the file and the key, and no named file is rewritten. (UC1)
   <!-- ail -->
 - **R17** (assumed) Seals in each named other file are renewed, or left broken, as those of the renamed file are ([rename](../rename/README.md)). (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 - **R18** (assumed) The answer names each seal renewed in any of these files, by file, address, and line, and the command `instruction rename` prints them. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#933 -->
+  <!-- ail from: cyber-agentkit#933 -->
 
 ### Overrides
 
 - **R19** (assumed) Which named files are overrides of the renamed file, and what in them is a use of a declaration, is as [trace-across-files](../trace-across-files/README.md) R15 and R17 say. The renamed file may itself be an override; it is changed like any other file, so a replacement whose label it changes becomes an added statement. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **R20** (accepted) A rename also updates each override in the named files: the label of its statement, the IDs its `remove` names, and its `over` value. (UC1)
-  <!-- ail from: Council 2026-12-27; sdd.from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
+  <!-- ail from: cyber-agentkit#942; sdd.decided-by: Council 2026-12-27 -->
 - **R21** (assumed) The `over` values a rename updates are those written over a statement whose words the rename changed, such as one that mentions the id. Each is updated only when it matched before; one that did not match stays as written. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **R22** (assumed) Every citation in an override that names the declaration, or goes through its id, follows the rename. So does the label of its section that matches the renamed section by that id ([statement-override](../../reference/statement-override/spec.md) R254). When a label of the override changes, so does each citation of it in the named files. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **R23** (assumed) A rename that would leave an override naming nothing, or another statement than before, is refused and names the override. That is so when the override already adds a statement or a section under the new ID, or a range in its `remove` takes in the old one. (UC1.6)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 
 ## Open questions
 

@@ -14,15 +14,15 @@ metadata:
 Turns the cases file of `instruction compare` into the plan of its runs: how many runs each case makes with each wording, and how many of them a criterion has to pass.
 
 - **E1** (assumed) with no run count from the cases file or the author, 5 runs of each case are planned with each wording.
-  <!-- ail sdd.from: instruction-compare-budget#R1 -->
+  <!-- ail from: instruction-compare-budget#R1 -->
 - **E2** (assumed) the run count the cases file sets is planned in place of 5.
-  <!-- ail sdd.from: instruction-compare-budget#R2 -->
+  <!-- ail from: instruction-compare-budget#R2 -->
 - **E3** (assumed) the run count the author gives is planned in place of the cases file's and of 5.
-  <!-- ail sdd.from: instruction-compare-budget#R3 -->
+  <!-- ail from: instruction-compare-budget#R3 -->
 - **E4** (assumed) with no threshold in the cases file, the threshold is more than half of the planned runs.
-  <!-- ail sdd.from: instruction-compare-budget#R4 -->
+  <!-- ail from: instruction-compare-budget#R4 -->
 - **E5** (assumed) the threshold the cases file sets is planned, whatever the run count.
-  <!-- ail sdd.from: instruction-compare-budget#R5 -->
+  <!-- ail from: instruction-compare-budget#R5 -->
 
 ## Use cases
 

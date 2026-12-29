@@ -25,7 +25,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **K1** (derived) **proposal**: the declaration, the ids, and the `depends` edges init would write, shown before the file is changed.
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 - **K2** (derived) Shared: [instruction-model](../instruction-model/README.md) K1, K2, K4, K5, and [instruction-format](../instruction-format/README.md) K1.
-  <!-- ail sdd.from: instruction-model#K1, instruction-model#K2, instruction-model#K4, instruction-model#K5, instruction-format#K1 -->
+  <!-- ail from: instruction-model#K1, instruction-model#K2, instruction-model#K4, instruction-model#K5, instruction-format#K1 -->
 
 ## Non-goals
 
@@ -36,7 +36,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **N3** (derived) Renaming an id a section already declares. Init leaves a declared id as written.
   <!-- ail sdd.decided-by: cyber-agentkit#703, cyber-agentkit#704 -->
 - **N4** (derived) Format as a separate step. Init writes the file in canonical form; it does not replace `instruction format` for a file that already opts in and already has its ids.
-  <!-- ail sdd.from: instruction-format#N6 -->
+  <!-- ail from: instruction-format#N6 -->
 - **N5** (derived) Offering the opt-in inside `enhance` for an `AGENTS.md`. That is [#696](https://github.com/cyber-uni/cyber-agentkit/issues/696).
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 
@@ -98,7 +98,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **R1** (decided) Init shows the proposal, and writes nothing until the author accepts it. (UC1, UC1.1, A2)
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 - **R2** (decided) A file with frontmatter that does not opt in is proposed `metadata.ail` as the string `"0.1"`. A file without frontmatter is proposed the comment `<!-- ail 0.1 -->` before the first heading, and does not gain frontmatter. (UC1, UC2)
-  <!-- ail sdd.from: instruction-model#K2; sdd.decided-by: cyber-agentkit#703, Council 2026-12-28 -->
+  <!-- ail from: instruction-model#K2; sdd.decided-by: cyber-agentkit#703, Council 2026-12-28 -->
 - **R3** (decided) Each section that lacks an id is proposed one. A section that already declares an id keeps it. Ids are proposed for sections only: a paragraph or a list item keeps the id it already declares and is proposed none. (UC1, UC3)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 - **R4** (decided) Each section is proposed a `depends` edge for a link it already has to another file or section, when that edge is not already declared. The link is a Markdown link to a relative file path, a `#address` in the same file, or `path#address`; an `http`, `https`, or `mailto` URL, or a link inside a fenced code block, adds no edge. (UC1)
@@ -109,7 +109,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 **Write** (UC1, UC2, UC3)
 
 - **R6** (decided) After the author accepts, the written file parses to a model that holds the proposed declaration, ids, and edges, and the file is in canonical form. (UC1, A3)
-  <!-- ail sdd.from: instruction-format#K1; sdd.decided-by: cyber-agentkit#703 -->
+  <!-- ail from: instruction-format#K1; sdd.decided-by: cyber-agentkit#703 -->
 - **R7** (decided) A file that already opts in gains ids only on sections that lack one. (UC3)
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 - **R8** (decided) A second run on a file init already wrote changes nothing. (UC1.2, UC3.1)
@@ -118,14 +118,14 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 
 - **R11** (approved) The id proposed for a heading is its text in lowercase, with each run of characters other than letters and digits as one hyphen, and no hyphen at either end. When that does not start with a letter, it gets the prefix `section-`; when nothing is left, it is `section`. When the id is already used under the same parent, it gets `-2`, `-3`, and so on. (UC1, UC3)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#703; sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
+  <!-- ail from: cyber-agentkit#703; sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 
 **Adapters** (UC1, UC2, UC3)
 
 - **R10** (approved) The command `instruction init` prints the proposal and writes only when `--yes` is given; without `--yes` the file is unchanged. (UC1, UC1.1, UC2, UC3)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#703; sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
+  <!-- ail from: cyber-agentkit#703; sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 - **R12** (derived) A link to a file that has the name of a short key of the file is proposed with `./` in front, so the edge names the linked file and not what the key stands for. Links of a section that give the same edge are proposed once. (UC1, UC3)
-  <!-- ail sdd.from: imports#{R2, R20}, af118d888, 4de18653e -->
+  <!-- ail from: imports#{R2, R20}, af118d888, 4de18653e -->
 
 ## Open questions
 

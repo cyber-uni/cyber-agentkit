@@ -15,7 +15,7 @@ contract apply here; IDs are shared across the parent and its children.
 
 ### **UC3** — Check a skill as written (A3)
 
-<!-- ail sdd.from: skill-check -->
+<!-- ail from: skill-check -->
 
 (derived)
 
@@ -77,48 +77,48 @@ contract apply here; IDs are shared across the parent and its children.
 
 - **R17** (derived) Every aspect that has criteria, core or open, gets a pass, a fail, or a not checked. Each fail names the
   criterion and the part of the skill that breaks it.
-  <!-- ail sdd.from: UC3 -->
+  <!-- ail from: UC3 -->
 - **R18** (derived) `check` changes no file and runs no part of the skill.
-  <!-- ail sdd.from: UC3 -->
+  <!-- ail from: UC3 -->
 - **R19** (derived) The check script runs only the checks a script can decide, and each gives the same result as in
   `/skill check`. It reports every other check as not checked, needing `/skill check`, never as a pass. By default it
   exits non-zero only when a critical check it ran fails; under a fail-on-any policy, when any check it ran fails.
-  <!-- ail sdd.from: UC3 -->
+  <!-- ail from: UC3 -->
 - **R20** (derived) A skill that fails the Agent Skills specification gets those failures reported, and every aspect is
   still checked in the same run.
-  <!-- ail sdd.from: UC3.2 -->
+  <!-- ail from: UC3.2 -->
 - **R21** (derived) A criterion that only a run can decide is reported as not checked and points to `test`, never as a
   pass.
-  <!-- ail sdd.from: UC3.4 -->
+  <!-- ail from: UC3.4 -->
 - **R139** (derived) Every check has a severity, critical or warning, and the report shows it on each failure. A check
   that names none is critical.
-  <!-- ail sdd.from: UC3.5 -->
+  <!-- ail from: UC3.5 -->
 - **R140** (derived) A name-only skill is told by its description alone. `check` fails one whose description does not take
   the allowed form or carries trigger language, and reports each criterion on how a skill is matched to requests as
   skipped, never as a fail or a pass.
-  <!-- ail sdd.from: UC3.6 -->
+  <!-- ail from: UC3.6 -->
 - **R141** (derived) Given no skill, the check script checks every skill under the folders it is given, or under
   `skills` and `.agents/skills` by default, where a folder may be a glob. A skill reached through more than one path
   is checked once. The report gives each skill's result and a summary, and the exit follows R19's policy over every
   check of every skill. Finding no skill is an error, not a pass.
-  <!-- ail sdd.from: UC3.7 -->
+  <!-- ail from: UC3.7 -->
 - **R186** (derived) An eval folder with no instructions file of its name is a critical Shape failure. A trigger case with
   no ID of its own is a warning. Each stale case is a warning naming its scope and the input that changed, or that it
   has no entry, and a carried entry (R183) is shown as carried; finding them reads only files.
-  <!-- ail sdd.from: UC3.9 -->
+  <!-- ail from: UC3.9 -->
 - **R201** (derived) A skill with no done condition fails the check that it has one as a warning, never as critical. A
   skill that states its done condition only in prose, in any language and any wording, passes that check when `check`
   reads it, with a warning that its criteria have no IDs to grade; the check script alone cannot tell prose and grades
   it as missing.
-  <!-- ail sdd.from: UC3.10 -->
+  <!-- ail from: UC3.10 -->
 - **R231** (derived) A check is critical only when what it checks is needed for the skill to work, to be safe, or for
   `skill test` to run the eval cases the skill has. A piece only `/skill`'s own workflow uses, or one only eval cases
   would need on a skill that has none, is a warning. Whose skill it is never changes a check's severity.
-  <!-- ail sdd.from: UC3.11 -->
+  <!-- ail from: UC3.11 -->
 - **R164** (derived) A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.
-  <!-- ail sdd.from: UC3.8 -->
+  <!-- ail from: UC3.8 -->
 
 ## Open questions
 

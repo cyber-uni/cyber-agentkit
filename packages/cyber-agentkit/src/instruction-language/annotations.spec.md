@@ -19,25 +19,25 @@ also writes annotations back as the one comment format writes, the single render
 annotation share.
 
 - **E1** (derived) a tagged comment of `key: value` keys separated by `;`, each value a list of items separated by `,`, reads to its keys, with each item trimmed. A URL that `imports.<key>` or `implements.<key>` gives in a comment that carries a version is one item, its commas included.
-  <!-- ail sdd.from: instruction-model#R2, instruction-model#K3, imports#R31 -->
+  <!-- ail from: instruction-model#R2, instruction-model#K3, imports#R31 -->
 - **E2** (derived) a comment that is not an annotation (a key that is not a name, a key with no
   value, no key at all) reads to nothing.
-  <!-- ail sdd.from: instruction-model#R8 -->
+  <!-- ail from: instruction-model#R8 -->
 - **E3** (derived) a key that uses reserved syntax, a quoted item, is reported as such; its
   text is not changed. A dotted key and an `x-` key are no longer reserved.
-  <!-- ail sdd.from: instruction-model#R9, instruction-model#UC4.2 -->
+  <!-- ail from: instruction-model#R9, instruction-model#UC4.2 -->
 - **E4** (derived) a comment is an annotation only when its text starts with the lowercase word
   `ail` and a space; one without the tag (`<!-- id: a -->`, `<!-- toc: false -->`, `<!-- AIL id: a -->`, the old
   `<!-- instruction-lang: 1.0 -->`) reads to nothing.
-  <!-- ail sdd.from: instruction-model#R41, instruction-model#K3 -->
+  <!-- ail from: instruction-model#R41, instruction-model#K3 -->
 - **E5** (derived) the first part of a tagged comment may be a bare version (`<!-- ail 0.1;
   depends: a.md -->`), read beside the keys; a bare version in any other part reads to nothing. Where a version counts
   is for the file reader to decide.
-  <!-- ail sdd.from: instruction-model#R51, instruction-model#K15 -->
+  <!-- ail from: instruction-model#R51, instruction-model#K15 -->
 - **E6** (derived) a key with a `.` is a prefixed key, another tool's, read like any other key;
   a bare key belongs to the language.
-  <!-- ail sdd.from: instruction-model#R50, instruction-model#K14 -->
+  <!-- ail from: instruction-model#R50, instruction-model#K14 -->
 - **E7** (derived) annotations are written as one `ail` comment: the
   version first when one has it, then `id`, then `depends`, then every other key in the order written, each value's
   items joined by `, ` and the keys by `; `.
-  <!-- ail sdd.from: instruction-format#R1, instruction-format#R10, instruction-format#R20, amend#R89, amend#R90 -->
+  <!-- ail from: instruction-format#R1, instruction-format#R10, instruction-format#R20, amend#R89, amend#R90 -->

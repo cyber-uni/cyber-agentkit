@@ -23,9 +23,9 @@ Today a tool that needs every use of an id across files searches each file as te
 ## Key terms
 
 - **K1** (derived) **across-files trace**: the same-file trace of an address, plus every `depends` edge, mention, and cited use of each named other file whose path and address name that same declaration, and the uses there that go through its id. What a named override ([statement-override](../../reference/statement-override/spec.md) K51) says of that declaration counts too, as [Overrides](#overrides) says.
-  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#942, cyber-agentkit#750; sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
+  <!-- ail from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
 
 ## Non-goals
 
@@ -36,9 +36,9 @@ Today a tool that needs every use of an id across files searches each file as te
 - **N3** (derived) Walking a directory for files the caller did not name. The caller names the files to search.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (derived) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
-  <!-- ail sdd.from: agent-instruction-language -->
+  <!-- ail from: agent-instruction-language -->
 - **N5** (derived) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice searches. In an override of the traced file, one that names that file is not left out ([Overrides](#overrides)).
-  <!-- ail from: agent-instruction-language, cyber-agentkit#942; sdd.from: agent-instruction-language, cyber-agentkit#942 -->
+  <!-- ail from: agent-instruction-language, cyber-agentkit#942 -->
 
 ## Actors
 
@@ -89,19 +89,19 @@ Today a tool that needs every use of an id across files searches each file as te
 - **R2** (decided) The trace lists every `depends` edge of the same file whose address names that declaration, each with the edge's target as written and its line. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R3** (decided) A file that does not opt in yields no trace. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R4** (decided) An address that names no section or entry is not found. (UC1.2)
-  <!-- ail sdd.from: instruction-model#R48 -->
+  <!-- ail from: instruction-model#R48 -->
 - **R5** (derived) An address that names more than one section or entry is ambiguous, and the trace holds each match's full id path. (UC1.3)
-  <!-- ail sdd.from: instruction-model -->
+  <!-- ail from: instruction-model -->
 - **R6** (decided) The trace lists every `depends` edge of each named other opted-in file whose path names the traced file and whose address names that declaration, each with the other file's path, the edge's target as written, and its line. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R7** (derived) With no other file named, the trace lists only the same-file dependents. (UC1.4)
-  <!-- ail sdd.from: trace#R2 -->
+  <!-- ail from: trace#R2 -->
 - **R8** (derived) A named other file that does not opt in adds no dependent. (UC1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R9** (approved) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
-  <!-- ail from: Council 2026-12-22; sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
+  <!-- ail from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
@@ -111,27 +111,27 @@ Today a tool that needs every use of an id across files searches each file as te
 **Adapters** (UC1)
 
 - **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 ### Cited uses
 
 - **R12** (approved) The trace lists each cited use of the declaration ([trace](../trace/README.md) K3) in the traced file and in each named other opted-in file, with the file's path and the key it was found in. Files are named by the caller and never searched for. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R13** (approved) An edge, a mention, or a cited use of a named other file that goes through the traced id is listed too, marked as going through it, as [trace](../trace/README.md) says. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R14** (approved) The command `instruction trace` takes each cited key the caller names, and reads those keys in the traced file and in each named other file. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 ### Overrides
 
 - **R15** (assumed) Among the files the caller names, an opted-in one is an override of the traced file when [statement-override](../../reference/statement-override/spec.md) K51 says so. When the named files do not show which of two applies above the other, the file counts as no override, and the answer says that it could not tell. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **R16** (decided) The trace lists where an override replaces, removes, or cites the declaration. (UC1)
-  <!-- ail from: cyber-agentkit#942; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
 - **R17** (assumed) Each such place is listed with its file and line as a replacement, a removal, or a citation. A statement of the override that stands in for the declaration, or a section that matches it (statement-override R246, R254), is a replacement; the key `remove` ([statement-override](../../reference/statement-override/spec.md) K53) naming it is a removal; and a mention, an edge, a cited item, or an item of the laid-over list, whatever call it stands in, that names it or goes through its id is a citation. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **R18** (assumed) In an override, a plain citation, a mention or a `depends` that writes `#` and an address with no file, short key, or `ref:`, is a citation of the declaration of the traced file when the override's own text declares no one thing at that address. [statement-override](../../reference/statement-override/spec.md) R264 has a load read it so. When the override declares it, it is a citation of the override's own and not listed. So `instruction trace` lists it, `instruction delete` is refused while it stands, and a rename, move, split, or merge rewrites it. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 
 ## Open questions
 

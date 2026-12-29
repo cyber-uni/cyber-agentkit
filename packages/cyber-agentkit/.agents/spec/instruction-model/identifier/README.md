@@ -25,7 +25,7 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 - **K1** (assumed) **Identifier**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`, `C1`. No letter prefix is fixed by the language. Same form as [labels](../labels/README.md) K2.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **K2** (derived) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
-  <!-- ail sdd.from: labels#K1 -->
+  <!-- ail from: labels#K1 -->
 
 ## Non-goals
 
@@ -34,11 +34,11 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 - **N2** (decided) Criteria as a language construct. AIL still does not define criteria ([#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)); an Identifier may still be the entry id of a list item SDD treats as a criterion.
   <!-- ail sdd.decided-by: cyber-agentkit#731 -->
 - **N3** (derived) Changing how a file opts in.
-  <!-- ail sdd.from: instruction-model#R33 -->
+  <!-- ail from: instruction-model#R33 -->
 - **N4** (approved) Hyphenated annotation ids such as `impl-notes`. Those stay `name` in the Grammar, not Identifiers.
-  <!-- ail from: Council 2026-12-22; sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
+  <!-- ail from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
 - **N5** (approved) Changing id uniqueness. Entry ids stay scoped by address prefix, as [instruction-model](../README.md) R56 says.
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#753; sdd.decided-by: Council 2026-12-22, cyber-agentkit#753 -->
+  <!-- ail from: cyber-agentkit#753; sdd.decided-by: Council 2026-12-22, cyber-agentkit#753 -->
 
 ## Actors
 
@@ -80,9 +80,9 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 - **R1** (decided) An Identifier is K1: `[A-Z]{1,3}` then a number then optional `.` and numbers. `R5`, `UC3.2`, `E07`, `Q454`, and `C1` are Identifiers. (UC1, UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **R2** (derived) A token that is not K1 is not an Identifier, including `impl-notes`, `note1`, `ABCD1`, `7.1`, and `UC.`. (UC1.1, UC2)
-  <!-- ail sdd.from: labels#R5 -->
+  <!-- ail from: labels#R5 -->
 - **R3** (derived) The design Grammar names this production `identifier` and does not call a bold Identifier ordinary text. (UC2)
-  <!-- ail sdd.from: agent-instruction-language -->
+  <!-- ail from: agent-instruction-language -->
 
 ## Open questions
 

@@ -65,7 +65,7 @@ Today a heading's id is read from its text in a form the reader does not share w
   - **UC1.2** (decided) A backticked label heading, `` ### `UC18` — title ``, does not declare an id.
     <!-- ail sdd.decided-by: cyber-agentkit#753 -->
   - **UC1.3** (derived) A bold label followed by a comma or semicolon, such as `### **UC18**, cited here`, does not declare an id.
-    <!-- ail sdd.from: UC1.1, K1 -->
+    <!-- ail from: UC1.1, K1 -->
 
 ### **UC2** — The reader gives a heading its id from its label (A1)
 <!-- ail -->
@@ -102,18 +102,18 @@ Today a heading's id is read from its text in a form the reader does not share w
 - **R3** (decided) A backticked label at the start of a heading's text does not declare an id. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **R4** (derived) A bold label followed by a comma or semicolon does not declare an id. (UC1.3)
-  <!-- ail sdd.from: labels#R4 -->
+  <!-- ail from: labels#R4 -->
 - **R5** (derived) Only a label of the form K2 declares an id: a bold text of any other form, such as `### **Note**`, declares nothing. (UC1, UC2)
-  <!-- ail sdd.from: labels#R5 -->
+  <!-- ail from: labels#R5 -->
 - **R6** (derived) An entry from a bold heading label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
-  <!-- ail sdd.from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
+  <!-- ail from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
 - **R7** (accepted) List items keep the rule of the [labels](../labels/README.md) slice, table rows and fenced code keep their current rules in this slice, and a paragraph takes its id as [instruction-model](../README.md) R44 says. (UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
+  <!-- ail from: cyber-agentkit#931, N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
 
 **Opt-in** (UC3)
 
 - **R8** (decided) The opt-in is unchanged: `metadata.ail` in front matter, or `<!-- ail 0.1 -->` before the first heading of a file without front matter. A file that does not opt in gets no model, so its bold labels are plain text. (UC3)
-  <!-- ail sdd.from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
+  <!-- ail from: instruction-model#R33; sdd.decided-by: Council 2026-12-28 -->
 
 ## Open questions
 

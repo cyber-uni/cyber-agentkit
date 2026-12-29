@@ -25,7 +25,7 @@ Today format adds a blank line after a heading's annotation, and never after a c
 - **K1** (derived) **heading block**: the comments that follow a heading, as [heading-comments](../heading-comments/README.md) K1 reads them.
   <!-- ail sdd.decided-by: cyber-agentkit#742, cyber-agentkit#743 -->
 - **K2** (derived) Shared: [instruction-format](../../instruction-format/README.md) K1, [reference annotations](../../reference/annotations/README.md) R171.
-  <!-- ail sdd.from: instruction-format#K1, annotations#R171 -->
+  <!-- ail from: instruction-format#K1, annotations#R171 -->
 
 ## Non-goals
 
@@ -34,7 +34,7 @@ Today format adds a blank line after a heading's annotation, and never after a c
 - **N2** (decided) Mentions. The [mentions](../mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
 - **N3** (derived) A paragraph's or a list item's annotation spacing. Those placements stay as [instruction-format](../../instruction-format/README.md) R5 says.
-  <!-- ail sdd.from: instruction-format#R5 -->
+  <!-- ail from: instruction-format#R5 -->
 
 ## Actors
 
@@ -81,9 +81,9 @@ Today format adds a blank line after a heading's annotation, and never after a c
 - **R2** (decided) After the last comment of a heading block, format keeps a blank line when the source had one, and writes none when the source had none, whatever the last comment is and whatever comes next. More than one blank line there collapses to one. (UC1, UC1.1)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#742, cyber-agentkit#735 {Q8, O94} -->
 - **R3** (derived) A file that does not opt in is left unchanged. (UC1.2)
-  <!-- ail sdd.from: instruction-format#UC1.1 -->
+  <!-- ail from: instruction-format#UC1.1 -->
 - **R4** (derived) Comments of a heading block that the source wrote with blank lines between them are written on consecutive lines. (UC1)
-  <!-- ail sdd.from: heading-comments#N2 -->
+  <!-- ail from: heading-comments#N2 -->
 
 **Composition** (UC2)
 

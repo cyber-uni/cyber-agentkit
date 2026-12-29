@@ -15,15 +15,15 @@ Lists the names a caller can load, one row each.
 ## Criteria
 
 - **E1** (derived) a row is listed for each bare name that finds a file, and for the full file name of each other file that a full file name loads; a file its bare name gives has no row of its own.
-  <!-- ail sdd.from: asset#R86 -->
+  <!-- ail from: asset#R86 -->
 - **E2** (derived) for an ambiguous bare name, the file of each option has no row of its own.
-  <!-- ail sdd.from: asset#R86 -->
+  <!-- ail from: asset#R86 -->
 - **E3** (derived) no selection file is listed.
-  <!-- ail sdd.from: asset#{R86, R89} -->
+  <!-- ail from: asset#{R86, R89} -->
 - **E4** (derived) an empty option of an ambiguous bare name does not cover its full file name, which is listed.
-  <!-- ail sdd.from: asset#{R86, R100} -->
+  <!-- ail from: asset#{R86, R100} -->
 - **E5** (derived) the row of an ambiguous name with no option carries the reason, and one with options does not.
-  <!-- ail sdd.from: asset#R100 -->
+  <!-- ail from: asset#R100 -->
 
 ## Decision graph
 

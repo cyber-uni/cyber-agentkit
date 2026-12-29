@@ -24,14 +24,14 @@ Today the comments under a heading stop at the first blank line. An annotation w
 - **K1** (derived) **heading comments**: the comments that follow a heading, after any blank lines between the heading and the first comment, and that continue across blank lines until the run ends.
   <!-- ail sdd.decided-by: cyber-agentkit#743 -->
 - **K2** (derived) Shared: [instruction-model](../README.md) K3, R42, R58, R61.
-  <!-- ail sdd.from: instruction-model#K3, instruction-model#R42, instruction-model#R58, instruction-model#R61 -->
+  <!-- ail from: instruction-model#K3, instruction-model#R42, instruction-model#R58, instruction-model#R61 -->
 
 ## Non-goals
 
 - **N1** (decided) A paragraph's or a list item's annotation. Those placements stay as [instruction-model](../README.md) R42 and R58 say.
   <!-- ail sdd.decided-by: cyber-agentkit#743 -->
 - **N2** (derived) Format rewriting blank lines inside a heading's comments. Format still writes the canonical consecutive form.
-  <!-- ail sdd.from: instruction-format#R27 -->
+  <!-- ail from: instruction-format#R27 -->
 - **N3** (derived) Mentions. The [mentions](../mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
 
@@ -79,14 +79,14 @@ Today the comments under a heading stop at the first blank line. An annotation w
 - **R2** (decided) That annotation is not an `unplaced-annotation` problem. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#743 -->
 - **R3** (decided) A file that does not opt in is not read as a model. (UC1.1)
-  <!-- ail sdd.from: instruction-model#R1 -->
+  <!-- ail from: instruction-model#R1 -->
 - **R4** (approved) A line that is not a blank line and not a comment ends the heading's comments. A tagged comment after that line describes nothing. (UC1.2)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#743; sdd.decided-by: Council 2026-12-22, cyber-agentkit#743 -->
+  <!-- ail from: cyber-agentkit#743; sdd.decided-by: Council 2026-12-22, cyber-agentkit#743 -->
 
 **Consecutive form** (UC2)
 
 - **R5** (derived) Comments on consecutive lines under a heading still describe that heading. (UC2)
-  <!-- ail sdd.from: instruction-model#R61 -->
+  <!-- ail from: instruction-model#R61 -->
 
 ## Open questions
 

@@ -56,9 +56,9 @@ Shared terms: [glossary](../glossary.md).
 - **K4** (assumed) **qualified name**: `<plugin>/<name>`: that plugin's implementation of a name, with the stack it builds on.
   <!-- ail -->
 - **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one applies over the main document and over each project section (K27). `replace` puts mine in place of everything below. `patch` (the default; [statement-override](statement-override/spec.md) R246 says when two sections merge by statement instead, and its R254 how the sections of opted-in files match) keeps what is below and puts my text in place of the text it matches by heading path, keeping the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's own top heading level, so `# Review` and `## Review` match. A `remove` in `repo`, `local`, or `user` turns the main document off when no contribution above it has a body; project sections still answer.
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **K6** (assumed) **status of a name**: `found`, `missing`, `ambiguous`, or `invalid`. A name is `ambiguous` when its plugins cannot be put in one order and no selection settles it, when two plugins hold an interface document of it or the same key of a `many` interface, or when two names list it as an alias, or when plugins sharing a plugin name leave its owner untold and one locks it (resolve R242).
-  <!-- ail sdd.from: cyber-agentkit#929 -->
+  <!-- ail from: cyber-agentkit#929 -->
 - **K7** (assumed) **outcome of a layer** (in the trace): `used`, `shadowed`, `ambiguous`, `missing`, `stale` (K26), or `not read` or
   `not used` with a reason. A layer is `shadowed` when a `replace` or `remove` above it drops it.
   <!-- ail -->
@@ -76,7 +76,7 @@ Shared terms: [glossary](../glossary.md).
   other tier holds the interface (R14).
   <!-- ail -->
 - **K14** (assumed) **stack**: the plugin and default contributions a name is built from, applied bottom first, each with its merge operation: a plugin's file of the name, or of another name that a step names (K15). Frontmatter `extends`, or the laid-over list of an opted-in file ([statement-override](statement-override/spec.md) K52), lists it.
-  <!-- ail sdd.from: cyber-agentkit#942 -->
+  <!-- ail from: cyber-agentkit#942 -->
 - **K15** (assumed) **step**: one entry of `extends`: a plugin, a `<plugin>/<name>`, or `default`, optionally with the keys (`merge`, `extends`) to use for that contribution in place of its own, and the sections it takes (`sections`).
   <!-- ail -->
 - **K16** (assumed) **selection**: a `repo`, `local`, or `user` contribution with `extends` and no body. It records the customizer's pick of the stack, with the plugins it left out (K35), and changes nothing else.
@@ -112,7 +112,7 @@ Shared terms: [glossary](../glossary.md).
 - **K28** (assumed) **resolved reference**: what load returns for a name: the main document, followed by its project sections, with the managed contribution applied over each (K27). A section's id comment, where a contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
   <!-- ail -->
 - **K49** (assumed) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out, and with them the laid-over list ([statement-override](statement-override/spec.md) R256) and the short keys that belong to one layer only (instruction-model/imports R11); its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, with the laid-over list and those short keys, so its output is unchanged for a reference that has neither.
-  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#661; sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form -->
+  <!-- ail from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#661; sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form -->
 - **K36** (assumed) **package plugin**: a plugin that a `package.json` below the root declares and the plugin tier does not hold (R13).
   It never joins the stack: its contribution of a name reaches only that package's folder, as a project section
   (R115), so the main document is the same from every working folder.
@@ -173,30 +173,30 @@ Shared terms: [glossary](../glossary.md).
 ## Non-goals
 
 - **N1** (approved) Installing, enabling, or removing plugins. That is [dependencies](../dependencies/README.md).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N2** (approved) Finding references by meaning. Results are returned in a deterministic order.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N3** (approved) Reading any path, or a folder other than `references/`. A name is never a path. Non-Markdown references are [formats](./formats/README.md); `assets/` belongs to [asset](../asset/README.md).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N13** (approved) Reading company or team instructions a harness delivers from a server. The agent combines them at run time
   (`.research/machine-wide-content`).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N14** (approved) Running a model when a name is loaded, in this version. A model runs only when a customizer generates or revises a
   document.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N15** (approved) Detecting where the agent works, or reloading when its work moves. Every folder's additions are delivered up
   front.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N7** (approved) Finding a document for a single use, such as one feature's spec. The consuming skill points the agent at it.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N8** (accepted) Noticing changes to a source's content. Only a plugin's version is compared; a customizer who changes their request generates the document again. The one exception is the text of a statement that an override replaces or removes ([statement-override](statement-override/spec.md) UC41); changes to anything else still go unnoticed.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}, Council 2026-12-27; sdd.decided-by: cyber-agentkit#744 {Q6, O10}, Council 2026-12-27 -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10}, Council 2026-12-27 -->
 - **N17** (approved) A routing table that lists project sections in place of their text. Every project section is inlined: no one can
   predict which folders the agent will touch after it loads a name, or rely on it to open a route when its work moves.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N9** (approved) Editing a generated document by hand. A change goes in the customizer's request, and the document is generated
   again.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 ## Use Cases
 
@@ -248,7 +248,7 @@ Shared terms: [glossary](../glossary.md).
 
 ### **UC8** — Consumers read a stable output (A1.1)
 
-<!-- ail sdd.from: references-reference -->
+<!-- ail from: references-reference -->
 
 (derived)
 
@@ -281,24 +281,24 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R43** (derived) Exit values follow clibuilder's `axi` contract. Exit 0: the command did what was asked or
   answered, a no-op and an empty answer included; a name not `found` is a status in the answer, not a failure. Exit 1:
   the command was called correctly but could not complete. Exit 2: it was called incorrectly, and retrying cannot help.
-  <!-- ail sdd.from: resolve#UC1, UC8, interfaces#UC6 -->
+  <!-- ail from: resolve#UC1, UC8, interfaces#UC6 -->
 - **R44** (derived) In text, one name prints its resolved reference; several print each in the order asked, each marked with its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative to the root.
-  <!-- ail sdd.from: resolve#UC1 -->
+  <!-- ail from: resolve#UC1 -->
 
 **Names**
 
 - **R1** (derived) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
   other names still resolve.
-  <!-- ail sdd.from: resolve#UC1 -->
+  <!-- ail from: resolve#UC1 -->
 - **R2** (derived) A load of `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the `user`, `repo`, and `local` contributions still apply over it, as K23 orders them, and the managed one over the result (K27); its project sections still follow it.
-  <!-- ail from: resolve#UC1, resolve#UC7; sdd.from: resolve#UC1, resolve#UC7 -->
+  <!-- ail from: resolve#UC1, resolve#UC7 -->
 
 **Consumers (UC8)**
 
 - **R39** (derived) Every failure and warning carries a stable `code`, following clibuilder's `axi` error contract. A
   name not `found` is `missing`, `ambiguous`, or `invalid`, and a stale generated document warns (UC4.6 acts on it).
   The human wording is not a contract.
-  <!-- ail sdd.from: UC8 -->
+  <!-- ail from: UC8 -->
 - **R219** (derived) This rule defines two warning codes, and every other rule links to it. A contribution
   in a legacy form warns with the code `reference-legacy-format` (resolve R119), and a load of a name a plugin's rename table
   lists as older warns with `reference-renamed` (resolve R120). Consumers, such as the reference skill's Migrate mode, act on
@@ -310,7 +310,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R19** (derived) `load`, `where`, `list`, `search`, `check`, `implementations`, and `migrate` without
   `--write` create, change, or delete no file. Only `create`, `customize`, `delete`, and `migrate --write` write; none
   writes in the managed tier or an installed copy of a plugin or skill.
-  <!-- ail sdd.from: interfaces#UC6 -->
+  <!-- ail from: interfaces#UC6 -->
 
 ## Open questions
 

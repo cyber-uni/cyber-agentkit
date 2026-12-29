@@ -26,7 +26,7 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 - **K2** (derived) **declared**: a coupling link is declared when a `depends` item of the same owner names the same file, and, when the link names a section, that item names that section or the file as a whole.
   <!-- ail sdd.decided-by: cyber-agentkit#666 -->
 - **K3** (derived) Shared: [instruction-model](../../instruction-model/README.md) K2, K4, and [skill-design/canonical-form](../canonical-form/README.md) K2.
-  <!-- ail sdd.from: instruction-model#K2, instruction-model#K4, canonical-form#K2 -->
+  <!-- ail from: instruction-model#K2, instruction-model#K4, canonical-form#K2 -->
 
 ## Non-goals
 

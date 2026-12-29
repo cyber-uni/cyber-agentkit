@@ -13,7 +13,7 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 
 ### **UC3** — Read and extend the history (A1)
 
-<!-- ail sdd.from: history -->
+<!-- ail from: history -->
 
 (derived)
 

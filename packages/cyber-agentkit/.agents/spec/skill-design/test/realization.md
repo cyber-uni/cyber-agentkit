@@ -31,255 +31,255 @@ closure reads files through the instruction model of `src/instruction-language/`
 ## R163
 
 - **R163.1** (derived) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E7`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 - **R163.2** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R163: a resume takes up the rounds where the limit stopped them, failed-last order included`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R177
 
 - **R177.1** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `runs every case the first time, then only the cases of the scope whose instructions changed, and says why`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R178
 
 - **R178.1** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E6`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R181
 
 - **R181.1** (derived) runner -> stale-cases: [stale cases intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E4`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 - **R181.2** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E5`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R181.3** (derived) report -> report: [report intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E1`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 
 ## R224
 
 - **R224.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R224.2** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E1`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R224.3** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E1`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R225
 
 - **R225.1** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E2`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R225.2** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E4`, `src/skill-design/dependency-closure.test.ts#E6`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R225.3** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E6`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R226
 
 - **R226.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R226.2** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E3`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R226.3** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E4`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R227
 
 - **R227.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E1`, `src/skill-design/dependency-closure.test.ts#E2`, `src/skill-design/dependency-closure.test.ts#E3`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R227.2** (derived) closure -> resolver: [resolve intent](../../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E2`, `src/instruction-language/resolve-edges.test.ts#E3`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R227.3** (derived) report -> report: [report intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E3`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 - **R227.4** (derived) closure -> address: [address intent](../../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`, `src/instruction-language/section-address.test.ts#E2`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R227.5** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E13`, `src/skill-design/dependency-closure.test.ts#E15`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R228
 
 - **R228.1** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E4`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R229
 
 - **R229.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E1`, `src/skill-design/dependency-closure.test.ts#E5`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R229.2** (derived) report -> report: [report intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E2`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 - **R229.3** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E11`, `src/skill-design/input-hashes.test.ts#E8`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R232
 
 - **R232.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E7`, `src/skill-design/dependency-closure.test.ts#E8`, `src/skill-design/dependency-closure.test.ts#E10`, `src/skill-design/dependency-closure.test.ts#E12`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R232.2** (derived) closure -> resolver: [resolve intent](../../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E7`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R232.3** (derived) report -> report: [report intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E3`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 - **R232.4** (derived) closure -> address: [address intent](../../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`, `src/instruction-language/section-address.test.ts#E2`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R232.5** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E14`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R233
 
 - **R233.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E9`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R233.2** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E7`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R234
 
 - **R234.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E13`, `src/skill-design/dependency-closure.test.ts#E16`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R234.2** (derived) closure -> address: [address intent](../../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R235
 
 - **R235.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R235.2** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R236
 
 - **R236.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R236.2** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R236.3** (derived) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.ail in the composed front matter, the run reads the reference by its sections`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R237
 
 - **R237.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R237.2** (derived) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only merge and extends adds no key to the composed front matter`.
-  <!-- ail sdd.from: reference-compose -->
+  <!-- ail from: reference-compose -->
 - **R237.3** (derived) closure -> parser: [parser intent](../../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`.
-  <!-- ail sdd.from: parse-instruction-file -->
+  <!-- ail from: parse-instruction-file -->
 - **R237.4** (derived) closure -> parser: [parser intent](../../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E35`.
-  <!-- ail sdd.from: record-keys -->
+  <!-- ail from: record-keys -->
 - **R237.5** (derived) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only notice, aliases, or declined adds no key to the front matter a run reads`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R237.6** (derived) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R238
 
 - **R238.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R238.2** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 - **R238.3** (derived) hasher -> hasher: [hasher intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R239
 
 - **R239.1** (derived) hasher -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E20`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R241
 
 - **R241.1** (derived) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E1`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 
 ## R242
 
 - **R242.1** (derived) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E2`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 
 ## R243
 
 - **R243.1** (derived) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E3`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 - **R243.2** (derived) command -> rounds: integration test `src/skill-design/skill-test.command.test.ts` `R243: probes one case of each scope a shared change made stale before the rest`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R244
 
 - **R244.1** (derived) runner -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E5`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 - **R244.2** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R244: fails the command on an unmarked failure in the lightest category too`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R245
 
 - **R245.1** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R245: hands over the rounds left after the usage limit, and a resume runs them in rounds`.
-  <!-- ail sdd.from: runner -->
+  <!-- ail from: runner -->
 
 ## R246
 
 - **R246.1** (derived) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E6`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 - **R246.2** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R246, R247: names what failed and what was not reached, saves what passed, and runs the failure first next time`.
-  <!-- ail sdd.from: runner -->
+  <!-- ail from: runner -->
 
 ## R247
 
 - **R247.1** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R246, R247: names what failed and what was not reached, saves what passed, and runs the failure first next time`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R248
 
 - **R248.1** (derived) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R248: runs every round with --keep-going, and still fails`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R249
 
 - **R249.1** (derived) command -> rounds: integration test `src/skill-design/skill-test.command.test.ts` `R249: says in --estimate how many rounds the runs it prices take`.
-  <!-- ail sdd.from: command -->
+  <!-- ail from: command -->
 
 ## R250
 
 - **R250.1** (derived) skill -> skill: [test instructions](../../../../skills/skill/references/test.md). Tests: skill cases `test-stopped-round`.
-  <!-- ail sdd.from: skill -->
+  <!-- ail from: skill -->
 
 ## R251
 
 - **R251.1** (derived) batches -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E4`.
-  <!-- ail sdd.from: rounds -->
+  <!-- ail from: rounds -->
 - **R251.2** (derived) command -> batches: integration test `src/skill-design/test-batches.test.ts` `R251: puts whole rounds in each batch, within the run ceiling, in round order`.
-  <!-- ail sdd.from: batches -->
+  <!-- ail from: batches -->
 
 ## R252
 
 - **R252.1** (derived) command -> phases: integration test `src/skill-design/test-phases.test.ts` `runs every load-bearing case in a lighter phase, then a budget prefix of the rest`.
-  <!-- ail sdd.from: phases -->
+  <!-- ail from: phases -->
 
 ## R253
 
 - **R253.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`, `src/skill-design/declaration-inputs.test.ts#E15`, `src/skill-design/declaration-inputs.test.ts#E16`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R253.2** (derived) inputs -> declaration-text: [declaration text intent](../../../../src/instruction-language/declaration-text.spec.md#intent). Tests: vitest tests `src/instruction-language/declaration-text.test.ts#E1`.
-  <!-- ail sdd.from: declaration-text -->
+  <!-- ail from: declaration-text -->
 
 ## R254
 
 - **R254.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R255
 
 - **R255.1** (derived) inputs -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/short-key-inputs.test.ts#E22`, `src/skill-design/short-key-inputs.test.ts#E23`, `src/skill-design/short-key-inputs.test.ts#E24`, `src/skill-design/short-key-inputs.test.ts#E26`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->
 
 ## R256
 
 - **R256.1** (derived) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 - **R256.2** (derived) inputs -> declaration-text: [declaration text intent](../../../../src/instruction-language/declaration-text.spec.md#intent). Tests: vitest tests `src/instruction-language/declaration-text.test.ts#E2`.
-  <!-- ail sdd.from: declaration-text -->
+  <!-- ail from: declaration-text -->
 - **R256.3** (derived) runner -> inputs: integration test `src/skill-design/pinned-hashes.test.ts` `R256: are the ones recorded before short keys, however the skill and its reference opt in`.
-  <!-- ail sdd.from: input-hashes -->
+  <!-- ail from: input-hashes -->
 
 ## R257
 
 - **R257.1** (derived) runner -> stale-cases: [stale cases intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E4`.
-  <!-- ail sdd.from: stale-cases -->
+  <!-- ail from: stale-cases -->
 
 ## R258
 
 - **R258.1** (derived) inputs -> dependency-closure: [dependency closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/asset-inputs.test.ts#E27`.
-  <!-- ail sdd.from: dependency-closure -->
+  <!-- ail from: dependency-closure -->

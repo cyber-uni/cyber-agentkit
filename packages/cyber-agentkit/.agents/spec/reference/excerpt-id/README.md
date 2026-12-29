@@ -24,7 +24,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **K1** (derived) **declared id**: the id a section of an opted-in file declares, as [instruction-model](../../instruction-model/README.md) reads it.
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 - **K2** (derived) Shared: [reference/contracts](../contracts/README.md) UC35, R159, R160, and [instruction-model](../../instruction-model/README.md) K2, K9.
-  <!-- ail sdd.from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
+  <!-- ail from: contracts#UC35, contracts#R159, contracts#R160, instruction-model#K2, instruction-model#K9 -->
 
 ## Non-goals
 
@@ -33,7 +33,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **N2** (decided) Mentions. A mention is updated when [mentions](../../instruction-model/mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
 - **N3** (derived) Excerpting an entry, or a section that is not a listed party's. The excerpt is still one party's top-level section.
-  <!-- ail sdd.from: contracts#R159 -->
+  <!-- ail from: contracts#R159 -->
 - **N4** (derived) Changing the excerpt of a contract that does not opt in. Heading text keeps working there.
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 
@@ -91,11 +91,11 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 **Id** (UC1)
 
 - **R1** (decided) When the contract opts in and the argument is a declared id of a listed party's top-level section, the excerpt is the version line, a blank line, then that section word for word. (UC1)
-  <!-- ail sdd.from: contracts#R159; sdd.decided-by: cyber-agentkit#664 -->
+  <!-- ail from: contracts#R159; sdd.decided-by: cyber-agentkit#664 -->
 - **R2** (decided) After that heading is reworded, the same id still yields the section. (UC1, A2)
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 - **R3** (decided) An argument that names no listed party and no declared id of one is refused. (UC1.1, UC1.2)
-  <!-- ail sdd.from: contracts#R160; sdd.decided-by: cyber-agentkit#664 -->
+  <!-- ail from: contracts#R160; sdd.decided-by: cyber-agentkit#664 -->
 
 **Heading** (UC2, UC3)
 

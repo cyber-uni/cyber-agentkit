@@ -21,7 +21,7 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 ## Key terms
 
 - **K1** (derived) Shared: [instruction-format](../../instruction-format/README.md) K1 **canonical form**.
-  <!-- ail sdd.from: instruction-format#K1 -->
+  <!-- ail from: instruction-format#K1 -->
 - **K2** (assumed) **opted-in skill file**: `SKILL.md`, or a Markdown file under `references/`, that opts in to the instruction language.
   <!-- ail -->
 
@@ -30,11 +30,11 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 - **N1** (decided) Failing `skill check` because a file is not canonical. The warning never fails the check.
   <!-- ail sdd.decided-by: cyber-agentkit#710, cyber-agentkit#658 -->
 - **N2** (decided) Rewriting the file. Format writes canonical form; this check only reports.
-  <!-- ail sdd.from: instruction-format#G1 -->
+  <!-- ail from: instruction-format#G1 -->
 - **N3** (derived) A skill that does not opt in. It keeps today's checks and gets no warning about form.
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
 - **N4** (derived) A file format refuses. Structural checks already report those problems; this check does not add a second report of them.
-  <!-- ail sdd.from: instruction-format#K2 -->
+  <!-- ail from: instruction-format#K2 -->
 
 ## Actors
 
@@ -73,7 +73,7 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 - **R4** (decided) A skill that does not opt in gets no warning about form. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#710 -->
 - **R5** (derived) A file format refuses is left to the structural checks; this warning is not raised for it. (N4)
-  <!-- ail sdd.from: instruction-format#K2; sdd.serves: UC1 -->
+  <!-- ail from: instruction-format#K2; sdd.serves: UC1 -->
 
 ## Open questions
 

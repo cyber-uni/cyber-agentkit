@@ -17,66 +17,66 @@ The [write](README.md) design criteria are realized in `src/references/`.
 ## R114
 
 - **R114.1** (derived) command -> customizer: integration test `src/references/reference-customize-statements.command.test.ts` `reference/write R114: a step that names another file of a plugin does not place its file of the name (K35)`.
-  <!-- ail sdd.from: reference-customize -->
+  <!-- ail from: reference-customize -->
 - **R114.2** (derived) command -> customizer: integration test `src/references/reference-customize.command.test.ts` `stops warning once the new plugin is added, and drops it from declined`.
-  <!-- ail sdd.from: reference-customize -->
+  <!-- ail from: reference-customize -->
 - **R114.3** (derived) command -> customizer: integration test `src/references/reference-customize.command.test.ts` `removes declined with the picks (--extends none)`.
-  <!-- ail sdd.from: reference-customize -->
+  <!-- ail from: reference-customize -->
 - **R114.4** (derived) command -> customizer: integration test `src/references/reference-customize-statements.command.test.ts` `R269, reference/write R114: a plugin the picks leave out is recorded as declined beside the list, so a load is quiet`.
-  <!-- ail sdd.from: reference-customize -->
+  <!-- ail from: reference-customize -->
 
 ## R225
 
 - **R225.1** (derived) commands -> validator: integration test `src/references/reference-create.command.test.ts` `R225: refuses a folder in a repository of its own, which load does not read, writing nothing`.
-  <!-- ail sdd.from: reference-write-checks -->
+  <!-- ail from: reference-write-checks -->
 - **R225.2** (derived) commands -> validator: integration test `src/references/reference-create.command.test.ts` `R225: judges a linked folder by where it leads`.
-  <!-- ail sdd.from: reference-write-checks -->
+  <!-- ail from: reference-write-checks -->
 - **R225.3** (derived) commands -> validator: integration test `src/references/reference-customize.command.test.ts` `R225: refuses --in a folder in a repository of its own, which load does not read, writing nothing`.
-  <!-- ail sdd.from: reference-write-checks -->
+  <!-- ail from: reference-write-checks -->
 - **R225.4** (derived) commands -> validator: integration test `src/references/reference-delete.command.test.ts` `R225: deletes a file left in a folder in a repository of its own, which load does not read`.
-  <!-- ail sdd.from: reference-write-checks -->
+  <!-- ail from: reference-write-checks -->
 
 ## R226
 
 - **R226.1** (derived) commands -> validator: integration test `src/references/reference-write-links.test.ts` `customize refuses to delete a file whose picks were all it held`.
-  <!-- ail sdd.from: reference-write-location -->
+  <!-- ail from: reference-write-location -->
 - **R226.2** (derived) commands -> writer: integration test `src/references/reference-write-links.test.ts` `delete refuses a metadata file linked outside, and keeps the data file`.
-  <!-- ail sdd.from: reference-write -->
+  <!-- ail from: reference-write -->
 - **R226.3** (derived) commands -> validator: integration test `src/references/reference-write-links.test.ts` `--in: customize refuses a file linked outside`.
-  <!-- ail sdd.from: reference-write-location -->
+  <!-- ail from: reference-write-location -->
 - **R226.4** (derived) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `writes nothing into a references folder linked outside`.
-  <!-- ail sdd.from: reference-bundle -->
+  <!-- ail from: reference-bundle -->
 - **R226.5** (derived) commands -> writer: integration test `src/references/reference-write-links.test.ts` `are written through, and deleted as the link`.
-  <!-- ail sdd.from: reference-write -->
+  <!-- ail from: reference-write -->
 - **R226.6** (derived) commands -> validator: integration test `src/references/reference-write-links.test.ts` `covers the repo scope when the home folder is the project folder, given as itself or as a link`.
-  <!-- ail sdd.from: reference-write-location -->
+  <!-- ail from: reference-write-location -->
 
 ## R227
 
 - **R227.1** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `still changes the other files of the plan`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.2** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `moves neither a data file nor its metadata file when one is linked outside`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.3** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `does not move a file onto a link to nothing`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.4** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `moves a file to a name that a file linked outside does not take`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.5** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `reads once a folder that two places lead to`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.6** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `reads as the user’s own a folder the repository only links to`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.7** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `gives the new name to another file when the one a link to a moved file holds stays`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 - **R227.8** (derived) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `keeps a file’s own change when a sibling linked out keeps its name from moving`.
-  <!-- ail sdd.from: reference-migrate -->
+  <!-- ail from: reference-migrate -->
 
 ## R228
 
 - **R228.1** (derived) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `writes nothing when a link in the repository leads the folder into node_modules`.
-  <!-- ail sdd.from: reference-bundle -->
+  <!-- ail from: reference-bundle -->
 - **R228.2** (derived) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `writes through a bridge to the skill folder inside the repository`.
-  <!-- ail sdd.from: reference-bundle -->
+  <!-- ail from: reference-bundle -->
 - **R228.3** (derived) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `with no .git, keeps the plugin root as the boundary of a folder below it`.
-  <!-- ail sdd.from: reference-bundle -->
+  <!-- ail from: reference-bundle -->
 - **R228.4** (derived) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `refuses a link out of a clone below a home folder that is a repository`.
-  <!-- ail sdd.from: reference-bundle -->
+  <!-- ail from: reference-bundle -->
