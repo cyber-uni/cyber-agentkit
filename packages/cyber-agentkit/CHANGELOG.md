@@ -1,5 +1,23 @@
 # cyber-agentkit
 
+## 3.8.0
+
+### Minor Changes
+
+- 54ee3ae: On Claude Code and GitHub Copilot CLI, the plugin now refuses an agent's first direct edit of a file that opts in to the instruction language, once per session and per subagent, until the agent has loaded the `ail` skill.
+- 9293010: The `instruction` skill is renamed to `ail`. `ail` also loads before an agent edits agent instructions, such as an
+  `AGENTS.md`, a skill, or a guide, and another skill or plugin can call it by name with an operation, a file, and an
+  address. `instruction` still works by name and hands the request to `ail`; it is removed in the next major release.
+  The `cyber-agentkit instruction` commands keep their names.
+- 983aae8: A statement's `seal` can name the tool keys it covers, such as `seal: 4a857fc7 sdd.grade`. `instruction seal` takes them with `--cover`, and `instruction check` reports a changed, removed, or dropped key as a broken seal. A seal that names no key keeps its value. The library takes `cover` as a tool id and a key apart, and answers `sealedKeys` on the statement. An older version reports a seal that names keys as broken.
+- 75404f5: Eval staleness now leaves every tool's key, such as `sdd.grade`, out of the hash of a skill's inputs, so changing one keeps a passing case current. It no longer leaves a state, `from`, `seal`, or `plugin` out of a code block or inline code, so a skill that teaches the syntax goes stale when its example changes.
+  
+  A skill that holds a tool's key, or shows one of these in code, has its recorded entries go stale once. Run the cases, or carry the entries that were current before upgrading with `skill carry`.
+
+### Patch Changes
+
+- 174353a: An empty `<!-- ail -->` comment is now used. `instruction seal`, `instruction annotate`, and the library's setters write their key into it instead of adding a second comment. `instruction check` warns `multiple-comments` when a block has an empty comment beside another, and `instruction format` merges the two. A comment that is alone on its block stays as written.
+
 ## 3.7.0
 
 ### Minor Changes
