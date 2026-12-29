@@ -104,16 +104,13 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   - **UC2.2** (induced) No section matches the address: the command says so and fails, and that outcome is told apart from an empty section.
     <!-- ail sdd.from: instruction-model#UC6.2 -->
   - **UC2.3** (approved) The address matches sections under different parents: the command says it is ambiguous and fails, lists the full id path of each match, and prints no section.
-    <!-- ail from: Council 2026-12-14 P4 -->
-    <!-- ail sdd.decided-by: Council 2026-12-14 P4 -->
+    <!-- ail from: Council 2026-12-14 P4; sdd.decided-by: Council 2026-12-14 P4 -->
   - **UC2.4** (directed) In the always-loaded profile, the address leaves out a namespace: with one match the section is printed; with more than one, and no full-id match, the command says it is ambiguous and fails, lists the full id of each match, namespace included, and prints no section.
     <!-- ail sdd.from: instruction-model#UC6.5, instruction-model#UC6.6; sdd.decided-by: cyber-agentkit#688 -->
   - **UC2.5** (approved) The address names an entry of the file: the command prints the entry's text and its source range (the paragraph's lines, or the whole list item), as for a section.
-    <!-- ail from: cyber-agentkit#726 {Q57, O109} -->
-    <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
+    <!-- ail from: cyber-agentkit#726 {Q57, O109}; sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
   - **UC2.6** (approved) The address matches more than one section or entry by the matching rules of [instruction-model](../instruction-model/README.md) R57 (sections and entries) and R28 (a namespace left out): the command says it is ambiguous and fails, lists each match's full address, and prints nothing.
-    <!-- ail from: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#738 Q20 -->
-    <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#738 Q20 -->
+    <!-- ail from: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#738 Q20; sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#738 Q20 -->
   - **UC2.7** (induced) The file cannot be read: the command fails and says why, and that outcome is told apart from a file that does not opt in, an address no section matches, and an ambiguous address.
     <!-- ail sdd.from: UC1.3 -->
   - **UC2.8** (directed) The file has failing problems (K1), and the address names one section or entry: the command prints it as it does for a file with no problem. For a duplicate id, that is the first section or entry that declares it (instruction-model R19, R66).
@@ -142,8 +139,7 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 - **R23** (directed) A file that does not opt in is reported as not opted in and passes. (UC1.1)
   <!-- ail sdd.decided-by: cyber-agentkit#731 {Q8, O16}, Council 2026-12-14 {Q4, O11} -->
 - **R42** (approved) A file that does not opt in, and has a comment written for the language, one that starts with `ail`, where the reader looks for comments, is reported as not opted in, with a warning at the first such comment that says how to opt in. The check passes, and a strict check (R35) fails. (UC1.1, UC1.6)
-  <!-- ail from: cyber-agentkit#775 {Q3, O4} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#775 {Q3, O4} -->
+  <!-- ail from: cyber-agentkit#775 {Q3, O4}; sdd.decided-by: cyber-agentkit#775 {Q3, O4} -->
 - **R24** (directed) An opted-in file with a section id declared twice under one parent fails the check; the same id under different parents does not. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#668, cyber-agentkit#731 {Q8, O16}, Council 2026-12-14 P1, Council 2026-12-14 P4 -->
 - **R5** (induced) A file that cannot be read fails the check with a reason that is told apart from a problem of the file. (UC1.3)
@@ -164,12 +160,10 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   <!-- ail sdd.from: a333d2709, R11, R12, check-instruction-file -->
 
 - **R14** (approved) The check reports an edge whose address matches more than one section as a failing problem, and the report lists each match's full id path. (UC1)
-  <!-- ail from: cyber-agentkit#738 {Q29, O64}, Council 2026-12-14 P4 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#738 {Q29, O64}, Council 2026-12-14 P4 -->
+  <!-- ail from: cyber-agentkit#738 {Q29, O64}, Council 2026-12-14 P4; sdd.decided-by: cyber-agentkit#738 {Q29, O64}, Council 2026-12-14 P4 -->
 
 - **R15** (approved) In the always-loaded profile a section id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile a section id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
-  <!-- ail from: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1 -->
-  <!-- ail sdd.from: R39, agent-instruction-language#D10, instruction-model#R27, instruction-model#R29; sdd.decided-by: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1 -->
+  <!-- ail from: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1; sdd.from: R39, agent-instruction-language#D10, instruction-model#R27, instruction-model#R29; sdd.decided-by: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46}, Council 2026-12-14 Q1 -->
 
 - **R29** (induced) The check fails an opted-in file with an edge from a section that resolves to nothing. A reference edge (instruction-model R14) is not such an edge: it goes unchecked and fails nothing, as N4 says. (UC1)
   <!-- ail sdd.from: K1, R25, R39; sdd.why: the failing problems R14, R15, R17, R18, and R24 do not yet cover; sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, cyber-agentkit#755, cyber-agentkit#769 -->
@@ -216,8 +210,7 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 - **R21** (induced) The check reports, as a warning with its line, each tagged comment (an annotation, instruction-model K3) that follows nothing it can describe (instruction-model R42, R58), and that warning alone does not fail the check. This covers a tagged comment before the first heading of a file that opts in through front matter (instruction-model R33, R43; second-round finding F31). (UC1.2)
   <!-- ail sdd.from: instruction-model#R43; sdd.why: a tagged comment is ours, so dropping it unseen hides a misplaced `depends` -->
 - **R22** (approved) The find command takes an address that names an entry and prints the file's own text of the entry, with its source range; an address that is ambiguous for an edge is ambiguous for find, and the command tells it apart as R8 says. (UC2, UC2.5, UC2.6)
-  <!-- ail from: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22} -->
+  <!-- ail from: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22}; sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22} -->
 - **R27** (induced) In the always-loaded profile, the find command takes an address that leaves out a namespace: with one match it prints the section; with more than one, and no section whose full id path equals the address (instruction-model R28), it ends as ambiguous as R7 says, and the full id it lists for each match includes the namespace. An address that equals exactly one section's full id path means that section, however many others match once their namespace is left out. (UC2.4)
   <!-- ail sdd.from: UC2.4, R7, R22; sdd.why: “Q18: O37.” (“add only the missing criteria for K1, K2, and UC2.4”); sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, Council 2026-12-22 {Q13, O10} -->
 - **R28** (directed) A failing problem (K1) in the file does not stop the find command: for an address that names one section or entry, it prints that section's or entry's text and ends as it does for a file with no problem. For a duplicate id, that is the first section or entry that declares it (instruction-model R19, R66). (UC2.8)
@@ -231,15 +224,13 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 - **R48** (assumed) The check fails an opted-in file with a statement that holds two seals that disagree, as it does for a section. (UC1)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R49** (accepted) A file whose list of files it is laid over repeats a file, as [statement-override](../reference/statement-override/spec.md) R270 says, fails the check. (UC1)
-  <!-- ail from: cyber-agentkit#942, Council 2026-12-27 -->
-  <!-- ail sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
+  <!-- ail from: cyber-agentkit#942, Council 2026-12-27; sdd.from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27 -->
 - **R50** (assumed) The check of one file does not report an ID that its `remove` names, whether or not the file below holds it. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R51** (assumed) A file whose list of files it is laid over holds a call with no known function, a call with no target, or a merge operation around another ([statement-override](../reference/statement-override/spec.md) R291, R292) fails the check. (UC1)
   <!-- ail sdd.from: cyber-agentkit#942 -->
 - **R53** (derived) When a file declares a version the reader does not know (R25), the report names the version, `0.1`, as the one to write. (UC1)
-  <!-- ail from: cyber-agentkit#950, R25 -->
-  <!-- ail sdd.from: cyber-agentkit#950, R25 -->
+  <!-- ail from: cyber-agentkit#950, R25; sdd.from: cyber-agentkit#950, R25 -->
 
 ## Open questions
 

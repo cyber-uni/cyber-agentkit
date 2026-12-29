@@ -17,8 +17,7 @@ IDs are shared across the parent and its children.
 - **N16** (approved) Interface composition: an interface that includes others, or a document that implements several. A name fits
   one interface's namespace, so these would need implementations found by what a document declares. In this version
   `implements` names one interface (UC6.3).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N18** (induced) A general pattern over names in `customize`. Its only wildcard is a family (K39): `*` as the last segment, matching
   interfaces. Plain documents and implementations are customized one name at a time; `list` takes any `*` pattern.
   <!-- ail sdd.from: ../../../../src/references/reference-list.command.ts -->
@@ -180,8 +179,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R112** (induced) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
   <!-- ail sdd.from: UC6 -->
 - **R116** (derived) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails it, whether it is a plain document, an interface document, or an implementation; any other warning is passed on. For an override's statements and the list it is laid over, [statement-override](../statement-override/spec.md) R265, R274, R275, R280, R281, and R298 say what fails and what only warns. A plain document passes when composing it raises no defect.
-  <!-- ail from: UC6, cyber-agentkit#942 -->
-  <!-- ail sdd.from: UC6, cyber-agentkit#942 -->
+  <!-- ail from: UC6, cyber-agentkit#942; sdd.from: UC6, cyber-agentkit#942 -->
 - **R117** (induced) A checked name that is `missing`, `ambiguous`, or `invalid` fails, except a name a `remove` turned
   off, which is listed `missing` and passes.
   <!-- ail sdd.from: UC6 -->

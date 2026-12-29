@@ -286,8 +286,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
   <!-- ail sdd.decided-by: cyber-agentkit#779 -->
 - **R114** (derived) Writing picks records as `declined` every plugin whose file of the name the stack those picks build leaves out, also when a step names another file of that plugin (K35), and replaces any earlier `declined`. Removing the picks removes it too. (UC9, UC18)
-  <!-- ail from: UC9, UC18 -->
-  <!-- ail sdd.from: UC9, UC18 -->
+  <!-- ail from: UC9, UC18; sdd.from: UC9, UC18 -->
 - **R83** (induced) picks on a target holding a body keep the body; when that body records a request, the output suggests
   customizing again with it.
   <!-- ail sdd.from: UC18 -->

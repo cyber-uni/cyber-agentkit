@@ -112,8 +112,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **R5** (induced) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R7** (approved) When the removed `id` was the only key of its annotation, the comment is removed, not left as an empty tagged comment. (UC1)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
-  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750; sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 **Look-alikes** (UC2)
 
@@ -125,8 +124,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 **Cited uses** (UC1)
 
 - **R10** (approved) A delete is refused while a cited use of the declaration ([trace](../trace/README.md) K3) that names it or goes through its id is left, with the same code as for an edge. The refusal names the key, and nothing is written. (UC1)
-  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#865, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750, cyber-agentkit#865, Council 2026-12-24; sdd.from: cyber-agentkit#865, cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#865, cyber-agentkit#750 -->
 
 ### UC3
 

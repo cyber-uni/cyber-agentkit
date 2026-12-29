@@ -24,8 +24,7 @@ Today a heading's id is read from its text in a form the reader does not share w
 ## Key terms
 
 - **K1** (approved) **bold leading label**: the text that opens a heading's text, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the heading, a space, `.`, `:`, `)`, `|`, or an em dash.
-  <!-- ail from: cyber-agentkit#753 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+  <!-- ail from: cyber-agentkit#753; sdd.decided-by: cyber-agentkit#753 -->
 - **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `UC18`. No letter prefix is fixed by the language. Same as [labels](../labels/README.md) K2.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **K3** (assumed) **heading**: an ATX heading, one to six `#` characters followed by a space and its text. Setext headings are read the same way as ATX headings, with the text on the line above the underline.
@@ -103,8 +102,7 @@ Today a heading's id is read from its text in a form the reader does not share w
 - **R6** (induced) An entry from a bold heading label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
   <!-- ail sdd.from: instruction-model#R44, instruction-model#R56, instruction-model#R49, instruction-model#R48; sdd.decided-by: Council 2026-12-22 {Q17, O19} -->
 - **R7** (accepted) List items keep the rule of the [labels](../labels/README.md) slice, table rows and fenced code keep their current rules in this slice, and a paragraph takes its id as [instruction-model](../README.md) R44 says. (UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
-  <!-- ail sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: N1; sdd.decided-by: cyber-agentkit#753, Council 2026-12-26 -->
 
 **Opt-in** (UC3)
 

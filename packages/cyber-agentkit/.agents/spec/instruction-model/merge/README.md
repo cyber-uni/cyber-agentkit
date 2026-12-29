@@ -86,8 +86,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R3** (approved) Apart from the mentions and cited items the merge rewrites, the wording of every remaining heading and of every section body is unchanged. (UC1)
-  <!-- ail from: cyber-agentkit#865, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
+  <!-- ail from: cyber-agentkit#865, Council 2026-12-24; sdd.from: cyber-agentkit#865; sdd.decided-by: cyber-agentkit#705, Council 2026-12-24, cyber-agentkit#865 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the second address. (UC1.2)
@@ -97,8 +96,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **R7** (induced) An address that names the same section twice is not rewritten. (UC1.4)
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R9** (approved) The second subtree's heading levels are rewritten so the second heading sits one level under the first, with relative depth kept. (UC1)
-  <!-- ail from: Council 2026-12-22, cyber-agentkit#705 -->
-  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705; sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
@@ -109,8 +107,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 **Cited uses** (UC1)
 
 - **R11** (approved) A merge follows the ids of both sections and of the declarations under them into each cited key ([trace](../trace/README.md) K3): after it, no cited use is left naming the dropped id. (UC1)
-  <!-- ail from: cyber-agentkit#750, Council 2026-12-24 -->
-  <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+  <!-- ail from: cyber-agentkit#750, Council 2026-12-24; sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 - **R12** (assumed) A cited item is rewritten as an edge is, and an item one list would then hold twice is written once, as for `depends`. A bare item stays bare while it still names the same declaration, and is otherwise written with `#` and the new id path. The merge is refused, with nothing written, when a range cannot be rewritten or a cited use would break, that is, name nothing, more than one declaration, or another declaration than the one the merge gives it: the kept section, or the same declaration at its new id path, with the same code as for an edge, and the refusal names the key. (UC1)
   <!-- ail -->
 - **R13** (assumed) When the merge changes words that a valid seal covers by rewriting a mention, it writes that seal again for the new words. (UC1)

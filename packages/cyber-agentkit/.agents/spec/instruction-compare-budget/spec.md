@@ -30,8 +30,7 @@ Shared terms: [glossary](../glossary.md).
 - **K2** (assumed) **judge call**: one request to the judge model to grade what a run did.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **K3** (accepted) **budget**: a limit on a comparison's cost, which covers its runs and its judge calls, and a limit on its count of runs.
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
 - **K4** (assumed) **compare budget**: the budget under the `## compare budget` heading of the `skill-design.autonomy` reference, in the form of a test budget, such as `$10 or 100 runs`.
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **K5** (assumed) **test budget**: as [skill-design](../skill-design/README.md) K9 defines it; it is written under the `## test budget` heading.
@@ -132,8 +131,7 @@ Each actor's goal is a goal above.
   - **UC3.1** (assumed) A compare or test budget names only one of the two limits: the other limit is filled in.
     <!-- ail -->
   - **UC3.2** (accepted) Only a plugin or a skill ships a test budget: it does not apply to comparisons.
-    <!-- ail from: Council 2026-12-26 -->
-    <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+    <!-- ail from: Council 2026-12-26; sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
   - **UC3.3** (assumed) A compare budget or test budget heading names no limit that can be read: it counts as not set, and the author is told.
     <!-- ail -->
 
@@ -152,8 +150,7 @@ Each actor's goal is a goal above.
 - **R6** (assumed) Before its first run, a comparison estimates the runs it will make and their cost. (UC2)
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R7** (accepted) Each judge call the comparison is expected to make counts toward the estimate's cost and not toward the run limit, under a compare budget and under a test budget used as fallback. (UC2)
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
 - **R8** (assumed) A judge call is priced from the harness's default cost per judge call, adjusted to the rates the package holds for the judge model's family, apart from the price of a run; a judge of a family it holds no rate for, or one the name does not tell, is priced at the highest rate it holds; on a harness with no such default, it is priced as a run. (UC2)
   <!-- ail -->
 - **R9** (assumed) A run is priced from what the last saved comparison under the same name cost, divided by the new runs it planned, those it did not reuse, whatever harness or model it ran on; when that comparison records no cost, or there is none, from the harness's default cost per run. (UC2)
@@ -177,8 +174,7 @@ Each actor's goal is a goal above.
 - **R18** (assumed) With no compare budget the repository or user set, a test budget that the repository or user set is the budget of a comparison. (UC3)
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R19** (accepted) A test budget that only a plugin or skill ships does not apply to a comparison. (UC3)
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
 - **R20** (assumed) With no compare budget and no test budget the repository or user set, the budget of a comparison is $10 or 100 runs. (UC3)
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R21** (assumed) A compare budget that names only one limit keeps $10, or 100 runs, for the other. (UC3)
@@ -188,8 +184,7 @@ Each actor's goal is a goal above.
 - **R23** (assumed) A compare budget or test budget heading that names no limit that can be read counts as not set, and the author is told it was not read. (UC3)
   <!-- ail -->
 - **R24** (accepted) A compare budget or test budget set in the managed, local, repo, or user tier of the reference counts as one the repository or user set. (UC3)
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.decided-by: Council 2026-12-26 -->
 - **R25** (assumed) The skill's readme and the website's documentation of comparing each state the default run count, the budget, and how to set it. (UC1, UC3)
   <!-- ail sdd.from: cyber-agentkit#915 -->
 - **R26** (assumed) A run count the author gives that is not a positive whole number is refused, and no run starts. (UC1)
@@ -201,8 +196,7 @@ Each actor's goal is a goal above.
 - **R29** (assumed) A comparison that has started is not stopped for spending more than was estimated or than the budget allows. (UC2)
   <!-- ail -->
 - **R30** (accepted) A compare budget that only a plugin or skill ships does not apply to a comparison. (UC3)
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.decided-by: Council 2026-12-26 -->
 - **R31** (assumed) A configured limit of zero applies as written. (UC3)
   <!-- ail -->
 - **R32** (assumed) The skill's readme and the website's documentation of comparing each say how to choose the run count: 1 to check that a case works, 3 for a quick look, 5 to decide between two wordings; to fix the final count before running; to answer an unclear 3-run comparison by asking it for 5 runs, which adds the missing runs to both wordings; and to report the run count and name no winner from fewer than 5 runs. (UC1)
@@ -210,8 +204,7 @@ Each actor's goal is a goal above.
 - **R33** (assumed) A budget that a project section the repository wrote sets counts for a comparison run in that section's folder or below it, the deepest section first, ahead of the main document's budget of the same kind. (UC3)
   <!-- ail sdd.from: compare-budget; sdd.why: as a project section counts for work in its folder -->
 - **R34** (accepted) When the cases file sets no threshold and 5 runs are planned, a criterion passes in a wording when at least 3 of them meet it. (UC1)
-  <!-- ail from: Council 2026-12-26 -->
-  <!-- ail sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26; sdd.from: cyber-agentkit#915; sdd.decided-by: Council 2026-12-26 -->
 
 ### Added runs
 
