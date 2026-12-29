@@ -247,7 +247,8 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 the file's ids after `[#` and after `#` in `depends`, the keys an `ail` comment or the front matter takes there, and the
 states after a bold ID. Each suggestion holds the range it replaces and the text to put there, and some a `snippet` with
 tab stops and one more edit elsewhere in the file. Offsets count into the text as `normalizeInstructionText` gives it. It
-reads no other file. `completionTriggers` lists the characters after which to ask again. The
+reads no other file. With a fourth argument, an `InstructionFolderList` that answers what a folder holds, it also
+suggests files and folders where a path goes. `completionTriggers` lists the characters after which to ask again. The
 [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server) is built on it.
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
