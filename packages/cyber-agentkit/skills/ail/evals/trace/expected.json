@@ -1,15 +1,15 @@
 {
 	"version": 2,
 	"skill": "ail",
-	"at": "2026-12-29T11:02:38.784Z",
+	"at": "2026-12-29T11:14:40.832Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "not run: the test ran with --no-baseline",
 	"model": "mid",
 	"judge": "mid",
-	"cost": 20.1949,
-	"totalRuns": 292,
+	"cost": 18.6713,
+	"totalRuns": 262,
 	"totalsFrom": {
 		"runs": [
 			"2026-12-21T06:02:19.061Z",
@@ -18,16 +18,15 @@
 			"2026-12-22T09:33:58.623Z",
 			"2026-12-22T11:20:59.702Z",
 			"2026-12-23T09:39:09.676Z",
-			"2026-12-23T13:10:56.207Z",
-			"2026-12-25T19:11:04.626Z",
 			"2026-12-29T10:48:15.549Z",
 			"2026-12-29T10:50:29.502Z",
 			"2026-12-29T10:51:44.242Z",
 			"2026-12-29T10:57:57.180Z",
 			"2026-12-29T11:00:43.709Z",
-			"2026-12-29T11:02:38.784Z"
+			"2026-12-29T11:04:00.942Z",
+			"2026-12-29T11:14:40.832Z"
 		],
-		"entries": 68
+		"entries": 69
 	},
 	"criteria": [
 		"C1",
@@ -135,11 +134,7 @@
 				"C14": {
 					"status": "pass",
 					"passed": 3,
-					"ran": 3,
-					"baseline": {
-						"passed": 3,
-						"ran": 3
-					}
+					"ran": 3
 				}
 			},
 			"model": "mid",
@@ -147,41 +142,28 @@
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2186,
-					"max": 0.0741,
-					"input": 258944,
-					"output": 1799,
-					"durationMs": 55514
-				},
-				"baseline": {
-					"runs": 3,
-					"total": 0.1716,
-					"max": 0.0613,
-					"input": 151634,
-					"output": 2610,
-					"durationMs": 55147
+					"total": 0.2468,
+					"max": 0.0846,
+					"input": 332311,
+					"output": 2293,
+					"durationMs": 49606
 				}
 			},
-			"at": "2026-12-22T09:33:58.623Z",
-			"baselineRuns": 3,
+			"at": "2026-12-29T11:04:00.942Z",
 			"hashes": {
-				"case": "sha256:94a9bd70384276296f17aeeb1160dc8a4fb7037caa34df75cc24a5655581cddb",
-				"scope": "sha256:4e0475ba7f449007eb2d0b7dfaf114d8d6e1f57d17ff6d899106de54ce2bf79d",
-				"baseline": "sha256:8c3d97ef5c68a96b5175362271855f8ede33c9a2ee7e8e821a21834d5c8d69da",
-				"baselineParts": {
-					"case": "e48fdab58a5da2ee",
-					"settings": "e2edd0eb5cc9c6a7",
+				"case": "sha256:2948992675339b9d874c023979b6cc680d387df7bb5016fbead1e51771df09ad",
+				"scope": "sha256:6e095a43076de0681aa92e79a694d77abe1b81dd9da2d580248a539b8012b045",
+				"run": {
+					"case": "d98d506ae8eb1c31",
+					"skill": "c09e913d3279e179",
+					"checks": "5480f8bac637bbad",
 					"timeout": "983bd614bb5afece",
 					"harness": "d84da32b9aa10a02",
 					"provider": "e7f6c011776e8db7",
 					"sandbox": "05c211c6480a50fa",
 					"model": "4667d7dec2710bfc",
 					"judge": "74234e98afe7498f",
-					"plugin": "b21309cce6ed0610",
-					"skills": "44136fa355b3678a"
-				},
-				"baselineGrading": {
-					"C14": "93ac70ff84b86b35"
+					"plugin": "73d26f4501e8d032"
 				}
 			}
 		}
@@ -196,6 +178,17 @@
 			"SKILL.md ## Done when": "sha256:38ee3880fa9ec7512cd5add3fabf077001bb2adc7e3b576a6f71b034aa4de44a",
 			"SKILL.md router row for references/trace.md": "sha256:106424dfed0f78e8bf8a94b991c9a89f75cbfb714a9f80710e01f9fbbe704201",
 			"references/trace.md": "sha256:578828394eaffe579dffdc627721ce69f8db450dfbc2609c0e29616ecfca45e2",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:6e095a43076de0681aa92e79a694d77abe1b81dd9da2d580248a539b8012b045": {
+			"SKILL.md front matter": "sha256:f1da580b7b1e6bada7d3735393855cee4e8a5efc6f7bdec813985264204be34c",
+			"SKILL.md shared text": "sha256:e7f669a8a739f5eda2a598473f65d769889e98d8602979bfdb82aaad167a82a6",
+			"SKILL.md ## Commands": "sha256:85c566ba887ce7c50e276fe6a87542afd80674dfc24bd0400c846674ccb25657",
+			"SKILL.md ## Run the command": "sha256:eb56e835bcd9dfbb7db3e2555b29f7a934c016952f771cbef8d997924f1758d1",
+			"SKILL.md ## Rules": "sha256:d82e15707ff024f90787328e37aaf2f530f3dd985832648cae1e3e16852c5284",
+			"SKILL.md ## Done when": "sha256:31aa4b0db2c2e86ce3b71fec9fd282da915d3e67fe6d099223f4d026b9d6c29c",
+			"SKILL.md router row for references/trace.md": "sha256:106424dfed0f78e8bf8a94b991c9a89f75cbfb714a9f80710e01f9fbbe704201",
+			"references/trace.md": "sha256:26d2cdd7c5104efd6b82fbc1030dff0180f2d4075ce0427374e0f5c42013654d",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}

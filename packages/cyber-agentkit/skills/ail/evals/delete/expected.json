@@ -1,15 +1,15 @@
 {
 	"version": 2,
 	"skill": "ail",
-	"at": "2026-12-29T11:02:38.784Z",
+	"at": "2026-12-29T11:14:40.832Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "not run: the test ran with --no-baseline",
 	"model": "mid",
 	"judge": "mid",
-	"cost": 20.1949,
-	"totalRuns": 292,
+	"cost": 18.6713,
+	"totalRuns": 262,
 	"totalsFrom": {
 		"runs": [
 			"2026-12-21T06:02:19.061Z",
@@ -18,16 +18,15 @@
 			"2026-12-22T09:33:58.623Z",
 			"2026-12-22T11:20:59.702Z",
 			"2026-12-23T09:39:09.676Z",
-			"2026-12-23T13:10:56.207Z",
-			"2026-12-25T19:11:04.626Z",
 			"2026-12-29T10:48:15.549Z",
 			"2026-12-29T10:50:29.502Z",
 			"2026-12-29T10:51:44.242Z",
 			"2026-12-29T10:57:57.180Z",
 			"2026-12-29T11:00:43.709Z",
-			"2026-12-29T11:02:38.784Z"
+			"2026-12-29T11:04:00.942Z",
+			"2026-12-29T11:14:40.832Z"
 		],
-		"entries": 68
+		"entries": 69
 	},
 	"criteria": [
 		"C1",
@@ -135,11 +134,7 @@
 				"C16": {
 					"status": "pass",
 					"passed": 3,
-					"ran": 3,
-					"baseline": {
-						"passed": 0,
-						"ran": 3
-					}
+					"ran": 3
 				}
 			},
 			"model": "mid",
@@ -147,41 +142,28 @@
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.3181,
-					"max": 0.1071,
-					"input": 259449,
-					"output": 1801,
-					"durationMs": 80469
-				},
-				"baseline": {
-					"runs": 3,
-					"total": 0.2757,
-					"max": 0.093,
-					"input": 172949,
-					"output": 2376,
-					"durationMs": 83630
+					"total": 0.2746,
+					"max": 0.0925,
+					"input": 341237,
+					"output": 3228,
+					"durationMs": 109284
 				}
 			},
-			"at": "2026-12-22T09:32:17.438Z",
-			"baselineRuns": 3,
+			"at": "2026-12-29T11:04:00.942Z",
 			"hashes": {
-				"case": "sha256:552fda4137ca71e20dc569dbee4524fbf9cc46ea4760952d33ec93c4200d61f7",
-				"scope": "sha256:862e960c02444cfb77586a5e5d23c8b874b6a7d1b8661a4ed31d985218c36dae",
-				"baseline": "sha256:bc2b20686c6b36b8d86d0a37b8821038dcc9c9a46132f48a6276ff496c5acb29",
-				"baselineParts": {
-					"case": "6bc3cbc44c481cf5",
-					"settings": "e2edd0eb5cc9c6a7",
+				"case": "sha256:34d2ea41db27f034b77ea9325718a29f0f3928919b691cef2d38f7c61d482e84",
+				"scope": "sha256:746b9bd3e228ec7e94dd3e476b729a81bfac1d5c44e967e2ad6a80219fa29694",
+				"run": {
+					"case": "9aaccd380b82c8e0",
+					"skill": "706246ad7834eb2c",
+					"checks": "32c6d716a6aff07e",
 					"timeout": "983bd614bb5afece",
 					"harness": "d84da32b9aa10a02",
 					"provider": "e7f6c011776e8db7",
 					"sandbox": "05c211c6480a50fa",
 					"model": "4667d7dec2710bfc",
 					"judge": "74234e98afe7498f",
-					"plugin": "b21309cce6ed0610",
-					"skills": "44136fa355b3678a"
-				},
-				"baselineGrading": {
-					"C16": "508dcbbe309ed701"
+					"plugin": "73d26f4501e8d032"
 				}
 			}
 		}
@@ -196,6 +178,17 @@
 			"SKILL.md ## Done when": "sha256:38ee3880fa9ec7512cd5add3fabf077001bb2adc7e3b576a6f71b034aa4de44a",
 			"SKILL.md router row for references/delete.md": "sha256:69504500bb20514a8eae95034f28307a46d62d344f7476197c06667ca6f10dbc",
 			"references/delete.md": "sha256:c87e724648e6b93682d4a0bbe01798661850dcf2b56cb2cca3d1b8706ddcb786",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:746b9bd3e228ec7e94dd3e476b729a81bfac1d5c44e967e2ad6a80219fa29694": {
+			"SKILL.md front matter": "sha256:f1da580b7b1e6bada7d3735393855cee4e8a5efc6f7bdec813985264204be34c",
+			"SKILL.md shared text": "sha256:e7f669a8a739f5eda2a598473f65d769889e98d8602979bfdb82aaad167a82a6",
+			"SKILL.md ## Commands": "sha256:85c566ba887ce7c50e276fe6a87542afd80674dfc24bd0400c846674ccb25657",
+			"SKILL.md ## Run the command": "sha256:eb56e835bcd9dfbb7db3e2555b29f7a934c016952f771cbef8d997924f1758d1",
+			"SKILL.md ## Rules": "sha256:d82e15707ff024f90787328e37aaf2f530f3dd985832648cae1e3e16852c5284",
+			"SKILL.md ## Done when": "sha256:31aa4b0db2c2e86ce3b71fec9fd282da915d3e67fe6d099223f4d026b9d6c29c",
+			"SKILL.md router row for references/delete.md": "sha256:c33bd95ddf29e7e6950649c377833331c4121ec30a861208cd07316237733e81",
+			"references/delete.md": "sha256:af341cb68e3350d846474f5a0451c81ce72dc9f8de490350a77e8d554b5e4532",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}

@@ -21,7 +21,8 @@ that no id, `depends` edge, link, or seal is left wrong.
    | Add or refresh a section a plugin ships | the `enhance` skill of `cyber-agentkit`, never by copying the text in |
    | Add or reword other text | edit the text itself |
 
-4. Before changing text that carries a state of `approved`, `decided`, or `accepted`, or a `seal`, run `state` on it. A
+4. Read the text you are changing. Only when it, or its nearest marked heading, is marked `approved`, `decided`, or
+   `accepted`, or it has a `seal`, run `state` on it. A
    settled text changes only after the owner okays that change; a request to edit the file is not that okay. After an
    okayed change to sealed text, renew the seal as [seal](seal.md) says.
 5. After writing, run `format <file>`, then `check <file>`. Repair what your change broke, and report what was broken
