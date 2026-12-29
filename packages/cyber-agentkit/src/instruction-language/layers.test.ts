@@ -19,6 +19,7 @@ const layers = {
 		'language-version',
 		'parse-target',
 		'record-keys',
+		'seals',
 		'section-address',
 		'source-text',
 		'states',

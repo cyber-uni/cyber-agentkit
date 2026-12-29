@@ -297,7 +297,18 @@ export const instructionModelSchema = {
 					sealRanges: { ...keyRanges, description: 'Where `seal` is written; present with `seal`.' },
 					covered: {
 						type: 'string',
-						description: 'The fingerprint of its state and words now; only an entry that holds a `seal` has one.',
+						description:
+							'What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those names. Only an entry that holds a `seal` has one.',
+					},
+					sealedKeys: {
+						type: 'array',
+						description: 'The tool keys the `seal` names; present when it names any.',
+						items: {
+							type: 'object',
+							additionalProperties: true,
+							required: ['tool', 'key'],
+							properties: { tool: { type: 'string' }, key: { type: 'string' } },
+						},
 					},
 					over: {
 						type: 'string',

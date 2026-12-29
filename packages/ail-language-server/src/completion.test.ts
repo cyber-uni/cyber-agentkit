@@ -188,6 +188,11 @@ it('writes the seal the check computes for a settled section', async () => {
 	expect(labels(found.items)).toContain('seal')
 })
 
+it('completes beside a seal that names a tool key', async () => {
+	const written = `${doc}\n- **R4** (assumed) x\n  <!-- ail seal: 00000000 sdd.grade; sdd.grade: beta; § -->\n`
+	expect(labels((await ask(written)).items)).toEqual(['depends', 'from', 'over'])
+})
+
 it('keeps the punctuation around the id it replaces', async () => {
 	expect((await accepted(`${doc}\nSee [#R§1].\n`))[3]).toContain('See [#R1].\n')
 	expect((await accepted(`${doc}\nSee [#§.\n`))[3]).toContain('See [#R1].\n')

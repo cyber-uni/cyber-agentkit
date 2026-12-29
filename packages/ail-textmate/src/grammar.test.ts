@@ -65,6 +65,17 @@ describe('comments', () => {
 			['2026-12-23', 'string.unquoted.value'],
 		])
 	})
+
+	it('colors the tool keys a seal names as part of its value', () => {
+		expect(colored('<!-- ail seal: 3f9a1c sdd.grade; sdd.grade: beta -->')).toEqual([
+			tag,
+			key('seal'),
+			['3f9a1c', 'string.unquoted.value'],
+			['sdd.grade', 'string.unquoted.value'],
+			key('sdd.grade'),
+			['beta', 'string.unquoted.value'],
+		])
+	})
 })
 
 describe('targets', () => {

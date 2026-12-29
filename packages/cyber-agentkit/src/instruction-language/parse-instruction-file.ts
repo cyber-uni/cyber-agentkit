@@ -41,6 +41,7 @@ import { readMentions } from './parse-mentions.js'
 import { parseTarget, targetMembers } from './parse-target.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
 import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
+import { brokenKeys, type HeldToolKeys, isToolKeyName, sealedKey, sealedNames, sealValue } from './seals.js'
 import { addressMatcher, addressSegment, headingAnchor, namespacePattern } from './section-address.js'
 import {
 	commentDeclarations,
@@ -1003,8 +1004,22 @@ function readInstruction(
 			const text = statementText(entry)
 			statementTexts.set(index, text)
 			if (entry.seal === undefined) return
-			entry.covered = fingerprint(text)
+			const held = toolKeys(index)
+			const names = sealedNames(entry.seal)
+			// The value the seal should hold now, with the names it writes, so that one comparison says whether it holds.
+			entry.covered = sealValue(text, names, held)
+			if (names.length) entry.sealedKeys = names.filter(isToolKeyName).map(sealedKey)
 			if (entry.seal === entry.covered) return
+			const broken = brokenKeys(entry.seal, text, held)
+			const listed = (all: readonly string[]) => all.map((one) => `\`${one}\``).join(', ')
+			const what =
+				broken && 'removed' in broken
+					? `${listed(broken.removed)}, which the seal of ${name} covers, is not on it`
+					: broken
+						? `the seal of ${name} covered ${listed(broken.unnamed)} and no longer names it`
+						: names.length
+							? `the state or the words of ${name}, or a key its seal covers (${listed(names)}), changed since its seal was written`
+							: `the state or the words of ${name} changed since its seal was written`
 			// The state it was sealed in is not recorded, so the message claims nothing about it.
 			const next =
 				entry.state !== undefined && settledStates.includes(entry.state)
@@ -1012,11 +1027,19 @@ function readInstruction(
 					: 'the seal records what was last written, so write it again once the change is checked'
 			problems.push({
 				code: 'broken-seal',
-				message: `the state or the words of ${name} changed since its seal was written: ${next}, with \`instruction seal\``,
+				message: `${what}: ${next}, with \`instruction seal\``,
 				...(entry.section === undefined ? {} : { section: entry.section }),
 				line: entry.line,
 			})
 		})
+
+		/** The tool keys written on a statement, each with its items. */
+		function toolKeys(index: number): HeldToolKeys {
+			const held = new Map<string, string[]>()
+			for (const { key, values, entry } of keys)
+				if (entry === index && isToolKeyName(key)) held.set(key, [...(held.get(key) ?? []), ...values])
+			return held
+		}
 
 		/**
 		 * What a statement's seal covers: its state and words, without its list marker and bold ID, so that a renumbered id
