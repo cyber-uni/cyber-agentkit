@@ -38,7 +38,8 @@
 	"sideEffects": [
 		"./bin/*.mjs",
 		"./dist/cli.js",
-		"./skills/*/scripts/*.mjs"
+		"./skills/*/scripts/*.mjs",
+		"./hooks/*.mjs"
 	],
 	"exports": {
 		".": "./dist/index.js",
@@ -56,6 +57,8 @@
 		"dist",
 		"skills",
 		"!skills/*/evals",
+		"hooks",
+		"com.github.copilot",
 		"references",
 		"docs",
 		"llms.txt",
