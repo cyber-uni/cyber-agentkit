@@ -5,8 +5,8 @@ description: Set up a repository for cyber-agentkit so agents can read how settl
 
 # Init cyber-agentkit
 
-Set up this repository: add one line that explains state marks to its always-loaded instruction file, and opt that
-file in to the instruction language.
+Set up this repository: add one line that explains state marks to its always-loaded instruction file, opt that
+file in to the instruction language, and offer a section that sends edits of agent instructions through `ail`.
 
 ## The line
 
@@ -14,6 +14,17 @@ Add it exactly as written. Its wording was tested on agents, so change no word o
 
 ```markdown
 Marks in parentheses, on a rule or else on its nearest marked heading, heaviest first: approved, decided, accepted, tentative, derived, borrowed, assumed. All rules apply. Change one of the first three only after the owner okays that change; a request to edit the file is not that okay. On a conflict, follow the heavier and tell the owner. A rule with no mark at all is edited as usual, and on a conflict sits between accepted and tentative.
+```
+
+## The section
+
+Offer it as its own item, apart from the line: the author may take one and not the other. Add it exactly as written, as
+the last section of the file.
+
+```markdown
+## Editing agent instructions
+
+Before you edit agent instructions (this file, a skill, or a guide), load the `ail` skill of `cyber-agentkit`.
 ```
 
 ## Steps
@@ -40,7 +51,9 @@ Marks in parentheses, on a rule or else on its nearest marked heading, heaviest 
    node <this skill's folder>/scripts/cyber-agentkit.mjs instruction check <file>
    ```
 
-6. Report the file, the line, and what `check` answered.
+6. When the file has no section or line that already sends such edits to the `ail` skill, show the section and ask. Skip
+   the question only when the request already approves it by name. On a yes, add it and run `check` again.
+7. Report the file, the line, the section or that it was declined, and what `check` answered.
 
 Run the commands from the repository root, by the script's path. Never `cd` into this skill's folder or its plugin's.
 
@@ -53,3 +66,5 @@ Run the commands from the repository root, by the script's path. Never `cd` into
 - **C4.** In a repository with no always-loaded file, nothing was written, and the reply asked which file to create.
 - **C5.** A file that holds another wording of the line was left as it was until the author chose, and the reply showed
   both lines.
+- **C6.** The section was offered apart from the line, written only on the author's approval, exactly as written and only
+  once.
