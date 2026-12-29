@@ -157,8 +157,8 @@ what the reader acts on in the text.</p>
 <p>The files a case owns (its <code dir="auto">files</code> folder, setup script, stubs, and <code dir="auto">beside</code> copies) are hashed as written, with only
 whitespace and line wrapping left out.</p>
 <p>A <a href="/cyber-agentkit/pr-preview/pr-862/instruction-language/syntax/#states"><code dir="auto">seal</code></a> covers something else: the text its owner confirmed. A
-statement’s seal covers its state and words, and leaves out the bold ID and each comment on a line of its own, so it does not guard a
-<code dir="auto">&lt;tool&gt;.&lt;key&gt;</code>.</p>
+statement’s seal covers its state and words, and leaves out the bold ID and each comment on a line of its own. It guards
+a <code dir="auto">&lt;tool&gt;.&lt;key&gt;</code> only when its value names that key.</p>
 <p>A change to built scripts, the harness, or the Verification implementation selects no case, and the test reports it as
 <code dir="auto">notSelecting</code>. When every case is current, nothing runs and the reply says so.</p>
 <ul>
