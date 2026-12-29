@@ -116,6 +116,9 @@ A skill that sets `disable-model-invocation: true` cannot be called this way.
 
 ## Recommendation
 
+**Chosen, 2026-12-29: P2.** P1 shipped in cyber-agentkit 3.8.0, and its hook was removed after that. The line did as well
+as the hook in the Claude Code runs, and the hook starts Node on each prompt and edit and may ask Codex users to trust it.
+
 The owner chooses the way. Labels are for that answer.
 
 - **P1 (recommended): description, `AGENTS.md` line, and refusing hook.** The description names the files and the
