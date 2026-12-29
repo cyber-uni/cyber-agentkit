@@ -1,5 +1,5 @@
 // Compiled by `universal-plugin plugin build` from src/instruction-guard/guard.hook-script.ts. Edit the source, not this file.
-globalThis.__SKILL_SCRIPT__ = {"package":"cyber-agentkit","bin":"cyber-agentkit","version":"3.7.0","entry":"hooks/instruction-guard.mjs","commands":{}};
+globalThis.__SKILL_SCRIPT__ = {"package":"cyber-agentkit","bin":"cyber-agentkit","version":"3.8.0","entry":"hooks/instruction-guard.mjs","commands":{}};
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
