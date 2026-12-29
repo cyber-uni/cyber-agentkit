@@ -83,8 +83,8 @@ The files a case owns (its `files` folder, setup script, stubs, and `beside` cop
 whitespace and line wrapping left out.
 
 A [`seal`](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) covers something else: the text its owner confirmed. A
-statement's seal covers its state and words, and leaves out the bold ID and each comment on a line of its own, so it does not guard a
-`<tool>.<key>`.
+statement's seal covers its state and words, and leaves out the bold ID and each comment on a line of its own. It guards
+a `<tool>.<key>` only when its value names that key.
 
 A change to built scripts, the harness, or the Verification implementation selects no case, and the test reports it as
 `notSelecting`. When every case is current, nothing runs and the reply says so.
