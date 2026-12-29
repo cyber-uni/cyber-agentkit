@@ -35,7 +35,7 @@
 				"skills/asset/scripts/asset.mjs": "src/assets/asset.skill-script.ts",
 				"skills/prose-update/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
 				"skills/skill/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
-				"skills/instruction/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
+				"skills/ail/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
 				"skills/enhance/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
 				"skills/dependency/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },
 				"skills/dogfood/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },

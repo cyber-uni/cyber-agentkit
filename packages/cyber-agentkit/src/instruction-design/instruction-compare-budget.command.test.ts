@@ -433,7 +433,7 @@ describe('instruction compare documentation', () => {
 	it.each([
 		'../../docs/skill-testing/runs.md',
 		'../../../../apps/web/src/content/docs/skill-testing/runs.md',
-		'../../skills/instruction/README.md',
+		'../../skills/ail/README.md',
 	])('R25: %s states the default run count, the budget, and how to set it', (page) => {
 		const text = readFileSync(fileURLToPath(new URL(page, import.meta.url)), 'utf8')
 		expect(text).toMatch(/each case 5 times/)
@@ -451,7 +451,7 @@ describe('instruction compare documentation', () => {
 	it.each([
 		'../../docs/skill-testing/runs.md',
 		'../../../../apps/web/src/content/docs/skill-testing/runs.md',
-		'../../skills/instruction/README.md',
+		'../../skills/ail/README.md',
 	])('R32: %s says how to choose the run count', (page) => {
 		const text = readFileSync(fileURLToPath(new URL(page, import.meta.url)), 'utf8').replace(/\s+/g, ' ')
 		expect(text).toMatch(/choose the run count before/i)

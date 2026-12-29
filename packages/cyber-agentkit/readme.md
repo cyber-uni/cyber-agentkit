@@ -364,7 +364,7 @@ same `path` for the `asset` commands.
 ## The agent plugin
 
 The package is also an agent plugin, `cyber-agentkit`, for Claude Code, Cursor, Codex, and GitHub
-Copilot CLI. It ships the `reference`, `asset`, `skill`, `skillify`, `instruction`, `enhance`,
+Copilot CLI. It ships the `reference`, `asset`, `skill`, `skillify`, `ail`, `enhance`,
 `prose-update`, `dependency`, `dogfood`, and `init-cyber-agentkit` skills. In Claude Code:
 
 ```text
