@@ -4,8 +4,17 @@ import { findDeclaration } from './declaration.js'
 import type { InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
+import {
+	type InstructionSealedKey,
+	isToolKeyName,
+	sealedKey,
+	sealedName,
+	sealedNames,
+	sealedWords,
+	sealValue,
+} from './seals.js'
 import { normalizedText } from './source-text.js'
-import { fingerprint, type StatementState } from './states.js'
+import type { StatementState } from './states.js'
 
 /** What is recorded about the state of a section or a statement. */
 export type InstructionStatement =
@@ -103,22 +112,28 @@ export type InstructionStatementSeal =
 	| Exclude<InstructionSeal, { status: 'not-settled' | 'rewritten' | 'unchanged' }>
 	/** The address names a section, which `sealInstructionSection` seals. */
 	| { status: 'not-a-statement' }
+	/** A key to cover that is not a tool's `<tool>.<key>`, or that the statement does not hold. */
+	| { status: 'not-a-tool-key' | 'key-not-held'; key: string }
 	| (Extract<InstructionSeal, { status: 'rewritten' | 'unchanged' }> & {
 			/** The statement's state; the seal says the owner confirmed the text only when it is a settled one. */
 			state?: StatementState
+			/** The tool keys the seal covers, when it names any. */
+			sealedKeys?: InstructionSealedKey[]
 	  })
 
 /**
  * The text of a file with the `seal` of a statement, a list item or a paragraph with a bold ID, whatever its state: the
  * fingerprint of its state and words now. With `from`, its `from` is set in the same text. On a settled state, writing or
  * renewing a seal says the owner confirmed that text, so only write the answer on their word. On any other state the seal
- * records the text as last written and confirms nothing.
+ * records the text as last written and confirms nothing. `cover` names the tool keys the seal covers beside them, as
+ * the whole list; without it, the seal keeps the names it has.
  */
 export function sealInstructionStatement(
 	text: string,
 	path: string,
 	address: string,
 	from?: string,
+	cover?: readonly InstructionSealedKey[],
 ): InstructionStatementSeal {
 	const read = readInstructionLayout(normalizedText(text), path)
 	if (read === undefined) return whyNoModel(text, path)
@@ -127,16 +142,28 @@ export function sealInstructionStatement(
 	const entry = found.kind === 'entry' ? read.model.entries?.[found.index] : undefined
 	const covered = entry === undefined ? undefined : read.layout.coveredStatements.get(found.index)
 	if (entry === undefined || covered === undefined) return { status: 'not-a-statement' }
-	const seal = fingerprint(covered)
+	const names = cover ? [...new Set(cover.map(sealedName))] : sealedNames(entry.seal ?? '')
+	const held = new Map<string, string[]>()
+	for (const { key, values, entry: at } of read.model.keys)
+		if (at === found.index) held.set(key, [...(held.get(key) ?? []), ...values])
+	for (const name of names) {
+		if (!isToolKeyName(name)) return { status: 'not-a-tool-key', key: name }
+		if (!held.has(name)) return { status: 'key-not-held', key: name }
+	}
+	const seal = sealValue(covered, names, held)
 	const answer = writeSeal(text, path, address, from, {
 		seal,
-		covered,
+		covered: sealedWords(covered, names, held),
 		recorded: entry.from,
 		renewed: entry.seal !== undefined && entry.seal !== seal,
 	})
 	if (answer.status !== 'rewritten' && answer.status !== 'unchanged')
 		return answer as Exclude<InstructionStatementSeal, { status: 'rewritten' | 'unchanged' }>
-	return { ...answer, ...(entry.state === undefined ? {} : { state: entry.state }) }
+	return {
+		...answer,
+		...(entry.state === undefined ? {} : { state: entry.state }),
+		...(names.length ? { sealedKeys: names.map(sealedKey) } : {}),
+	}
 }
 
 /** Writes `from`, when given, and then `seal` on the declaration the address names. */

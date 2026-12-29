@@ -53,7 +53,7 @@ is the exception: it takes only AIL's keys.
 | `depends` | One or more targets |
 | `plugin` | A plugin's claim, `<plugin>:<name>`, on a section of an `AGENTS.md` or `CLAUDE.md` |
 | `from` | Who or what a [state](#states) came from |
-| `seal` | A fingerprint of the text a settled state covers, or of one statement's state and words |
+| `seal` | A fingerprint of the text a settled state covers, or of one statement's state and words, then any [tool keys it covers](#states) |
 | `extends` | The files this one is laid over, lowest first. In front matter, `ail.extends` under `metadata` |
 | `remove` | Rules of the file below that this section leaves out: `#R2`, or `#{R2, R4}` |
 | `over` | A fingerprint of the rule below that this one replaces. Beside `remove`, one for each rule it names |
@@ -115,6 +115,11 @@ Keep every test small.
   either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
   so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
   records the text as it was last written, and confirms nothing. A section's seal does not cover its state.
+- A statement's seal can also cover tools' keys, which it names after the fingerprint: `seal: 4a857fc7 sdd.grade`. Then a
+  change to that key's value, its removal, or dropping its name fails the check. A seal that names no key leaves every
+  tool key out. `instruction seal --cover sdd.grade` writes the names; separate several with commas. Without `--cover`, a
+  renewed seal keeps the names it has, and `--cover ""` drops them. A section's seal names no key. An `over` records the
+  state and words only.
 - `instruction state` prints a state and where it came from. It only reads.
 
 ## Targets

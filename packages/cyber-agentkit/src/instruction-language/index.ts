@@ -75,6 +75,7 @@ export type { InstructionNoModel, InstructionRepeatedDeclaration } from './repea
 export type { InstructionAssetLookup, InstructionFileLookup, InstructionReferenceLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
 export type { InstructionBrokenEdge, InstructionChangeRefusal } from './rewrite-uses.js'
+export type { InstructionSealedKey } from './seals.js'
 export type { InstructionAddress, InstructionEntryId, InstructionNamespace } from './section-address.js'
 export {
 	formatAddress,

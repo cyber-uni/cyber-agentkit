@@ -2,6 +2,7 @@ import type { InstructionVersion } from './annotations.js'
 import type { DeclarationKind } from './declaration-keys.js'
 import type { InstructionExtendsFunction } from './laid-over.js'
 import type { InstructionTarget } from './parse-target.js'
+import type { InstructionSealedKey } from './seals.js'
 import type { InstructionKeyRanges, InstructionRange } from './source-text.js'
 import type { StatementState } from './states.js'
 
@@ -108,8 +109,13 @@ export type InstructionEntry = {
 	seal?: string
 	/** Where the `seal` the model holds is written; present with `seal`. */
 	sealRanges?: InstructionKeyRanges
-	/** The fingerprint of its state and words now; only an entry that holds a `seal` has one. */
+	/**
+	 * What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those
+	 * names. Only an entry that holds a `seal` has one.
+	 */
 	covered?: string
+	/** The tool keys the `seal` names, each a tool id and a key; present when it names any. */
+	sealedKeys?: InstructionSealedKey[]
 	/** The fingerprint of the text of the file below it was written over (the key `over`); only an entry with an id holds one. */
 	over?: string
 	/** Where `over` is written; present with `over`. */

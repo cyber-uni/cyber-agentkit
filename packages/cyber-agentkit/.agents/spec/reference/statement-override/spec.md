@@ -29,7 +29,7 @@ This page says what an override does. The syntax is the design's: [agent instruc
   <!-- ail from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942, Council 2026-12-27, Council 2026-12-28 -->
 - **K53** (decided) **remove** (`remove`): written under a heading of an override, names the author's statements of that section that the override leaves out, one or a group.
   <!-- ail from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
-- **K54** (decided) **written over** (`over`): the record, on an override's statement, of which text it was written over. It holds the value that `seal` would have for the author's statement.
+- **K54** (decided) **written over** (`over`): the record, on an override's statement, of which text it was written over. It holds the value that `seal` would have for the author's statement naming no tool key.
   <!-- ail from: cyber-agentkit#942; sdd.decided-by: cyber-agentkit#942 -->
 
 ## Non-goals

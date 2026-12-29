@@ -28,6 +28,7 @@ import {
 	type InstructionRepeatedDeclaration,
 } from '../instruction-language/repeated-declaration.js'
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
+import { sealedKey } from '../instruction-language/seals.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
 import {
@@ -1602,6 +1603,11 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'Who confirmed the text and when, or for an unsettled statement where it came from, to set as `from` in the same write.',
 				type: t.string().optional(),
 			},
+			cover: {
+				description:
+					"The tool keys a statement's seal covers beside its state and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them.",
+				type: t.string().optional(),
+			},
 		},
 		examples: [
 			{
@@ -1616,12 +1622,25 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				command: 'cyber-agentkit instruction seal --yes AGENTS.md R1',
 				description: 'Seal the statement R1, to see a later change to its state or words',
 			},
+			{
+				command: 'cyber-agentkit instruction seal --yes --cover sdd.grade AGENTS.md R1',
+				description: 'Seal R1 with its `sdd.grade`, to see a later change to the grade too',
+			},
 		],
-		run(this: { format: Format }, args: { file: string; id: string; yes?: boolean | undefined; from?: string }) {
+		run(
+			this: { format: Format },
+			args: { file: string; id: string; yes?: boolean | undefined; from?: string; cover?: string },
+		) {
 			const { text, path } = readInstructionFile(args.file)
+			const cover = args.cover === undefined ? undefined : splitItems(args.cover).map(sealedKey)
 			const bySection = sealInstructionSection(text, path, args.id, args.from)
+			// A section's seal names no key, so with `--cover` a section is refused and never sealed without it.
 			const byStatement =
-				bySection.status === 'not-settled' ? sealInstructionStatement(text, path, args.id, args.from) : undefined
+				bySection.status === 'not-settled' || cover !== undefined
+					? sealInstructionStatement(text, path, args.id, args.from, cover)
+					: undefined
+			if (cover !== undefined && byStatement?.status === 'not-a-statement' && bySection.status !== 'not-settled')
+				return fail('not-a-statement', `${args.id} is a section, and only a statement's seal covers tool keys`)
 			const sealed = byStatement === undefined || byStatement.status === 'not-a-statement' ? bySection : byStatement
 			// Only a settled state makes a seal the owner's confirmation; a section is sealed in no other.
 			const confirms =
@@ -1645,6 +1664,13 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (sealed.status === 'repeated-key')
 				return fail('repeated-key', `${args.id} has seal or from more than once; keep one of them first`)
 			if (sealed.status === 'invalid-value') return fail('invalid-value', '`--from` cannot be written as given')
+			if (sealed.status === 'not-a-tool-key')
+				return fail('not-a-tool-key', `\`${sealed.key}\` is not a tool's key: write it as \`<tool>.<key>\``)
+			if (sealed.status === 'key-not-held')
+				return fail(
+					'key-not-held',
+					`${args.id} has no \`${sealed.key}\` to cover: write it on the statement first, or give the keys to cover with \`--cover\``,
+				)
 			if (sealed.status !== 'rewritten' && sealed.status !== 'unchanged')
 				return fail('unplaceable', `no place for the seal of ${args.id} leaves ${args.file} meaning what it did`)
 			const write = args.yes === true && sealed.status === 'rewritten'

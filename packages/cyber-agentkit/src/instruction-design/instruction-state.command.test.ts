@@ -126,3 +126,44 @@ describe('instruction seal on a statement (cyber-agentkit#931)', () => {
 		expect(printed()).not.toMatch(/owner|confirm/)
 	})
 })
+
+describe('instruction seal --cover (D14)', () => {
+	const rules = () => {
+		const at = join(root, 'AGENTS.md')
+		writeFileSync(
+			at,
+			'<!-- ail 0.1 -->\n# T\n\n## A\n\n- **R1** (decided) Be quick.\n  <!-- ail from: a; sdd.grade: beta -->\n',
+		)
+		return at
+	}
+
+	it('seals a statement with the keys named, which a later change breaks, naming the key', async () => {
+		const at = rules()
+		expect(await run(['seal', '--yes', '--cover', 'sdd.grade', at, 'R1'])).toBe(0)
+		expect(file()).toMatch(/seal: [0-9a-f]{8} sdd\.grade/)
+		expect(await run(['check', at])).toBe(0)
+		writeFileSync(at, file().replace('beta', 'rc'))
+		stdout.mockClear()
+		expect(await run(['check', at])).not.toBe(0)
+		expect(printed()).toContain('`sdd.grade`')
+	})
+
+	it('drops the names for an empty list', async () => {
+		const at = rules()
+		await run(['seal', '--yes', '--cover', 'sdd.grade', at, 'R1'])
+		expect(await run(['seal', '--yes', '--cover', '', at, 'R1'])).toBe(0)
+		expect(file()).toMatch(/seal: [0-9a-f]{8} *[;\n-]/)
+		expect(file()).not.toMatch(/seal: [0-9a-f]{8} sdd/)
+	})
+
+	it('refuses a section, and a name that is no tool key or is not on the statement', async () => {
+		const at = rules()
+		for (const [key, id] of [
+			['sdd.grade', 'a'],
+			['from', 'R1'],
+			['sdd.level', 'R1'],
+		] as const)
+			expect(await run(['seal', '--yes', '--cover', key, at, id])).not.toBe(0)
+		expect(file()).not.toContain('seal:')
+	})
+})

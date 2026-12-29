@@ -143,8 +143,9 @@ function readsBack(
 	const added = after.problems.filter(({ code }) => {
 		const at = known.indexOf(code)
 		if (at >= 0) known.splice(at, 1)
-		// `instruction check` reports an edge that leads nowhere; the thing it names may be written next.
-		return at < 0 && code !== 'unresolved-edge'
+		// `instruction check` reports an edge that leads nowhere; the thing it names may be written next. A tool that
+		// writes a key a seal covers breaks that seal, which is what the seal is for.
+		return at < 0 && code !== 'unresolved-edge' && !(code === 'broken-seal' && isPrefixedKey(key))
 	})
 	return (
 		[...new Set(values)].join('\n') === [...new Set(items)].join('\n') &&
