@@ -151,7 +151,7 @@ is the exception: it takes only AIL’s keys.</p>
 </tr>
 <tr>
 <td><code dir="auto">seal</code></td>
-<td>A fingerprint of the text a settled state covers, or of one statement’s state and words</td>
+<td>A fingerprint of the text a settled state covers, or of one statement’s state and words, then any <a href="#states">tool keys it covers</a></td>
 </tr>
 <tr>
 <td><code dir="auto">extends</code></td>
@@ -270,6 +270,11 @@ it and when. Write it on the owner’s answer only.</li>
 either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
 so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
 records the text as it was last written, and confirms nothing. A section’s seal does not cover its state.</li>
+<li>A statement’s seal can also cover tools’ keys, which it names after the fingerprint: <code dir="auto">seal: 4a857fc7 sdd.grade</code>. Then a
+change to that key’s value, its removal, or dropping its name fails the check. A seal that names no key leaves every
+tool key out. <code dir="auto">instruction seal --cover sdd.grade</code> writes the names; separate several with commas. Without <code dir="auto">--cover</code>, a
+renewed seal keeps the names it has, and <code dir="auto">--cover ""</code> drops them. A section’s seal names no key. An <code dir="auto">over</code> records the
+state and words only.</li>
 <li><code dir="auto">instruction state</code> prints a state and where it came from. It only reads.</li>
 </ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="targets">Targets</h2><a class="sl-anchor-link" href="#targets"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Targets”</span></a></div>
