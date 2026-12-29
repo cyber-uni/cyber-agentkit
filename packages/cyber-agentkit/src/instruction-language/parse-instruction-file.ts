@@ -2,6 +2,7 @@ import {
 	type Annotation,
 	type AnnotationKey,
 	annotationItemSpans,
+	isEmptyAnnotation,
 	parseAnnotation,
 	parseVersion,
 	reservedSyntax,
@@ -794,12 +795,37 @@ function readInstruction(
 	if (version === undefined) return undefined
 	checkExtends()
 
+	/**
+	 * Gives each empty `ail` comment the declaration it sits on, so that a writer puts its key there rather than in a
+	 * second comment. It declares nothing: it makes no entry, and widens no range.
+	 */
+	function targetEmptyComments() {
+		for (const comment of comments) {
+			if (!isEmptyAnnotation(comment.text) || !atItemEnd(comment)) continue
+			const { anchor } = comment
+			let target: InstructionLayoutTarget | undefined
+			if (anchor === undefined) {
+				// Before the first heading it belongs to the file, when the file opts in with a comment.
+				if (comment.end < firstHeading && !effective) target = { kind: 'file' }
+			} else if (anchor.kind === 'heading') target = { kind: 'section', section: anchor.index }
+			else {
+				const entry = entryOf.get(`${anchor.kind}:${anchor.line}`)
+				if (entry !== undefined) target = { kind: 'entry', entry }
+				else if (comment.end < firstHeading && !effective) target = { kind: 'file' }
+			}
+			if (!target) continue
+			targets.set(comment, target)
+			annotationOf.set(comment, { keys: [] })
+		}
+	}
+
 	/** At most one `ail` comment for each block (design D16). */
 	function checkComments() {
 		const blocks = new Map<string, { line: number; annotation: Annotation; section: number | undefined }[]>()
-		for (const { comment, annotation } of read) {
+		for (const comment of comments) {
+			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)
-			if (!target) continue
+			if (!annotation || !target) continue
 			// The opt-in comment takes no tool's key, so the file's tools have a comment of their own.
 			const ofTools = annotation.version === undefined && annotation.keys.some(({ key }) => key.includes('.'))
 			const key =
@@ -1207,6 +1233,8 @@ function readInstruction(
 	for (const { name } of named) counts.set(name as string, (counts.get(name as string) ?? 0) + 1)
 	for (const one of named) if ((counts.get(one.name as string) as number) > 1) one.name = one.idPath as string
 
+	const annotationOf = new Map<Comment, Annotation>(read.map((item) => [item.comment, item.annotation]))
+	targetEmptyComments()
 	checkComments()
 	readStates()
 
@@ -1269,7 +1297,6 @@ function readInstruction(
 		owned,
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
 	})
-	const annotationOf = new Map(read.map((item) => [item.comment, item.annotation]))
 	const layout = (): InstructionLayout => ({
 		lines,
 		body: bodyLine,
