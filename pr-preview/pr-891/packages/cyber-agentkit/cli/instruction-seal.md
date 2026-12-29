@@ -23,5 +23,6 @@ cyber-agentkit instruction seal <arguments> [options]
 | --- | --- | --- | --- |
 | `--yes` | boolean | no | Write the seal. Without it, the file is unchanged. |
 | `--from` | string | no | Who confirmed the text and when, or for an unsettled statement where it came from, to set as `from` in the same write. |
+| `--cover` | string | no | The tool keys a statement's seal covers beside its state and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/packages/cyber-agentkit/cli/).
