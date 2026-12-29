@@ -64,18 +64,20 @@ current:
   A case that failed does go stale for it, since the new state may be the fix. The report lists the states that changed
   since a passing case ran.
 - The `from`, `seal`, and `plugin` keys of an `ail` comment.
+- Every `<tool>.<key>` in an `ail` comment, such as `sdd.grade`. The language keeps a tool's key and does not read it.
 - The declarations of short keys. What a key stands for counts where a `depends` uses it.
 - Whitespace and line wrapping.
 
 Everything else in the input counts, including:
 
-- every `<tool>.<key>` in an `ail` comment, such as `sdd.grade` or `sdd.from`;
-- the other keys of an `ail` comment;
+- the other keys of an `ail` comment, such as `depends`;
 - a comment without the `ail` tag;
-- a bold ID, so renumbering a rule counts.
+- a bold ID, so renumbering a rule counts;
+- anything in a code block or inline code. A state or a comment written there is an example the text teaches, so
+  changing it makes the case stale.
 
-The states and the three keys are found by their form, in a code block or inline code too. A change to an example that
-shows one is left out as well.
+A skill that tells its reader to act on a tool's key in its own comments does not go stale when that key changes. Write
+what the reader acts on in the text.
 
 The files a case owns (its `files` folder, setup script, stubs, and `beside` copies) are hashed as written, with only
 whitespace and line wrapping left out.
