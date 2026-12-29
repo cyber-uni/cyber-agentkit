@@ -1,4 +1,4 @@
-import { takesKey, withKey, withoutKey } from './annotations.js'
+import { withKey, withoutKey } from './annotations.js'
 import type { InstructionModel } from './instruction-model.js'
 import {
 	type InstructionLayout,
@@ -102,8 +102,7 @@ function onStatements(
 		overs.delete(key)
 		if (over === held) return []
 		const own = places.of('entry', entry)
-		const comment =
-			own.find(holdsKey('over')) ?? own.find(({ annotation }) => annotation && takesKey(annotation, 'over'))
+		const comment = own.find(holdsKey('over')) ?? own.find(({ annotation }) => annotation !== undefined)
 		if (comment) return [{ entry, over, drafts: [places.replaced(comment, withKey(comment.text, 'over', over))] }]
 		// After the item's last line, or else after a blank one, for an item that ends in HTML, which only a blank line ends.
 		// At one line, the comment of a nested item stands before that of the item that holds it, which the model gives first.

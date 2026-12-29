@@ -42,8 +42,9 @@ the formal grammar and the reason for each decision.
 | Indented, at the end of a list item | The list item | `depends`, `from`, `seal`, `over` |
 
 Other comments may sit between a heading and its `ail` comment. The first line that is neither blank nor a comment ends
-the group. Give each file, section, list item, and paragraph one `ail` comment: a second one is read, with a warning,
-and `format` merges them. Another tool's keys may sit in a comment of their own.
+the group. Give each file, section, list item, and paragraph one `ail` comment, which holds AIL's keys and other tools'
+keys together: a second one is read, with a warning, and `format` merges them. The comment that opts the file in
+is the exception: it takes only AIL's keys.
 
 ### Keys
 

@@ -199,10 +199,10 @@ describe('at most one language comment for each block (D16)', () => {
 		expect(check(twice('plugin: p:a', 'plugin: p:b')[0]).failing).toEqual(['conflicting-annotation'])
 	})
 
-	it('counts no comment that holds only prefixed keys, and `format` leaves it apart', () => {
+	it('counts a comment that holds only prefixed keys, and `format` merges it', () => {
 		const text = file('## A\n\n<!-- ail depends: #a -->\n<!-- ail sdd.state: draft -->')
-		expect(check(text)).toEqual(clean)
-		expect(formatInstructionFile(text, path).status).toBe('canonical')
+		expect(check(text).warnings).toEqual(['multiple-comments'])
+		expect(format(text)).toContain('<!-- ail depends: #a; sdd.state: draft -->')
 	})
 
 	it('is merged by `format`: `depends` joined, equal records once, in the canonical order', () => {

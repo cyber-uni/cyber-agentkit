@@ -65,17 +65,6 @@ describe('instruction state and seal (D14)', () => {
 		expect(file()).toContain('from: owner 2026-12-23')
 	})
 
-	it.each([
-		['a section', '## A\n\n<!-- ail sdd.decided-by: Council 2026-12-28 -->\n\n(approved)\n\nKeep it.\n', 'a'],
-		['a statement', '## A\n\n- **R1** Keep it.\n  <!-- ail sdd.decided-by: Council 2026-12-28 -->\n', 'R1'],
-	])("with --yes, seals %s beside a tool's comment, which it leaves as written (D16)", async (_, body, address) => {
-		const at = join(root, 'AGENTS.md')
-		writeFileSync(at, `<!-- ail 0.1 -->\n\n# T\n\n${body}`)
-		expect(await run(['seal', '--yes', at, address])).toBe(0)
-		expect(file()).toContain('<!-- ail sdd.decided-by: Council 2026-12-28 -->')
-		expect(file()).toMatch(/<!-- ail seal: [0-9a-f]{8} -->/)
-	})
-
 	it('with --from, sets the record in the same write', async () => {
 		expect(await run(['seal', '--yes', '--from', 'Ada, 2026-12-24', write(), 'a'])).toBe(0)
 		expect(file()).toContain('from: Ada, 2026-12-24')

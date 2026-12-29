@@ -35,12 +35,11 @@ of it is still read. It is pure over the lines it is given, with `\r` line ends 
   <!-- ail sdd.from: annotations#R181, annotations#R182, annotations#R183, judge#R36 -->
 - **E4** (induced) a new tagged comment is written into the run in
   the canonical form format writes: one blank line between the heading and the run, and one blank line before the text.
-  When the run holds an annotation of the language, the new comment's keys go into it: one `ail` comment, rendered as
-  format renders it (`annotations.spec.md` E7), `id` first, in the place of the run's first one of the language, the
-  run's others of the language gone into it, and each tool's comment and comment without the tag where it stood. When the
-  run holds none of the language, or one with text after its `-->` (which format keeps as written), the new comment is
-  the run's first line and the run's comments follow it. A tool's comment is never merged: a new one goes after the run's
-  last annotation. Every annotation of the run is still read. A run that does not stay with the heading stays text after the new comment. Blank
+  When the run holds an annotation, the new comment's keys go into it: one `ail` comment, rendered as format renders it
+  (`annotations.spec.md` E7), `id` first, in the place of the run's first annotation, the run's other annotations gone
+  into it and each comment without the tag where it stood. When the run holds no annotation, or one with text after its
+  `-->` (which format keeps as written), or two that write one tool's key (which are never joined), the new comment is the run's first line and the run's comments follow it. Every
+  annotation of the run is still read. A run that does not stay with the heading stays text after the new comment. Blank
   lines that end the lines given are kept.
   <!-- ail sdd.from: amend#R88, amend#R89, amend#R90, instruction-format#R1, instruction-format#R5, instruction-format#R26, instruction-format#R27 -->
 - **E5** (induced) a line ending in `\r` reads as the same line without it.

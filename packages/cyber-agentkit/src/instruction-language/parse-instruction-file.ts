@@ -2,7 +2,6 @@ import {
 	type Annotation,
 	type AnnotationKey,
 	annotationItemSpans,
-	isToolOnly,
 	parseAnnotation,
 	parseVersion,
 	reservedSyntax,
@@ -795,15 +794,19 @@ function readInstruction(
 	if (version === undefined) return undefined
 	checkExtends()
 
-	/** At most one comment of the language for each block (design D16). */
+	/** At most one `ail` comment for each block (design D16). */
 	function checkComments() {
 		const blocks = new Map<string, { line: number; annotation: Annotation; section: number | undefined }[]>()
 		for (const { comment, annotation } of read) {
 			const target = targets.get(comment)
-			if (!target || isToolOnly(annotation)) continue
+			if (!target) continue
+			// The opt-in comment takes no tool's key, so the file's tools have a comment of their own.
+			const ofTools = annotation.version === undefined && annotation.keys.some(({ key }) => key.includes('.'))
 			const key =
 				target.kind === 'file'
-					? 'file'
+					? ofTools
+						? 'tool'
+						: 'file'
 					: target.kind === 'section'
 						? `section:${target.section}`
 						: `entry:${target.entry}`
@@ -832,7 +835,7 @@ function readInstruction(
 			if (second)
 				problems.push({
 					code: 'multiple-comments',
-					message: `the block has a comment on line ${first.line} and another on line ${second.line}: a block has one comment of the language, and \`instruction format\` merges them`,
+					message: `the block has a comment on line ${first.line} and another on line ${second.line}: a block has one \`ail\` comment, and \`instruction format\` merges them`,
 					...at,
 					line: second.line,
 				})
