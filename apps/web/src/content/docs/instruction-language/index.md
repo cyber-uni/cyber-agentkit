@@ -37,7 +37,7 @@ why the version is `0.1`: see [what the number promises](/cyber-agentkit/instruc
 ## How you use it
 
 1. **Install the [editor extension](/cyber-agentkit/instruction-language/start/).** It colors AIL in your Markdown files.
-   From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, and states. The stores
+   From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, states, and file paths. The stores
    still carry 0.1.0, which only colors.
 2. **Ask your agent for the rest.** It adds the comments, checks the file, and renames or moves sections. For example:
    - "Opt AGENTS.md in to the instruction language."

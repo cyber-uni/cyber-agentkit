@@ -84,12 +84,17 @@ Type `[#`, and pick from the ids the file declares, each with its heading or fir
 | In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends` and `from` |
 | Under `metadata` in front matter | The `ail` keys, such as `ail.extends` |
 | After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
+| Where a path goes, such as in `depends` or `ail.imports.` | The files and folders there |
 
 A suggestion brings what the check would ask for next: a key comes with a value you can type over, and a state that
 needs a source comes with a `from` comment. VS Code asks by itself after `#`, `(`, a space, and similar marks. After a
 letter, press Ctrl+Space.
 
-It looks at the open file only. It does not yet suggest other files, their ids, or reference names. VS Code for the web
+Paths are read from the folder of your file. The list opens after `/`, and choosing a folder lists what it holds.
+
+![Folders suggested after ../../ in an ail.imports value](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-paths.png)
+
+It does not yet suggest the ids of other files, or reference names. VS Code for the web
 has no completion.
 
 ## Known limits
