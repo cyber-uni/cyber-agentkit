@@ -322,7 +322,7 @@ When a skill opts in, an eval case's input hash covers only what the case depend
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no unit owns, and what its own edges reach. A unit of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. An edge from another file that names a section counts that section alone, whether or not it is a unit of its own file. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
-- State marks and the records `from`, `seal`, and `plugin` are not hashed ([D14](#d14-a-statement-says-how-settled-it-is)).
+- State marks, the records `from`, `seal`, and `plugin`, and tool keys are not hashed, except where they are written in code ([D14](#d14-a-statement-says-how-settled-it-is)).
 - The declarations of short keys count for no case, in frontmatter and in the opt-in comment alike. What a key stands for counts where a `depends` uses it.
 
 A section is named in the inputs by its name, the ids of the units above it and its own, such as `SKILL.md #commands/route`. Two units that would share a name are named by their full id paths. A heading above them that is no unit can be reworded without changing the name.
@@ -693,7 +693,7 @@ A **statement** is what an entry says: a rule or a fact. The entry is the piece 
 
 **The explaining line.** The skill `init-cyber-agentkit`, which sets up a repository, adds one visible line to its always-loaded instructions that says how marks apply and gives their order. It shows the line first, and uses the always-loaded file the repository already has. It calls `instruction init` to opt that file in, which stays the command for one file. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
 
-**Eval results.** A change of state alone leaves a passing result current, and the report lists the states that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, and `plugin` never count.
+**Eval results.** A change of state alone leaves a passing result current, and the report lists the states that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, `plugin`, and every `<tool>.<key>` never count.
 
 **What stays with a tool.** SDD's states are where these come from. The language owns the words, their order and meaning, who may write and change each, the form, and the two records. SDD keeps its stricter rules on top: every statement of a spec has a state, a cause or a method the owner named is tentative however firmly worded, and which of two statements with the same state changes. It also keeps readiness, verdicts, and how a question reaches the owner. Whether and when SDD adopts the states is a decision of its own.
 
