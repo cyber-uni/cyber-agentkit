@@ -20,11 +20,9 @@ that no id, `depends` edge, link, or seal is left wrong.
    | Seal a section or a statement | [seal](seal.md) |
    | Add or reword text | edit the text itself |
 
-4. Before `rename`, `delete`, `move`, `split`, or `merge`, search the repository's other instruction files for the old
-   heading, anchor, or ID, and pass each file that names it with `--also`.
-5. Before changing text that carries a state of `approved`, `decided`, or `accepted`, or a `seal`, run `state` on it. A
+4. Before changing text that carries a state of `approved`, `decided`, or `accepted`, or a `seal`, run `state` on it. A
    settled text changes only after the owner okays that change; a request to edit the file is not that okay. After an
    okayed change to sealed text, renew the seal as [seal](seal.md) says.
-6. After writing, run `format <file>`, then `check <file>`. Repair what your change broke, and report what was broken
+5. After writing, run `format <file>`, then `check <file>`. Repair what your change broke, and report what was broken
    before it without repairing it.
-7. Report each file, the command that changed it or that its text was edited, and what `check` answered.
+6. Report each file, the command that changed it or that its text was edited, and what `check` answered.

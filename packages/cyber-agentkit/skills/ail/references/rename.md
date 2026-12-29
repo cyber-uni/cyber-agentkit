@@ -8,10 +8,11 @@ in place. A named other file that does not opt in is left as written.
 A section named by its heading anchor takes new heading text (`<next-id>` is that text, quoted), which rewords the
 heading, or a bold ID such as `S1`, which is put in front of the text. A bold ID takes a new bold ID.
 
-1. Take the file, the address, and the new heading text or id the author names. When any is missing, ask for it. When the author names
-   other files whose `depends` edges should follow, take those too.
-2. Write only when the author asked to rename that id. Then run `rename <file> <address> <next-id>`. When other files
-   were named, add `--also <file>` for each.
+1. Take the file, the address, and the new heading text or id the author names. When any is missing, ask for it. Take
+   each other file whose `depends` edges should follow: those the author names, and those the search `SKILL.md`'s Rules
+   require finds.
+2. Write only when the author asked to rename that id. Then run `rename <file> <address> <next-id>`, adding
+   `--also <file>` for each other file.
 3. Report that the id was rewritten, and name the old id and the new one. Say that `depends` edges that named the old
    id now name the new one, in that file and in each named other file that was rewritten.
    An override, a named file laid over this one, such as a repository's `.agents/references/<name>.md` over a plugin's

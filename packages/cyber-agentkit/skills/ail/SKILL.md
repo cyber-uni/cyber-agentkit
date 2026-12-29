@@ -30,14 +30,15 @@ instructions goes through this skill, so that ids, `depends` edges, and seals st
 | `split <file> <address> --at <heading> --next-id <id> [--edge <dependent>=<part>]... [--also <file>]...` | the author wants a declared section split at a heading inside it, with what named it following, in that file and in other files they name | [references/split.md](references/split.md) |
 | `merge <file> <keep> <from> [--also <file>]...` | the author wants two declared sections of the same parent merged into the first, with what named the second following, in that file and in other files they name | [references/merge.md](references/merge.md) |
 | `state <file> <address>` | the author wants the state of a section or a rule, such as `(approved)`, and who or what it came from | [references/state.md](references/state.md) |
-| `seal [--yes] <file> <address>` | a seal is to be written or renewed: on a section whose state is approved, decided, or accepted once the owner confirmed its text, or on a statement with a bold ID in any state, so that a later edit is seen | [references/seal.md](references/seal.md) |
+| `seal [--yes] [--cover <keys>] <file> <address>` | a seal is to be written or renewed: on a section whose state is approved, decided, or accepted once the owner confirmed its text, or on a statement with a bold ID in any state, so that a later edit is seen | [references/seal.md](references/seal.md) |
 | `history retire <id> --reason <text>` or `history check --base <ref>` | the author keeps the retired wordings of a plugin's shipped sections: records a section's wording before rewording it, or checks in CI that every changed section's wording was retired | [references/history.md](references/history.md) |
 | `explain <file> [--section <address>] [--case <name>]` | the author wants to know why an edit made an eval case stale, what a section depends on, or what a change to a section would make stale | [references/explain.md](references/explain.md) |
 | `judge <file> [--root <plugin root>]...` | the author wants to know whether the plugin sections of an AGENTS.md are current, outdated, edited, the owner's own, can't tell, or missing | [references/judge.md](references/judge.md) |
 
 A wording is a file, or one section of a file named as `<file>#<id>` (a section address, in a file that opts in) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. Prefer the id, which is the heading's anchor or its bold ID; only a bold ID or a plugin's claim still finds the section after its heading is reworded. A
 request in words that names no command is an `edit` when it changes agent instructions, and a `compare` when it asks
-which wording serves better. With no arguments, follow `help`. `check`, `find`, `tree`, `explain`, and `judge` read one file, and `trace`, `rename`, `delete`, and `move` read that file and each file `--also` names. A file that does not opt in to the
+which wording serves better. A request that another skill or plugin makes of this skill, rather than one the user typed, is a `call`, with or without
+the word. With no arguments, follow `help`. `check`, `find`, `tree`, `explain`, and `judge` read one file, and `trace`, `rename`, `delete`, and `move` read that file and each file `--also` names. A file that does not opt in to the
 instruction language has no sections with ids.
 
 ## Run the command
@@ -50,6 +51,9 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs instruction <subcommand> .
 
 - Change no file with `check`, `find`, `tree`, `trace`, `explain`, `judge`, `state`, `history check`, `format --check`, or `init` or `seal` without `--yes`.
 - Change neither wording's file. A comparison measures the wordings; adopting the winner is the author's decision.
+- Before `rename`, `delete`, `move`, `split`, or `merge`, search the repository's other instruction files (`AGENTS.md`,
+  `CLAUDE.md`, skills, rules, and guides) for the old heading, anchor, or ID, and pass each file that names it with
+  `--also`, whether or not the author named it. An edge left in an unnamed file points at nothing.
 - Write with `annotate`, `init --yes`, `rename`, `delete`, `move`, `split`, or `merge` only when the author asked for that change.
 - Seal a text whose state is approved, decided, or accepted only on the owner's answer that confirms it; a request to make
   a check pass is not one. A statement in any other state needs no owner, and its seal confirms nothing.

@@ -23,4 +23,7 @@ operation's options. It wants the result, not a conversation.
    output: <what the command printed that the caller asked for, such as the edges `trace` found, or none>
    ```
 
+In `output`, name each section by its heading or id, such as "Run depends on Setup", never by a position number the
+command printed: read the file when the command gave only a line.
+
 `done` means the operation ran, whether or not it had to write. `refused` means nothing was written.
