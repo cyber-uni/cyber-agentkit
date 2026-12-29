@@ -314,7 +314,8 @@ and address name that declaration. <code dir="auto">instruction trace &lt;file&g
 the file’s ids after <code dir="auto">[#</code> and after <code dir="auto">#</code> in <code dir="auto">depends</code>, the keys an <code dir="auto">ail</code> comment or the front matter takes there, and the
 states after a bold ID. Each suggestion holds the range it replaces and the text to put there, and some a <code dir="auto">snippet</code> with
 tab stops and one more edit elsewhere in the file. Offsets count into the text as <code dir="auto">normalizeInstructionText</code> gives it. It
-reads no other file. <code dir="auto">completionTriggers</code> lists the characters after which to ask again. The
+reads no other file. With a fourth argument, an <code dir="auto">InstructionFolderList</code> that answers what a folder holds, it also
+suggests files and folders where a path goes. <code dir="auto">completionTriggers</code> lists the characters after which to ask again. The
 <a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server">language server</a> is built on it.</p>
 <p><code dir="auto">renameInstructionId(text, path, address, nextId)</code> renames that declaration and rewrites every same-file <code dir="auto">depends</code> edge
 that named it. For a section named by its heading anchor, <code dir="auto">nextId</code> is the new heading text, or a bold ID to put in front
