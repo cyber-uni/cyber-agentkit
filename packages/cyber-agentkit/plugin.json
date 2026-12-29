@@ -31,8 +31,6 @@
 				"copilot-cli": {}
 			},
 			"scripts": {
-				"hooks/instruction-guard.mjs": "src/instruction-guard/guard.hook-script.ts",
-				"hooks/instruction-opt-in.mjs": "src/instruction-guard/opt-in.hook-script.ts",
 				"skills/reference/scripts/reference.mjs": "src/references/reference.skill-script.ts",
 				"skills/asset/scripts/asset.mjs": "src/assets/asset.skill-script.ts",
 				"skills/prose-update/scripts/cyber-agentkit.mjs": { "forward": "cyber-agentkit" },

@@ -13,9 +13,6 @@
 			"!!**/dist",
 			// The skill script, compiled by `universal-plugin plugin build`.
 			"!!**/skills/*/scripts/*.mjs",
-			// The hook scripts and the Copilot CLI tree, compiled and derived by `universal-plugin plugin build`.
-			"!!packages/cyber-agentkit/hooks/*.mjs",
-			"!!packages/cyber-agentkit/com.github.copilot",
 			// Copied unchanged from the repobuddy min-release-age skill.
 			"!!.github/scripts/min-release-age.mjs",
 			"!!**/node_modules",

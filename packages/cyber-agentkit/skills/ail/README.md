@@ -73,5 +73,5 @@ It ships in the `cyber-agentkit` plugin:
 
 How agents come to load it, on each harness, is in
 [the trigger research](https://github.com/cyber-uni/cyber-agentkit/blob/main/.research/agent-instruction-skill-trigger/conclusion.md).
-The plugin also ships a hook for Claude Code and GitHub Copilot CLI that refuses the first direct edit of an opted-in
-file, once a session, when the skill was not loaded.
+Its description is enough on large models. A line in the repository's `AGENTS.md`, which `init-cyber-agentkit` offers to
+add, makes smaller models and Codex load it too.
