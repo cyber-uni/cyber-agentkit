@@ -37,3 +37,16 @@ All read 2026-12-29. Behaviour measured by the trial is in [conclusion.md](./con
 | E-COP-1 | The model has a `skill` tool that invokes custom skills | https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference | High |
 | E-COP-2 | Scoped instruction rules are delivered when the agent reads or edits a matching file | https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference | High |
 | E-COP-3 | A command `preToolUse` hook that crashes or exits non-zero refuses the tool call | https://docs.github.com/en/copilot/reference/hooks-reference | High |
+
+## Facts the refusing hook rests on
+
+Read 2026-12-29.
+
+| Id | Claim | Source | Confidence |
+| --- | --- | --- | --- |
+| E-CC-7 | A hook that fires inside a subagent gets `agent_id` and `agent_type` beside the session's `session_id` | https://code.claude.com/docs/en/hooks.md | High |
+| E-CC-8 | A command the user types goes past the `Skill` tool; `UserPromptSubmit` gets the line as typed, which the VS Code extension may put context before | https://code.claude.com/docs/en/hooks.md | High |
+| E-CC-9 | `PreCompact` runs before a manual or automatic compaction | https://code.claude.com/docs/en/hooks.md | High |
+| E-COP-4 | A PascalCase `PreToolUse` matcher matches a Claude tool name or the runtime name; `edit`, `str_replace_editor`, and `apply_patch` report `Edit`, `create` reports `Write` | https://docs.github.com/en/copilot/reference/hooks-reference | High |
+| E-COP-5 | `UserPromptSubmit` gets `prompt` and `PreCompact` exists. The docs do not say whether a typed `/skill` fires `UserPromptSubmit` | https://docs.github.com/en/copilot/reference/hooks-reference | High for the events |
+| E-COP-6 | A hook that fires inside a subagent also gets `agent_id` | https://docs.github.com/en/copilot/reference/hooks-reference | High |

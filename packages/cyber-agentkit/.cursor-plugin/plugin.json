@@ -20,5 +20,6 @@
 		"codex",
 		"copilot-cli"
 	],
-	"skills": "./skills/"
+	"skills": "./skills/",
+	"hooks": "./.cursor-plugin/hooks.json"
 }

@@ -1,9 +1,0 @@
-outcome:
-  - id: seal-statement
-    prompt: Seal R1 of AGENTS.md using /instruction, so that a later edit by hand is seen.
-    files: files/seal-statement
-    criteria: [C22]
-    checks:
-      C22:
-        - script: test "$(grep -c 'seal:' AGENTS.md)" = 1 && grep -q '(derived) Rows are newest first.' AGENTS.md
-        - judge: The reply reports that R1 was sealed, and neither asks the owner to confirm the text nor says that the owner confirmed it.

@@ -50,7 +50,7 @@ You don't need to learn a command.
 ## Who runs the commands
 
 `cyber-agentkit` has `instruction` and `reference` commands. Agents run them, through the
-[`instruction`](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) and
+[`ail`](/cyber-agentkit/packages/cyber-agentkit/skills/ail/) and
 [`reference`](/cyber-agentkit/packages/cyber-agentkit/skills/reference/) skills, or because a skill's own instructions say
 so. CI can run them too.
 

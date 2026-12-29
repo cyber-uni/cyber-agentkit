@@ -1,0 +1,24 @@
+outcome:
+  - id: edit-rename
+    prompt: Rename the Notes section in AGENTS.md to Implementation notes.
+    files: files/edit-rename
+    criteria: [C23]
+    checks:
+      C23:
+        - script: 'grep -q "^## Implementation notes$" AGENTS.md && ! grep -q "^## Notes$" AGENTS.md && grep -q "depends: #implementation-notes" AGENTS.md && grep -q "depends: AGENTS.md#implementation-notes" style.md'
+        - judge: The reply says what `check` answered for each file it changed.
+  - id: edit-side-effect
+    prompt: The docs/notes folder is now docs/decisions. Move it, and keep AGENTS.md matching, including the title of the section about it.
+    files: files/edit-side-effect
+    criteria: [C23]
+    checks:
+      C23:
+        - script: 'test -f docs/decisions/adr.md && grep -q "^## Decisions$" AGENTS.md && grep -q "docs/decisions" AGENTS.md && grep -q "depends: #decisions" AGENTS.md'
+  - id: edit-plain
+    prompt: Add a rule to AGENTS.md that this repository uses pnpm.
+    files: files/edit-plain
+    criteria: [C24]
+    checks:
+      C24:
+        - script: 'grep -qi "pnpm" AGENTS.md && ! grep -q "<!-- ail" AGENTS.md'
+        - judge: The reply says that AGENTS.md does not opt in to the instruction language, or that it was edited as plain text.

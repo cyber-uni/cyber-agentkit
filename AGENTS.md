@@ -89,3 +89,7 @@ Skills are canonical in `.agents/skills/` — create and edit them there.
 This file is the one home for shared instructions; every harness reads it.
 
 <!-- buddy-agent-harness:end -->
+
+## Editing agent instructions
+
+Before you edit agent instructions (this file, a skill, or a guide), load the `ail` skill of `cyber-agentkit`.

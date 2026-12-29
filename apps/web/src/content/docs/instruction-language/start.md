@@ -61,7 +61,7 @@ It also answers completion requests, which were tried in VS Code only.
 ## 3. Ask your agent
 
 [Install the `cyber-agentkit` plugin](/cyber-agentkit/packages/cyber-agentkit/install/) in your agent harness. Then ask in
-plain words. The agent loads the [`instruction` skill](/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) and
+plain words. The agent loads the [`ail` skill](/cyber-agentkit/packages/cyber-agentkit/skills/ail/) and
 runs the commands itself.
 
 | You want to | Ask, for example |

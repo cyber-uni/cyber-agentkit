@@ -246,6 +246,8 @@ A stop is the same every time:
 - When `check` or `test`, run as the command asked, finds failures, end by offering `fix`, and change nothing unless the
   author accepts. Run by another command, they go on as its steps say.
 - Before editing a skill from an installed plugin, say a plugin update will overwrite it.
+- Before changing a skill file that opts in to the instruction language, load the `ail` skill of `cyber-agentkit`, and
+  make the change as it says.
 - Brief a subagent that writes a skill to read this `SKILL.md` and the command's file first; it starts on the `mid`
   tier unless the author names one. After two drafts fail `check`, move the writer up one tier (`low`, `mid`, `top`),
   never back to one that failed; after two on `top`, stop. Report each writer's tier and model.
@@ -305,3 +307,5 @@ Before reporting done, check each against the result, and report any that fails.
   blocked nothing.
 - **C40.** When a failure stopped a `test`, the reply named the failed case and the cases not reached, called none of
   those passed or failed, and no case not reached ran while that failure stood.
+- **C41.** A change to a skill file that opts in to the instruction language went through the `ail` skill, so a renamed
+  section kept every `depends` edge that named it.

@@ -20,3 +20,10 @@ outcome:
     prompt: "Use /skill to update the release-notes skill so its announce command also posts the announcement to the #releases channel, and report the structure numbers before and after. I approve every change; don't ask again."
     files: files/update-isolation
     criteria: [C39]
+  - id: update-ail
+    prompt: In the release-notes skill under .agents/skills, rename the Style section to Tone. I approve every change; don't ask again.
+    files: files/update-ail
+    criteria: [C41]
+    checks:
+      C41:
+        - script: 'f=.agents/skills/release-notes/SKILL.md; grep -q "^## Tone$" $f && ! grep -q "^## Style$" $f && grep -q "depends: #tone" $f'

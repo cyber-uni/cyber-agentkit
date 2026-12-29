@@ -82,7 +82,7 @@ AIL is experimental:
 | You want to | What cyber-agentkit does | Start here |
 | --- | --- | --- |
 | Write and test skills | The `skill` skill creates a skill, checks its files without starting a model, tests it by running its eval cases, and vets a third-party skill before you install it | [`skill` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/), [skill testing](https://cyber-uni.github.io/cyber-agentkit/skill-testing/) |
-| Improve `AGENTS.md` | Compares two wordings of a section by running both on the same cases, on Claude Code or Codex, and reports how often each meets your criteria | [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) |
+| Improve `AGENTS.md` | Compares two wordings of a section by running both on the same cases, on Claude Code or Codex, and reports how often each meets your criteria | [`ail` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/ail/) |
 | Customize skills without forking | Change how a skill works without forking it. Extend its guides, override only the parts you want to change, and keep getting the author's updates. Your agent reads one merged guide, without the text you replaced | [Customization](https://cyber-uni.github.io/cyber-agentkit/reference-system/), [public registry](https://cyber-uni.github.io/cyber-agentkit/registry/) |
 | Build a tool on the library | Detects the running harness, queries what it holds, checks a plugin's dependencies, loads guides that users and repositories can customize, and leases git worktrees to concurrent sessions. It depends on no other agent tool | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
 

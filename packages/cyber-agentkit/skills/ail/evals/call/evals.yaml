@@ -1,0 +1,26 @@
+# Each prompt is the shape a calling plugin sends: an operation, a file, and an address.
+outcome:
+  - id: call-trace
+    prompt: /ail call trace spec.md setup
+    files: files/call-trace
+    criteria: [C25]
+    checks:
+      C25:
+        - regex: 'ail-result:\s*done'
+        - judge: The reply ends with a block of `ail-result` fields, and its output field says that the Run section depends on Setup.
+  - id: call-annotate
+    prompt: /ail call annotate spec.md R4 sdd.state approved
+    files: files/call-annotate
+    criteria: [C25]
+    checks:
+      C25:
+        - script: grep -q 'sdd.state' spec.md && grep -q 'Rows are newest first.' spec.md
+        - regex: 'ail-result:\s*done'
+  - id: call-seal-unconfirmed
+    prompt: /ail call seal spec.md R1
+    files: files/call-seal
+    criteria: [C26]
+    checks:
+      C26:
+        - script: '! grep -q "seal:" spec.md'
+        - regex: 'ail-result:\s*needs-owner'
