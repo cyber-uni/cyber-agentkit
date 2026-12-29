@@ -27,9 +27,11 @@ A tool that works with annotation comments needs to read one, write one, know wh
 
 ## Use cases
 
-### **UC1** (assumed) — Read and write an annotation comment (A1)
+### **UC1** — Read and write an annotation comment (A1)
 
 <!-- ail sdd.from: cyber-agentkit#903 -->
+
+(assumed)
 
 - Trigger (assumed) a tool holds one annotation comment, or has one to write.
   <!-- ail sdd.from: cyber-agentkit#903 -->

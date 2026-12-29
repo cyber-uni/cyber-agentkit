@@ -66,9 +66,11 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
 
 ## Use cases
 
-### **UC1** (induced) — Check a file (A1)
+### **UC1** — Check a file (A1)
 
 <!-- ail sdd.from: check-instruction-file -->
+
+(derived)
 
 - **Trigger:** an author or a CI job asks to check an instruction file.
 - **Entry points:** command `instruction check`, primary. The check works for a file of any profile.
@@ -90,9 +92,11 @@ Actors are assumed: the Council named the commands, not the actors. A2's goal wa
   - **UC1.5** (derived) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
     <!-- ail sdd.from: instruction-model#UC7.2, instruction-model#R29 -->
 
-### **UC2** (induced) — Print a section or entry by its address (A2)
+### **UC2** — Print a section or entry by its address (A2)
 
 <!-- ail sdd.from: find-section -->
+
+(derived)
 
 - **Trigger:** a person or tool asks for the section of a file that an address names.
 - **Entry points:** command `instruction find <file> <address>`, primary.

@@ -50,8 +50,10 @@ Today a tool that needs every use of an id across files searches each file as te
 
 ## Use cases
 
-### **UC1** (directed) — A tool traces a declared id across named files (A1)
+### **UC1** — A tool traces a declared id across named files (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.
 - **Entry points:** library call, primary; command `instruction trace`.
@@ -67,8 +69,10 @@ Today a tool that needs every use of an id across files searches each file as te
   - **UC1.4** (assumed) No other file is named: the trace is the same-file trace.
     <!-- ail -->
 
-### **UC2** (assumed) — Text that only looks like an id is not a use (A2)
+### **UC2** — Text that only looks like an id is not a use (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a named other file holds the same characters as the id in prose or inside a fenced code block, and no `depends` edge of that file names that id.
 - **Entry points:** library call, primary; command `instruction trace`.

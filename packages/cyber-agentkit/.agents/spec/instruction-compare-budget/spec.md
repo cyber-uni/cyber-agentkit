@@ -69,9 +69,11 @@ Each actor's goal is a goal above.
 
 ## Use cases
 
-### **UC1** (assumed) — Compare with enough runs to trust (A1)
+### **UC1** — Compare with enough runs to trust (A1)
 
 <!-- ail sdd.from: cyber-agentkit#915 -->
+
+(assumed)
 
 - Trigger (assumed) An author compares two wordings.
   <!-- ail sdd.from: cyber-agentkit#915 -->
@@ -91,9 +93,11 @@ Each actor's goal is a goal above.
   - **UC1.4** (assumed) A criterion needs more runs than can count: every run that counts has to meet it.
     <!-- ail sdd.from: test-result -->
 
-### **UC2** (assumed) — Be stopped before overspending (A1)
+### **UC2** — Be stopped before overspending (A1)
 
 <!-- ail sdd.from: cyber-agentkit#915 -->
+
+(assumed)
 
 - Trigger (assumed) An author starts a comparison, or asks only for its plan.
   <!-- ail sdd.from: cyber-agentkit#915 -->
@@ -115,9 +119,11 @@ Each actor's goal is a goal above.
   - **UC2.5** (assumed) A started comparison spends more than was estimated: it is not stopped for that.
     <!-- ail -->
 
-### **UC3** (assumed) — Set what comparisons may spend (A2)
+### **UC3** — Set what comparisons may spend (A2)
 
 <!-- ail sdd.from: cyber-agentkit#915 -->
+
+(assumed)
 
 - Trigger (assumed) A team sets a budget in its repository or a user in their own settings.
   <!-- ail sdd.from: cyber-agentkit#915 -->

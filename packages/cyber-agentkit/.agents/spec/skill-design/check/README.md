@@ -13,9 +13,11 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC3** (induced) — Check a skill as written (A3)
+### **UC3** — Check a skill as written (A3)
 
 <!-- ail sdd.from: skill-check -->
+
+(derived)
 
 - **Trigger:** the author wants to know whether the skill is soundly built as written, meaning its structure,
   description, and instructions meet each aspect's criteria, before running it.

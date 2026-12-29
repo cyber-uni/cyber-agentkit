@@ -75,9 +75,11 @@ A10, A11, and A18, in the [parent](../README.md).
 
 ## Use cases
 
-### **UC30** (induced) — Hand work to a role (A10)
+### **UC30** — Hand work to a role (A10)
 
 <!-- ail sdd.from: skill-skill -->
+
+(derived)
 
 - **Trigger:** a command reaches a step that goes to a fresh subagent.
 - **Entry points:** skill (primary): every `/skill` command that names a role in the table above.
@@ -106,9 +108,11 @@ A10, A11, and A18, in the [parent](../README.md).
   - **UC30.7** (assumed) A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
     <!-- ail -->
 
-### **UC31** (induced) — Customize the roles (A18)
+### **UC31** — Customize the roles (A18)
 
 <!-- ail sdd.from: skill-skill -->
+
+(derived)
 
 - **Trigger:** a team or user wants a role on a different tier or effort.
 - **Entry points:** skill (primary): `/skill customize`, which hands the entries to the `reference` skill's Customize
@@ -126,9 +130,11 @@ A10, A11, and A18, in the [parent](../README.md).
     for that command's hand-offs; the report names it.
     <!-- ail -->
 
-### **UC32** (induced) — Declare the tier and effort of an eval case (A11)
+### **UC32** — Declare the tier and effort of an eval case (A11)
 
 <!-- ail sdd.from: skill-skill -->
+
+(derived)
 
 - **Trigger:** an author knows a case needs a stronger or a cheaper model, or wants to know how a case fares on one.
 - **Entry points:** skill (primary): the eval file the skill's `test` and `report` read, by editing a case or the file's top

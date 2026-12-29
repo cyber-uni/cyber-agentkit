@@ -246,9 +246,11 @@ Shared terms: [glossary](../glossary.md).
 | [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
 | [statement-override](./statement-override/spec.md) | UC38 to UC42 | R246 to R299 |
 
-### **UC8** (induced) — Consumers read a stable output (A1.1)
+### **UC8** — Consumers read a stable output (A1.1)
 
 <!-- ail sdd.from: references-reference -->
+
+(derived)
 
 - **Trigger:** a consumer's code (a skill's script, or a program using the library) needs fields from a result, not
   prose.

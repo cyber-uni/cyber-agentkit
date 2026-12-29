@@ -51,8 +51,10 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 ## Use cases
 
-### **UC1** (directed) — A tool merges two sections into one (A1, A2)
+### **UC1** — A tool merges two sections into one (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to merge one section address into another of the same parent.
 - **Entry points:** library call, primary.
@@ -68,8 +70,10 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
   - **UC1.4** (assumed) An address that names the same section twice is not rewritten.
     <!-- ail -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds either old id in prose or inside a fenced code block.
 - **Entry points:** library call, primary.

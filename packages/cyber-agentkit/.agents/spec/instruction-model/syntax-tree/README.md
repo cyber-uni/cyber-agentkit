@@ -47,8 +47,10 @@ Before this slice, the reader walked the file line by line and returned a model 
 
 ## Use cases
 
-### **UC1** (directed) — A tool reads an opted-in file as a tree (A1)
+### **UC1** — A tool reads an opted-in file as a tree (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks for the syntax tree of an opted-in file.
 - **Entry points:** library call, primary.
@@ -60,8 +62,10 @@ Before this slice, the reader walked the file line by line and returned a model 
   - **UC1.2** (assumed) A fenced code block is one node; its contents are not read as headings, labels, or annotations.
     <!-- ail -->
 
-### **UC2** (assumed) — The current model is still available (A1)
+### **UC2** — The current model is still available (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool asks for the model of the same opted-in file.
 - **Entry points:** `parseInstructionFile`, primary.

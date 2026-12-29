@@ -89,9 +89,11 @@ Actors are assumed: the Council named the use cases of the first goal of A1 and 
 
 ## Use cases
 
-### **UC1** (induced) — Explain the sections of a file (A1, A2, A3)
+### **UC1** — Explain the sections of a file (A1, A2, A3)
 
 <!-- ail sdd.from: instruction-explain -->
+
+(derived)
 
 - **Trigger:** a person asks what the sections of an opted-in instruction file depend on.
 - **Entry points:** command `instruction explain <file>`, primary.
@@ -137,9 +139,11 @@ Actors are assumed: the Council named the use cases of the first goal of A1 and 
   - **UC1.19** (decided) The file is not part of a skill, such as an `AGENTS.md`, and `instruction compare` has stored results for its wordings: for each section, the command names the results a change to it would make stale, those of a section that depends on it included, and says so when there is none.
     <!-- ail sdd.decided-by: cyber-agentkit#707 -->
 
-### **UC2** (induced) — Explain one section (A2, A1)
+### **UC2** — Explain one section (A2, A1)
 
 <!-- ail sdd.from: instruction-explain -->
+
+(derived)
 
 - **Trigger:** a person asks about one section of an opted-in file.
 - **Entry points:** command `instruction explain <file> --section <address>`, primary. The address is as `instruction find` takes it ([instruction-model](../instruction-model/README.md) K9, [instruction-check](../instruction-check/README.md) UC2).
@@ -153,9 +157,11 @@ Actors are assumed: the Council named the use cases of the first goal of A1 and 
   - **UC2.3** (derived) The file does not opt in: as UC1.1.
     <!-- ail sdd.from: instruction-check#UC2.1 -->
 
-### **UC3** (induced) — Explain an eval case (A1)
+### **UC3** — Explain an eval case (A1)
 
 <!-- ail sdd.from: instruction-explain -->
+
+(derived)
 
 - **Trigger:** an author asks what an eval case of a skill depends on, for instance after the case went stale.
 - **Entry points:** command `instruction explain <file> --case <name>`, primary. The case's scope is named by the case; no flag names a scope directly.
@@ -185,9 +191,11 @@ Actors are assumed: the Council named the use cases of the first goal of A1 and 
   - **UC3.11** (decided) The case names the criteria it grades: the command names each one and where it sits, beside the case's own definition.
     <!-- ail sdd.decided-by: cyber-agentkit#708 -->
 
-### **UC4** (induced) — Read the facts as data (A4)
+### **UC4** — Read the facts as data (A4)
 
 <!-- ail sdd.from: instruction-explain -->
+
+(derived)
 
 - **Trigger:** a program or CI job asks for the explanation as data.
 - **Entry points:** the command of UC1 to UC3 with the global `--format json`, primary.

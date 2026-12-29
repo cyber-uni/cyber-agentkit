@@ -18,9 +18,11 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 ## Use cases
 
-### **UC28** (induced) — Examine whether a skill's references work here (A8)
+### **UC28** — Examine whether a skill's references work here (A8)
 
 <!-- ail sdd.from: skill-doctor -->
+
+(derived)
 
 - **Trigger:** a skill misbehaves in one repository, a team that customizes references updates a plugin, or a
   session-start hook wants an early warning.

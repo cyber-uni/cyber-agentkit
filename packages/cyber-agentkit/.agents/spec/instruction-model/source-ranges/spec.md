@@ -28,9 +28,11 @@ A tool that reads an opted-in file often has to point back into it: at one item 
 
 ## Use cases
 
-### **UC1** (assumed) — Find where the parts of a model are written (A1)
+### **UC1** — Find where the parts of a model are written (A1)
 
 <!-- ail sdd.from: cyber-agentkit#903 -->
+
+(assumed)
 
 - Trigger (assumed) a tool that points into an opted-in file, such as one that reports on an edge or an item of a key, asks for the model of the file.
   <!-- ail sdd.from: cyber-agentkit#903 -->

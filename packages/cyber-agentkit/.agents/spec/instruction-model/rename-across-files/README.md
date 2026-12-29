@@ -51,8 +51,10 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 
 ## Use cases
 
-### **UC1** (directed) — A tool renames a declared id across named files (A1, A2)
+### **UC1** — A tool renames a declared id across named files (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to rename an address to a new id, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction rename`.
@@ -72,8 +74,10 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
   - **UC1.6** (assumed) An override in a named file cannot follow the new id: nothing is rewritten.
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a named other file holds the old id in prose or inside a fenced code block, and no `depends` edge of that file names that id.
 - **Entry points:** library call, primary; command `instruction rename`.

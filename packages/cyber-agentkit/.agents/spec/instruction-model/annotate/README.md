@@ -43,8 +43,10 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 
 ## Use cases
 
-### **UC1** (directed) — A tool sets or removes a key (A1)
+### **UC1** — A tool sets or removes a key (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool has a value to record for a declared id, or one to take away.
 - **Entry points:** library call, primary; `instruction annotate`.

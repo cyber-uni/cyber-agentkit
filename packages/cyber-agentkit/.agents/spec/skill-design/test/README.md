@@ -19,9 +19,11 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 ## Use cases
 
-### **UC6** (induced) — Test a skill by running it (A6)
+### **UC6** — Test a skill by running it (A6)
 
 <!-- ail sdd.from: test-batches -->
+
+(derived)
 
 - **Trigger:** the author wants to know whether the skill fires on the requests it should and not on near misses, and
   whether running it gives a result that meets its Criteria, for example after a change or before sharing it.

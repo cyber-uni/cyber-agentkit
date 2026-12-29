@@ -17,9 +17,11 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 ## Use cases
 
-### **UC8** (induced) — Choose an implementation for one aspect (A13, A17)
+### **UC8** — Choose an implementation for one aspect (A13, A17)
 
 <!-- ail sdd.from: skill-customize -->
+
+(derived)
 
 - **Trigger:** a team wants a different rule for one step of designing a skill, such as its own trigger check, and
   keeps the rest.
@@ -32,9 +34,11 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **Extensions:** none, beyond reference UC9 and UC18; at run time a pick that cannot be found falls back to the
   default, as in UC1.3.
 
-### **UC9** (induced) — Choose for every aspect at once (A14, A16)
+### **UC9** — Choose for every aspect at once (A14, A16)
 
 <!-- ail sdd.from: skill-customize -->
+
+(derived)
 
 - **Trigger:** a team adopts `skill-design` and wants to choose an implementation for each aspect in one pass, or see
   which one each aspect uses.
@@ -51,9 +55,11 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     current pick, and the result names them.
     <!-- ail -->
 
-### **UC10** (induced) — Set how much each command applies on its own (A15)
+### **UC10** — Set how much each command applies on its own (A15)
 
 <!-- ail sdd.from: skill-customize -->
+
+(derived)
 
 - **Trigger:** a team or user wants commands to apply more, or less, without asking.
 - **Entry points:** skill (primary): `/skill customize`, which hands the levels to the `reference` skill's Customize

@@ -46,8 +46,10 @@ Today format adds a blank line after a heading's annotation, and never after a c
 
 ## Use cases
 
-### **UC1** (directed) — An author formats a heading's comments (A1)
+### **UC1** — An author formats a heading's comments (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** an author asks to format an opted-in file whose heading is followed by comments.
 - **Entry points:** command `instruction format`, primary; library call `formatInstructionFile`.
@@ -59,8 +61,10 @@ Today format adds a blank line after a heading's annotation, and never after a c
   - **UC1.2** (assumed) A file that does not opt in is left unchanged.
     <!-- ail -->
 
-### **UC2** (directed) — Composition writes the same block (A2, A3)
+### **UC2** — Composition writes the same block (A2, A3)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool composes a layered reference whose section has comments under its heading.
 - **Entry points:** library call that resolves a reference, primary.

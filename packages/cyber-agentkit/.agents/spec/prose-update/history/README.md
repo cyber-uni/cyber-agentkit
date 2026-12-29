@@ -11,9 +11,11 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 
 ## Use cases
 
-### **UC3** (induced) — Read and extend the history (A1)
+### **UC3** — Read and extend the history (A1)
 
 <!-- ail sdd.from: history -->
+
+(derived)
 
 - **Trigger:** a skill passes a history text to read, or a wording author retires a wording.
 - **Entry points:** Code: `parseHistory`, `retire`. Skill: `/prose-update` parses the history text it is given (R17).

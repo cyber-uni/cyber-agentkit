@@ -48,8 +48,10 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 ## Use cases
 
-### **UC1** (directed) — A tool moves a section under another parent (A1, A2)
+### **UC1** — A tool moves a section under another parent (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root.
 - **Entry points:** library call, primary.
@@ -65,8 +67,10 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   - **UC1.4** (assumed) A move that would duplicate an id under the new parent is not rewritten.
     <!-- ail -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds the old id path in prose or inside a fenced code block.
 - **Entry points:** library call, primary.

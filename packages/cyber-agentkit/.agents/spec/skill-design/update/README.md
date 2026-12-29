@@ -13,9 +13,11 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC29** (induced) — Update a skill for a reason the work names (A9)
+### **UC29** — Update a skill for a reason the work names (A9)
 
 <!-- ail sdd.from: skill-update -->
+
+(derived)
 
 - **Trigger:** other work edits an existing skill: a request, an issue, or a bug, including work that never says
   "skill" but changes a skill's files or a reference it loads.

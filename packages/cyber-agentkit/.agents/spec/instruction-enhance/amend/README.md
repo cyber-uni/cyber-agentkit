@@ -24,9 +24,11 @@ parent and its children.
 
 ## Use cases
 
-### **UC4** (induced) — Enhance the plugin sections of an AGENTS.md (A2)
+### **UC4** — Enhance the plugin sections of an AGENTS.md (A2)
 
 <!-- ail sdd.from: enhance, plan-enhance -->
+
+(derived)
 
 - **Trigger:** the owner asks to enhance their `AGENTS.md`.
 - Entry points (approved) skill `enhance` of cyber-agentkit, primary; a standalone bare-verb skill under the naming rule in the [glossary](../../glossary.md).

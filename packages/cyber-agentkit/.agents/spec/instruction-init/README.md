@@ -50,9 +50,11 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 
 ## Use cases
 
-### **UC1** (directed) — An author opts a skill file in and gives its sections ids (A1, A2, A3)
+### **UC1** — An author opts a skill file in and gives its sections ids (A1, A2, A3)
 
 <!-- ail sdd.decided-by: Council 2026-12-28 -->
+
+(decided)
 
 - **Trigger:** the author asks to init a `SKILL.md` that does not opt in, whose section links to a reference file.
 - **Entry points:** command `instruction init`, primary; library call that builds the proposal.
@@ -64,9 +66,11 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
   - **UC1.2** (assumed) A second run on the written file changes nothing.
     <!-- ail -->
 
-### **UC2** (directed) — An author opts an `AGENTS.md` in without adding frontmatter (A1, A2)
+### **UC2** — An author opts an `AGENTS.md` in without adding frontmatter (A1, A2)
 
 <!-- ail sdd.decided-by: Council 2026-12-28 -->
+
+(decided)
 
 - **Trigger:** the author asks to init an `AGENTS.md` that has no frontmatter.
 - **Entry points:** command `instruction init`, primary.
@@ -74,8 +78,10 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **Success:** the declaration is the comment `<!-- ail 0.1 -->` before the first heading, and the top of the file is otherwise as it was.
 - **Extensions:** none, a file without frontmatter keeps that form.
 
-### **UC3** (directed) — An author inits a file that already opts in (A1)
+### **UC3** — An author inits a file that already opts in (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** the author asks to init a file that already declares the language.
 - **Entry points:** command `instruction init`, primary.

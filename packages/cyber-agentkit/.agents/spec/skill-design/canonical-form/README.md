@@ -45,8 +45,10 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 
 ## Use cases
 
-### **UC1** (directed) — An author checks a skill whose opted-in file is not canonical (A1)
+### **UC1** — An author checks a skill whose opted-in file is not canonical (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** the author runs `skill check` on a skill that opts in, and a file of that skill is not in canonical form.
 - **Entry points:** command `skill check`, primary.

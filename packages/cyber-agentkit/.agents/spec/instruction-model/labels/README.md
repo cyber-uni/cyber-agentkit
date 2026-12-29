@@ -43,8 +43,10 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 
 ## Use cases
 
-### **UC1** (directed) — A list item declares its id by its bold label (A2)
+### **UC1** — A list item declares its id by its bold label (A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** an author writes a list item in an opted-in file, such as `- **E65** (induced) text`.
 - **Entry points:** an author writes the file; the reader reads it (UC2).
@@ -58,8 +60,10 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
   - **UC1.3** (assumed) A bold label followed by a comma or semicolon, such as `- **E25**, cited here`, does not declare an id, so a citation is not an entry.
     <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 
-### **UC2** (assumed) — The reader gives a list item its id from its label (A1)
+### **UC2** — The reader gives a list item its id from its label (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool asks for the model of an opted-in file.
 - **Entry points:** library call, primary (the model of [instruction-model](../README.md)).
@@ -69,8 +73,10 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
   - **UC2.1** (assumed) A list item with no declaring label has no id, and its annotation keeps its other keys.
     <!-- ail -->
 
-### **UC3** (assumed) — A file that does not opt in stays as it is (A1)
+### **UC3** — A file that does not opt in stays as it is (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool reads a file that does not opt in.
 - **Entry points:** library call.

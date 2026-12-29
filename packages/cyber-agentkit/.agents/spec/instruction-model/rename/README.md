@@ -47,8 +47,10 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 
 ## Use cases
 
-### **UC1** (directed) — A tool renames a declared id in one file (A1, A2)
+### **UC1** — A tool renames a declared id in one file (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to rename an address to a new id.
 - **Entry points:** library call, primary.
@@ -62,8 +64,10 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
   - **UC1.3** (assumed) A new id that is not valid for that declaration, or that would duplicate another id, is not rewritten.
     <!-- ail -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds the old id in prose or inside a fenced code block.
 - **Entry points:** library call, primary.

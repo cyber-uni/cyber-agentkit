@@ -44,9 +44,11 @@ name.
 
 ## Use Cases
 
-### **UC13** (induced) — Load a reference that is not Markdown (A1.1, A5.1, A6.1)
+### **UC13** — Load a reference that is not Markdown (A1.1, A5.1, A6.1)
 
 <!-- ail sdd.from: reference-load -->
+
+(derived)
 
 - **Trigger:** a consumer names a reference that a tier holds as a non-Markdown file, such as `<name>.json`.
 - **Entry points:** Skill: Load mode. Code: `reference load <name>`; `loadReference`; the same for `where`, `list`,

@@ -52,8 +52,10 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 
 ## Use cases
 
-### **UC1** (directed) — A tool moves a section across named files (A1, A2)
+### **UC1** — A tool moves a section across named files (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction move`.
@@ -75,8 +77,10 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
   - **UC1.7** (assumed) An override in a named file cannot be kept over the same statements: nothing is rewritten.
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a named other file holds the old id path in prose or inside a fenced code block, and no `depends` edge of that file names a moved declaration.
 - **Entry points:** library call, primary; command `instruction move`.

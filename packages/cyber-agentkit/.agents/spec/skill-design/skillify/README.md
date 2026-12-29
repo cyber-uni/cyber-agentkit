@@ -14,9 +14,11 @@ contract apply here; IDs are shared across the parent and its children. The crit
 
 ## Use cases
 
-### **UC2** (induced) — Turn work already done into a skill (A2)
+### **UC2** — Turn work already done into a skill (A2)
 
 <!-- ail sdd.from: skillify-skill -->
+
+(derived)
 
 - **Trigger:** the author has already done the job some other way (in a session, as instructions in a document, or in
   another skill) and wants it as a skill.

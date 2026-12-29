@@ -49,8 +49,10 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 
 ## Use cases
 
-### **UC1** (directed) — An author writes an Identifier (A2)
+### **UC1** — An author writes an Identifier (A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** an author writes a label such as `UC7.1` or `R5`.
 - **Entry points:** the author writes the file; a tool reads the Identifier (UC2).
@@ -60,8 +62,10 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
   - **UC1.1** (assumed) `impl-notes`, `note1`, `ABCD1`, `7.1`, and `UC.` are not Identifiers.
     <!-- ail -->
 
-### **UC2** (assumed) — A tool recognizes an Identifier (A1)
+### **UC2** — A tool recognizes an Identifier (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool asks whether a token is an Identifier.
 - **Entry points:** library call, primary (the parser of [instruction-model](../README.md)).

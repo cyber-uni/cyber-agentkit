@@ -52,8 +52,10 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 
 ## Use cases
 
-### **UC1** (directed) — An author measures an opted-in skill (A1, A2)
+### **UC1** — An author measures an opted-in skill (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** the author runs `skill structure` on a skill that opts in and has readable evals.
 - **Entry points:** command `skill structure`, primary.
@@ -65,8 +67,10 @@ Today `skill structure` measures isolation and blast radius from the inputs each
   - **UC1.2** (assumed) The folder holds no `SKILL.md`, or the evals cannot be read: the command fails as it does today.
     <!-- ail -->
 
-### **UC2** (directed) — An author compares blast radius before and after declaring the reads (A1)
+### **UC2** — An author compares blast radius before and after declaring the reads (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** the author measures a skill, declares its reads, and measures again.
 - **Entry points:** command `skill structure`, primary.

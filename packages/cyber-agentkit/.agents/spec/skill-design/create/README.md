@@ -14,9 +14,11 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC1** (induced) — Create a skill for a described job (A1)
+### **UC1** — Create a skill for a described job (A1)
 
 <!-- ail sdd.from: skill-create -->
+
+(derived)
 
 - **Trigger:** the author wants an agent to do a job repeatably, and has no skill for it.
 - **Entry points:** skill (primary): `/skill create [description]`.

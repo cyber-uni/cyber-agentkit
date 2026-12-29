@@ -53,8 +53,10 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ## Use cases
 
-### **UC1** (directed) — A tool deletes a declared id in one file (A1, A2)
+### **UC1** — A tool deletes a declared id in one file (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to delete an address.
 - **Entry points:** library call, primary.
@@ -68,8 +70,10 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   - **UC1.3** (assumed) A same-file `depends` edge that still names the declaration is not rewritten, and the file is left as it was.
     <!-- ail -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds the old id in prose or inside a fenced code block.
 - **Entry points:** library call, primary.
@@ -77,9 +81,11 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **Success:** that look-alike text is unchanged.
 - **Extensions:** none, this slice rewrites only the declaration.
 
-### **UC3** (directed) — A tool removes a declaration with its text (A1, A2)
+### **UC3** — A tool removes a declaration with its text (A1, A2)
 
 <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+
+(decided)
 
 - Trigger (decided) a tool asks to remove the declaration an address names, its text included.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->

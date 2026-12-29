@@ -45,8 +45,10 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 
 ## Use cases
 
-### **UC1** (directed) — A mention of a removed id is reported (A1, A2)
+### **UC1** — A mention of a removed id is reported (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** an author marks a mention of an id, such as a verdict row for `R4`, and that id is later gone.
 - **Entry points:** library call, primary; `instruction check` reports.
@@ -58,8 +60,10 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
   - **UC1.2** (decided) A mention into another opted-in file (`path#address`) is checked the same way as one inside the file.
     <!-- ail -->
 
-### **UC2** (assumed) — A mention is not a dependency (A2)
+### **UC2** — A mention is not a dependency (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** an author refers to an id in prose or a table without needing that content for an eval hash.
 - **Entry points:** the author writes the file.
@@ -67,8 +71,10 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **Success:** the mention is not a `depends` edge.
 - **Extensions:** none, R3 holds for every mention.
 
-### **UC3** (approved) — A mention follows the id it names (A2)
+### **UC3** — A mention follows the id it names (A2)
 <!-- ail -->
+
+(approved)
 
 - **Trigger:** an author renames, moves, splits, merges, or deletes a declaration that mentions name.
 - **Entry points:** the `instruction` commands, and their library calls.

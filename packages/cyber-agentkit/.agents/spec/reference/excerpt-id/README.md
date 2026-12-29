@@ -47,8 +47,10 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 
 ## Use cases
 
-### **UC1** (directed) — A brief quotes an opted-in party by declared id (A1, A2)
+### **UC1** — A brief quotes an opted-in party by declared id (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a skill asks for the excerpt of a listed party of an opted-in contract, naming the section's declared id.
 - **Entry points:** command `reference excerpt`, primary; library call that builds the excerpt.
@@ -60,8 +62,10 @@ Today `excerpt` finds a party's section by matching the heading text to the part
   - **UC1.2** (assumed) The id names a section that is not a listed party's: the excerpt is refused.
     <!-- ail -->
 
-### **UC2** (directed) — A contract that does not opt in is still excerpted by party heading (A3)
+### **UC2** — A contract that does not opt in is still excerpted by party heading (A3)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a skill asks for the excerpt of a listed party of a contract that does not opt in.
 - **Entry points:** command `reference excerpt`, primary.
@@ -69,8 +73,10 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **Success:** the excerpt is the same text heading matching already yields.
 - **Extensions:** none, a file that does not opt in has no declared id.
 
-### **UC3** (assumed) — An opted-in contract is still excerpted by the listed party name (A3)
+### **UC3** — An opted-in contract is still excerpted by the listed party name (A3)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a skill asks for the excerpt of a listed party of an opted-in contract, naming the party as the `contract:` block lists it.
 - **Entry points:** command `reference excerpt`, primary.

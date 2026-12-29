@@ -63,9 +63,11 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
 
 ## Use cases
 
-### **UC1** (induced) — Format files (A1)
+### **UC1** — Format files (A1)
 
 <!-- ail sdd.from: format-instruction-file -->
+
+(derived)
 
 - **Trigger:** an author or an agent asks to format one or more instruction files or folders.
 - **Entry points:** command `instruction format`, primary. The command serves any file that opts in, whatever its kind.
@@ -89,9 +91,11 @@ Actors assumed: the reviewer who reads the diff gains from A1's goal and is not 
   - **UC1.7** (assumed) a file that can be read but not written: format leaves it as it was, says why, and fails.
     <!-- ail -->
 
-### **UC2** (induced) — Check files (A2)
+### **UC2** — Check files (A2)
 
 <!-- ail sdd.from: format-instruction-file -->
+
+(derived)
 
 - **Trigger:** a CI job, or an author, asks whether opted-in files are in canonical form.
 - **Entry points:** command `instruction format` with its check option, primary.

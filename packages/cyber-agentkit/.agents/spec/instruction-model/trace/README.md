@@ -50,8 +50,10 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 ## Use cases
 
-### **UC1** (directed) — A tool traces a declared id in one file (A1)
+### **UC1** — A tool traces a declared id in one file (A1)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file.
 - **Entry points:** library call, primary.
@@ -65,8 +67,10 @@ Today a tool that needs every use of an id searches the file as text. The same c
   - **UC1.3** (assumed) An address that names more than one declaration is ambiguous, with each full id path.
     <!-- ail -->
 
-### **UC2** (assumed) — Text that only looks like an id is not a use (A2)
+### **UC2** — Text that only looks like an id is not a use (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds the same characters as the id in prose or inside a fenced code block, and no `depends` edge names that id.
 - **Entry points:** library call, primary.

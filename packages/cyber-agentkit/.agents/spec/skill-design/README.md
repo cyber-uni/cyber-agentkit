@@ -140,9 +140,11 @@ in the design-spec skill.
 
 ## Use cases
 
-### **UC11** (induced) — Ship a new open aspect or an implementation (A19, A20)
+### **UC11** — Ship a new open aspect or an implementation (A19, A20)
 
 <!-- ail sdd.from: reference-create -->
+
+(derived)
 
 - **Trigger:** a plugin author wants to add an open aspect, or ship their own implementation of an existing aspect.
 - **Entry points:** skill (primary): the `reference` skill's Create and Inspect modes. Code: `reference create`,
@@ -164,9 +166,11 @@ in the design-spec skill.
     five (K2).
     <!-- ail -->
 
-### **UC25** (induced) — Learn the commands (A7)
+### **UC25** — Learn the commands (A7)
 
 <!-- ail sdd.from: skill-help -->
+
+(derived)
 
 - **Trigger:** an author does not know which command fits, or runs `/skill` with no request.
 - **Entry points:** skill (primary): `/skill help`, and a bare `/skill`.

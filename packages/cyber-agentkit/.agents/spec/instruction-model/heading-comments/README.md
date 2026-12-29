@@ -44,8 +44,10 @@ Today the comments under a heading stop at the first blank line. An annotation w
 
 ## Use cases
 
-### **UC1** (directed) — An annotation after a blank line still describes the heading (A1, A2)
+### **UC1** — An annotation after a blank line still describes the heading (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool reads an opted-in file whose heading is followed by a comment, a blank line, and a tagged annotation.
 - **Entry points:** library call, primary.
@@ -57,8 +59,10 @@ Today the comments under a heading stop at the first blank line. An annotation w
   - **UC1.2** (assumed) A line that is not a comment still ends the heading's comments, so a tagged comment after that line describes nothing.
     <!-- ail -->
 
-### **UC2** (assumed) — Consecutive comments still describe the heading (A1)
+### **UC2** — Consecutive comments still describe the heading (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool reads an opted-in file whose heading comments sit on consecutive lines.
 - **Entry points:** library call, primary.

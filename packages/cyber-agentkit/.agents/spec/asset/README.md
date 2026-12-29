@@ -82,9 +82,11 @@ permission allow/deny list, say).
 
 ## Use cases
 
-### **UC1** (induced) — Manage a skill's assets (A1)
+### **UC1** — Manage a skill's assets (A1)
 
 <!-- ail sdd.from: skill-assets -->
+
+(derived)
 
 - **Trigger:** the author wants to see or change a file in a skill's `assets/` folder.
 - **Entry points:** the `asset` skill, primary; the commands `asset list`, `show`, `create`, `update`, and `delete`.
@@ -108,9 +110,11 @@ permission allow/deny list, say).
   - **UC1.7** (assumed) `create` or `update` with a `--from` file that is missing or cannot be read: refused, and nothing is written.
     <!-- ail -->
 
-### **UC2** (induced) — Override which asset a skill loads (A2)
+### **UC2** — Override which asset a skill loads (A2)
 
 <!-- ail sdd.from: select-asset, copy-asset, skill-assets -->
+
+(derived)
 
 - **Trigger:** a skill loads an asset by name, or someone wants it to get another file.
 - **Entry points:** the `asset` skill, primary; the commands `asset load`, `names`, `where`, `select`, and `create --copy`; the library function `loadAsset`.

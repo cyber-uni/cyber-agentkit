@@ -46,9 +46,11 @@ With this capability a statement can be sealed in any state, and the check repor
 
 ## Use cases
 
-### **UC1** (assumed) — Seal a statement (A1)
+### **UC1** — Seal a statement (A1)
 
 <!-- ail sdd.from: cyber-agentkit#931 -->
+
+(assumed)
 
 - Trigger (assumed) a tool or an author has written a statement and asks to seal it.
   <!-- ail sdd.from: cyber-agentkit#931 -->
@@ -66,9 +68,11 @@ With this capability a statement can be sealed in any state, and the check repor
   - **UC1.3** (assumed) What it names holds `seal` more than once, or holds `from` more than once and the caller gives a `from`: nothing is written.
     <!-- ail sdd.from: cyber-agentkit#931 -->
 
-### **UC2** (assumed) — Learn that a sealed statement changed (A1, A2)
+### **UC2** — Learn that a sealed statement changed (A1, A2)
 
 <!-- ail sdd.from: cyber-agentkit#931 -->
+
+(assumed)
 
 - Trigger (assumed) a tool, an author, or a CI job checks a file or reads its model.
   <!-- ail sdd.from: cyber-agentkit#931 -->

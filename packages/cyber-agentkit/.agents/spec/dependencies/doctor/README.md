@@ -13,9 +13,11 @@ parent and this child. The skill's eval cases hold the functional detail.
 
 ## Use Cases
 
-### **UC4** (induced) — Examine a plugin's dependencies through the skill (A1)
+### **UC4** — Examine a plugin's dependencies through the skill (A1)
 
 <!-- ail sdd.from: dependency-skill -->
+
+(derived)
 
 - **Trigger:** a user asks whether a plugin has what it needs, or why it fails to load, in words or as
   `/dependency doctor`.

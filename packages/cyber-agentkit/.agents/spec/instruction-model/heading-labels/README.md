@@ -50,8 +50,10 @@ Today a heading's id is read from its text in a form the reader does not share w
 
 ## Use cases
 
-### **UC1** (directed) — A heading declares its id by its bold label (A2)
+### **UC1** — A heading declares its id by its bold label (A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** an author writes a heading in an opted-in file, such as `### **UC18** (induced) — title`.
 - **Entry points:** an author writes the file; the reader reads it (UC2).
@@ -65,8 +67,10 @@ Today a heading's id is read from its text in a form the reader does not share w
   - **UC1.3** (derived) A bold label followed by a comma or semicolon, such as `### **UC18**, cited here`, does not declare an id.
     <!-- ail sdd.from: UC1.1, K1 -->
 
-### **UC2** (assumed) — The reader gives a heading its id from its label (A1)
+### **UC2** — The reader gives a heading its id from its label (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool asks for the model of an opted-in file.
 - **Entry points:** library call, primary (the model of [instruction-model](../README.md)).
@@ -76,8 +80,10 @@ Today a heading's id is read from its text in a form the reader does not share w
   - **UC2.1** (assumed) A heading with no declaring label has no id from its text.
     <!-- ail -->
 
-### **UC3** (assumed) — A file that does not opt in stays as it is (A1)
+### **UC3** — A file that does not opt in stays as it is (A1)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a tool reads a file that does not opt in.
 - **Entry points:** library call.

@@ -50,8 +50,10 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 
 ## Use cases
 
-### **UC1** (directed) — An author checks a skill whose section links outside its declared reads (A1, A2)
+### **UC1** — An author checks a skill whose section links outside its declared reads (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** the author runs `skill check` on a skill that opts in, and a section of that skill has a coupling link its `depends` does not list.
 - **Entry points:** command `skill check`, primary.

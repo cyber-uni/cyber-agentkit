@@ -11,9 +11,11 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
 
 ## Use cases
 
-### **UC5** (induced) — Recommend updated prose (A2, A3)
+### **UC5** — Recommend updated prose (A2, A3)
 
 <!-- ail sdd.from: prose-update-skill -->
+
+(derived)
 
 - **Trigger:** a skill writes prose the owner may have edited, and a newer wording is available.
 - **Entry points:** Skill: `/prose-update` (the way to reuse this capability).
@@ -29,9 +31,11 @@ Part of [prose-update](../README.md); its terms (K1 to K10) and actors apply her
   - **UC5.3** (assumed) The offered wording is empty: refused (R33).
     <!-- ail -->
 
-### **UC1** (induced) — Get the mechanical facts and the merged text (A2, A1)
+### **UC1** — Get the mechanical facts and the merged text (A2, A1)
 
 <!-- ail sdd.from: prose-update-skill -->
+
+(derived)
 
 - **Trigger:** a skill's script, or a program using the library, needs the outcome for each part without judgment, or
   an author wants to know whether a revision was an append.

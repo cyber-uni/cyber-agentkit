@@ -18,8 +18,10 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 
 ## Use cases
 
-### **UC1** (approved) — Name a target by its short key (A2.5)
+### **UC1** — Name a target by its short key (A2.5)
 <!-- ail -->
+
+(approved)
 
 - **Trigger:** an author names the same target several times in one opted-in file, or wants a short name for a long one.
 - **Entry points:** the author writes the file; `instruction check` and every tool that reads the model use what it says.
@@ -35,8 +37,10 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   - **UC1.4** (accepted) The file is a reference composed from layers, and two layers declare the same short key. The top layer decides for the whole document, except for a short key of a file that one of the two lists in `extends`, which belongs only to the file that declares it.
     <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27; sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
 
-### **UC2** (approved) — Say which target a file fulfils (A2.6)
+### **UC2** — Say which target a file fulfils (A2.6)
 <!-- ail -->
+
+(approved)
 
 - **Trigger:** an author writes a file that fulfils what another file or reference asks for, such as a contract.
 - **Entry points:** the author writes the file; the tool that owns the target reads the relationship from the model.
@@ -44,8 +48,10 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 - **Success:** the model says which target the file fulfils, and in which version when the author gives one.
 - **Extensions:** none, whether the file does fulfil the target is the owning tool's to check (parent N9).
 
-### **UC3** (approved) — Change a file whose targets have short keys (A2.5)
+### **UC3** — Change a file whose targets have short keys (A2.5)
 <!-- ail -->
+
+(approved)
 
 - **Trigger:** an author renames, moves, splits, merges, or deletes a declared id that a short key's use names.
 - **Entry points:** the `instruction` commands, and their library calls.

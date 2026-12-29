@@ -15,9 +15,11 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC4** (induced) — Fix what check or test found (A4)
+### **UC4** — Fix what check or test found (A4)
 
 <!-- ail sdd.from: skill-fix -->
+
+(derived)
 
 - **Trigger:** failures were reported, by a `check` or `test` run that just ended or by an earlier result, and the
   author, or an agent, wants them repaired.

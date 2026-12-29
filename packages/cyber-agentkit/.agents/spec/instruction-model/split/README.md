@@ -54,8 +54,10 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 ## Use cases
 
-### **UC1** (directed) — A tool splits a section into two (A1, A2)
+### **UC1** — A tool splits a section into two (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section and a chosen part for each same-file `depends` edge and cited use that named the original.
 - **Entry points:** library call, primary.
@@ -73,8 +75,10 @@ Today splitting a section is a hand edit. Edges that named the original id still
   - **UC1.5** (assumed) A same-file `depends` edge or cited use that named the original section and has no chosen part is not rewritten, and the file is left as it was.
     <!-- ail -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** the file holds the original id in prose or inside a fenced code block.
 - **Entry points:** library call, primary.

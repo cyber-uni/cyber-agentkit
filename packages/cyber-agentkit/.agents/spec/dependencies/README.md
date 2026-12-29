@@ -69,9 +69,11 @@ dependency*):
 A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the agent level what `depcheck` and
 `knip` do for packages.
 
-### **UC1** (induced) — Examine a plugin's dependencies (A1, A4)
+### **UC1** — Examine a plugin's dependencies (A1, A4)
 
 <!-- ail sdd.from: plugin-dependencies -->
+
+(derived)
 
 - **Trigger:** a plugin fails to work, or a user wants to know before using it whether it has what it needs.
 - **Entry points:**
@@ -100,9 +102,11 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC1.6** (assumed) The command is called wrongly (an unknown option, a plugin root that does not exist): a usage error.
     <!-- ail -->
 
-### **UC2** (induced) — Read and judge a declared list (A2, A4)
+### **UC2** — Read and judge a declared list (A2, A4)
 
 <!-- ail sdd.from: plugin-dependencies -->
+
+(derived)
 
 - **Trigger:** `universal-plugin` build or validate, or a sibling tool, needs the list or needs it compared with what
   is installed.
@@ -120,9 +124,11 @@ A2's goal comes from the owner (#110 discussion): `universal-plugin` does at the
   - **UC2.4** (assumed) No source lists any, or a manifest cannot be parsed: as UC1.1 and UC1.2.
     <!-- ail -->
 
-### **UC5** (induced) — Learn how to handle dependencies from the shipped reference (A3)
+### **UC5** — Learn how to handle dependencies from the shipped reference (A3)
 
 <!-- ail sdd.from: dependency-reference -->
+
+(derived)
 
 - **Trigger:** a plugin's README or skill points an agent at the reference because a plugin it needs is missing.
 - **Entry points:** Skill: the `reference` skill loads `plugin-dependencies` by name.

@@ -52,8 +52,10 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 
 ## Use cases
 
-### **UC1** (directed) — A tool merges two sections across named files (A1, A2)
+### **UC1** — A tool merges two sections across named files (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to merge one section address into another of the same parent, and names other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction merge`.
@@ -75,8 +77,10 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
   - **UC1.7** (assumed) An override in a named file cannot be kept over the same statements: nothing is rewritten.
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a named other file holds either old id in prose or inside a fenced code block, and no `depends` edge of that file names the dropped section or a declaration under it.
 - **Entry points:** library call, primary; command `instruction merge`.

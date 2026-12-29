@@ -55,8 +55,10 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ## Use cases
 
-### **UC1** (directed) — A tool deletes a declared id after checking named files (A1, A2)
+### **UC1** — A tool deletes a declared id after checking named files (A1, A2)
 <!-- ail -->
+
+(decided)
 
 - **Trigger:** a tool asks to delete an address, and names other files whose `depends` edges should be checked.
 - **Entry points:** library call, primary; command `instruction delete`.
@@ -78,8 +80,10 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
   - **UC1.7** (assumed) An override in a named file replaces, removes, or cites the declaration: nothing is rewritten.
     <!-- ail sdd.from: cyber-agentkit#942 -->
 
-### **UC2** (assumed) — Look-alike text stays as written (A2)
+### **UC2** — Look-alike text stays as written (A2)
 <!-- ail -->
+
+(assumed)
 
 - **Trigger:** a named other file holds the old id in prose or inside a fenced code block, and no `depends` edge of that file names that id.
 - **Entry points:** library call, primary; command `instruction delete`.
@@ -87,9 +91,11 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **Success:** that look-alike text is unchanged, and it is not treated as a dependent.
 - **Extensions:** none, this slice counts only declarations, `depends` edges, mentions, and cited uses, and what a named override says of the declaration ([Overrides](#overrides)).
 
-### **UC3** (directed) — A tool removes a declaration with its text after checking named files (A1, A2)
+### **UC3** — A tool removes a declaration with its text after checking named files (A1, A2)
 
 <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+
+(decided)
 
 - Trigger (decided) a tool asks to remove the declaration an address names, its text included, and names the other files to check.
   <!-- ail sdd.from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
