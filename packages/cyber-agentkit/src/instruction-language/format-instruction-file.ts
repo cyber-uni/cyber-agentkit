@@ -78,8 +78,7 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 		const first = new Map<string, InstructionLayoutComment>()
 		for (const comment of group.comments) {
 			const annotation = comment.annotation as Annotation
-			// A tool's comment stays its own (design D16), and the language's lists and records merge.
-			if (isToolOnly(annotation)) continue
+			// The language's lists and records merge (design D16). A tool's key is never joined or dropped.
 			const names = new Set([...annotation.keys.map((one) => one.key).filter((key) => !mergedKeys.includes(key))])
 			for (const name of names) {
 				const earlier = first.get(name)
@@ -106,13 +105,9 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 	return problems
 }
 
-/** Whether an annotation holds only tools' keys, so it is no comment of the language. */
-const isToolOnly = ({ version, keys }: Annotation) =>
-	version === undefined && keys.every(({ key }) => isPrefixedKey(key))
-
 /**
  * Whether a comment before the first heading is a tool's: it holds a key with a dot and is not the one that opts the file
- * in. It stays a comment of its own, since such a key in the opt-in comment would be read as the language's own
+ * in. It stays apart from that one, since such a key in the opt-in comment would be read as the language's own
  * (instruction-model/imports R16, R22).
  */
 const isToolComment = ({ annotation, target }: InstructionLayoutComment) =>
@@ -121,7 +116,7 @@ const isToolComment = ({ annotation, target }: InstructionLayoutComment) =>
 	annotation.version === undefined &&
 	annotation.keys.some(({ key }) => isPrefixedKey(key))
 
-/** The annotations of each element, keyed by what they annotate, in file order; a tool's file comment is one alone. */
+/** The annotations of each element, keyed by what they annotate, in file order; the file's tools have their own group. */
 function groupsOf(layout: InstructionLayout): Group[] {
 	const groups = new Map<string, InstructionLayoutComment[]>()
 	for (const comment of layout.comments) {
@@ -130,7 +125,7 @@ function groupsOf(layout: InstructionLayout): Group[] {
 		const key =
 			target.kind === 'file'
 				? isToolComment(comment)
-					? `tool:${comment.start}`
+					? 'tool'
 					: 'file'
 				: target.kind === 'section'
 					? `section:${target.section}`
@@ -242,15 +237,20 @@ function formatRead(
 
 	for (const group of groups) {
 		if (group.key === 'file') continue
-		if (group.key.startsWith('tool:')) {
-			const [comment] = group.comments as [InstructionLayoutComment]
-			if (comment.trailing === undefined)
-				replace(comment.start, comment.end, [toolRow(renderAnnotation([comment.annotation as Annotation]))])
+		if (group.key === 'tool') {
+			if (group.comments.some((comment) => comment.trailing !== undefined)) continue
+			const [head, ...others] = group.comments as [InstructionLayoutComment, ...InstructionLayoutComment[]]
+			const all = group.comments.map((comment) => comment.annotation as Annotation)
+			replace(head.start, head.end, [toolRow(renderAnnotation(all))])
+			for (const comment of others) {
+				replace(comment.start, comment.end, [])
+				// The blank lines before one that goes would stand beside those after it.
+				for (let index = comment.start - 1; index > head.end && blank(index); index--) replaced.set(index, [])
+			}
 			continue
 		}
 		// An annotation with text after its `-->` keeps its element's annotations as written (R26).
 		if (group.comments.some((comment) => comment.trailing !== undefined)) continue
-		const own = group.comments.filter((comment) => !isToolOnly(comment.annotation as Annotation))
 		const first = group.comments[0] as InstructionLayoutComment
 		const last = group.comments.at(-1) as InstructionLayoutComment
 		const anchor = first.anchor
@@ -289,16 +289,10 @@ function formatRead(
 		// A line that is neither blank nor a comment between the element and its last annotation never reaches here: the
 		// check refuses the file as `unplaced-annotation` first (E15).
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
-		// The merged annotation takes the place of the block's first comment of the language, and its others go (R1, R27). A
-		// tool's comment keeps its place.
-		const rendered = (annotations: Annotation[]) => [{ text: `${indent}${renderAnnotation(annotations)}` }]
-		for (const comment of group.comments) {
-			const annotation = comment.annotation as Annotation
-			if (isToolOnly(annotation)) replace(comment.start, comment.end, rendered([annotation]))
-			else if (comment === own[0])
-				replace(comment.start, comment.end, rendered(own.map((one) => one.annotation as Annotation)))
-			else replace(comment.start, comment.end, [])
-		}
+		// The merged annotation takes the place of the block's first one, and the others go (R1, R27).
+		const merged = renderAnnotation(group.comments.map((comment) => comment.annotation as Annotation))
+		for (const comment of group.comments)
+			replace(comment.start, comment.end, comment === first ? [{ text: `${indent}${merged}` }] : [])
 		if (anchor?.kind !== 'heading') continue
 		// One blank line between a heading and its comments, and none inside the run (heading-block R1, R4).
 		const gap = anchor.last + 1

@@ -1,4 +1,4 @@
-import { type Annotation, parseAnnotation, renderAnnotation } from './annotations.js'
+import { type Annotation, isPrefixedKey, parseAnnotation, renderAnnotation } from './annotations.js'
 
 /**
  * A comment of the body: its first and last line (indexes into the lines given), its text up to and with its `-->`, and
@@ -84,11 +84,16 @@ export function readHeadingRun(lines: readonly string[], from: number): HeadingR
  * The run's comments with `added` merged into its annotation as format writes it (instruction-format R1, R27): one `ail`
  * comment, in the place of the run's first annotation, holding the keys of `added` and of every annotation of the run in
  * canonical order, and each comment without the tag where it stood. `undefined` when the run holds no annotation, or one
- * with text after its `-->`, which format keeps as written (R26).
+ * with text after its `-->`, which format keeps as written (R26), or two annotations that write one tool's key, which
+ * are never joined.
  */
 function mergedRun(lines: readonly string[], run: HeadingRun, added: Annotation): string[] | undefined {
 	const annotations = run.comments.filter((comment) => comment.annotation !== undefined)
 	if (annotations.length === 0 || annotations.some((comment) => comment.trailing !== undefined)) return undefined
+	const tools = annotations.flatMap(({ annotation }) => [
+		...new Set(annotation?.keys.map(({ key }) => key).filter(isPrefixedKey)),
+	])
+	if (new Set(tools).size < tools.length) return undefined
 	const merged = renderAnnotation([added, ...annotations.map((comment) => comment.annotation as Annotation)])
 	return run.comments.flatMap((comment) => {
 		if (comment === annotations[0]) return [merged]

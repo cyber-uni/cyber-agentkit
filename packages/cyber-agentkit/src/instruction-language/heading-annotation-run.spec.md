@@ -38,7 +38,7 @@ of it is still read. It is pure over the lines it is given, with `\r` line ends 
   When the run holds an annotation, the new comment's keys go into it: one `ail` comment, rendered as format renders it
   (`annotations.spec.md` E7), `id` first, in the place of the run's first annotation, the run's other annotations gone
   into it and each comment without the tag where it stood. When the run holds no annotation, or one with text after its
-  `-->` (which format keeps as written), the new comment is the run's first line and the run's comments follow it. Every
+  `-->` (which format keeps as written), or two that write one tool's key (which are never joined), the new comment is the run's first line and the run's comments follow it. Every
   annotation of the run is still read. A run that does not stay with the heading stays text after the new comment. Blank
   lines that end the lines given are kept.
   <!-- ail sdd.from: amend#R88, amend#R89, amend#R90, instruction-format#R1, instruction-format#R5, instruction-format#R26, instruction-format#R27 -->

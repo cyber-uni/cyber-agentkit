@@ -90,8 +90,7 @@ files are seen only through a lookup the caller passes.
   model, so a caller that has read the text does not read it twice.
   <!-- ail sdd.from: instruction-format#R17, instruction-check#R1, instruction-check#R2 -->
 - **E22** (derived) `metadata.ail` that is not the string `"0.1"`, such as `"2.0"`, `"1.0"`, or the number `0.1`, is a failing `unknown-version` problem, and so is another version in the opt-in comment. Its message names `0.1` as the version to write.
-  <!-- ail from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950 -->
-  <!-- ail sdd.from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755 -->
+  <!-- ail from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.from: instruction-check#R25, instruction-model#R62, cyber-agentkit#950; sdd.decided-by: cyber-agentkit#755 -->
 - **E23** (induced) two entries that would get the same address fail the check
   however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
   address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
@@ -119,8 +118,7 @@ files are seen only through a lookup the caller passes.
 - **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
   <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
 - **E32** (derived) a list of `extends` that names a file twice, or a file whole and a section of it, and a call in it with no known function, no target, or a merge operation around another, are failing. A `remove` or an `over` with no effect is a warning, and an id `remove` names is not looked for.
-  <!-- ail from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
-  <!-- ail sdd.from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
+  <!-- ail from: instruction-check#{R49, R50, R51}, instruction-model#R68; sdd.from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
 
 ## Decision graph
 

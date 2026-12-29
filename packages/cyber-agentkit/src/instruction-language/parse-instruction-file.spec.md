@@ -270,8 +270,7 @@ a heading-like line or comment inside it is read as one.
   on consecutive lines, so a tagged comment after a blank line that ends those runs annotates nothing.
   <!-- ail sdd.from: heading-comments#R4, instruction-model#R61, instruction-model#R42, instruction-model#R58 -->
 - **E61** (derived) a file opts in through front matter only when `metadata.ail` is the string `"0.1"`. Any other value (`"2.0"`, `"1.0"`, a number such as `1` or `0.1`, empty, `null`) is an `unknown-version` error problem whose message says to write `0.1`, and the model carries the value as text, as the front matter reads it (`1` for an unquoted `1.0`), so the file is not read as the known version. That problem is on the line that declares the version. A `metadata.ail` that is a map or a list holds no version and does not opt in, as before. The version that opts a file in through the comment form is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` error problem on the line of the comment.
-  <!-- ail from: instruction-model#{R62, R70} -->
-  <!-- ail sdd.from: instruction-model#{R62, R70}; sdd.decided-by: cyber-agentkit#755 -->
+  <!-- ail from: instruction-model#{R62, R70}; sdd.from: instruction-model#{R62, R70}; sdd.decided-by: cyber-agentkit#755 -->
 - **E67** (induced) a CommonMark renderer that does not read the language renders an
   opted-in file, its comment opt-in and its annotations of a heading, a paragraph, and a list item, as it renders the
   file without them, apart from the HTML comments themselves. In front matter the opt-in adds only string values under
@@ -281,11 +280,9 @@ a heading-like line or comment inside it is read as one.
   section's id, and an address may pass through it (`#UC3.2/R1`); an id in a comment under a heading takes no `.`.
   <!-- ail sdd.from: heading-labels#K2 -->
 - **E71** (derived) the items of `ail.extends`, in the opt-in comment, in a front matter list, or in a front matter string, are edges of the whole file with the relation `extends`, in order, each with the functions of the calls it stands in, outermost first, and with its place where the text writes it.
-  <!-- ail from: instruction-model#{R67, R68, R69} -->
-  <!-- ail sdd.from: instruction-model#{R67, R68, R69} -->
+  <!-- ail from: instruction-model#{R67, R68, R69}; sdd.from: instruction-model#{R67, R68, R69} -->
 - **E72** (derived) a `remove` under a heading gives the section the ids it names, each with the value of the `over` beside it, and an `over` on a statement gives the statement that value. One that stands where it has no effect, or whose values do not fit the ids, is an `unusable-override` problem, and never an edge or an unknown key.
-  <!-- ail from: instruction-model#R68 -->
-  <!-- ail sdd.from: instruction-model#R68 -->
+  <!-- ail from: instruction-model#R68; sdd.from: instruction-model#R68 -->
 
 ## Decision graph
 

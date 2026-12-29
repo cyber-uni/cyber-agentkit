@@ -35,8 +35,7 @@ With this capability a statement can be sealed in any state, and the check repor
 - **N3** (assumed) Changing what a section's seal covers, or which sections can be sealed.
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **N4** (accepted) Renewing a seal when `rename` rewrites a mention inside the words it covers: this capability leaves `rename` as it is, and [cyber-agentkit#933](https://github.com/cyber-uni/cyber-agentkit/issues/933) covers it.
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
-  <!-- ail sdd.from: cyber-agentkit#931, cyber-agentkit#933; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931, cyber-agentkit#933; sdd.decided-by: Council 2026-12-26 -->
 
 ## Actors
 
@@ -101,14 +100,11 @@ With this capability a statement can be sealed in any state, and the check repor
 - **R8** (assumed) A section is sealed only when its state is settled, and its seal covers its heading's title and its text with no bold ID, without state marks and hidden comments, as [D14](../../../../../../docs/agent-instruction-language.md#d14-a-statement-says-how-settled-it-is) says. (UC1.2)
   <!-- ail sdd.from: cyber-agentkit#931 -->
 - **R9** (accepted) An unsettled statement's seal uses the same key `seal` as a section's, and is read by the statement's state. (UC1, UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R10** (accepted) Changing only where a statement's lines break keeps its seal, except inside a fenced code block, where changing them breaks it. (UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 - **R11** (decided) A blank line inside a fenced code block in a statement is not covered by its seal: adding or removing one keeps the seal. (UC2)
-  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931 -->
-  <!-- ail sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
+  <!-- ail from: Council 2026-12-26 on cyber-agentkit#931; sdd.from: cyber-agentkit#931; sdd.decided-by: Council 2026-12-26 -->
 
 ## Open questions
 

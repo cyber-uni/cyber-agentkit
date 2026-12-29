@@ -65,7 +65,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R15 -->
 - **E23** (induced) Deleting a declaration is refused while a use written with a short key names it, and tracing it lists each such use as written, with its file and line. A key of the same name that a file declares for another target is no use of it.
   <!-- ail sdd.from: imports#R15 -->
-- **E24** (induced) `formatInstructionFile` keeps each declaration and each use as written, and a comment before the first heading that holds a key with a dot and is not the opt-in comment stays a comment of its own, in canonical form, in its place, with one blank line between it and a heading. Any other comment there is merged into the opt-in comment.
+- **E24** (induced) `formatInstructionFile` keeps each declaration and each use as written, and a comment before the first heading that holds a key with a dot and is not the opt-in comment stays a comment of its own (several of them merge into one), in canonical form, in its place, with one blank line between it and a heading. Any other comment there is merged into the opt-in comment.
   <!-- ail sdd.from: imports#R22 -->
 - **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration. A link names a file and never a short key: one to a file with the name of a short key is proposed with `./` in front, and a dependency on the key covers it only when the key stands for that file. A target is proposed once, also when two links are written with it.
   <!-- ail sdd.from: imports#{R20, R1, R2} -->

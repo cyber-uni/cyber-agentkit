@@ -105,6 +105,7 @@ export type {
 	InstructionInitSection,
 	InstructionKey,
 	InstructionKeyForm,
+	InstructionKeysByTool,
 	InstructionLabelEnd,
 	InstructionMention,
 	InstructionMerge,
@@ -137,6 +138,11 @@ export type {
 	InstructionSplitOther,
 	InstructionTarget,
 	InstructionTargetMember,
+	InstructionToolAnnotate,
+	InstructionToolComment,
+	InstructionToolCommentWrite,
+	InstructionToolCommentWritten,
+	InstructionToolRefusal,
 	InstructionTrace,
 	InstructionTraceDependent,
 	InstructionTraceFile,
@@ -149,6 +155,7 @@ export type {
 } from './instruction-language/index.js'
 export {
 	annotateInstructionId,
+	annotateInstructionToolKey,
 	checkInstructionFile,
 	deleteInstructionId,
 	deleteInstructionIdAcross,
@@ -161,6 +168,7 @@ export {
 	formatKey,
 	formatNamespace,
 	formatVersion,
+	groupKeysByTool,
 	identifierGrammar,
 	instructionModelSchema,
 	isIdentifier,
@@ -179,6 +187,7 @@ export {
 	parseTarget,
 	parseVersion,
 	proposeInstructionInit,
+	readAnnotationCommentByTool,
 	renameInstructionId,
 	renameInstructionIdAcross,
 	resolveInstructionEdges,
@@ -187,6 +196,7 @@ export {
 	targetMembers,
 	traceInstructionId,
 	traceInstructionIdAcross,
+	writeAnnotationCommentByTool,
 } from './instruction-language/index.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'
 export {

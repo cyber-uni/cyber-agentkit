@@ -148,8 +148,7 @@ count.
 ## Format
 
 `format` gives every comment one layout: one comment for each section or entry, `depends` first, then `plugin`, `seal`,
-`from`, then other keys. It merges two comments of one block, and leaves a comment that holds only another tool's keys on
-its own. It takes the key `id` out of a file that still has it (see
+`from`, then other keys. It merges two comments of one block, and refuses one that writes another tool's key in both. It takes the key `id` out of a file that still has it (see
 [ids](/cyber-agentkit/instruction-language/ids/#files-written-with-id)). It never changes your wording, and it refuses a
 file with errors, apart from those about states.
 

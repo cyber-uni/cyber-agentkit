@@ -1,6 +1,7 @@
 import {
 	coreKeys,
 	isPrefixedKey,
+	isToolOnly,
 	parseAnnotation,
 	reservedSyntax,
 	splitCommas,
@@ -62,7 +63,8 @@ export function annotateInstructionId(
 	const annotation = `<!-- ail ${key}: ${value} -->`
 	if (items.length > 0 && !holds(annotation, key, items)) return { status: 'invalid-value' }
 	if ((times[0]?.items ?? []).join('\n') === items.join('\n')) return { status: 'unchanged', text }
-	const comment = holding[0] ?? own[0]
+	// A new key joins the block's one comment; of two, the language's.
+	const comment = holding[0] ?? own.find(({ annotation }) => annotation && !isToolOnly(annotation)) ?? own[0]
 	const drafts =
 		comment !== undefined
 			? replaced(lines, comment, items.length === 0 ? withoutKey(comment.text, key) : withKey(comment.text, key, value))

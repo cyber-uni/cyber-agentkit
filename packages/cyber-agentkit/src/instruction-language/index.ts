@@ -97,5 +97,19 @@ export type { InstructionSeal, InstructionStatement, InstructionStatementSeal } 
 export { findStatementState, sealInstructionSection, sealInstructionStatement } from './statement-records.js'
 export type { StatementState } from './states.js'
 export { fingerprint, settledStates, sourcedStates, statementStates } from './states.js'
+export type {
+	InstructionKeysByTool,
+	InstructionToolAnnotate,
+	InstructionToolComment,
+	InstructionToolCommentWrite,
+	InstructionToolCommentWritten,
+	InstructionToolRefusal,
+} from './tool-keys.js'
+export {
+	annotateInstructionToolKey,
+	groupKeysByTool,
+	readAnnotationCommentByTool,
+	writeAnnotationCommentByTool,
+} from './tool-keys.js'
 export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'
 export { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
