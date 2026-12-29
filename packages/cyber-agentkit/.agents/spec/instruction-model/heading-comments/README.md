@@ -45,7 +45,8 @@ Today the comments under a heading stop at the first blank line. An annotation w
 ## Use cases
 
 ### **UC1** — An annotation after a blank line still describes the heading (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: a4433b02 -->
 
 (decided)
 

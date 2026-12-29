@@ -46,7 +46,8 @@ Today `skill check` reports structural problems of an opted-in skill and says no
 ## Use cases
 
 ### **UC1** — An author checks a skill whose opted-in file is not canonical (A1)
-<!-- ail -->
+
+<!-- ail seal: d57514e9 -->
 
 (decided)
 

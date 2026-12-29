@@ -44,7 +44,8 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 ## Use cases
 
 ### **UC1** — A list item declares its id by its bold label (A2)
-<!-- ail -->
+
+<!-- ail seal: eb43fb8b -->
 
 (decided)
 

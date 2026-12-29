@@ -51,7 +51,8 @@ Today a tool that needs every use of an id searches the file as text. The same c
 ## Use cases
 
 ### **UC1** — A tool traces a declared id in one file (A1)
-<!-- ail -->
+
+<!-- ail seal: a2d8b8b3 -->
 
 (decided)
 

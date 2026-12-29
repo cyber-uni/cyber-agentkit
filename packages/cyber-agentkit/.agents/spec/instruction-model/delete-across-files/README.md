@@ -56,7 +56,8 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 ## Use cases
 
 ### **UC1** — A tool deletes a declared id after checking named files (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 192869a2 -->
 
 (decided)
 
@@ -93,7 +94,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ### **UC3** — A tool removes a declaration with its text after checking named files (A1, A2)
 
-<!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+<!-- ail seal: 51c615c6; from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 (decided)
 

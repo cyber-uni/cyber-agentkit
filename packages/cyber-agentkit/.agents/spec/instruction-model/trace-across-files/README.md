@@ -51,7 +51,8 @@ Today a tool that needs every use of an id across files searches each file as te
 ## Use cases
 
 ### **UC1** — A tool traces a declared id across named files (A1)
-<!-- ail -->
+
+<!-- ail seal: d3fb6697 -->
 
 (decided)
 

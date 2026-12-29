@@ -52,7 +52,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 
 ### **UC1** — An author opts a skill file in and gives its sections ids (A1, A2, A3)
 
-<!-- ail sdd.decided-by: Council 2026-12-28 -->
+<!-- ail seal: 78545d4a; sdd.decided-by: Council 2026-12-28 -->
 
 (decided)
 
@@ -68,7 +68,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 
 ### **UC2** — An author opts an `AGENTS.md` in without adding frontmatter (A1, A2)
 
-<!-- ail sdd.decided-by: Council 2026-12-28 -->
+<!-- ail seal: f0918500; sdd.decided-by: Council 2026-12-28 -->
 
 (decided)
 
@@ -79,7 +79,8 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **Extensions:** none, a file without frontmatter keeps that form.
 
 ### **UC3** — An author inits a file that already opts in (A1)
-<!-- ail -->
+
+<!-- ail seal: 9f49158f -->
 
 (decided)
 

@@ -51,7 +51,8 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 ## Use cases
 
 ### **UC1** — An author checks a skill whose section links outside its declared reads (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: b55c600a -->
 
 (decided)
 

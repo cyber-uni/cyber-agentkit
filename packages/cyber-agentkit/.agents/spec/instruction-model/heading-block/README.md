@@ -47,7 +47,8 @@ Today format adds a blank line after a heading's annotation, and never after a c
 ## Use cases
 
 ### **UC1** — An author formats a heading's comments (A1)
-<!-- ail -->
+
+<!-- ail seal: 5fdd5d98 -->
 
 (decided)
 
@@ -62,7 +63,8 @@ Today format adds a blank line after a heading's annotation, and never after a c
     <!-- ail -->
 
 ### **UC2** — Composition writes the same block (A2, A3)
-<!-- ail -->
+
+<!-- ail seal: 61612b22 -->
 
 (decided)
 

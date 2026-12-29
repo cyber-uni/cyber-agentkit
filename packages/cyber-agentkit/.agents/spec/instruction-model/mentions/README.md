@@ -46,7 +46,8 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 ## Use cases
 
 ### **UC1** — A mention of a removed id is reported (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 90be868e -->
 
 (decided)
 
@@ -72,7 +73,8 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **Extensions:** none, R3 holds for every mention.
 
 ### **UC3** — A mention follows the id it names (A2)
-<!-- ail -->
+
+<!-- ail seal: 92d2d492 -->
 
 (approved)
 

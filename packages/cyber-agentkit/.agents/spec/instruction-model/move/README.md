@@ -49,7 +49,8 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 ## Use cases
 
 ### **UC1** — A tool moves a section under another parent (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 0cbd76dd -->
 
 (decided)
 

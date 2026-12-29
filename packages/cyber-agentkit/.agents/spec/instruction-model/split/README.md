@@ -55,7 +55,8 @@ Today splitting a section is a hand edit. Edges that named the original id still
 ## Use cases
 
 ### **UC1** — A tool splits a section into two (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 56481142 -->
 
 (decided)
 

@@ -19,7 +19,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 ## Use cases
 
 ### **UC1** — Name a target by its short key (A2.5)
-<!-- ail -->
+
+<!-- ail seal: 71684912 -->
 
 (approved)
 
@@ -38,7 +39,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
     <!-- ail from: cyber-agentkit#795; sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22, Council 2026-12-27 -->
 
 ### **UC2** — Say which target a file fulfils (A2.6)
-<!-- ail -->
+
+<!-- ail seal: e45478e9 -->
 
 (approved)
 
@@ -49,7 +51,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 - **Extensions:** none, whether the file does fulfil the target is the owning tool's to check (parent N9).
 
 ### **UC3** — Change a file whose targets have short keys (A2.5)
-<!-- ail -->
+
+<!-- ail seal: acf926be -->
 
 (approved)
 

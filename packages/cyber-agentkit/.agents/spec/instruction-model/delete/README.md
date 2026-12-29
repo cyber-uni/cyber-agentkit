@@ -54,7 +54,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 ## Use cases
 
 ### **UC1** — A tool deletes a declared id in one file (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 83955cf9 -->
 
 (decided)
 
@@ -83,7 +84,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ### **UC3** — A tool removes a declaration with its text (A1, A2)
 
-<!-- ail from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
+<!-- ail seal: 329c824a; from: cyber-agentkit#750; sdd.decided-by: Council 2026-12-24, cyber-agentkit#750 -->
 
 (decided)
 

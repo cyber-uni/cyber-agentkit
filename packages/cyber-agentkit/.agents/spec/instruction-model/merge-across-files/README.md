@@ -53,7 +53,8 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 ## Use cases
 
 ### **UC1** — A tool merges two sections across named files (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: c27a4683 -->
 
 (decided)
 

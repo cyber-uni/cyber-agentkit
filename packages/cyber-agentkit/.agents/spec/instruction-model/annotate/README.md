@@ -44,7 +44,8 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 ## Use cases
 
 ### **UC1** — A tool sets or removes a key (A1)
-<!-- ail -->
+
+<!-- ail seal: a0546a0f -->
 
 (decided)
 

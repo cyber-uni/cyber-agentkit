@@ -48,7 +48,8 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 ## Use cases
 
 ### **UC1** — A brief quotes an opted-in party by declared id (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 98dce619 -->
 
 (decided)
 
@@ -63,7 +64,8 @@ Today `excerpt` finds a party's section by matching the heading text to the part
     <!-- ail -->
 
 ### **UC2** — A contract that does not opt in is still excerpted by party heading (A3)
-<!-- ail -->
+
+<!-- ail seal: 818fabe8 -->
 
 (decided)
 

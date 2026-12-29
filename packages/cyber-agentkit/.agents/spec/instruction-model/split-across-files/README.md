@@ -54,7 +54,8 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 ## Use cases
 
 ### **UC1** — A tool splits a section across named files (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: c0852135 -->
 
 (decided)
 

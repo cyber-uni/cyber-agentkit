@@ -52,7 +52,8 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 ## Use cases
 
 ### **UC1** — A tool merges two sections into one (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 12d3fbc0 -->
 
 (decided)
 

@@ -50,7 +50,8 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 ## Use cases
 
 ### **UC1** — An author writes an Identifier (A2)
-<!-- ail -->
+
+<!-- ail seal: be1692d5 -->
 
 (decided)
 

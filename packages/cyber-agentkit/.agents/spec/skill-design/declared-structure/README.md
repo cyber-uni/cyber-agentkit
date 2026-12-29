@@ -53,7 +53,8 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 ## Use cases
 
 ### **UC1** — An author measures an opted-in skill (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 81ccc53e -->
 
 (decided)
 
@@ -68,7 +69,8 @@ Today `skill structure` measures isolation and blast radius from the inputs each
     <!-- ail -->
 
 ### **UC2** — An author compares blast radius before and after declaring the reads (A1)
-<!-- ail -->
+
+<!-- ail seal: da1d4a31 -->
 
 (decided)
 

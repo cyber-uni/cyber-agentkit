@@ -48,7 +48,8 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 ## Use cases
 
 ### **UC1** — A tool renames a declared id in one file (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 7a2bf6f1 -->
 
 (decided)
 

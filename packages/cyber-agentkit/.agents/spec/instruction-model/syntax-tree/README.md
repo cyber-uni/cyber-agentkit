@@ -48,7 +48,8 @@ Before this slice, the reader walked the file line by line and returned a model 
 ## Use cases
 
 ### **UC1** — A tool reads an opted-in file as a tree (A1)
-<!-- ail -->
+
+<!-- ail seal: 2cce2ea3 -->
 
 (decided)
 

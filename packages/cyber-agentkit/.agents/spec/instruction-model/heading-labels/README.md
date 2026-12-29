@@ -51,7 +51,8 @@ Today a heading's id is read from its text in a form the reader does not share w
 ## Use cases
 
 ### **UC1** — A heading declares its id by its bold label (A2)
-<!-- ail -->
+
+<!-- ail seal: 0465018a -->
 
 (decided)
 

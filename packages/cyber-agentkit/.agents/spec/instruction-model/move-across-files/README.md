@@ -53,7 +53,8 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 ## Use cases
 
 ### **UC1** — A tool moves a section across named files (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: 51d56fd2 -->
 
 (decided)
 

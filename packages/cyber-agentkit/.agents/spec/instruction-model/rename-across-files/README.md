@@ -52,7 +52,8 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 ## Use cases
 
 ### **UC1** — A tool renames a declared id across named files (A1, A2)
-<!-- ail -->
+
+<!-- ail seal: dcfb5772 -->
 
 (decided)
 
