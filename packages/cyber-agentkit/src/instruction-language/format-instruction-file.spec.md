@@ -19,8 +19,8 @@ the other files the edges name, as `checkInstructionModel` takes it (instruction
 them change; every other line comes out as it went in.
 
 - **E1** (induced) a section's annotations become one `ail` comment on the first non-blank
-  line after its heading, `id` first, then `depends`, then the other keys in the order written, a prefixed key
-  (`sdd.state`) as any other. An element's annotations sit in a run of comment lines, as the reader reads them: from the
+  line after its heading, `id` first, then `depends`, then the other keys in the order written. A comment that
+  holds only a tool's prefixed keys (`sdd.state`) stays a comment of its own, where it stands. An element's annotations sit in a run of comment lines, as the reader reads them: from the
   first comment the element takes to the last comment line right after its last annotation. The merged annotation takes
   the place of the element's first annotation, the others go, and a comment that is not an annotation in the run stays
   where it is, byte for byte.

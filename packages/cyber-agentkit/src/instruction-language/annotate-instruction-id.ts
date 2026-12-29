@@ -4,6 +4,7 @@ import {
 	parseAnnotation,
 	reservedSyntax,
 	splitCommas,
+	takesKey,
 	withKey,
 	withoutKey,
 } from './annotations.js'
@@ -62,7 +63,8 @@ export function annotateInstructionId(
 	const annotation = `<!-- ail ${key}: ${value} -->`
 	if (items.length > 0 && !holds(annotation, key, items)) return { status: 'invalid-value' }
 	if ((times[0]?.items ?? []).join('\n') === items.join('\n')) return { status: 'unchanged', text }
-	const comment = holding[0] ?? own[0]
+	// A key already written is changed where it stands. A new one never joins a comment of another owner.
+	const comment = holding[0] ?? own.find(({ annotation }) => annotation && takesKey(annotation, key))
 	const drafts =
 		comment !== undefined
 			? replaced(lines, comment, items.length === 0 ? withoutKey(comment.text, key) : withKey(comment.text, key, value))

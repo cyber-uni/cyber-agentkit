@@ -1,6 +1,6 @@
 // What to suggest at a place in one file. Where the place is, is asked of the reader itself: the text is read once with a
 // stand-in where the suggestion would go, and nothing is suggested unless the reader reads the stand-in there.
-import { type AnnotationPlace, type LanguageKey, languageKeys, readAnnotationParts } from './annotations.js'
+import { type AnnotationPlace, type LanguageKey, languageKeys, readAnnotationParts, takesKey } from './annotations.js'
 import { declarationWords } from './declaration-keys.js'
 import { frontMatterBlock } from './front-matter.js'
 import { identifierGrammar } from './identifier.js'
@@ -464,7 +464,10 @@ function states(place: Place): InstructionCompletion[] {
 	const index = found?.model.entries?.findIndex((one) => one.line === line && one.state === 'assumed') ?? -1
 	if (!found || index < 0) return []
 	const entry = found.model.entries?.[index] as InstructionEntry
-	const comment = found.layout.comments.find(({ target }) => target?.kind === 'entry' && target.entry === index)
+	const comment = found.layout.comments.find(
+		({ target, annotation }) =>
+			target?.kind === 'entry' && target.entry === index && annotation && takesKey(annotation, 'from'),
+	)
 
 	/** Where a `from` for this entry goes, and the text around the name it holds; nothing when it has one. */
 	const from = (): { at: number; before: string; after: string } | undefined => {

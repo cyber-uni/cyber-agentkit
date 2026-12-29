@@ -84,9 +84,9 @@ describe('withHeadingComment', () => {
 		expect(formatInstructionFile(file, 'AGENTS.md').status).toBe('canonical')
 	})
 
-	it('E4: keeps a run after a blank line, the merged annotation in the place of its first one and a comment without the tag where it stood', () => {
+	it('E4: keeps a run after a blank line, the merged annotation in the place of its first one and a tool comment and one without the tag where they stood', () => {
 		expect(write('## A\n\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.y:\n z -->\n\n\nbody\n')).toBe(
-			'## A\n\n<!-- toc -->\n<!-- ail plugin: p:a; owner: me; x.y: z -->\n\nbody\n',
+			'## A\n\n<!-- toc -->\n<!-- ail plugin: p:a; owner: me -->\n<!-- ail x.y:\n z -->\n\nbody\n',
 		)
 	})
 

@@ -246,7 +246,9 @@ describe('apply enhancement', () => {
 	it('E14: an addition merges the id into the annotation the section holds, id first, around another tool comment, so the file stays canonical', () => {
 		const section = '## B\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.tool: y -->\n\nTwo.\n'
 		const next = written(applyEnhancement({ text: canon, path, change: { kind: 'add', key: 'plug:b', section } }))
-		expect(next).toContain('## B\n\n<!-- toc -->\n<!-- ail plugin: plug:b; owner: me; x.tool: y -->\n\nTwo.\n')
+		expect(next).toContain(
+			'## B\n\n<!-- toc -->\n<!-- ail plugin: plug:b; owner: me -->\n<!-- ail x.tool: y -->\n\nTwo.\n',
+		)
 		expect(formatInstructionFile(next, path).status).toBe('canonical')
 	})
 

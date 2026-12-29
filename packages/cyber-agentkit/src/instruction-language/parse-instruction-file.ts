@@ -2,6 +2,7 @@ import {
 	type Annotation,
 	type AnnotationKey,
 	annotationItemSpans,
+	isToolOnly,
 	parseAnnotation,
 	parseVersion,
 	reservedSyntax,
@@ -799,8 +800,7 @@ function readInstruction(
 		const blocks = new Map<string, { line: number; annotation: Annotation; section: number | undefined }[]>()
 		for (const { comment, annotation } of read) {
 			const target = targets.get(comment)
-			const toolOnly = annotation.version === undefined && annotation.keys.every(({ key }) => key.includes('.'))
-			if (!target || toolOnly) continue
+			if (!target || isToolOnly(annotation)) continue
 			const key =
 				target.kind === 'file'
 					? 'file'

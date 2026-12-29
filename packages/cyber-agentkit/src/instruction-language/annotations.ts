@@ -336,6 +336,20 @@ export function formatKey(key: InstructionKeyForm): string {
 /** Whether a key is another tool's: exactly `<tool>.<key>` (instruction-model K14). A bare key belongs to the language. */
 export const isPrefixedKey = (key: string) => parseKey(key)?.names.length === 2
 
+/** Whether an annotation holds only tools' keys, so it is a tool's comment and none of the language (design D16). */
+export const isToolOnly = ({ version, keys }: Annotation) =>
+	version === undefined && keys.every(({ key }) => isPrefixedKey(key))
+
+/**
+ * Whether a key may be added to a comment (design D16): a bare key to the language's comment, and a tool's key to a
+ * comment that holds only that tool's keys.
+ */
+export function takesKey(annotation: Annotation, key: string): boolean {
+	if (!isPrefixedKey(key)) return !isToolOnly(annotation)
+	const tool = key.slice(0, key.indexOf('.') + 1)
+	return isToolOnly(annotation) && annotation.keys.every((one) => one.key.startsWith(tool))
+}
+
 /** The reserved syntax a key uses (a quoted item), which the reader keeps as plain text. */
 export function reservedSyntax(key: AnnotationKey): string[] {
 	const quoted = key.items.find((item) => item.startsWith('"') || item.startsWith("'"))

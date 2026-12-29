@@ -189,7 +189,7 @@ describe('adopt sections', () => {
 			[`# Project\n\n## Commits\n\n<!-- note\nmore -->\n${run}\n\n${OLD}\n`, `<!-- note\nmore -->\n${merged}`],
 			[
 				`# Project\n\n## Commits\n\n<!-- ail owner:\n me -->\n<!-- ail x.tool: y -->\n\n${OLD}\n`,
-				'<!-- ail plugin: plug:s; owner: me; x.tool: y -->',
+				'<!-- ail plugin: plug:s; owner: me -->\n<!-- ail x.tool: y -->',
 			],
 		] as const) {
 			const done = adopt(text)

@@ -46,9 +46,9 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	})
 
 	it('R1: adds a key to the annotation the declaration has', () => {
-		expect(changed(set('P1', 'sdd.state', 'draft'))).toEqual([
+		expect(changed(set('P1', 'from', 'owner'))).toEqual([
 			'-<!-- ail owner: me -->',
-			'+<!-- ail owner: me; sdd.state: draft -->',
+			'+<!-- ail owner: me; from: owner -->',
 		])
 	})
 

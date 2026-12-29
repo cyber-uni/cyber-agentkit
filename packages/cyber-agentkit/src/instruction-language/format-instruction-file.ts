@@ -1,4 +1,4 @@
-import { type Annotation, isPrefixedKey, mergedKeys, renderAnnotation } from './annotations.js'
+import { type Annotation, isPrefixedKey, isToolOnly, mergedKeys, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
@@ -105,10 +105,6 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 	}
 	return problems
 }
-
-/** Whether an annotation holds only tools' keys, so it is no comment of the language. */
-const isToolOnly = ({ version, keys }: Annotation) =>
-	version === undefined && keys.every(({ key }) => isPrefixedKey(key))
 
 /**
  * Whether a comment before the first heading is a tool's: it holds a key with a dot and is not the one that opts the file
