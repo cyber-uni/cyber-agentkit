@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 3.6.0
+
+### Minor Changes
+
+- 576b26e: `cyber-agentkit/instruction-language` exports `completeInstructionText`, which answers what to suggest at an offset in one file that opts in to AIL: ids after `[#` and after `#` in `depends`, keys in an `ail` comment and in front matter, states after a bold ID, and, when given a way to list a folder, files and folders where a path goes. An editor's language server can build completion on it.
+
+### Patch Changes
+
+- 79d4a84: The bundled AIL documentation now starts from how you use AIL: the editor extension and asking your agent. The commands are under "Commands and CI", for agents, skill authors, and CI.
+- eec380e: `instruction rename`, `move`, `split`, and `merge` now rewrite a plain `[#R2]` (or `depends: #R2`) in an override named with `--also`, when the override has no `R2` of its own, so it means the plugin's rule. `instruction trace` lists it, and `instruction delete` is refused while it stands.
+- 9456378: `reference load` and `reference check` now warn `unknown-version` when a guide declares an instruction language version they do not know, such as `1.0` or `2.0`. The warning names the file, the version, and what to write. The guide is still loaded, and `check` does not fail on it.
+
 ## 3.5.0
 
 ### Minor Changes
