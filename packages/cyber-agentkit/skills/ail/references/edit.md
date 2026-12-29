@@ -18,7 +18,8 @@ that no id, `depends` edge, link, or seal is left wrong.
    | Split one section in two, or join two | [split](split.md) or [merge](merge.md) |
    | Set or remove `depends` or another annotation key | [annotate](annotate.md) |
    | Seal a section or a statement | [seal](seal.md) |
-   | Add or reword text | edit the text itself |
+   | Add or refresh a section a plugin ships | the `enhance` skill of `cyber-agentkit`, never by copying the text in |
+   | Add or reword other text | edit the text itself |
 
 4. Before changing text that carries a state of `approved`, `decided`, or `accepted`, or a `seal`, run `state` on it. A
    settled text changes only after the owner okays that change; a request to edit the file is not that okay. After an

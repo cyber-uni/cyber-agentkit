@@ -74,9 +74,8 @@ trigger:
   - id: edit-fire-rename
     prompt: Rename the Notes section in AGENTS.md to Implementation notes.
     expect: fire
-  - id: edit-fire-skill-body
-    prompt: The deploy skill under skills/deploy should also tag the release after it publishes. Add that step.
-    expect: fire
+  # A change to a skill's files goes to the `skill` skill, which loads `ail` for a file that opts in (its case
+  # `update-ail`), so no trigger case here expects `ail` to take it.
   - id: edit-fire-guide
     prompt: Update our commit message guide so that a scope is required.
     expect: fire
