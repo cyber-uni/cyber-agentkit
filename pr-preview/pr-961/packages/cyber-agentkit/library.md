@@ -247,7 +247,8 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 the file's ids after `[#` and after `#` in `depends`, the keys an `ail` comment or the front matter takes there, and the
 states after a bold ID. Each suggestion holds the range it replaces and the text to put there, and some a `snippet` with
 tab stops and one more edit elsewhere in the file. Offsets count into the text as `normalizeInstructionText` gives it. It
-reads no other file. `completionTriggers` lists the characters after which to ask again. The
+reads no other file. With a fourth argument, an `InstructionFolderList` that answers what a folder holds, it also
+suggests files and folders where a path goes. `completionTriggers` lists the characters after which to ask again. The
 [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server) is built on it.
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
@@ -266,6 +267,11 @@ left as written.
 `depends`, to `items`, or removes the key when `items` is empty. It adds an annotation when the declaration has none, and
 leaves all other text as written. It answers `invalid-key` for an id or an unknown bare key, `invalid-value` for a value that
 would not read back, and `unplaceable` when no place for the annotation keeps the rest of the file meaning what it did. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
+
+A block has one `ail` comment, which holds the language's keys and every tool's. A tool need not write or read the dot in
+`sdd.why`: `annotateInstructionToolKey(text, path, address, tool, key, items)` takes its id and its key apart. It answers
+what `annotateInstructionId` does, and `invalid-tool` or `invalid-key`, each with a `message`, for a name that is not
+one. `groupKeysByTool(model.keys)` answers `{ own, tools }`, each tool's keys under its id and without it.
 
 `deleteInstructionId(text, path, address)` removes that declaration's bold ID or plugin's claim so the address no longer
 names a section or an entry. A section named only by its heading anchor answers `invalid-id`. Every other character
@@ -316,7 +322,7 @@ path, when more than one matches. Namespaces are part of the experimental langua
 
 `cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
 an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
-it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (a comment that holds only another tool's keys stays its own, and the key `id` is taken out); the file's own opt-in comment, such as `<!-- ail 0.1 -->`, goes before
+it, `depends` first, then `plugin`, `seal`, `from`, then the other keys as written (the key `id` is taken out); the file's own opt-in comment, such as `<!-- ail 0.1 -->`, goes before
 the first heading with the version it declares; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
 markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
 does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
@@ -410,6 +416,15 @@ const written = writeAnnotationComment({ keys: [{ key: 'sdd.from', values: ['#R2
 `range`, `valueRange`, and `itemRanges`, and `unread`, each part it could not read with its `range`. It answers a tagged
 comment that holds nothing, or only unreadable parts, and `undefined` for a string that is not one tagged comment.
 Positions count from the start of the string you give it, not from the start of a file: add where the comment starts.
+
+`readAnnotationCommentByTool(comment)` answers the same with the language's keys in `keys` and each tool's in `tools`,
+under the tool's id. `writeAnnotationCommentByTool({ version, keys, tools })` writes from that shape, and each refusal
+carries a `message`:
+
+```ts
+writeAnnotationCommentByTool({ keys: [{ key: 'from', values: ['owner'] }], tools: { sdd: [{ key: 'why', values: ['cost'] }] } })
+// { status: 'written', text: '<!-- ail from: owner; sdd.why: cost -->' }
+```
 Lines are split at `\n`, so normalize the file first.
 
 `writeAnnotationComment({ version?, keys })` writes the version and then the keys in the order given, and answers the
