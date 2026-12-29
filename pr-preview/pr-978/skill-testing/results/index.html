@@ -140,18 +140,20 @@ current:</p>
 A case that failed does go stale for it, since the new state may be the fix. The report lists the states that changed
 since a passing case ran.</li>
 <li>The <code dir="auto">from</code>, <code dir="auto">seal</code>, and <code dir="auto">plugin</code> keys of an <code dir="auto">ail</code> comment.</li>
+<li>Every <code dir="auto">&lt;tool&gt;.&lt;key&gt;</code> in an <code dir="auto">ail</code> comment, such as <code dir="auto">sdd.grade</code>. The language keeps a tool’s key and does not read it.</li>
 <li>The declarations of short keys. What a key stands for counts where a <code dir="auto">depends</code> uses it.</li>
 <li>Whitespace and line wrapping.</li>
 </ul>
 <p>Everything else in the input counts, including:</p>
 <ul>
-<li>every <code dir="auto">&lt;tool&gt;.&lt;key&gt;</code> in an <code dir="auto">ail</code> comment, such as <code dir="auto">sdd.grade</code> or <code dir="auto">sdd.from</code>;</li>
-<li>the other keys of an <code dir="auto">ail</code> comment;</li>
+<li>the other keys of an <code dir="auto">ail</code> comment, such as <code dir="auto">depends</code>;</li>
 <li>a comment without the <code dir="auto">ail</code> tag;</li>
-<li>a bold ID, so renumbering a rule counts.</li>
+<li>a bold ID, so renumbering a rule counts;</li>
+<li>anything in a code block or inline code. A state or a comment written there is an example the text teaches, so
+changing it makes the case stale.</li>
 </ul>
-<p>The states and the three keys are found by their form, in a code block or inline code too. A change to an example that
-shows one is left out as well.</p>
+<p>A skill that tells its reader to act on a tool’s key in its own comments does not go stale when that key changes. Write
+what the reader acts on in the text.</p>
 <p>The files a case owns (its <code dir="auto">files</code> folder, setup script, stubs, and <code dir="auto">beside</code> copies) are hashed as written, with only
 whitespace and line wrapping left out.</p>
 <p>A <a href="/cyber-agentkit/pr-preview/pr-978/instruction-language/syntax/#states"><code dir="auto">seal</code></a> covers something else: the text its owner confirmed. A
