@@ -463,7 +463,6 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.decided-by: cyber-agentkit#657 -->
 - **R13** (approved) Every slice-1 example in the design parses, and the tests record the model it gives, reading the examples from the design document itself. (UC1, UC2, UC3, UC4)
   <!-- ail from: Council -->
-  <!-- ail -->
 
 ### Laid-over files (UC1, UC2)
 
