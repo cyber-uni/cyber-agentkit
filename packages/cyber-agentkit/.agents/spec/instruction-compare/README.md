@@ -58,13 +58,10 @@ Actors are assumed: the Council named the change, not the actors.
 - **Extensions:**
   - **UC1.1** (approved) The file opts in and the part after `#` is a section address: the wording is that section.
     <!-- ail from: Council P-a -->
-    <!-- ail -->
   - **UC1.2** (approved) The file opts in, the part after `#` matches no address but matches a heading: the wording is the section of that heading.
     <!-- ail from: Council P-c -->
-    <!-- ail -->
   - **UC1.3** (approved) The address matches sections under different parents: naming fails and lists the full id path of each match.
     <!-- ail from: Council P-d -->
-    <!-- ail -->
   - **UC1.4** (assumed) The name is itself an existing file: the wording is that whole file, even when its path holds `#`.
     <!-- ail -->
   - **UC1.5** (assumed) The file does not opt in: the part after `#` is looked up as a heading, by its text or its GitHub anchor, ignoring case, as today.
@@ -85,7 +82,6 @@ Actors are assumed: the Council named the change, not the actors.
 - **Extensions:**
   - **UC2.1** (approved) The wording is named by heading: the cases and results go under the heading anchor, as today.
     <!-- ail from: Council P-e -->
-    <!-- ail -->
   - **UC2.2** (assumed) A top-level id and a heading anchor on another section give the same name: the two wordings share one cases file and one results folder. This is accepted and documented, not prevented.
     <!-- ail -->
   - **UC2.3** (assumed) An existing comparison is switched from its heading name to its id: the earlier cases and results stay under the heading anchor, and the id path starts with none.
@@ -99,13 +95,10 @@ Actors are assumed: the Council named the change, not the actors.
 
 - **R1** (approved) In an opted-in file, a name with `#` and a section id gives the section that declares the id as the wording, and the same name gives the same section after its heading is reworded. (UC1.1)
   <!-- ail from: Council P-a -->
-  <!-- ail -->
 - **R2** (approved) In an opted-in file the part after `#` is first matched as an address (an id, a full id path, or a trailing part of one); only when it matches no address and matches a heading is the heading's section the wording, and when it matches both, the address's section is. (UC1.1, UC1.2)
   <!-- ail from: Council P-c -->
-  <!-- ail -->
 - **R3** (approved) An address that matches sections under different parents fails naming, lists the full id path of each match, and gives no wording, the same as `instruction find` does. (UC1.3)
   <!-- ail from: Council P-d -->
-  <!-- ail -->
 - **R4** (assumed) A name that is itself an existing file gives that whole file as the wording, and a path holding `#` still works. (UC1.4)
   <!-- ail -->
 - **R5** (assumed) In a file that does not opt in, the part after `#` is looked up as a heading, by its text or its GitHub anchor, ignoring case, as before. (UC1.5)
@@ -123,7 +116,6 @@ Actors are assumed: the Council named the change, not the actors.
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q25, O31} -->
 - **R9** (approved) A wording named by heading keeps its cases and results under the heading anchor. (UC2.1)
   <!-- ail from: Council P-e -->
-  <!-- ail -->
 
 ## Open questions
 

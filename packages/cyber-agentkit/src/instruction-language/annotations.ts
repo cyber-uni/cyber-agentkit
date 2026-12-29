@@ -143,6 +143,17 @@ function locateAnnotation(comment: string): Located | undefined {
 	return located
 }
 
+/** Whether a comment is an `ail` comment that holds nothing, such as `<!-- ail -->`: a place for a key to go. */
+export function isEmptyAnnotation(comment: string): boolean {
+	const located = locateTagged(comment)
+	return (
+		located !== undefined &&
+		located.version === undefined &&
+		located.keys.length === 0 &&
+		located.malformed === undefined
+	)
+}
+
 /** The parts of a tagged comment, whether or not any can be read, or `undefined` when it is not tagged. */
 export function locateTagged(comment: string): Located | undefined {
 	const bodyAt = annotationBodyAt(comment)
@@ -279,7 +290,7 @@ export function renderAnnotation(annotations: readonly Annotation[]): string {
 		...(version === undefined ? [] : [version]),
 		...ordered.map(({ key }) => `${key.key}: ${key.items.join(', ')}`),
 	]
-	return `<!-- ail ${parts.join('; ')} -->`
+	return parts.length === 0 ? '<!-- ail -->' : `<!-- ail ${parts.join('; ')} -->`
 }
 
 /**
@@ -396,7 +407,8 @@ export function withKey(comment: string, key: string, value: string): string {
 	const first = items[0]
 	const last = items.at(-1)
 	if (first && last) return `${comment.slice(0, first.start)}${value}${comment.slice(last.end)}`
-	const close = annotationFrameSpans(comment)?.close.start ?? comment.length
+	const close = locateTagged(comment)?.close.start ?? comment.length
 	const body = comment.slice(0, close).trimEnd()
-	return `${body}${body.endsWith(';') ? '' : ';'} ${key}: ${value}${comment.slice(body.length)}`
+	const separator = body.endsWith(';') || isEmptyAnnotation(comment) ? '' : ';'
+	return `${body}${separator} ${key}: ${value}${comment.slice(body.length)}`
 }

@@ -1,4 +1,4 @@
-import { type Annotation, isPrefixedKey, mergedKeys, renderAnnotation } from './annotations.js'
+import { type Annotation, isEmptyAnnotation, isPrefixedKey, mergedKeys, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
@@ -132,7 +132,10 @@ function groupsOf(layout: InstructionLayout): Group[] {
 					: `entry:${target.entry}`
 		groups.set(key, [...(groups.get(key) ?? []), comment])
 	}
-	return [...groups].map(([key, comments]) => ({ key, comments }))
+	// An empty comment that is alone on its element stays as written; beside another it is merged into it.
+	return [...groups]
+		.filter(([, comments]) => comments.length > 1 || !isEmptyAnnotation((comments[0] as InstructionLayoutComment).text))
+		.map(([key, comments]) => ({ key, comments }))
 }
 
 /**
