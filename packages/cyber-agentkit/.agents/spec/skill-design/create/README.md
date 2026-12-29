@@ -14,9 +14,11 @@ contract apply here; IDs are shared across the parent and its children.
 
 ## Use cases
 
-### **UC1** (induced) — Create a skill for a described job (A1)
+### **UC1** — Create a skill for a described job (A1)
 
-<!-- ail sdd.from: skill-create -->
+<!-- ail from: skill-create -->
+
+(derived)
 
 - **Trigger:** the author wants an agent to do a job repeatably, and has no skill for it.
 - **Entry points:** skill (primary): `/skill create [description]`.
@@ -50,33 +52,33 @@ contract apply here; IDs are shared across the parent and its children.
 
 **Create (UC1, UC2)**
 
-- **R5** (induced) `create` drafts Intent, researches it, then drafts Criteria, Shape, and Trigger in that order, then builds
+- **R5** (derived) `create` drafts Intent, researches it, then drafts Criteria, Shape, and Trigger in that order, then builds
   the skill, then runs `test`.
-  <!-- ail sdd.from: UC1 -->
-- **R6** (induced) At `ask`, no aspect's output is written before the author approves it.
-  <!-- ail sdd.from: UC1, skillify#UC2 -->
-- **R7** (induced) When a skill with that name exists at the chosen location, the command stops, leaves it unchanged,
+  <!-- ail from: UC1 -->
+- **R6** (derived) At `ask`, no aspect's output is written before the author approves it.
+  <!-- ail from: UC1, skillify#UC2 -->
+- **R7** (derived) When a skill with that name exists at the chosen location, the command stops, leaves it unchanged,
   and points to `check`, `fix`, and `enhance`.
-  <!-- ail sdd.from: UC1.1, skillify#UC2.4 -->
-- **R8** (induced) When the author rejects an aspect's draft, that aspect is redrafted, and every aspect after it in K2's
+  <!-- ail from: UC1.1, skillify#UC2.4 -->
+- **R8** (derived) When the author rejects an aspect's draft, that aspect is redrafted, and every aspect after it in K2's
   order that was approved is reopened.
-  <!-- ail sdd.from: UC1.2 -->
-- **R9** (induced) When the last step's `test` fails, the skill stays in place and the failing criteria are reported.
-  <!-- ail sdd.from: UC1.4, skillify#UC2.4 -->
-- **R10** (induced) When the author stops partway, every aspect already approved stays on disk.
-  <!-- ail sdd.from: UC1.5, skillify#UC2.4 -->
-- **R152** (induced) Before Criteria is drafted, the skill's research is recorded: a linked research record, a quick
+  <!-- ail from: UC1.2 -->
+- **R9** (derived) When the last step's `test` fails, the skill stays in place and the failing criteria are reported.
+  <!-- ail from: UC1.4, skillify#UC2.4 -->
+- **R10** (derived) When the author stops partway, every aspect already approved stays on disk.
+  <!-- ail from: UC1.5, skillify#UC2.4 -->
+- **R152** (derived) Before Criteria is drafted, the skill's research is recorded: a linked research record, a quick
   prior-art search, or a skip with its reason, through a Research implementation a team can swap.
-  <!-- ail sdd.from: UC1 -->
-- **R153** (induced) When Research finds an existing skill that does the job, `create` stops at every autonomy level,
+  <!-- ail from: UC1 -->
+- **R153** (derived) When Research finds an existing skill that does the job, `create` stops at every autonomy level,
   names that skill, and asks whether to adopt it, with no `SKILL.md` written before the answer, as the Stop outcome
   R167 states.
-  <!-- ail sdd.from: UC1.6 -->
-- **R187** (induced) When the job has more than one part that runs on its own, such as commands, modes, or steps, the Shape
+  <!-- ail from: UC1.6 -->
+- **R187** (derived) When the job has more than one part that runs on its own, such as commands, modes, or steps, the Shape
   draft gives each part its own instructions file (K10) and eval folder, and Verification writes each part's outcome
   cases in its folder. A job with one part keeps its instructions in `SKILL.md` and its cases in the root scope. Every
   case `create` writes carries an ID.
-  <!-- ail sdd.from: UC1 -->
+  <!-- ail from: UC1 -->
 
 ## Open questions
 

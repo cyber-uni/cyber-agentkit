@@ -14,12 +14,12 @@ SHP-8 fails a skill that ships when its text links or names a file outside its f
 names a file too, but nothing reads that file until a use of the key is followed, so it counts only in the files a run
 of the skill loads.
 
-- **E1** (induced) SHP-8 fails a short key declared for a path that leaves the skill's folder, or an absolute one, in `SKILL.md` and in each Markdown file it leads to: one that a loaded file links, names as a path, names in a dependency or a mention, or loads by name from the skill's own defaults. It says so in the words it uses for any other path outside.
-  <!-- ail sdd.from: imports#R17 -->
-- **E2** (induced) SHP-8 says nothing of such a declaration in a file no loaded file leads to, and a declaration by itself leads to no file.
-  <!-- ail sdd.from: imports#{R17, R12} -->
-- **E3** (induced) SHP-8 gives a dependency or a mention written with a short key the result it gives the same one with the target written out, also in a file no run loads.
-  <!-- ail sdd.from: imports#{R1, R17} -->
+- **E1** (derived) SHP-8 fails a short key declared for a path that leaves the skill's folder, or an absolute one, in `SKILL.md` and in each Markdown file it leads to: one that a loaded file links, names as a path, names in a dependency or a mention, or loads by name from the skill's own defaults. It says so in the words it uses for any other path outside.
+  <!-- ail from: imports#R17 -->
+- **E2** (derived) SHP-8 says nothing of such a declaration in a file no loaded file leads to, and a declaration by itself leads to no file.
+  <!-- ail from: imports#{R17, R12} -->
+- **E3** (derived) SHP-8 gives a dependency or a mention written with a short key the result it gives the same one with the target written out, also in a file no run loads.
+  <!-- ail from: imports#{R1, R17} -->
 
 ## Decision graph
 

@@ -26,25 +26,27 @@ reference by name.
 
 - **N19** (approved) Comparing a system's version or tier with a reference when a name is loaded, or running any command at load. A
   step that fails leads to a report (UC33); the comparison runs only when someone asks for it (UC32).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N20** (approved) Capability references for a harness. Harness facts live in this package's code, each citing research.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N21** (approved) Assembling a blueprint from independent pieces with declared constraints between them. A blueprint is one whole
   solution; a choice its author knows is independent is its own reference, loaded by name (K41).
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N22** (approved) Warning on the age of a capability reference's verification. No threshold is evidence-based.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N23** (approved) Enforcing what a capability reference holds beyond its shape. Linking the system's docs for general behavior and
   holding what they do not say is guidance for authors, never a check.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:** K40 to K44 are in the parent's [list](../README.md).
 
 ## Use Cases
 
-### **UC29** (induced) — Describe a system once (A6.7)
+### **UC29** — Describe a system once (A6.7)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a plugin author, or whoever knows a system best, wants skills and blueprints to know what it can do,
   such as cyber-asana describing Asana.
@@ -67,9 +69,11 @@ reference by name.
     as for any name.
     <!-- ail -->
 
-### **UC30** (induced) — Offer a way to use a system for a consumer's interface (A6.8)
+### **UC30** — Offer a way to use a system for a consumer's interface (A6.8)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a plugin author wants a consumer's skills to work on a system without a change to them, one way among
   possibly several, such as cyber-asana offering `project-tracker.blueprints.asana.sections` and
@@ -95,9 +99,11 @@ reference by name.
     ([dependencies](../../dependencies/README.md)); without it, UC30.1.
     <!-- ail -->
 
-### **UC31** (induced) — Describe a setup that differs from the system's docs (A5.6)
+### **UC31** — Describe a setup that differs from the system's docs (A5.6)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a team's setup lacks a feature or runs an older version, such as a self-hosted GitLab tier without
   epics.
@@ -113,9 +119,11 @@ reference by name.
   - **UC31.2** (assumed) The capability reference is not `found` when a blueprint loads: the blueprint loads, with a warning.
     <!-- ail -->
 
-### **UC32** (induced) — Examine the system a capability reference describes (A6.7, A7.3)
+### **UC32** — Examine the system a capability reference describes (A6.7, A7.3)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** an author is about to update Verified; or a user's step failed and they want to know whether their
   system differs from what the reference says.
@@ -135,9 +143,11 @@ reference by name.
   - **UC32.3** (assumed) The version found is one Verified does not cover: the report says the reference is unverified for it.
     <!-- ail -->
 
-### **UC33** (induced) — A step fails while following a blueprint (A7.3)
+### **UC33** — A step fails while following a blueprint (A7.3)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a consuming skill's step fails while it follows a blueprint.
 - **Entry points:** Skill: the `reference` skill's load procedure, which a consuming skill follows.
@@ -155,66 +165,66 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Capability references (UC29)**
 
-- **R137** (induced) A capability reference passes `check` only when its first three `##` sections are System,
+- **R137** (derived) A capability reference passes `check` only when its first three `##` sections are System,
   Detect, and Verified, in that order.
-  <!-- ail sdd.from: UC29, UC29.1 -->
-- **R138** (induced) A section of any reference or implementation whose first line is `**Partial.**` or
+  <!-- ail from: UC29, UC29.1 -->
+- **R138** (derived) A section of any reference or implementation whose first line is `**Partial.**` or
   `**Unsupported.**` with no sentence after it fails `check`.
-  <!-- ail sdd.from: UC29.2 -->
-- **R139** (induced) A capability reference that declares `implements` fails `check`.
-  <!-- ail sdd.from: UC29.3 -->
-- **R140** (induced) `create <system>.capabilities` stubs System, Detect, and Verified, in that order, each saying what it
+  <!-- ail from: UC29.2 -->
+- **R139** (derived) A capability reference that declares `implements` fails `check`.
+  <!-- ail from: UC29.3 -->
+- **R140** (derived) `create <system>.capabilities` stubs System, Detect, and Verified, in that order, each saying what it
   holds.
-  <!-- ail sdd.from: UC29 -->
-- **R141** (induced) `check` reads only a capability reference's shape (R137 to R139, R138's markers, version lines);
+  <!-- ail from: UC29 -->
+- **R141** (derived) `check` reads only a capability reference's shape (R137 to R139, R138's markers, version lines);
   nothing about what a section says fails it.
-  <!-- ail sdd.from: UC29, N23 -->
+  <!-- ail from: UC29, N23 -->
 
 **Support levels (UC29, UC30)**
 
-- **R142** (induced) A required section marked `**Partial.**` is present for R64; `implementations` lists each partial
+- **R142** (derived) A required section marked `**Partial.**` is present for R64; `implementations` lists each partial
   section beside the unsupported ones.
-  <!-- ail sdd.from: UC30 -->
+  <!-- ail from: UC30 -->
 
 **Blueprints (UC30)**
 
-- **R143** (induced) A blueprint interface whose cardinality is not `many` fails `check`.
-  <!-- ail sdd.from: UC30.3 -->
-- **R144** (induced) A blueprint whose `<system>.capabilities` is not `found` fails `check`, and `implementations`
+- **R143** (derived) A blueprint interface whose cardinality is not `many` fails `check`.
+  <!-- ail from: UC30.3 -->
+- **R144** (derived) A blueprint whose `<system>.capabilities` is not `found` fails `check`, and `implementations`
   leaves it out with that reason.
-  <!-- ail sdd.from: UC30.1 -->
-- **R145** (induced) A blueprint whose `Needs:` line names a feature its capability reference has no section for fails
+  <!-- ail from: UC30.1 -->
+- **R145** (derived) A blueprint whose `Needs:` line names a feature its capability reference has no section for fails
   `check`.
-  <!-- ail sdd.from: UC30.2 -->
-- **R146** (induced) `implementations` of a blueprint interface gives, for each blueprint, its system and its
+  <!-- ail from: UC30.2 -->
+- **R146** (derived) `implementations` of a blueprint interface gives, for each blueprint, its system and its
   capability reference's Verified entries, beside what R35 lists.
-  <!-- ail sdd.from: UC30 -->
+  <!-- ail from: UC30 -->
 
 **Setups (UC31)**
 
-- **R147** (induced) `load` of a blueprint warns, naming the section and the feature, for each needed feature the
+- **R147** (derived) `load` of a blueprint warns, naming the section and the feature, for each needed feature the
   capability reference, resolved for the same working folder, marks `**Unsupported.**`; the blueprint is still
   returned.
-  <!-- ail sdd.from: UC31.1 -->
-- **R148** (induced) `load` of a blueprint whose capability reference is not `found` returns the blueprint with a
+  <!-- ail from: UC31.1 -->
+- **R148** (derived) `load` of a blueprint whose capability reference is not `found` returns the blueprint with a
   warning.
-  <!-- ail sdd.from: UC31.2 -->
-- **R149** (induced) `load` runs no command and compares no version for a capability reference or a blueprint.
-  <!-- ail sdd.from: UC29, UC31, N19 -->
+  <!-- ail from: UC31.2 -->
+- **R149** (derived) `load` runs no command and compares no version for a capability reference or a blueprint.
+  <!-- ail from: UC29, UC31, N19 -->
 
 **Doctor (UC32, UC33)**
 
-- **R150** (induced) Doctor mode changes no file.
-  <!-- ail sdd.from: UC32 -->
-- **R151** (induced) Doctor mode on a name that is not a capability reference stops with an error before running anything.
-  <!-- ail sdd.from: UC32.1 -->
-- **R152** (induced) The doctor's report gives the version and tier found, or that the system was not
+- **R150** (derived) Doctor mode changes no file.
+  <!-- ail from: UC32 -->
+- **R151** (derived) Doctor mode on a name that is not a capability reference stops with an error before running anything.
+  <!-- ail from: UC32.1 -->
+- **R152** (derived) The doctor's report gives the version and tier found, or that the system was not
   detected; each feature whose version line or level disagrees with what was found; and the Verified entry covering
   it, or that none does.
-  <!-- ail sdd.from: UC32, UC32.2, UC32.3 -->
-- **R153** (induced) The load procedure tells a consuming skill, when a step fails while following a blueprint, to name the
+  <!-- ail from: UC32, UC32.2, UC32.3 -->
+- **R153** (derived) The load procedure tells a consuming skill, when a step fails while following a blueprint, to name the
   blueprint and capability reference and offer UC32, a report to the author, and UC31.
-  <!-- ail sdd.from: UC33 -->
+  <!-- ail from: UC33 -->
 
 ## Open questions
 

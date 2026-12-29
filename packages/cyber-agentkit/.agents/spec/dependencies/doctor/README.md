@@ -13,9 +13,11 @@ parent and this child. The skill's eval cases hold the functional detail.
 
 ## Use Cases
 
-### **UC4** (induced) — Examine a plugin's dependencies through the skill (A1)
+### **UC4** — Examine a plugin's dependencies through the skill (A1)
 
-<!-- ail sdd.from: dependency-skill -->
+<!-- ail from: dependency-skill -->
+
+(derived)
 
 - **Trigger:** a user asks whether a plugin has what it needs, or why it fails to load, in words or as
   `/dependency doctor`.
@@ -34,16 +36,16 @@ parent and this child. The skill's eval cases hold the functional detail.
 
 ## Criteria
 
-- **R24** (induced) The report carries every dependency's state and every problem's code as the command gave them.
-  <!-- ail sdd.from: UC4 -->
-- **R25** (induced) The skill runs none of the steps, and gives no install command the command did not print.
-  <!-- ail sdd.from: UC4, UC4.3, dependencies#N1 -->
-- **R26** (induced) No plugin, settings, or install-record file changes.
-  <!-- ail sdd.from: UC4, dependencies#R22 -->
-- **R27** (induced) A harness the user names is the one examined.
-  <!-- ail sdd.from: UC4 -->
-- **R28** (induced) With no harness detected or named, the skill asks for one instead of guessing.
-  <!-- ail sdd.from: UC4.2 -->
+- **R24** (derived) The report carries every dependency's state and every problem's code as the command gave them.
+  <!-- ail from: UC4 -->
+- **R25** (derived) The skill runs none of the steps, and gives no install command the command did not print.
+  <!-- ail from: UC4, UC4.3, dependencies#N1 -->
+- **R26** (derived) No plugin, settings, or install-record file changes.
+  <!-- ail from: UC4, dependencies#R22 -->
+- **R27** (derived) A harness the user names is the one examined.
+  <!-- ail from: UC4 -->
+- **R28** (derived) With no harness detected or named, the skill asks for one instead of guessing.
+  <!-- ail from: UC4.2 -->
 
 ## Open questions
 

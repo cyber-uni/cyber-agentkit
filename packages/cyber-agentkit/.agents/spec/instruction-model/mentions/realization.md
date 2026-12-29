@@ -13,8 +13,8 @@ The pieces: the reader of mentions (`parse-mentions.ts`), which finds them in th
 
 ## R11
 
-- **R11.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E7`.
-  <!-- ail sdd.from: short-keys, parse-mentions -->
+- **R11.1** (derived) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E7`.
+  <!-- ail from: short-keys, parse-mentions -->
 
 ## Untraced
 

@@ -37,29 +37,29 @@ flowchart TD
 Removes the whole entry or section an address names, or refuses and lists what still uses it. It reads no file and writes
 none: the command does both.
 
-- **E1** (induced) an entry goes whole, with what is nested in it and its comments, and the answer holds that text.
-  <!-- ail sdd.from: delete#R11 -->
-- **E2** (induced) a section, one named by its heading anchor too, goes with everything under it up to the next heading at its level or above.
-  <!-- ail sdd.from: delete#R20 -->
-- **E3** (induced) a `depends` edge, a mention, or a cited use outside the removed text that names a declaration in it, in the file or a named one, refuses the removal, and each one is listed.
-  <!-- ail sdd.from: delete#R13 -->
-- **E4** (induced) a use written inside the removed text does not count.
-  <!-- ail sdd.from: delete#R14 -->
-- **E5** (induced) a named file that does not opt in adds no use, and no named file is rewritten.
-  <!-- ail sdd.from: delete-across-files#R21 -->
-- **E6** (induced) a file that does not opt in, and an address that names nothing or more than one declaration, remove nothing.
-  <!-- ail sdd.from: delete#R19 -->
-- **E7** (induced) where two blank lines would meet, the ones that followed the removed text go; every other character stays.
-  <!-- ail sdd.from: delete#R17 -->
-- **E8** (induced) the byte order mark and the line breaks of the file stay, in the rewritten text and in the removed text.
-  <!-- ail sdd.from: delete#R17 -->
-- **E9** (induced) a declaration is in the removed text when it starts there, whatever its id path, and the last lines of a file with no final line break can be removed.
-  <!-- ail sdd.from: delete#R15 -->
-- **E10** (induced) nothing is removed when a Markdown block or link that stays would change kind or go, or a section or entry that stays would change its id, state, source, seal, edges, or keys.
-  <!-- ail sdd.from: delete#R21 -->
-- **E11** (induced) a comment that is no annotation and sits right above the next heading stays when the section before it goes.
-  <!-- ail sdd.from: delete#R22 -->
-- **E12** (induced) nothing is removed when the removal would take one comment of a region's begin and end pair and leave the other.
-  <!-- ail sdd.from: delete#R23 -->
+- **E1** (derived) an entry goes whole, with what is nested in it and its comments, and the answer holds that text.
+  <!-- ail from: delete#R11 -->
+- **E2** (derived) a section, one named by its heading anchor too, goes with everything under it up to the next heading at its level or above.
+  <!-- ail from: delete#R20 -->
+- **E3** (derived) a `depends` edge, a mention, or a cited use outside the removed text that names a declaration in it, in the file or a named one, refuses the removal, and each one is listed.
+  <!-- ail from: delete#R13 -->
+- **E4** (derived) a use written inside the removed text does not count.
+  <!-- ail from: delete#R14 -->
+- **E5** (derived) a named file that does not opt in adds no use, and no named file is rewritten.
+  <!-- ail from: delete-across-files#R21 -->
+- **E6** (derived) a file that does not opt in, and an address that names nothing or more than one declaration, remove nothing.
+  <!-- ail from: delete#R19 -->
+- **E7** (derived) where two blank lines would meet, the ones that followed the removed text go; every other character stays.
+  <!-- ail from: delete#R17 -->
+- **E8** (derived) the byte order mark and the line breaks of the file stay, in the rewritten text and in the removed text.
+  <!-- ail from: delete#R17 -->
+- **E9** (derived) a declaration is in the removed text when it starts there, whatever its id path, and the last lines of a file with no final line break can be removed.
+  <!-- ail from: delete#R15 -->
+- **E10** (derived) nothing is removed when a Markdown block or link that stays would change kind or go, or a section or entry that stays would change its id, state, source, seal, edges, or keys.
+  <!-- ail from: delete#R21 -->
+- **E11** (derived) a comment that is no annotation and sits right above the next heading stays when the section before it goes.
+  <!-- ail from: delete#R22 -->
+- **E12** (derived) nothing is removed when the removal would take one comment of a region's begin and end pair and leave the other.
+  <!-- ail from: delete#R23 -->
 - **E13** (derived) a place where a named override of the file replaces or removes anything in the removed text refuses the removal and is listed, when the caller tells what reference each file answers.
-  <!-- ail from: delete-across-files#{R24, R26}; sdd.from: delete-across-files#{R24, R26} -->
+  <!-- ail from: delete-across-files#{R24, R26} -->

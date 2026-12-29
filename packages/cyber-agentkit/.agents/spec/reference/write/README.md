@@ -15,9 +15,11 @@ IDs are shared across the parent and its children.
 
 ## Use Cases
 
-### **UC5** (induced) — Create a reference (A5.1, A6.1, A6.2, A6.4)
+### **UC5** — Create a reference (A5.1, A6.1, A6.2, A6.4)
 
-<!-- ail sdd.from: reference-create -->
+<!-- ail from: reference-create -->
+
+(derived)
 
 - **Trigger:** an author creates a reference: a new name, a skill's default, an implementation of an interface (the
   owner's or another skill's), or an extension of an existing implementation. It goes into their plugin's or skill's
@@ -44,9 +46,11 @@ IDs are shared across the parent and its children.
     base entirely, is a snapshot of its own with no `extends` on that plugin.
     <!-- ail -->
 
-### **UC18** (induced) — Customize a reference (A5.1, A8.1)
+### **UC18** — Customize a reference (A5.1, A8.1)
 
-<!-- ail sdd.from: reference-customize -->
+<!-- ail from: reference-customize -->
+
+(derived)
 
 - **Trigger:** a customizer wants to change what a skill reads for a name, for the repository, for themselves, or for
   one project folder: by picking which plugins and sections it builds on, by saying in their own words what to change
@@ -109,9 +113,11 @@ IDs are shared across the parent and its children.
     naming the hiding contribution. A selection (UC9) is written likewise.
     <!-- ail -->
 
-### **UC20** (induced) — Revise a stale generated document (A5.4, A7.2)
+### **UC20** — Revise a stale generated document (A5.4, A7.2)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** load reports a generated document stale (UC1.14) and Load passes that on (UC4.6), or a customizer wants
   a generated document brought up to date after updating plugins.
@@ -143,9 +149,11 @@ IDs are shared across the parent and its children.
   - **UC20.7** (assumed) The command cannot run: nothing is written, and the skill says so (UC4.4).
     <!-- ail -->
 
-### **UC9** (induced) — Pick what a name builds on (A5.3)
+### **UC9** — Pick what a name builds on (A5.3)
 
-<!-- ail sdd.from: reference-customize -->
+<!-- ail from: reference-customize -->
+
+(derived)
 
 - **Trigger:** a name is ambiguous, or a customizer wants to choose which plugins, or the default, a name builds on,
   in what order, and which of their sections.
@@ -171,9 +179,11 @@ IDs are shared across the parent and its children.
     picks, or writes the same picks again, which records it as declined; either stops the warning (R114).
     <!-- ail -->
 
-### **UC11** (induced) — Remove a customization (A5.2)
+### **UC11** — Remove a customization (A5.2)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a customizer wants a `repo`, `local`, `user`, or project-folder contribution gone, or an author wants
   one gone from their plugin's or skill's source.
@@ -202,9 +212,11 @@ IDs are shared across the parent and its children.
     goes by itself.
     <!-- ail -->
 
-### **UC22** (induced) — Migrate legacy files (A5.5, A6.6)
+### **UC22** — Migrate legacy files (A5.5, A6.6)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** load or check warns `reference-legacy-format` or `reference-renamed` (UC1.22, UC19.9; [reference](../README.md) R219), or a customizer
   updates a plugin that moved to 2.0 or renamed its names. The customizer often does not know cyber-agentkit is there:
@@ -250,9 +262,11 @@ IDs are shared across the parent and its children.
   - **UC22.10** (assumed) A `repo`, `local`, or `user` file whose `extends` names a plugin for a name that moved to another plugin (UC19.11): each such step is rewritten to the new owner, shown as a rename row. A name that moved under another name is manual.
     <!-- ail -->
 
-### **UC23** (induced) — Migrate from the skill (A5.5)
+### **UC23** — Migrate from the skill (A5.5)
 
-<!-- ail sdd.from: reference-skill -->
+<!-- ail from: reference-skill -->
+
+(derived)
 
 - **Trigger:** a load reports `reference-legacy-format` or `reference-renamed` ([reference](../README.md) R219), or the user asks to migrate their
   reference files.
@@ -276,75 +290,75 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Writing (UC5, UC9, UC11, UC20, UC18)**
 
-- **R60** (induced) `create` never overwrites a file with a body, nor a file that answers the name in another form. On a
+- **R60** (derived) `create` never overwrites a file with a body, nor a file that answers the name in another form. On a
   file holding only a selection, it adds the body and keeps the `extends`.
-  <!-- ail sdd.from: UC5 -->
-- **R26** (induced) `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
+  <!-- ail from: UC5 -->
+- **R26** (derived) `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
-  <!-- ail sdd.from: UC5, UC18 -->
-- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
+  <!-- ail from: UC5, UC18 -->
+- **R225** (derived) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
   <!-- ail sdd.decided-by: cyber-agentkit#779 -->
 - **R114** (derived) Writing picks records as `declined` every plugin whose file of the name the stack those picks build leaves out, also when a step names another file of that plugin (K35), and replaces any earlier `declined`. Removing the picks removes it too. (UC9, UC18)
-  <!-- ail from: UC9, UC18; sdd.from: UC9, UC18 -->
-- **R83** (induced) picks on a target holding a body keep the body; when that body records a request, the output suggests
+  <!-- ail from: UC9, UC18 -->
+- **R83** (derived) picks on a target holding a body keep the body; when that body records a request, the output suggests
   customizing again with it.
-  <!-- ail sdd.from: UC18 -->
-- **R84** (induced) the generator's input never includes the target file itself, managed text, the tier above the target, or, for a target others read, personal text. A `local` target's input holds the `repo` and `user` text below it, since its file is personal; no other target's holds `local` text. A managed contribution's `extends` still builds the stack, being structure. For a folder target, it holds the main document, the sections of the folders above, and the package plugins' sections for that folder (K36), whose plugins it records as sources. For a `user` target the stack holds only the harness's enabled plugins (R13), so a `user` document means the same in every repository. `customize` can print this input without writing. With an interface named, the input is the interface's stub, followed by the name's current resolved reference when it is found. `load` offers no way to leave tiers out.
-  <!-- ail sdd.from: UC20, UC18 -->
-- **R109** (induced) picks under a managed contribution whose `extends` builds the stack (R8) are written, since the file
+  <!-- ail from: UC18 -->
+- **R84** (derived) the generator's input never includes the target file itself, managed text, the tier above the target, or, for a target others read, personal text. A `local` target's input holds the `repo` and `user` text below it, since its file is personal; no other target's holds `local` text. A managed contribution's `extends` still builds the stack, being structure. For a folder target, it holds the main document, the sections of the folders above, and the package plugins' sections for that folder (K36), whose plugins it records as sources. For a `user` target the stack holds only the harness's enabled plugins (R13), so a `user` document means the same in every repository. `customize` can print this input without writing. With an interface named, the input is the interface's stub, followed by the name's current resolved reference when it is found. `load` offers no way to leave tiers out.
+  <!-- ail from: UC20, UC18 -->
+- **R109** (derived) picks under a managed contribution whose `extends` builds the stack (R8) are written, since the file
   is the customizer's, with a warning that names that managed contribution (R53).
-  <!-- ail sdd.from: UC18 -->
-- **R85** (induced) Customize mode shows the draft and writes only once the customizer approves; with no user present,
+  <!-- ail from: UC18 -->
+- **R85** (derived) Customize mode shows the draft and writes only once the customizer approves; with no user present,
   it writes nothing. The written body holds no managed contribution's text. Revising (UC20), it tells the customizer of
   a recorded source that is gone before generating, and revises the main document before its project sections.
-  <!-- ail sdd.from: UC20, UC18 -->
-- **R107** (induced) Create mode shows the user where each section came from and offers the full document.
-  <!-- ail sdd.from: UC5 -->
-- **R30** (induced) `delete` removes only the file at the place chosen, with its metadata file for a non-Markdown name
+  <!-- ail from: UC20, UC18 -->
+- **R107** (derived) Create mode shows the user where each section came from and offers the full document.
+  <!-- ail from: UC5 -->
+- **R30** (derived) `delete` removes only the file at the place chosen, with its metadata file for a non-Markdown name
   (R95), never a managed contribution or an installed copy, and reports the status and stack afterwards; when the file
   held a selection, the report says so. A name left `missing` or `ambiguous` is reported, not a failure. With no
   file there, it is a no-op saying nothing was there and what answers the name now.
-  <!-- ail sdd.from: UC11 -->
-- **R111** (induced) an implementation of an interface can be written by request for a name nothing implements, or for
+  <!-- ail from: UC11 -->
+- **R111** (derived) an implementation of an interface can be written by request for a name nothing implements, or for
   one already found, whose stack the whole document then replaces. The name must fall under the interface's namespace.
   The written document is whole and records the interface and its version. A `missing` name under a found interface's
   namespace is not customized without naming the interface. Naming the interface with a project folder writes a project
   section instead (UC18.14).
-  <!-- ail sdd.from: UC18 -->
+  <!-- ail from: UC18 -->
 
 **Migrating (UC22, UC23)**
 
-- **R121** (induced) `migrate` without `--write` writes nothing and returns the plan, one row per change, each with its
+- **R121** (derived) `migrate` without `--write` writes nothing and returns the plan, one row per change, each with its
   path, tier, folder for a project section, form, from, and to, or `manual` with why in place of to. With `--write`,
   it applies every row that is not manual, and returns the same plan.
-  <!-- ail sdd.from: UC22 -->
-- **R122** (induced) Each legacy form becomes its 2.0 form (K37): `merge: merge-sections` is removed, `merge: first-wins`
+  <!-- ail from: UC22 -->
+- **R122** (derived) Each legacy form becomes its 2.0 form (K37): `merge: merge-sections` is removed, `merge: first-wins`
   becomes `merge: replace`, `overrides` becomes `extends` with each qualified entry reduced to its plugin, and a
   default's `references/<name>.md` becomes `<name>.default.md`, and a qualified-name override moves out of its
   subfolder to `<name>.md` with `extends: [<plugin>]`. In a project section, a legacy `merge` and `overrides` are
   removed. The body and every other key are kept as written.
-  <!-- ail sdd.from: UC22 -->
-- **R123** (induced) By default `migrate` reads the `repo`, `user`, and `local` tiers, and every project section below the root in a folder git does not ignore. Given a plugin's or a skill's source folder (`--plugin`, `--default`), it reads only that folder's `references/`, which must qualify (R24). It never reads to change a managed folder, an installed plugin, or an installed skill.
-  <!-- ail sdd.from: UC22 -->
-- **R124** (induced) A `repo`, `local`, `user`, or project-section file filed under an older name, from a rename table (K38) of a plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file. When the new name already has a file in that folder, or two sources give different new names, the row is manual. When the file is in its folder form and the new name is a folder that holds anything, or is not a folder, the rename is a manual row saying which, every file of the old name keeps its name, and the other rows still apply; an empty folder of the new name is replaced.
-  <!-- ail sdd.from: UC22 -->
-- **R155** (induced) In a `repo`, `local`, or `user` file, each `extends` step that names a plugin for a name that moved from it (R154), the file's own name for a bare step or the step's `<plugin>/<name>`, is rewritten to the new owner: the new plugin, or `default` for a default, for a bare step; the new pin for a `<plugin>/<name>` step. The row is a rename row from the old steps to the new. When the name moved under another name, the row is manual and the file is not changed. While the old plugin still holds the name, nothing is planned.
-  <!-- ail sdd.from: UC22 -->
-- **R125** (induced) Names given limit the run to the files of those names, a file under an older name of one included. A
+  <!-- ail from: UC22 -->
+- **R123** (derived) By default `migrate` reads the `repo`, `user`, and `local` tiers, and every project section below the root in a folder git does not ignore. Given a plugin's or a skill's source folder (`--plugin`, `--default`), it reads only that folder's `references/`, which must qualify (R24). It never reads to change a managed folder, an installed plugin, or an installed skill.
+  <!-- ail from: UC22 -->
+- **R124** (derived) A `repo`, `local`, `user`, or project-section file filed under an older name, from a rename table (K38) of a plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file. When the new name already has a file in that folder, or two sources give different new names, the row is manual. When the file is in its folder form and the new name is a folder that holds anything, or is not a folder, the rename is a manual row saying which, every file of the old name keeps its name, and the other rows still apply; an empty folder of the new name is replaced.
+  <!-- ail from: UC22 -->
+- **R155** (derived) In a `repo`, `local`, or `user` file, each `extends` step that names a plugin for a name that moved from it (R154), the file's own name for a bare step or the step's `<plugin>/<name>`, is rewritten to the new owner: the new plugin, or `default` for a default, for a bare step; the new pin for a `<plugin>/<name>` step. The row is a rename row from the old steps to the new. When the name moved under another name, the row is manual and the file is not changed. While the old plugin still holds the name, nothing is planned.
+  <!-- ail from: UC22 -->
+- **R125** (derived) Names given limit the run to the files of those names, a file under an older name of one included. A
   default in the old layout is recognized only for a name given with `--default`.
-  <!-- ail sdd.from: UC22 -->
-- **R126** (induced) After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
+  <!-- ail from: UC22 -->
+- **R126** (derived) After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
   `reference-renamed` ([reference](../README.md) R219) for a renamed file.
-  <!-- ail sdd.from: UC22 -->
-- **R127** (induced) Migrate mode shows the plan, calls out each `user` or `local` row as having no git history, and runs `migrate --write` only once the user approves; with no user present, it writes nothing.
-  <!-- ail sdd.from: UC23 -->
-- **R226** (induced) `create`, `customize`, `delete`, and `defaults` change nothing when links keep a change off any file of it, a dry run included: a file of the repository, a project section or a source folder included, whose links lead out of the repository or into a `.git` or `node_modules` folder, loop, or name nothing. The repository is the nearest folder at or above the root, its own links followed, that holds `.git`; with none, the workspace root at or above it, or else the root, as [asset](../../asset/README.md) K11 says. R225's root is narrower: a link may leave the root and stay in the repository. Links that stay inside are followed. `delete` removes a link, not the file it leads to. `defaults --check` only compares, and refuses nothing for a link. A `local` file's links may lead nowhere outside that tier's one folder, which is the only part of the git folder these commands change, and no file of another tier may be led there. The person's own other files, the `user` tier and the `repo` tier when the home folder is the project folder, are followed wherever linked; only a loop or a link to nothing refuses them. (UC5, UC11, UC18)
-  <!-- ail sdd.from: UC5, UC11, UC18 -->
-- **R227** (induced) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply. The files of one name are renamed together or not at all: one of them linked off, or being a link to a file the plan moves, keeps the whole name, whose files still take their other changes; a write through such a link is a manual row. When a name's files are left, the new name stays free for another file. Folders that lead to one place are read once, and a repository folder that only links to the `user` or the `local` tier's folder is read as that tier's. (UC22)
-  <!-- ail sdd.from: UC22 -->
-- **R228** (induced) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. (UC5)
-  <!-- ail sdd.from: UC5 -->
+  <!-- ail from: UC22 -->
+- **R127** (derived) Migrate mode shows the plan, calls out each `user` or `local` row as having no git history, and runs `migrate --write` only once the user approves; with no user present, it writes nothing.
+  <!-- ail from: UC23 -->
+- **R226** (derived) `create`, `customize`, `delete`, and `defaults` change nothing when links keep a change off any file of it, a dry run included: a file of the repository, a project section or a source folder included, whose links lead out of the repository or into a `.git` or `node_modules` folder, loop, or name nothing. The repository is the nearest folder at or above the root, its own links followed, that holds `.git`; with none, the workspace root at or above it, or else the root, as [asset](../../asset/README.md) K11 says. R225's root is narrower: a link may leave the root and stay in the repository. Links that stay inside are followed. `delete` removes a link, not the file it leads to. `defaults --check` only compares, and refuses nothing for a link. A `local` file's links may lead nowhere outside that tier's one folder, which is the only part of the git folder these commands change, and no file of another tier may be led there. The person's own other files, the `user` tier and the `repo` tier when the home folder is the project folder, are followed wherever linked; only a loop or a link to nothing refuses them. (UC5, UC11, UC18)
+  <!-- ail from: UC5, UC11, UC18 -->
+- **R227** (derived) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply. The files of one name are renamed together or not at all: one of them linked off, or being a link to a file the plan moves, keeps the whole name, whose files still take their other changes; a write through such a link is a manual row. When a name's files are left, the new name stays free for another file. Folders that lead to one place are read once, and a repository folder that only links to the `user` or the `local` tier's folder is read as that tier's. (UC22)
+  <!-- ail from: UC22 -->
+- **R228** (derived) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. (UC5)
+  <!-- ail from: UC5 -->
 
 ## Open questions
 

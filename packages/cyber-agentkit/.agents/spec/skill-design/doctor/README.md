@@ -18,9 +18,11 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 ## Use cases
 
-### **UC28** (induced) — Examine whether a skill's references work here (A8)
+### **UC28** — Examine whether a skill's references work here (A8)
 
-<!-- ail sdd.from: skill-doctor -->
+<!-- ail from: skill-doctor -->
+
+(derived)
 
 - **Trigger:** a skill misbehaves in one repository, a team that customizes references updates a plugin, or a
   session-start hook wants an early warning.
@@ -63,24 +65,24 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 **Doctor (UC28)**
 
-- **R169** (induced) `doctor` writes nothing, whatever it finds, and exits 1 only when a reference fails; a warning alone
+- **R169** (derived) `doctor` writes nothing, whatever it finds, and exits 1 only when a reference fails; a warning alone
   exits 0.
-  <!-- ail sdd.from: UC28 -->
-- **R170** (induced) Each failure and warning names the file on top and an action: the command that owns the repair, or
+  <!-- ail from: UC28 -->
+- **R170** (derived) Each failure and warning names the file on top and an action: the command that owns the repair, or
   who to ask when a managed policy or a plugin answers.
-  <!-- ail sdd.from: UC28 -->
-- **R171** (induced) Every name a load line gives in `SKILL.md`, or in a file reached from it through links, is
+  <!-- ail from: UC28 -->
+- **R171** (derived) Every name a load line gives in `SKILL.md`, or in a file reached from it through links, is
   reported, wherever the file sits; a name shown only in a fenced example, or in a file nothing reached links to, is
   never reported.
-  <!-- ail sdd.from: UC28, UC28.3 -->
-- **R172** (induced) A layout problem, or a harness's file not read, is a note and never changes the exit value.
-  <!-- ail sdd.from: UC28.4, UC28.5 -->
-- **R173** (induced) A harness's own file is examined only in the report for that harness; with no harness
+  <!-- ail from: UC28, UC28.3 -->
+- **R172** (derived) A layout problem, or a harness's file not read, is a note and never changes the exit value.
+  <!-- ail from: UC28.4, UC28.5 -->
+- **R173** (derived) A harness's own file is examined only in the report for that harness; with no harness
   detected, no harness's own file is examined.
-  <!-- ail sdd.from: UC28.4, UC28.6 -->
-- **R174** (induced) Without the request, only the running harness is checked, even when others are installed; with it,
+  <!-- ail from: UC28.4, UC28.6 -->
+- **R174** (derived) Without the request, only the running harness is checked, even when others are installed; with it,
   each harness detected here gets a report of its own, and the exit value is 1 when any of them has a failure.
-  <!-- ail sdd.from: UC28.6 -->
+  <!-- ail from: UC28.6 -->
 
 ## Open questions
 

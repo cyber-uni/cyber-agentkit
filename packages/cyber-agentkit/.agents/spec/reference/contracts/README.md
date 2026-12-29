@@ -24,17 +24,19 @@ version to one text, and a function and a command check a report's opening lines
 **Non-goals (this child):**
 
 - **N24** (approved) Checking what a report says beyond its opening lines. Judging the work stays with the delegator.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N25** (approved) Comparing a contract with a published copy. The version guard compares with a git ref the caller names.
-  <!-- ail from: cyber-agentkit#744 {Q6, O10}; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+  <!-- ail from: cyber-agentkit#744; sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:** K45 is in the parent's [list](../README.md).
 
 ## Use Cases
 
-### **UC34** (induced) — Declare a contract (A6.9)
+### **UC34** — Declare a contract (A6.9)
 
-<!-- ail sdd.from: references-reference-contract -->
+<!-- ail from: references-reference-contract -->
+
+(derived)
 
 - **Trigger:** a plugin author ships rules two parties share, such as a delegator and a delegatee.
 - **Entry points:** Code: a `<id>.contract` reference with a `contract:` block; `reference check`.
@@ -50,9 +52,11 @@ version to one text, and a function and a command check a report's opening lines
   - **UC34.3** (assumed) The body still carries a version line: `check` fails it; the version lives in the block.
     <!-- ail -->
 
-### **UC35** (induced) — Quote a contract in a brief (A1.4)
+### **UC35** — Quote a contract in a brief (A1.4)
 
-<!-- ail sdd.from: references-reference-contract -->
+<!-- ail from: references-reference-contract -->
+
+(derived)
 
 - **Trigger:** a skill delegates work and writes the brief.
 - **Entry points:** Skill: the `reference` skill's Inspect mode. Code: `reference excerpt <name> <party>`.
@@ -64,9 +68,11 @@ version to one text, and a function and a command check a report's opening lines
   - **UC35.1** (assumed) The name is not a contract, or the party is not one it lists: the command refuses with a code.
     <!-- ail -->
 
-### **UC36** (induced) — Keep one version to one text (A6.9, A5.1)
+### **UC36** — Keep one version to one text (A6.9, A5.1)
 
-<!-- ail sdd.from: references-reference-contract -->
+<!-- ail from: references-reference-contract -->
+
+(derived)
 
 - **Trigger:** an author edits a contract, or a customizer changes what it composes to.
 - **Entry points:** Code: `reference check`, `reference check --since <ref>`.
@@ -80,9 +86,11 @@ version to one text, and a function and a command check a report's opening lines
   - **UC36.2** (assumed) The change is to frontmatter or trailing whitespace only: it is not a change to the text.
     <!-- ail -->
 
-### **UC37** (induced) — Check a report (A1.4)
+### **UC37** — Check a report (A1.4)
 
-<!-- ail sdd.from: references-reference-contract -->
+<!-- ail from: references-reference-contract -->
+
+(derived)
 
 - **Trigger:** a delegator receives a report and must decide whether to use it.
 - **Entry points:** Skill: the `reference` skill's Inspect mode. Code: `reference check-report <name> <file>`;
@@ -98,29 +106,29 @@ version to one text, and a function and a command check a report's opening lines
 
 Edge IDs are in [graph.md](./graph.md).
 
-- **R156** (induced) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
+- **R156** (derived) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
   a contract; a malformed block, or a name that is not `<id>.contract`, fails `check`.
-  <!-- ail sdd.from: UC34, UC34.1 -->
-- **R157** (induced) A contract fails `check` when a listed party has no top-level section, or the parties are out of
+  <!-- ail from: UC34, UC34.1 -->
+- **R157** (derived) A contract fails `check` when a listed party has no top-level section, or the parties are out of
   the listed order.
-  <!-- ail sdd.from: UC34.2 -->
-- **R158** (induced) A contract whose body carries a `Version:` line outside a code fence fails `check`.
-  <!-- ail sdd.from: UC34.3 -->
-- **R159** (induced) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
+  <!-- ail from: UC34.2 -->
+- **R158** (derived) A contract whose body carries a `Version:` line outside a code fence fails `check`.
+  <!-- ail from: UC34.3 -->
+- **R159** (derived) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
   section, heading included, exactly as the composed document holds it.
-  <!-- ail sdd.from: UC35 -->
-- **R160** (induced) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
+  <!-- ail from: UC35 -->
+- **R160** (derived) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
   exits 1 with a code and prints nothing else.
-  <!-- ail sdd.from: UC35.1 -->
-- **R161** (induced) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
-  <!-- ail sdd.from: UC36 -->
-- **R162** (induced) With `--since <ref>`, a contract file in the repository whose body differs from its
+  <!-- ail from: UC35.1 -->
+- **R161** (derived) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
+  <!-- ail from: UC36 -->
+- **R162** (derived) With `--since <ref>`, a contract file in the repository whose body differs from its
   copy at the ref while its version is not higher fails `check`; a file absent at the ref passes, and frontmatter and
   trailing whitespace are not compared.
-  <!-- ail sdd.from: UC36, UC36.1, UC36.2 -->
-- **R163** (induced) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
+  <!-- ail from: UC36, UC36.1, UC36.2 -->
+- **R163** (derived) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
   `Model:` line, then `Status: done` or `Status: blocked`; otherwise it gives the first wrong line, exit 0.
-  <!-- ail sdd.from: UC37 -->
+  <!-- ail from: UC37 -->
 
 ## Open questions
 

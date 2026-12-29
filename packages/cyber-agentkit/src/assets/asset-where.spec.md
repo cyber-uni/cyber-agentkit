@@ -14,10 +14,10 @@ Gives the project and user paths an override or a selection of a name is written
 
 ## Criteria
 
-- **E1** (induced) for a full file name, each place is the path of the file of exactly that name.
-  <!-- ail sdd.from: asset#R87 -->
-- **E2** (induced) for a bare name, each place leaves the extension open.
-  <!-- ail sdd.from: asset#R82 -->
+- **E1** (derived) for a full file name, each place is the path of the file of exactly that name.
+  <!-- ail from: asset#R87 -->
+- **E2** (derived) for a bare name, each place leaves the extension open.
+  <!-- ail from: asset#R82 -->
 
 ## Decision graph
 

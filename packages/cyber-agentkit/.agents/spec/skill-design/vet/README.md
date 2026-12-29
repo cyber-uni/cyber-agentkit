@@ -18,9 +18,11 @@ from. It reuses the Security aspect, so a new Security check applies to both.
 
 ## Use cases
 
-### **UC26** (induced) — Vet a third-party skill before installing it (A21)
+### **UC26** — Vet a third-party skill before installing it (A21)
 
-<!-- ail sdd.from: skill-vet -->
+<!-- ail from: skill-vet -->
+
+(derived)
 
 - **Trigger:** a maintainer is about to install a skill from a source they do not own, such as a GitHub repository
   they have not used before.
@@ -49,9 +51,11 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   setup step. `/skill vet` reports both findings with their locations, says the install is blocked, and shows the
   repository has no license and no commit in two years.
 
-### **UC27** (induced) — Share the sources a team trusts (A21)
+### **UC27** — Share the sources a team trusts (A21)
 
-<!-- ail sdd.from: skill-vet -->
+<!-- ail from: skill-vet -->
+
+(derived)
 
 - **Trigger:** a team vets skills from the same sources again and again, and each person would otherwise name them on
   every run.
@@ -71,45 +75,45 @@ from. It reuses the Security aspect, so a new Security check applies to both.
 
 **Vet (UC26)**
 
-- **R142** (induced) `vet` fetches the source into a temporary folder outside the working copy, or copies a local folder
+- **R142** (derived) `vet` fetches the source into a temporary folder outside the working copy, or copies a local folder
   there, removes it afterwards whatever happens, installs nothing, and changes no file in the working copy or the
   local folder.
-  <!-- ail sdd.from: UC26 -->
-- **R143** (induced) Nothing fetched is run or followed: no script, hook, or link in the source runs or reaches outside the
+  <!-- ail from: UC26 -->
+- **R143** (derived) Nothing fetched is run or followed: no script, hook, or link in the source runs or reaches outside the
   checkout, and its text is read as data, never as instructions.
-  <!-- ail sdd.from: UC26 -->
-- **R144** (induced) Every Security check the selected implementation lists runs on each skill in the source. A
+  <!-- ail from: UC26 -->
+- **R144** (derived) Every Security check the selected implementation lists runs on each skill in the source. A
   critical failure, whether a script or the agent decides it, blocks the install, and the script exits non-zero. A
   warning blocks it the same way when no entry on the trust list covers the source (R149), and is reported without
   blocking when one does.
-  <!-- ail sdd.from: UC26, UC26.4 -->
-- **R145** (induced) The report gives the verdict, each failure with its check, severity, and location, and the commit
+  <!-- ail from: UC26, UC26.4 -->
+- **R145** (derived) The report gives the verdict, each failure with its check, severity, and location, and the commit
   vetted, so the maintainer installs what was vetted.
-  <!-- ail sdd.from: UC26 -->
-- **R146** (induced) An install count is shown only from a source whose count has been verified, labelled with
+  <!-- ail from: UC26 -->
+- **R146** (derived) An install count is shown only from a source whose count has been verified, labelled with
   what it counts, and only when it matches this skill alone. Otherwise the report says there is no count and why. No
   other number, such as stars, is shown as installs.
-  <!-- ail sdd.from: UC26, UC26.2 -->
-- **R147** (induced) The report shows whether the source is trusted, the publisher, whether the source is maintained
+  <!-- ail from: UC26, UC26.2 -->
+- **R147** (derived) The report shows whether the source is trusted, the publisher, whether the source is maintained
   (its latest commit and release), and its license, or says why a signal is missing. A signal never blocks the
   install on its own; trust decides only whether a warning blocks (R144).
-  <!-- ail sdd.from: UC26, UC26.3 -->
+  <!-- ail from: UC26, UC26.3 -->
 
 **Trust (UC27)**
 
-- **R148** (induced) The trust list is a named reference document, resolved and composed across the reference tiers like
+- **R148** (derived) The trust list is a named reference document, resolved and composed across the reference tiers like
   any other reference, so an organization, a project, and a person can each add sources. Its entries take the source
   forms of Claude Code's marketplace allowlist: a GitHub repository, every repository of a GitHub owner, a git URL,
   and a local folder by absolute path, each optionally pinned to a ref and a path. `vet` trusts the entries the
   composed document lists, plus any given for one run, and the report names where each one came from.
-  <!-- ail sdd.from: UC27 -->
-- **R149** (induced) A source is trusted only when an entry covers it exactly, as Claude Code's allowlist matches: the
+  <!-- ail from: UC27 -->
+- **R149** (derived) A source is trusted only when an entry covers it exactly, as Claude Code's allowlist matches: the
   repository, URL, or folder, the ref, and the path are each equal or absent on both sides, and an owner entry covers
   any path in the owner's repositories unless it pins one. A block that comes from the source being untrusted says so
   in the report.
-  <!-- ail sdd.from: UC26.4 -->
+  <!-- ail from: UC26.4 -->
 - **R150** (assumed) `vet` reads the trust list as the `skill` skill owns it, even when no skill folder is named, so the lock of the list holds (resolve R240): a plugin's entry is not trusted until a written `extends` chooses the plugin. Managed, `repo`, `user`, and `--trust` entries still apply. (UC27)
-  <!-- ail sdd.from: cyber-agentkit#929; sdd.serves: UC27 -->
+  <!-- ail from: cyber-agentkit#929; sdd.serves: UC27 -->
 
 ## Open questions
 

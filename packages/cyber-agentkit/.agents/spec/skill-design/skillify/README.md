@@ -14,9 +14,11 @@ contract apply here; IDs are shared across the parent and its children. The crit
 
 ## Use cases
 
-### **UC2** (induced) — Turn work already done into a skill (A2)
+### **UC2** — Turn work already done into a skill (A2)
 
-<!-- ail sdd.from: skillify-skill -->
+<!-- ail from: skillify-skill -->
+
+(derived)
 
 - **Trigger:** the author has already done the job some other way (in a session, as instructions in a document, or in
   another skill) and wants it as a skill.
@@ -60,34 +62,34 @@ contract apply here; IDs are shared across the parent and its children. The crit
 
 **Skillify (UC2)**
 
-- **R11** (induced) `skillify` leaves its sources unchanged.
-  <!-- ail sdd.from: UC2 -->
-- **R13** (induced) An aspect the sources say nothing for is drafted from the author's answers, as in `create`.
-  <!-- ail sdd.from: UC2.2 -->
-- **R14** (induced) When a named source cannot be read, `skillify` stops and names it.
-  <!-- ail sdd.from: UC2.1 -->
-- **R15** (induced) When one source holds more than one job and the prompt names none, `skillify` proposes one skill per
+- **R11** (derived) `skillify` leaves its sources unchanged.
+  <!-- ail from: UC2 -->
+- **R13** (derived) An aspect the sources say nothing for is drafted from the author's answers, as in `create`.
+  <!-- ail from: UC2.2 -->
+- **R14** (derived) When a named source cannot be read, `skillify` stops and names it.
+  <!-- ail from: UC2.1 -->
+- **R15** (derived) When one source holds more than one job and the prompt names none, `skillify` proposes one skill per
   job and builds none until the author picks.
-  <!-- ail sdd.from: UC2.3 -->
-- **R16** (induced) When the session holds no work and no other source is named, `skillify` says there is nothing to
+  <!-- ail from: UC2.3 -->
+- **R16** (derived) When the session holds no work and no other source is named, `skillify` says there is nothing to
   skillify, points to `/skill create`, and writes nothing.
-  <!-- ail sdd.from: UC2.5 -->
-- **R84** (induced) `skillify` runs `/skill create` with the description it wrote, without asking the author first.
-  <!-- ail sdd.from: UC2 -->
-- **R85** (induced) The description states the job and its result, the corrections the author made, the steps done the same
+  <!-- ail from: UC2.5 -->
+- **R84** (derived) `skillify` runs `/skill create` with the description it wrote, without asking the author first.
+  <!-- ail from: UC2 -->
+- **R85** (derived) The description states the job and its result, the corrections the author made, the steps done the same
   way every time, and the words the author used to ask, wherever the sources hold them.
-  <!-- ail sdd.from: UC2 -->
-- **R86** (induced) Each answer in the description names the part of a source it came from.
-  <!-- ail sdd.from: UC2 -->
-- **R87** (induced) The description states what the skill generalizes over. With several sources, the steps the skill keeps
+  <!-- ail from: UC2 -->
+- **R86** (derived) Each answer in the description names the part of a source it came from.
+  <!-- ail from: UC2 -->
+- **R87** (derived) The description states what the skill generalizes over. With several sources, the steps the skill keeps
   are those every source shares, and each value that differs between them is named as an input.
-  <!-- ail sdd.from: UC2 -->
-- **R88** (induced) When a source states a fact about the repository that no longer holds, the description uses what holds
+  <!-- ail from: UC2 -->
+- **R88** (derived) When a source states a fact about the repository that no longer holds, the description uses what holds
   now and names the difference.
-  <!-- ail sdd.from: UC2.6 -->
-- **R89** (induced) When several sources do not share one job, `skillify` proposes one skill per job found in more than one
+  <!-- ail from: UC2.6 -->
+- **R89** (derived) When several sources do not share one job, `skillify` proposes one skill per job found in more than one
   source, names the jobs found in only one, and builds none until the author picks.
-  <!-- ail sdd.from: UC2.7 -->
+  <!-- ail from: UC2.7 -->
 
 ## Open questions
 
