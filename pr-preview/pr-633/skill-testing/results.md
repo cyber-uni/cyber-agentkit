@@ -55,6 +55,35 @@ reference it loads by name, its eval folder, and the sections of `SKILL.md` ever
 `SKILL.md` body and what it reaches. The trigger scope reads the description and the descriptions of the plugin's other skills.
 Whitespace and line wrapping are no change.
 
+### What a changed input is
+
+An input is compared by a hash of its text. These are left out of it, so a change to them alone keeps a passing case
+current:
+
+- A [state](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/syntax/#states) after a bold label, or on its own line under a heading.
+  A case that failed does go stale for it, since the new state may be the fix. The report lists the states that changed
+  since a passing case ran.
+- The `from`, `seal`, and `plugin` keys of an `ail` comment.
+- The declarations of short keys. What a key stands for counts where a `depends` uses it.
+- Whitespace and line wrapping.
+
+Everything else in the input counts, including:
+
+- every `<tool>.<key>` in an `ail` comment, such as `sdd.grade` or `sdd.from`;
+- the other keys of an `ail` comment;
+- a comment without the `ail` tag;
+- a bold ID, so renumbering a rule counts.
+
+The states and the three keys are found by their form, in a code block or inline code too. A change to an example that
+shows one is left out as well.
+
+The files a case owns (its `files` folder, setup script, stubs, and `beside` copies) are hashed as written, with only
+whitespace and line wrapping left out.
+
+A [`seal`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/instruction-language/syntax/#states) covers something else: the text its owner confirmed. A
+statement's seal covers its state and words, and leaves out the bold ID and each comment on a line of its own, so it does not guard a
+`<tool>.<key>`.
+
 A change to built scripts, the harness, or the Verification implementation selects no case, and the test reports it as
 `notSelecting`. When every case is current, nothing runs and the reply says so.
 
