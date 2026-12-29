@@ -87,6 +87,8 @@ const fenced = (state: string) => `${rule()}\n\n\`\`\`md\n- **R9** (${state}) An
 
 const quoted = (claim: string) => `${rule()} Tag it \`<!-- ail plugin: ${claim} -->\`.`
 
+const taught = (state: string) => `${rule()} Write it as \`**R9** (${state})\`.`
+
 const places = [
 	['section', true],
 	['section', false],
@@ -105,18 +107,18 @@ const current: [string, string, string][] = [
 		rule('decided', 'seal: 4e5f6a7b; from: b.md'),
 	],
 	['a seal is added beside a tool key', rule('', 'sdd.grade: beta'), rule('', 'sdd.grade: beta; seal: 0a1b2c3d')],
-	// The text of a code block is not told apart: a state written in an example is left out too.
-	['a state changes in a code block', fenced('assumed'), fenced('decided')],
-	// Nor is inline code: a comment the text tells its reader to write is left out with its records.
-	['a quoted comment changes its plugin claim', quoted('a:one'), quoted('b:two')],
-]
-
-const stale: [string, string, string][] = [
-	['the words change', rule('decided'), rule('decided').replace('plain', 'short')],
 	['a tool key is added', rule(), rule('', 'sdd.grade: beta')],
 	['a tool key changes', rule('', 'sdd.grade: beta'), rule('', 'sdd.grade: rc')],
 	["a tool's from, such as sdd.from, is added", rule(), rule('', 'sdd.from: a.md')],
 	['a tool key is added beside a seal', rule('', 'seal: 0a1b2c3d'), rule('', 'seal: 0a1b2c3d; sdd.grade: beta')],
+]
+
+const stale: [string, string, string][] = [
+	['the words change', rule('decided'), rule('decided').replace('plain', 'short')],
+	// An example the text teaches is what the reader acts on, so nothing in code is left out.
+	['a state changes in a code block', fenced('assumed'), fenced('decided')],
+	['a quoted comment changes its plugin claim', quoted('a:one'), quoted('b:two')],
+	['a quoted state changes', taught('assumed'), taught('decided')],
 	// These two are left out of a seal, and are not left out here.
 	['the bold ID is renumbered', rule(), rule().replace('R1', 'R2')],
 	['a comment with no ail tag is added', rule(), `${rule()}\n  <!-- why -->`],
