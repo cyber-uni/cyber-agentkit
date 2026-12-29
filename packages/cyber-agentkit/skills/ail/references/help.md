@@ -5,6 +5,9 @@ Show this list, then ask which command the user wants. Run no script and change 
 | Command | Does | Example |
 | --- | --- | --- |
 | `help` | lists these commands | `/ail help` |
+| `edit <change>` | makes a change to agent instructions, through the command that keeps them true | `/ail edit add a rule to AGENTS.md` |
+| `call <operation> <file> [<address>]` | runs one operation for another skill and answers what was written or why not | `/ail call trace AGENTS.md commits` |
+| `annotate <file> <address> <key> [<value>]` | sets or removes one annotation key | `/ail annotate spec.md R4 sdd.state approved` |
 | `compare <wording A> <wording B>` | runs two wordings of an instruction and says which serves the repository better | `/ail compare AGENTS.md#commits drafts/commits.md` |
 | `check <file>` | reports structural problems; changes nothing | `/ail check AGENTS.md` |
 | `format [--check] <path>...` | rewrites opted-in files in canonical form, or says whether they are | `/ail format AGENTS.md` |

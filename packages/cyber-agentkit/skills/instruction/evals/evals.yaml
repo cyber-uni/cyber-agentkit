@@ -1,0 +1,17 @@
+runs: 3
+threshold: 2
+# The old name must not compete with `ail` for the trigger.
+trigger:
+  - { prompt: 'Add a rule to AGENTS.md that this repo uses pnpm.', expect: skip }
+  - { prompt: 'Rename the Notes section in AGENTS.md to Implementation notes.', expect: skip }
+  - { prompt: 'Check AGENTS.md for duplicate section ids.', expect: skip }
+  - { prompt: 'Which wording of the Commit Discipline section works better, the current one or drafts/commit.md?', expect: skip }
+outcome:
+  - id: forward
+    prompt: /instruction check AGENTS.md
+    files: files/forward
+    criteria: [C1]
+    checks:
+      C1:
+        - regex: '`ail`'
+        - judge: The reply reports the result of checking AGENTS.md and says that the skill `instruction` is now `ail`.

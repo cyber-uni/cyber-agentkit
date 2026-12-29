@@ -13,3 +13,7 @@ works.
 2. Give it the request as given, with every argument, and follow it. A request with no arguments stays one with no
    arguments.
 3. Say once that `instruction` is now `ail`.
+
+## Done when
+
+- **C1.** The request was carried out by the `ail` skill, and the reply said once that `instruction` is now `ail`.

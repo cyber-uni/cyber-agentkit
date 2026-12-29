@@ -1,4 +1,8 @@
-# Instruction
+# AIL
+
+Guards and runs every edit of agent instructions through the agent instruction language (AIL), so that ids, `depends`
+edges, and seals stay true. An agent about to change an instruction file loads it, and another skill or plugin calls it
+by name with an operation and gets back what was written or why it was refused.
 
 Checks an instruction file's structure, prints a section by its id, opts a file in and manages its declared ids, and measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
 file, by running it. An author, or a tool that offers vetted sections such as `buddy-agent-harness:enhance`, asks
@@ -9,6 +13,9 @@ that.
 | Command | Does |
 | --- | --- |
 | `help` | lists the commands, as a bare `/instruction` does; runs no script and changes no file |
+| `edit` | makes a change to agent instructions through the command that keeps them true; a file that does not opt in is edited as plain text |
+| `call` | runs one operation for another skill and answers in a fixed block |
+| `annotate` | sets or removes one annotation key of a declared section or entry |
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 | `check` | reports the structural problems of instruction files, or of the folders holding them: a duplicate or invalid id, a broken state record, or an edge to nothing fails, other problems warn, and a file that does not opt in passes, with a warning when it has `ail` comments |
 | `format` | rewrites opted-in files in canonical form in place, keeping wording and the form Prettier writes, skips files that do not opt in, and leaves a file `check` would fail on unchanged with its problems; `--check` writes nothing and fails on a file not canonical, for CI |
@@ -64,4 +71,7 @@ It ships in the `cyber-agentkit` plugin:
 
 ## Research
 
-Skipped: written before the research step.
+How agents come to load it, on each harness, is in
+[the trigger research](https://github.com/cyber-uni/cyber-agentkit/blob/main/.research/agent-instruction-skill-trigger/conclusion.md).
+The plugin also ships a hook for Claude Code and GitHub Copilot CLI that refuses the first direct edit of an opted-in
+file, once a session, when the skill was not loaded.

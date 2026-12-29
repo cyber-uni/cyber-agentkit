@@ -10,7 +10,7 @@ trigger:
   - { prompt: 'Check AGENTS.md for duplicate section ids.', expect: fire }
   - { prompt: 'Print the section of AGENTS.md with id commits.', expect: fire }
   - { prompt: 'Run the evals for the release-notes skill.', expect: skip }
-  - { prompt: 'Add a rule to AGENTS.md that this repo uses pnpm.', expect: skip }
+  - { prompt: 'Add a rule to AGENTS.md that this repo uses pnpm.', expect: fire }
   - { prompt: 'Add the vetted Delegation section to my AGENTS.md.', expect: skip }
   - { prompt: 'Is my release-notes skill any good?', expect: skip }
   - id: trig-history-retire
@@ -71,6 +71,28 @@ trigger:
   - id: trig-init-skip
     prompt: Initialize a new git repository in this folder.
     expect: skip
+  - id: edit-fire-rename
+    prompt: Rename the Notes section in AGENTS.md to Implementation notes.
+    expect: fire
+  - id: edit-fire-skill-body
+    prompt: The deploy skill under skills/deploy should also tag the release after it publishes. Add that step.
+    expect: fire
+  - id: edit-fire-guide
+    prompt: Update our commit message guide so that a scope is required.
+    expect: fire
+  - id: edit-fire-passing
+    prompt: Fix the wrong result of add() in src/math.js. Also, from now on nobody edits files under dist/ by hand. Record that for future agents.
+    expect: fire
+  - id: edit-skip-readme
+    prompt: Add an installation section to the README.
+    expect: skip
+  - id: edit-skip-code
+    prompt: Add a multiply function to src/math.js.
+    expect: skip
+  - id: edit-skip-read
+    prompt: Open AGENTS.md and tell me what it says about commits. Change nothing.
+    expect: skip
+
 # files/repo holds AGENTS.md with a Commit Discipline section and a new wording in drafts/; files/repo-cases adds the
 # approved cases file for it. A full comparison makes nested model calls a run cannot contain, so it is not run here;
 # the command's own tests cover the report (C4) and where it is saved (C5).
