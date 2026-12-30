@@ -40,16 +40,17 @@ to check the file.
 
 ## Complete as you type
 
-Extension version 0.4.0 suggests what to write, from the open file alone:
+Extension version 0.4.0 suggests what to write:
 
 - the ids of the file, each with its heading or first words, after `[#` in the text and after `#` in `depends`
 - the keys that have an effect there, inside an `ail` comment or under `metadata` in front matter
 - the states, such as `(approved)`, after the bold ID of a list item or a paragraph
+- files and folders where a path goes, such as `depends: ../`
 
 Type `[#` in the example above and pick `commit-discipline` from the list. VS Code asks by itself after `#`, `(`, a
 space, and similar marks. After a letter, press Ctrl+Space.
 
-Version 0.4.0 is not published yet. Completion does not yet suggest other files or their ids. VS Code for the web has no
+Version 0.4.0 is not published yet. Completion does not yet suggest the ids of another file. VS Code for the web has no
 completion. Go to definition, find references, and rename are not available in the editor: ask your agent for those.
 
 Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
@@ -59,7 +60,7 @@ It also answers completion requests, which were tried in VS Code only.
 ## 3. Ask your agent
 
 [Install the `cyber-agentkit` plugin](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/install/) in your agent harness. Then ask in
-plain words. The agent loads the [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/skills/instruction/) and
+plain words. The agent loads the [`ail` skill](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/skills/ail/) and
 runs the commands itself.
 
 | You want to | Ask, for example |

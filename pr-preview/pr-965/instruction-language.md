@@ -36,7 +36,7 @@ why the version is `0.1`: see [what the number promises](https://cyber-uni.githu
 ## How you use it
 
 1. **Install the [editor extension](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/instruction-language/start/).** It colors AIL in your Markdown files.
-   From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, and states. The stores
+   From version 0.2.0 it underlines mistakes as you type, and from 0.4.0 it completes ids, keys, states, and file paths. The stores
    still carry 0.1.0, which only colors.
 2. **Ask your agent for the rest.** It adds the comments, checks the file, and renames or moves sections. For example:
    - "Opt AGENTS.md in to the instruction language."
@@ -49,7 +49,7 @@ You don't need to learn a command.
 ## Who runs the commands
 
 `cyber-agentkit` has `instruction` and `reference` commands. Agents run them, through the
-[`instruction`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/skills/instruction/) and
+[`ail`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/skills/ail/) and
 [`reference`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-965/packages/cyber-agentkit/skills/reference/) skills, or because a skill's own instructions say
 so. CI can run them too.
 
