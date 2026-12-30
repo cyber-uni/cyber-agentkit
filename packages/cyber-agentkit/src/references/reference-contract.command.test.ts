@@ -61,8 +61,6 @@ describe('check --since', () => {
 		const root = tempDir('reference-git-')
 		const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' })
 		git('init', '-q')
-		git('config', 'user.email', 'test@example.com')
-		git('config', 'user.name', 'test')
 		write(root, '.agents/references/delegation.contract.md', contract())
 		git('add', '.')
 		git('commit', '-qm', 'base')

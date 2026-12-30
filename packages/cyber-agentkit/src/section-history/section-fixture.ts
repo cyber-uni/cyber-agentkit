@@ -19,7 +19,7 @@ export function put(root: string, path: string, text: string): void {
 }
 
 export function git(root: string, ...args: string[]): string {
-	return execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' })
+	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' })
 }
 
 /** A section file exactly as given: the marker front matter (and any more metadata lines), then `body`. */

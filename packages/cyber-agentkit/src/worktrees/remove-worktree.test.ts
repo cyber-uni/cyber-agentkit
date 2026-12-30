@@ -11,26 +11,16 @@ import { LEASE_LIBRARY } from './owner.js'
 import type { ProcessInfo, ProcessSource } from './process-source.js'
 import { type RemoveWorktreeOptions, removeWorktree } from './remove-worktree.js'
 
-const isolated = {
-	...process.env,
-	GIT_CONFIG_GLOBAL: '/dev/null',
-	GIT_CONFIG_SYSTEM: '/dev/null',
-	GIT_AUTHOR_NAME: 'test',
-	GIT_AUTHOR_EMAIL: 'test@example.invalid',
-	GIT_COMMITTER_NAME: 'test',
-	GIT_COMMITTER_EMAIL: 'test@example.invalid',
-}
-
 const exec: Exec = async (cmd, args) => {
 	try {
-		return execFileSync(cmd, [...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: isolated }).trim()
+		return execFileSync(cmd, [...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 	} catch {
 		return null
 	}
 }
 
 const git = (cwd: string, ...args: string[]) =>
-	execFileSync('git', args, { cwd, encoding: 'utf8', env: isolated, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+	execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
 const fixed =
 	(processes: ProcessInfo[]): ProcessSource =>

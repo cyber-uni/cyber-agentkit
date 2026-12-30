@@ -13,7 +13,7 @@ import {
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
 import {
 	promptfooHookSource,
@@ -1787,6 +1787,12 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 		'with keep, stops after the setup, answers git status, and keeps the folder and home without a model call (#290)',
 		() => {
 			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			// The setup file points GIT_CONFIG_GLOBAL at a file of its own, which the provider passes on to the setup
+			// script. Without it, `git config --global` writes to the run's home, which this test is about. The empty
+			// HOME keeps the provider's own git calls off the developer's config meanwhile.
+			vi.stubEnv('GIT_CONFIG_GLOBAL', undefined)
+			vi.stubEnv('HOME', mkdtempSync(join(tmpdir(), 'provider-user-home-')))
+			onTestFinished(() => void vi.unstubAllEnvs())
 			const { response } = scripted({
 				keep,
 				setup:
