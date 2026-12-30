@@ -97,9 +97,6 @@ describe('instruction format', () => {
 	describe('E3 with git (R34)', () => {
 		const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' })
 		const setup = () => {
-			// the machine's own git settings must not reach these tests
-			vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null')
-			vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null')
 			git('init', '-q')
 			write('.gitignore', 'dist/\ntracked-ignored.md\n')
 			write('src/a.md', loose)
@@ -171,8 +168,6 @@ describe('instruction format', () => {
 		})
 
 		it('E3: keeps every file outside a git repository', async () => {
-			vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null')
-			vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null')
 			vi.stubEnv('GIT_CEILING_DIRECTORIES', dirname(root))
 			write('.gitignore', 'dist/\n')
 			write('dist/b.md', loose)

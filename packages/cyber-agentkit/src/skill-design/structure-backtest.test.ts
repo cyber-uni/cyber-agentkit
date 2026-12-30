@@ -10,8 +10,7 @@ const options = { skill: 'pl/skills/release-notes', plugin: 'pl' }
 
 function repoWith(edits: Record<string, string>[]): string {
 	const repo = mkdtempSync(join(tmpdir(), 'backtest-repo-'))
-	const git = (...args: string[]) =>
-		execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { stdio: 'pipe' })
+	const git = (...args: string[]) => execFileSync('git', ['-C', repo, ...args], { stdio: 'pipe' })
 	git('init', '-q', '-b', 'main')
 	const write = (files: Record<string, string>) => {
 		for (const [path, text] of Object.entries(files)) {

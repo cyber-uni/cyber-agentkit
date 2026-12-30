@@ -27,15 +27,6 @@ function git(cwd: string, ...args: string[]): void {
 	execFileSync('git', args, {
 		cwd,
 		stdio: 'ignore',
-		env: {
-			...process.env,
-			GIT_CONFIG_GLOBAL: '/dev/null',
-			GIT_CONFIG_SYSTEM: '/dev/null',
-			GIT_AUTHOR_NAME: 'test',
-			GIT_AUTHOR_EMAIL: 'test@example.invalid',
-			GIT_COMMITTER_NAME: 'test',
-			GIT_COMMITTER_EMAIL: 'test@example.invalid',
-		},
 	})
 }
 

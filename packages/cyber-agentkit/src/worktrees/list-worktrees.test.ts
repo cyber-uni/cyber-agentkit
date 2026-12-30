@@ -12,20 +12,10 @@ import { listWorktrees, primaryRoot, type WorktreeEntry } from './list-worktrees
 // Real git, not a fake: every signal here is a claim about git's own behaviour (porcelain quoting,
 // `--merged` being blind to a squash, `[gone]` after `fetch --prune`), which a fake cannot prove.
 
-const isolated = {
-	...process.env,
-	GIT_CONFIG_GLOBAL: '/dev/null',
-	GIT_CONFIG_SYSTEM: '/dev/null',
-	GIT_AUTHOR_NAME: 'test',
-	GIT_AUTHOR_EMAIL: 'test@example.invalid',
-	GIT_COMMITTER_NAME: 'test',
-	GIT_COMMITTER_EMAIL: 'test@example.invalid',
-}
-
 /** The library's runner with no git identity at all, as on a fresh CI runner: the squash probe must
- * carry its own. */
+ * carry its own. The setup file puts an identity in the global config, so this runner reads none. */
 const bareExec: Exec = async (cmd, args) => {
-	const { GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME, GIT_COMMITTER_EMAIL, ...env } = isolated
+	const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }
 	try {
 		return execFileSync(cmd, [...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env }).trim()
 	} catch {
@@ -34,7 +24,7 @@ const bareExec: Exec = async (cmd, args) => {
 }
 
 const git = (cwd: string, ...args: string[]) =>
-	execFileSync('git', args, { cwd, encoding: 'utf8', env: isolated, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+	execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
 async function commit(cwd: string, file: string, body: string) {
 	await writeFile(join(cwd, file), body)

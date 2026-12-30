@@ -11,18 +11,8 @@ import { classifyOwner, LEASE_LIBRARY, parseLeaseReason } from './owner.js'
 // Real git: the lease and Claude Code rules read the lock reason back through porcelain, whose
 // quoting is git's behaviour, not ours.
 
-const isolated = {
-	...process.env,
-	GIT_CONFIG_GLOBAL: '/dev/null',
-	GIT_CONFIG_SYSTEM: '/dev/null',
-	GIT_AUTHOR_NAME: 'test',
-	GIT_AUTHOR_EMAIL: 'test@example.invalid',
-	GIT_COMMITTER_NAME: 'test',
-	GIT_COMMITTER_EMAIL: 'test@example.invalid',
-}
-
 const git = (cwd: string, ...args: string[]) =>
-	execFileSync('git', args, { cwd, encoding: 'utf8', env: isolated, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+	execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
 let root: string
 let primary: string
