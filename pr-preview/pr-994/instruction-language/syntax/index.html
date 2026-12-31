@@ -151,7 +151,7 @@ is the exception: it takes only AIL’s keys.</p>
 </tr>
 <tr>
 <td><code dir="auto">seal</code></td>
-<td>A fingerprint of the text a settled state covers, or of one statement’s state and words, then any <a href="#states">tool keys it covers</a></td>
+<td>A fingerprint of the text a settled state covers, or of one statement’s state, qualifiers, and words, then any <a href="#states">tool keys it covers</a></td>
 </tr>
 <tr>
 <td><code dir="auto">extends</code></td>
@@ -266,8 +266,8 @@ above it.</li>
 <li>A <code dir="auto">seal</code> records the text a settled section covers. When that text changes, the check fails until the owner confirms
 it. <code dir="auto">instruction seal</code> shows that text and writes nothing until you add <code dir="auto">--yes</code>; add <code dir="auto">--from</code> to record who confirmed
 it and when. Write it on the owner’s answer only.</li>
-<li>A rule with a bold ID can hold a <code dir="auto">seal</code> of its own, in any state. It covers the state and the words, so changing
-either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
+<li>A rule with a bold ID can hold a <code dir="auto">seal</code> of its own, in any state. It covers the state, the qualifiers with their names, and the words, so changing
+any of them fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
 so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
 records the text as it was last written, and confirms nothing. A section’s seal does not cover its state.</li>
 <li>A statement’s seal can also cover tools’ keys, which it names after the fingerprint: <code dir="auto">seal: 4a857fc7 sdd.grade</code>. Then a
@@ -290,6 +290,9 @@ state.</li>
 <li>A tool that is new to a file adds its slot at the end, so the slots before it keep their meaning.</li>
 <li>AIL does not judge a value. The check fails a qualifier that has no declared slot, in a file that declares none too.</li>
 <li>A rule’s <code dir="auto">seal</code> covers its qualifiers, with no <code dir="auto">--cover</code>, so adding, changing, or removing one breaks the seal.</li>
+<li>The seal covers each value under its slot’s name, not under its place. Swapping or renaming slots in the declaration
+breaks the seals whose values change meaning. Reordering the names and each rule’s values together keeps them, and so
+does adding a slot at the end.</li>
 <li>Changing only a qualifier keeps a passing eval result current, as changing a state does.</li>
 <li>A section’s state takes no qualifiers.</li>
 <li>Only the front matter declares slots. A file that opts in with a comment has none.</li>
