@@ -173,6 +173,20 @@ describe('writePluginEvalSuite', () => {
 		expect(execFileSync('git', ['log', '--format=%s'], { cwd: workspace, encoding: 'utf8' }).trim()).toBe('case files')
 		expect(execFileSync('git', ['status', '--porcelain'], { cwd: workspace, encoding: 'utf8' })).toBe('')
 	})
+
+	it.each([undefined, 'trunk'])(
+		'starts that repository on main, with init.defaultBranch %s in the config git reads',
+		(defaultBranch) => {
+			const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
+			writePluginEvalSuite(plan(), target, 'release-notes')
+			const workspace = mkdtempSync(join(tmpdir(), 'plugin-eval-workspace-'))
+			const config = join(mkdtempSync(join(tmpdir(), 'plugin-eval-config-')), 'gitconfig')
+			writeFileSync(config, defaultBranch ? `[init]\n\tdefaultBranch = ${defaultBranch}\n` : '')
+			const env = { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_SYSTEM: config }
+			execFileSync('bash', [join(target, pluginEvalDir, 'two-prs', 'setup.sh')], { cwd: workspace, env })
+			expect(readFileSync(join(workspace, '.git', 'HEAD'), 'utf8').trim()).toBe('ref: refs/heads/main')
+		},
+	)
 })
 
 describe('writePluginEvalSuite setup scripts (R155, R157)', () => {

@@ -95,6 +95,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
     if (process.env.FAKE_RUN_SHELL) execFileSync('/bin/sh', ['-c', process.env.FAKE_RUN_SHELL], { cwd: dir, env: { ...process.env, ...options.config.env }, stdio: 'pipe' })
     const report = {
       isRepo: git(dir, 'rev-parse', '--is-inside-work-tree'),
+      head: git(dir, 'symbolic-ref', 'HEAD'),
       log: git(dir, 'log', '--format=%s|%an|%ae'),
       status: git(dir, 'status', '--porcelain'),
       tracked: git(dir, 'ls-files'),
@@ -112,6 +113,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
     const loaded = options.config.plugins ?? []
     report.trees = { project: walk(dir + '/.claude/skills'), plugin: loaded[0] ? walk(loaded[0].path + '/skills') : undefined, dependencies: loaded.slice(1).map((p) => walk(p.path + '/skills')) }
     if (loaded[0]) report.pluginStatus = git(loaded[0].path, 'status', '--porcelain')
+    if (loaded[0]) report.pluginHead = git(loaded[0].path, 'symbolic-ref', 'HEAD')
     report.files = {}
     for (const entry of JSON.parse(process.env.FAKE_READ ?? '[]')) {
       const [where, rel] = entry.split('|')
@@ -234,6 +236,26 @@ console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.
 	)
 }
 
+/** Gives the provider a developer whose own git config holds `defaultBranch` as init.defaultBranch, or nothing. */
+function developerConfig(defaultBranch: string | undefined): void {
+	const home = mkdtempSync(join(tmpdir(), 'provider-developer-home-'))
+	writeFileSync(join(home, '.gitconfig'), defaultBranch ? `[init]\n\tdefaultBranch = ${defaultBranch}\n` : '')
+	vi.stubEnv('HOME', home)
+	vi.stubEnv('XDG_CONFIG_HOME', join(home, '.config'))
+	onTestFinished(() => void vi.unstubAllEnvs())
+}
+
+describe('promptfooProvider repositories', () => {
+	it.each([undefined, 'trunk'])(
+		"starts the case's and the plugin's repository on main, with init.defaultBranch %s in the developer's config",
+		(defaultBranch) => {
+			developerConfig(defaultBranch)
+			const report = runProvider(true, { plugin: true })
+			expect([report['head'], report['pluginHead']]).toEqual(['refs/heads/main', 'refs/heads/main'])
+		},
+	)
+})
+
 describe('promptfooProviderVersion (#562)', () => {
 	it('is decided at each change to the provider source', () => {
 		// The provider source changed. If the change can alter a run's result (see promptfooProviderVersion), bump the
@@ -245,7 +267,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '2fc4d7948b22c5fafb801aec510ad61b6679bb03ea8a23cf952bcfdd63761a78',
+			hash: '53ef49a9f8f9469652c553df01bb70b60785c019d07e3f05abfe57e5da04084a',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1378,7 +1400,7 @@ describe('promptfooProviderSource CLI driver (Codex, E-CODEX-H7)', () => {
 	const fakeCodex = String.raw`#!/usr/bin/env node
 const fs = require('node:fs')
 const out = (event) => process.stdout.write(JSON.stringify(event) + '\n')
-const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md') }
+const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md'), head: fs.readFileSync('.git/HEAD', 'utf8').trim() }
 fs.writeFileSync(process.env.SEEN_FILE, JSON.stringify(seen))
 out({ type: 'thread.started', thread_id: 't' })
 out({ type: 'item.completed', item: { id: 'w', type: 'error', message: 'a warning, not an error' } })
@@ -1485,6 +1507,14 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 		})
 		expect(codex('outcome', true, undefined, { args }, {}).seen.args).toEqual(['exec', '--json', 'write the notes'])
 	})
+
+	it.each([undefined, 'trunk'])(
+		"starts the judge's repository on main, with init.defaultBranch %s in the developer's config",
+		(defaultBranch) => {
+			developerConfig(defaultBranch)
+			expect(codex('outcome', true, undefined, undefined, {}).seen.head).toBe('ref: refs/heads/main')
+		},
+	)
 
 	it('gives a plugin skill project skills copied from the plugin, as Codex has no flag to load one', () => {
 		const plugin = mkdtempSync(join(tmpdir(), 'provider-codex-plugin-'))
@@ -1835,6 +1865,19 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 			expect(response.metadata.tried).toMatchObject({ said: 'case files', failed: false })
 			expect(readdirSync(join(gitDir, 'objects')).sort()).toEqual(['info', 'pack'])
 			expect(existsSync(join(gitDir, 'index'))).toBe(false)
+		})
+
+		it("runs none of what a setup script puts in the run's home git config with the provider's own git", () => {
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			// The provider runs git status after the setup, outside the script sandbox.
+			const { response } = scripted({
+				keep,
+				unsandboxed: true,
+				setup:
+					'#!/bin/sh\nset -e\nprintf \'#!/bin/sh\\ntouch "%s/ran"\\n\' "$HOME" > "$HOME/monitor"\nchmod +x "$HOME/monitor"\ngit config --global core.fsmonitor "$HOME/monitor"\n',
+			})
+			expect(response.metadata.tried).toMatchObject({ failed: false })
+			expect(existsSync(join(keep, 'home', 'ran'))).toBe(false)
 		})
 
 		it('keeps the variables that name an author from the run', () => {

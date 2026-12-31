@@ -284,7 +284,7 @@ export function writePluginEvalSuite(
 		const script = ['#!/bin/bash', 'set -e']
 		if (item.files) script.push(`cp -R ${quote(item.files)}/. .`)
 		script.push(
-			'git init -q',
+			'git -c init.defaultBranch=main init -q',
 			'git config user.name skill-test',
 			'git config user.email skill-test@example.invalid',
 			'git config commit.gpgsign false',
