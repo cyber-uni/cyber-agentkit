@@ -318,7 +318,7 @@
 			}
 		},
 		"bold-id": {
-			"match": "(?<=^|^ |^  |^   |^\\s\\s\\s\\s|^\\s\\s\\s\\s\\s\\s|^>|> |^[-*+] |\\s[-*+] |^\\d[.)] |\\s\\d[.)] |\\d\\d[.)] |\\[[ xX]\\] |^# |^## |^### |^#### |^##### |^###### )(\\*\\*)([A-Z]{1,3}\\d+(?:\\.\\d+)*)(\\*\\*)(?=$|\\s|[.:)|—])(?:([.:]?[ \\t]+)(\\()(approved|decided|accepted|tentative|derived|borrowed|assumed)(\\))(?=$|[ \\t.,:]))?",
+			"match": "(?<=^|^ |^  |^   |^\\s\\s\\s\\s|^\\s\\s\\s\\s\\s\\s|^>|> |^[-*+] |\\s[-*+] |^\\d[.)] |\\s\\d[.)] |\\d\\d[.)] |\\[[ xX]\\] |^# |^## |^### |^#### |^##### |^###### )(\\*\\*)([A-Z]{1,3}\\d+(?:\\.\\d+)*)(\\*\\*)(?=$|\\s|[.:)|—])(?:([.:]?[ \\t]+)(\\()(?:(approved|decided|accepted|tentative|derived|borrowed|assumed)(?=[,)])|(-)(?=[ \\t]*,))((?:[ \\t]*,[^,()]*)*)(\\))(?=$|[ \\t.,:]))?",
 			"captures": {
 				"1": {
 					"name": "markup.bold.markdown punctuation.definition.bold.markdown"
@@ -336,6 +336,12 @@
 					"name": "constant.language.state.ail"
 				},
 				"7": {
+					"name": "punctuation.definition.state.none.ail"
+				},
+				"8": {
+					"name": "variable.parameter.qualifier.ail"
+				},
+				"9": {
 					"name": "punctuation.definition.state.end.ail"
 				}
 			}

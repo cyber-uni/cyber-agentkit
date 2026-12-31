@@ -161,6 +161,16 @@ describe('states', () => {
 		},
 	)
 
+	it('colors a state and the qualifiers beside it, or a `-` with qualifiers', () => {
+		const qualifiers = (text: string): [string, string] => [text, 'variable.parameter.qualifier']
+		expect(colored('- **R1** (decided, beta, must) Keep it.')).toEqual([
+			id('R1'),
+			state('decided'),
+			qualifiers(', beta, must'),
+		])
+		expect(colored('- **R2** (-, beta) Keep it.').at(-1)).toEqual(qualifiers(', beta'))
+	})
+
 	it('colors a state after the id and its period', () => {
 		expect(colored('**R7**. (assumed) Keep one.')).toEqual([id('R7'), state('assumed')])
 	})
