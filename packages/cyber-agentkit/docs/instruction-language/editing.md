@@ -108,6 +108,9 @@ count.
 | `duplicate-id` | A bold ID or a plugin's claim is repeated under one parent | Rename one |
 | `invalid-id` | A `plugin` claim isn't `<plugin>:<name>`, or is not in an `AGENTS.md` or `CLAUDE.md` | Correct it |
 | `conflicting-annotation` | Two comments on one block give different `from`, `seal`, `plugin`, or version | Keep one |
+| `invalid-qualifiers` | `ail.qualifiers` names a slot that is not `<tool>.<key>`, or names one twice | Rename or remove it |
+| `undeclared-qualifier` | A [qualifier](/cyber-agentkit/instruction-language/syntax/#qualifiers) is in a slot the file does not declare | Declare the slot, or move the words out of the parentheses |
+| `section-qualifier` | A section's state has qualifiers, in a file that declares them | Write the state alone, and the qualifiers on rules |
 | `state-without-id` | A [state](/cyber-agentkit/instruction-language/syntax/#states) is on text with no id | Write it after a bold ID, or alone under a heading |
 | `missing-state` | Something with a bold ID under a section with a state has none | Give it a state |
 | `missing-source` | A `derived` or `borrowed` state has no `from` | Add `from` |
