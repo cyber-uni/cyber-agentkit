@@ -58,6 +58,15 @@ describe('reading qualifiers', () => {
 		expect(failing(text)).toEqual([])
 	})
 
+	it('reads spaces around a value and a comma, and gives up fast on a mark that is never closed', () => {
+		expect(entry(file('- **R1** (assumed , beta , must ) a'))?.qualifiers).toEqual({
+			'sdd.grade': 'beta',
+			'sdd.class': 'must',
+		})
+		const open = `- **R1** (assumed${' , a b '.repeat(200)} a`
+		expect(entry(file(open))?.state).toBeUndefined()
+	})
+
 	it('leaves a `-` alone in parentheses as ordinary text', () => {
 		expect(failing(file('- **R1** (-) a'))).toEqual([])
 		expect(entry(file('- **R1** (see below, beta) a'))?.qualifiers).toBeUndefined()

@@ -14,17 +14,22 @@ export const qualifiersKey = 'ail.qualifiers'
 export const skippedSlot = '-'
 
 const word = statementStates.join('|')
-/** A comma and the value of one slot, which may be wrapped onto the next line. */
-const slot = '\\s*,\\s*(?:[^,()\\s][^,()\\n]*)?'
+/**
+ * A comma and the value of one slot, which may be wrapped onto the next line. A value starts and ends with no space, so
+ * each space matches in one way only, and a long mark that is never closed costs no more than reading it.
+ */
+const slot = '\\s*,(?:\\s*[^,()\\s](?:[^,()\\n]*[^,()\\s])?)?'
+/** One slot or more, with the space before the closing parenthesis. */
+const slots = `(?:${slot})+\\s*`
 
 /**
  * The source of a mark: a state, then any qualifiers, or `-` for no state, then at least one comma, as `-` alone stays
  * ordinary text. Group 1 is the state and group 2 its slots; group 3 is the slots of a mark with no state.
  */
-export const markSource = `\\((?:(${word})((?:${slot})*)|${skippedSlot}((?:${slot})+))\\)`
+export const markSource = `\\((?:(${word})((?:${slots})?)|${skippedSlot}(${slots}))\\)`
 
 /** The source of a mark that holds at least one comma, so it is more than a state alone. */
-export const qualifiedMarkSource = `\\((?:${word}|${skippedSlot})(?:${slot})+\\)`
+export const qualifiedMarkSource = `\\((?:${word}|${skippedSlot})${slots}\\)`
 
 /** What a mark says: its state, when it has one, and the value of each slot up to the last one filled. */
 export type StatementMark = { state?: StatementState; slots: (string | undefined)[] }
