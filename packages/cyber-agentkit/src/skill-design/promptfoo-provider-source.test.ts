@@ -91,10 +91,11 @@ exports.loadApiProvider = async (_id, { options }) => ({
     const dir = options.config.working_dir
     if (process.env.FAKE_RUN_REMOVES && !globalThis.removed) { globalThis.removed = true; fs.rmSync(process.env.FAKE_RUN_REMOVES, { force: true }) }
     if (process.env.FAKE_RUN_WRITES) fs.writeFileSync(dir + '/' + process.env.FAKE_RUN_WRITES, 'written by the run\n')
-    // A shell command the skill runs, in the run's folder with the run's environment.
-    if (process.env.FAKE_RUN_SHELL) execFileSync('/bin/sh', ['-c', process.env.FAKE_RUN_SHELL], { cwd: dir, env: options.config.env, stdio: 'pipe' })
+    // A shell command the skill runs, in the run's folder with the run's environment, which the Agent SDK provider adds to its own.
+    if (process.env.FAKE_RUN_SHELL) execFileSync('/bin/sh', ['-c', process.env.FAKE_RUN_SHELL], { cwd: dir, env: { ...process.env, ...options.config.env }, stdio: 'pipe' })
     const report = {
       isRepo: git(dir, 'rev-parse', '--is-inside-work-tree'),
+      head: git(dir, 'symbolic-ref', 'HEAD'),
       log: git(dir, 'log', '--format=%s|%an|%ae'),
       status: git(dir, 'status', '--porcelain'),
       tracked: git(dir, 'ls-files'),
@@ -112,6 +113,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
     const loaded = options.config.plugins ?? []
     report.trees = { project: walk(dir + '/.claude/skills'), plugin: loaded[0] ? walk(loaded[0].path + '/skills') : undefined, dependencies: loaded.slice(1).map((p) => walk(p.path + '/skills')) }
     if (loaded[0]) report.pluginStatus = git(loaded[0].path, 'status', '--porcelain')
+    if (loaded[0]) report.pluginHead = git(loaded[0].path, 'symbolic-ref', 'HEAD')
     report.files = {}
     for (const entry of JSON.parse(process.env.FAKE_READ ?? '[]')) {
       const [where, rel] = entry.split('|')
@@ -234,6 +236,26 @@ console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.
 	)
 }
 
+/** Gives the provider a developer whose own git config holds `defaultBranch` as init.defaultBranch, or nothing. */
+function developerConfig(defaultBranch: string | undefined): void {
+	const home = mkdtempSync(join(tmpdir(), 'provider-developer-home-'))
+	writeFileSync(join(home, '.gitconfig'), defaultBranch ? `[init]\n\tdefaultBranch = ${defaultBranch}\n` : '')
+	vi.stubEnv('HOME', home)
+	vi.stubEnv('XDG_CONFIG_HOME', join(home, '.config'))
+	onTestFinished(() => void vi.unstubAllEnvs())
+}
+
+describe('promptfooProvider repositories', () => {
+	it.each([undefined, 'trunk'])(
+		"starts the case's and the plugin's repository on main, with init.defaultBranch %s in the developer's config",
+		(defaultBranch) => {
+			developerConfig(defaultBranch)
+			const report = runProvider(true, { plugin: true })
+			expect([report['head'], report['pluginHead']]).toEqual(['refs/heads/main', 'refs/heads/main'])
+		},
+	)
+})
+
 describe('promptfooProviderVersion (#562)', () => {
 	it('is decided at each change to the provider source', () => {
 		// The provider source changed. If the change can alter a run's result (see promptfooProviderVersion), bump the
@@ -245,7 +267,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: 'a91a02e2a497c22d844d62d03bd33aa4865a9bbb82f3dd844c06f4b2bfc68bba',
+			hash: '53ef49a9f8f9469652c553df01bb70b60785c019d07e3f05abfe57e5da04084a',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1378,7 +1400,7 @@ describe('promptfooProviderSource CLI driver (Codex, E-CODEX-H7)', () => {
 	const fakeCodex = String.raw`#!/usr/bin/env node
 const fs = require('node:fs')
 const out = (event) => process.stdout.write(JSON.stringify(event) + '\n')
-const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md') }
+const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md'), head: fs.readFileSync('.git/HEAD', 'utf8').trim() }
 fs.writeFileSync(process.env.SEEN_FILE, JSON.stringify(seen))
 out({ type: 'thread.started', thread_id: 't' })
 out({ type: 'item.completed', item: { id: 'w', type: 'error', message: 'a warning, not an error' } })
@@ -1485,6 +1507,14 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 		})
 		expect(codex('outcome', true, undefined, { args }, {}).seen.args).toEqual(['exec', '--json', 'write the notes'])
 	})
+
+	it.each([undefined, 'trunk'])(
+		"starts the judge's repository on main, with init.defaultBranch %s in the developer's config",
+		(defaultBranch) => {
+			developerConfig(defaultBranch)
+			expect(codex('outcome', true, undefined, undefined, {}).seen.head).toBe('ref: refs/heads/main')
+		},
+	)
 
 	it('gives a plugin skill project skills copied from the plugin, as Codex has no flag to load one', () => {
 		const plugin = mkdtempSync(join(tmpdir(), 'provider-codex-plugin-'))
@@ -1767,6 +1797,101 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 		return { response, outside }
 	}
 
+	describe("with the caller's git variables set (#991)", () => {
+		/** A git config file of the caller's own, naming `leak.from`. */
+		function callerConfig(): { file: string; text: string } {
+			const file = join(mkdtempSync(join(tmpdir(), 'provider-caller-')), 'gitconfig')
+			const text = '[leak]\n\tfrom = caller\n'
+			writeFileSync(file, text)
+			return { file, text }
+		}
+
+		function callerSets(variables: Record<string, string>): void {
+			for (const [name, value] of Object.entries(variables)) vi.stubEnv(name, value)
+			onTestFinished(() => void vi.unstubAllEnvs())
+		}
+
+		/** Reads a setting that only the caller's variables could supply; prints `none` when git finds none. */
+		const read = 'git config --get leak.from || echo none'
+
+		it("writes a setup script's global settings to the run's home, and leaves the caller's file unread and unwritten", () => {
+			const { file, text } = callerConfig()
+			callerSets({ GIT_CONFIG_GLOBAL: file })
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			const { response } = scripted({
+				keep,
+				unsandboxed: true,
+				setup: `#!/bin/sh\nset -e\ngit config --global user.name someone\n${read}\n`,
+			})
+			expect(response.metadata.tried).toMatchObject({ said: 'none', failed: false })
+			expect(readFileSync(join(keep, 'home', '.gitconfig'), 'utf8')).toContain('name = someone')
+			expect(readFileSync(file, 'utf8')).toBe(text)
+		})
+
+		const leaks: [string, () => Record<string, string>][] = [
+			['GIT_CONFIG_GLOBAL', () => ({ GIT_CONFIG_GLOBAL: callerConfig().file })],
+			['GIT_CONFIG_SYSTEM', () => ({ GIT_CONFIG_SYSTEM: callerConfig().file })],
+			[
+				'GIT_CONFIG_COUNT',
+				() => ({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'leak.from', GIT_CONFIG_VALUE_0: 'caller' }),
+			],
+			['GIT_CONFIG_PARAMETERS', () => ({ GIT_CONFIG_PARAMETERS: "'leak.from'='caller'" })],
+		]
+
+		it.each(leaks)('keeps %s from a setup script', (_, variables) => {
+			callerSets(variables())
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			const { response } = scripted({ keep, unsandboxed: true, setup: `#!/bin/sh\n${read}\n` })
+			expect(response.metadata.tried).toMatchObject({ said: 'none', failed: false })
+		})
+
+		it.each(leaks)("keeps %s from the agent's environment", (_, variables) => {
+			callerSets(variables())
+			const { response } = scripted({
+				unsandboxed: true,
+				shell: `{ ${read}; } > seen.txt`,
+				rubrics: { C1: [{ script: 'grep -qx none seen.txt' }] },
+			})
+			expect(response.metadata.checks).toEqual({ C1: { pass: true } })
+		})
+
+		it('keeps the variables that name a repository from the run, which stays on its own repository', () => {
+			const caller = mkdtempSync(join(tmpdir(), 'provider-caller-repo-'))
+			execFileSync('git', ['init', '-q', caller])
+			const gitDir = join(caller, '.git')
+			callerSets({ GIT_DIR: gitDir, GIT_WORK_TREE: caller, GIT_INDEX_FILE: join(gitDir, 'index') })
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			const { response } = scripted({ keep, unsandboxed: true, setup: '#!/bin/sh\ngit log --format=%s\n' })
+			expect(response.metadata.tried).toMatchObject({ said: 'case files', failed: false })
+			expect(readdirSync(join(gitDir, 'objects')).sort()).toEqual(['info', 'pack'])
+			expect(existsSync(join(gitDir, 'index'))).toBe(false)
+		})
+
+		it("runs none of what a setup script puts in the run's home git config with the provider's own git", () => {
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			// The provider runs git status after the setup, outside the script sandbox.
+			const { response } = scripted({
+				keep,
+				unsandboxed: true,
+				setup:
+					'#!/bin/sh\nset -e\nprintf \'#!/bin/sh\\ntouch "%s/ran"\\n\' "$HOME" > "$HOME/monitor"\nchmod +x "$HOME/monitor"\ngit config --global core.fsmonitor "$HOME/monitor"\n',
+			})
+			expect(response.metadata.tried).toMatchObject({ failed: false })
+			expect(existsSync(join(keep, 'home', 'ran'))).toBe(false)
+		})
+
+		it('keeps the variables that name an author from the run', () => {
+			callerSets({ GIT_AUTHOR_NAME: 'caller', GIT_COMMITTER_EMAIL: 'caller@example.com' })
+			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
+			const { response } = scripted({
+				keep,
+				unsandboxed: true,
+				setup: '#!/bin/sh\nset -e\ngit commit -q --allow-empty -m start\ngit log -1 --format="%an|%ce"\n',
+			})
+			expect(response.metadata.tried).toMatchObject({ said: 'skill-test|skill-test@example.invalid' })
+		})
+	})
+
 	it.skipIf(!sandboxStarts)(
 		'starts the model from the state the setup script makes, after the case files are committed',
 		() => {
@@ -1787,12 +1912,6 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 		'with keep, stops after the setup, answers git status, and keeps the folder and home without a model call (#290)',
 		() => {
 			const keep = mkdtempSync(join(tmpdir(), 'provider-keep-'))
-			// The setup file points GIT_CONFIG_GLOBAL at a file of its own, which the provider passes on to the setup
-			// script. Without it, `git config --global` writes to the run's home, which this test is about. The empty
-			// HOME keeps the provider's own git calls off the developer's config meanwhile.
-			vi.stubEnv('GIT_CONFIG_GLOBAL', undefined)
-			vi.stubEnv('HOME', mkdtempSync(join(tmpdir(), 'provider-user-home-')))
-			onTestFinished(() => void vi.unstubAllEnvs())
 			const { response } = scripted({
 				keep,
 				setup:
