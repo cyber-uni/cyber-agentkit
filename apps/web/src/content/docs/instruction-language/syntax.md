@@ -53,7 +53,7 @@ is the exception: it takes only AIL's keys.
 | `depends` | One or more targets |
 | `plugin` | A plugin's claim, `<plugin>:<name>`, on a section of an `AGENTS.md` or `CLAUDE.md` |
 | `from` | Who or what a [state](#states) came from |
-| `seal` | A fingerprint of the text a settled state covers, or of one statement's state and words, then any [tool keys it covers](#states) |
+| `seal` | A fingerprint of the text a settled state covers, or of one statement's state, qualifiers, and words, then any [tool keys it covers](#states) |
 | `extends` | The files this one is laid over, lowest first. In front matter, `ail.extends` under `metadata` |
 | `remove` | Rules of the file below that this section leaves out: `#R2`, or `#{R2, R4}` |
 | `over` | A fingerprint of the rule below that this one replaces. Beside `remove`, one for each rule it names |
@@ -111,8 +111,8 @@ Keep every test small.
 - A `seal` records the text a settled section covers. When that text changes, the check fails until the owner confirms
   it. `instruction seal` shows that text and writes nothing until you add `--yes`; add `--from` to record who confirmed
   it and when. Write it on the owner's answer only.
-- A rule with a bold ID can hold a `seal` of its own, in any state. It covers the state and the words, so changing
-  either fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
+- A rule with a bold ID can hold a `seal` of its own, in any state. It covers the state, the qualifiers with their names, and the words, so changing
+  any of them fails the check. It leaves out the list marker, the bold ID, the comment, and a nested rule that has its own ID,
   so renumbering a rule keeps the seal, and so does wrapping its lines anew, except inside a fenced code block. On a settled state it says the owner confirmed the text. On any other state it
   records the text as it was last written, and confirms nothing. A section's seal does not cover its state.
 - A statement's seal can also cover tools' keys, which it names after the fingerprint: `seal: 4a857fc7 sdd.grade`. Then a
@@ -148,6 +148,9 @@ metadata:
 - A tool that is new to a file adds its slot at the end, so the slots before it keep their meaning.
 - AIL does not judge a value. The check fails a qualifier that has no declared slot, in a file that declares none too.
 - A rule's `seal` covers its qualifiers, with no `--cover`, so adding, changing, or removing one breaks the seal.
+- The seal covers each value under its slot's name, not under its place. Swapping or renaming slots in the declaration
+  breaks the seals whose values change meaning. Reordering the names and each rule's values together keeps them, and so
+  does adding a slot at the end.
 - Changing only a qualifier keeps a passing eval result current, as changing a state does.
 - A section's state takes no qualifiers.
 - Only the front matter declares slots. A file that opts in with a comment has none.

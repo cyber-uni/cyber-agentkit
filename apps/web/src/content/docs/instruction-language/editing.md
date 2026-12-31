@@ -25,7 +25,7 @@ The commands come with the `cyber-agentkit` package and plugin, which the
 | `delete` | Removes an id, or with `--with-text` a whole entry or section | Yes; with `--with-text`, only with `--yes` |
 | `move`, `split`, `merge` | Restructures sections | Yes |
 | `state` | Prints a state and where it came from | No |
-| `seal` | Records the text a settled section covers, or one statement's state and words | With `--yes` |
+| `seal` | Records the text a settled section covers, or one statement's state, qualifiers, and words | With `--yes` |
 
 ## Opt a file in
 
@@ -114,7 +114,7 @@ count.
 | `state-without-id` | A [state](/cyber-agentkit/instruction-language/syntax/#states) is on text with no id | Write it after a bold ID, or alone under a heading |
 | `missing-state` | Something with a bold ID under a section with a state has none | Give it a state |
 | `missing-source` | A `derived` or `borrowed` state has no `from` | Add `from` |
-| `broken-seal` | The text a settled section covers changed, or the state or words of a sealed statement did | For a settled state, the owner confirms it, or the new text gets its own id and state. For any other, check the change and seal it again |
+| `broken-seal` | The text a settled section covers changed, or the state, qualifiers, or words of a sealed statement did | For a settled state, the owner confirms it, or the new text gets its own id and state. For any other, check the change and seal it again |
 | `unresolved-edge` | A `depends` target names nothing, or more than one thing, or a key for a URL has a `#` part it doesn't take | Correct it, or use a longer address. Put the `#` part in the declared URL, with its own key. For an issue, write its URL |
 | `unresolved-mention` | A mention names nothing, or more than one thing | The same |
 | `duplicate-short-key` | A [short key](/cyber-agentkit/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
