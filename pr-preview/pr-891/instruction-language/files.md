@@ -60,8 +60,9 @@ re-run when another section of that file changes. This needs the reference file 
 counts as a whole. The section needs no bold label, since the `depends` names it. A heading that no `depends` names
 narrows nothing, and a `depends` on the file alone, without `#`, counts all its plain headings.
 
-Changing only a [state](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#states) keeps a passing result current, and the
-report lists the states that changed. A failing result goes stale.
+Changing only a [state](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#states) or a
+[qualifier](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#qualifiers) keeps a passing result current, and the report
+lists what changed. A failing result goes stale.
 
 So a missing `depends` is worth avoiding: the case keeps its old result though the text it relies on has changed.
 `skill check` warns when a section links to a file that its `depends` doesn't list.

@@ -130,8 +130,9 @@ such as the front matter and what comes before the first <code dir="auto">##</co
 re-run when another section of that file changes. This needs the reference file to opt in too: a file that doesn’t
 counts as a whole. The section needs no bold label, since the <code dir="auto">depends</code> names it. A heading that no <code dir="auto">depends</code> names
 narrows nothing, and a <code dir="auto">depends</code> on the file alone, without <code dir="auto">#</code>, counts all its plain headings.</p>
-<p>Changing only a <a href="/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#states">state</a> keeps a passing result current, and the
-report lists the states that changed. A failing result goes stale.</p>
+<p>Changing only a <a href="/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#states">state</a> or a
+<a href="/cyber-agentkit/pr-preview/pr-891/instruction-language/syntax/#qualifiers">qualifier</a> keeps a passing result current, and the report
+lists what changed. A failing result goes stale.</p>
 <p>So a missing <code dir="auto">depends</code> is worth avoiding: the case keeps its old result though the text it relies on has changed.
 <code dir="auto">skill check</code> warns when a section links to a file that its <code dir="auto">depends</code> doesn’t list.</p>
 <p>To see everything one case reads, ask your agent, or run:</p>
