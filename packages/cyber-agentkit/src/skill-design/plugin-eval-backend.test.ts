@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { delimiter, dirname, join } from 'node:path'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { parse } from 'yaml'
 import {
 	checkGrader,
@@ -11,6 +11,7 @@ import {
 	pluginEvalDir,
 	pluginEvalPlan,
 	pluginEvalRows,
+	runPluginEval,
 	runPluginEvalTest,
 	scriptSandboxSettings,
 	setupFailedMarker,
@@ -396,6 +397,33 @@ function fakePluginEval(calls: string[][]): PluginEvalRun {
 		return { output: result }
 	}
 }
+
+describe('runPluginEval', () => {
+	it.skipIf(process.platform === 'win32')(
+		"starts claude plugin eval without the caller's git variables (#991)",
+		async () => {
+			const folder = mkdtempSync(join(tmpdir(), 'plugin-eval-env-'))
+			const output = join(folder, 'out.json')
+			writeFileSync(
+				join(folder, 'claude'),
+				`#!${process.execPath}
+require('node:fs').writeFileSync(${JSON.stringify(output)}, JSON.stringify(Object.keys(process.env).filter((name) => name.startsWith('GIT_'))))
+`,
+				{ mode: 0o755 },
+			)
+			vi.stubEnv('PATH', `${folder}${delimiter}${process.env['PATH']}`)
+			vi.stubEnv('GIT_CONFIG_GLOBAL', join(folder, 'gitconfig'))
+			vi.stubEnv('GIT_DIR', join(folder, '.git'))
+			vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
+			onTestFinished(() => void vi.unstubAllEnvs())
+
+			const ran = await runPluginEval([], output)
+
+			expect(ran).toEqual({ output: expect.not.arrayContaining(['GIT_CONFIG_GLOBAL', 'GIT_DIR']) })
+			expect(ran).toEqual({ output: expect.arrayContaining(['GIT_CONFIG_NOSYSTEM']) })
+		},
+	)
+})
 
 describe('runPluginEvalTest', () => {
 	it('stops with a sandbox problem, running no case, when a setup script cannot be contained (R157)', async () => {

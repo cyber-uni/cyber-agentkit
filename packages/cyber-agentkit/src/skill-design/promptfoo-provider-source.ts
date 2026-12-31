@@ -1,3 +1,4 @@
+import { dropCallerGitVariables } from './caller-git-variables.js'
 import { openedPaths } from './opened-skills.js'
 import {
 	callFits,
@@ -235,6 +236,10 @@ function decide(check, output, dir, script, calls) {
 }
 
 ${isolatedEnvSource}
+// The caller's git variables are dropped from this process, which every script and run inherits from, the Agent SDK's
+// included: a run's git reads its own home's global settings and its own repository (#991).
+;(${dropCallerGitVariables.toString()})(process.env)
+
 // What a contained run may touch, apart from where its config and login live (isolatedEnv), for a harness whose
 // declaration has containment (Claude Code, E-CC-D15). The file tools reach only the run's folder, its home, and
 // its own plugin copy, which the run may change and a script check reads at SKILL_TEST_PLUGIN; the copy is added
@@ -822,9 +827,9 @@ function watchCost(costCap) {
 
 // A setup-only run (skill case try): the run's folder and home, as the setup left them, are copied to keep/folder and
 // keep/home, and the answer is the folder's git status, what the setup printed, and whether it failed.
-function keepTried(keep, dir, home, { said, failed = false }, arm) {
+function keepTried(keep, dir, home, { said, failed = false }, arm, gitEnv) {
   let status
-  try { status = execFileSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }) }
+  try { status = execFileSync('git', ['status', '--porcelain'], { cwd: dir, env: gitEnv, encoding: 'utf8', stdio: 'pipe' }) }
   catch (error) { status = String(error.stderr || error.message) }
   fs.cpSync(dir, path.join(keep, 'folder'), { recursive: true, verbatimSymlinks: true })
   fs.cpSync(home, path.join(keep, 'home'), { recursive: true, verbatimSymlinks: true })
@@ -838,9 +843,9 @@ async function judgeRun(prompt, { isolation, command, model, timeout = 300 }) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-judge-')))
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-home-')))
   try {
-    execFileSync('git', ['init', '-q'], { cwd: dir, stdio: 'pipe' })
     const marker = 'SKILL_TEST_RUN=' + randomUUID()
     const env = { ...isolatedEnv(isolation, home), SKILL_TEST_RUN: marker.split('=')[1] }
+    execFileSync('git', ['init', '-q'], { cwd: dir, env: { ...process.env, ...env }, stdio: 'pipe' })
     // The runs' model comes out of the command line, so the judge runs on its own or the harness's default.
     const args = []
     for (let i = 0; i < command.args.length; i++) {
@@ -913,9 +918,14 @@ export default class SkillRun {
         const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\s*$/, '\n\n') : ''
         fs.writeFileSync(file, before + instruction)
       }
+      const marker = 'SKILL_TEST_RUN=' + randomUUID()
+      const env = { ...isolatedEnv(isolation, home), SKILL_TEST_RUN: marker.split('=')[1] }
+      // The provider's own git reads the run's home too, not the developer's config. Its PATH is the one from before
+      // the run's bin folder goes on it, so a command the setup stubs there is never the provider's.
+      const gitEnv = { ...process.env, ...env }
       // A repository whose git folder is gitDir, when given; the files in force are committed even when ignored.
       const commit = (cwd, message, { gitDir, force = [] } = {}) => {
-        const git = (args) => execFileSync('git', args, { cwd, stdio: 'pipe' })
+        const git = (args) => execFileSync('git', args, { cwd, env: gitEnv, stdio: 'pipe' })
         git(['init', '-q', ...(gitDir ? ['--separate-git-dir=' + gitDir] : [])])
         git(['config', 'user.name', 'skill-test'])
         git(['config', 'user.email', 'skill-test@example.invalid'])
@@ -925,8 +935,6 @@ export default class SkillRun {
         git(['commit', '-q', '-m', message, '--allow-empty'])
       }
       commit(dir, 'case files')
-      const marker = 'SKILL_TEST_RUN=' + randomUUID()
-      const env = { ...isolatedEnv(isolation, home), SKILL_TEST_RUN: marker.split('=')[1] }
       // A fixed bin folder in the run's folder goes first on PATH for the setup, the run, and its script checks (R195, #436),
       // so a setup that writes an executable there, such as a gh that logs its arguments, stubs that command. It sits
       // under .skill-test/, which git status never shows, so a stub is no change the run made.
@@ -949,15 +957,15 @@ export default class SkillRun {
         fs.chmodSync(script, 0o755)
         try {
           const said = runScript("'" + script.replace(/'/g, "'\''") + "'", { cwd: dir, own: [dir, home], env: { ...process.env, ...env }, timeout: 120000, unsandboxed: scriptsOff })
-          if (keep) return keepTried(keep, dir, home, { said: cap(String(said ?? '').trim()) }, arm)
+          if (keep) return keepTried(keep, dir, home, { said: cap(String(said ?? '').trim()) }, arm, gitEnv)
         } catch (error) {
           const said = String([error.stdout, error.stderr].filter(Boolean).join('\n') || error.message).trim()
           const failed = { error: 'setup script failed: ' + (said.split('\n').filter(Boolean).slice(-1)[0] ?? 'it exited ' + error.status), metadata: { arm, setupFailed: { text: cap(said || 'it exited ' + error.status) } } }
-          if (keep) failed.metadata.tried = keepTried(keep, dir, home, { said: cap(said), failed: true }, arm).metadata.tried
+          if (keep) failed.metadata.tried = keepTried(keep, dir, home, { said: cap(said), failed: true }, arm, gitEnv).metadata.tried
           return failed
         }
       }
-      if (keep) return keepTried(keep, dir, home, { said: '' }, arm)
+      if (keep) return keepTried(keep, dir, home, { said: '' }, arm, gitEnv)
       // A case's stubs (#484) go in the plugin copy and the dependency copies before the plugin is committed, so its git status
       // stays clean, and before a harness with no plugin flag copies the plugin's skills to project skills.
       const stubs = vars.stubs ? JSON.parse(vars.stubs) : {}
@@ -996,9 +1004,9 @@ export default class SkillRun {
       if (placed.unplaced.length) {
         let tracked = false
         for (const { skill, reply } of placed.unplaced) writeStub(path.join(skills, skill), skill, reply, stubLog, callLog)
-        try { tracked = execFileSync('git', ['ls-files', '--', isolation.projectSkills], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim() !== '' } catch {}
+        try { tracked = execFileSync('git', ['ls-files', '--', isolation.projectSkills], { cwd: dir, env: gitEnv, encoding: 'utf8', stdio: 'pipe' }).trim() !== '' } catch {}
         // A case's own project skill is committed, so the stub goes in that commit and git status stays clean.
-        if (tracked) execFileSync('git', ['commit', '-q', '--amend', '--no-edit', '--allow-empty', '--only', '--', isolation.projectSkills], { cwd: dir, stdio: 'pipe' })
+        if (tracked) execFileSync('git', ['commit', '-q', '--amend', '--no-edit', '--allow-empty', '--only', '--', isolation.projectSkills], { cwd: dir, env: gitEnv, stdio: 'pipe' })
       }
       if (vars.beside) placeBeside(skills, JSON.parse(vars.beside))
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '/' + isolation.projectSkills + '/\n')

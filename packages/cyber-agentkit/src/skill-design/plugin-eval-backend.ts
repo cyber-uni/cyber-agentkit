@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { stringify } from 'yaml'
 import { readPluginDependencies } from '../dependencies/plugin-dependencies.js'
+import { dropCallerGitVariables } from './caller-git-variables.js'
 import { checkPluginsLoad, type PluginList } from './plugin-load.js'
 import { exec, installSandboxRuntime } from './script-sandbox-install.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
@@ -66,10 +67,14 @@ export type PluginEvalRun = (
 	progress?: ((line: string) => void) | undefined,
 ) => Promise<{ output: unknown } | { problem: string }>
 
-/** `claude plugin eval` as a child process; its stderr lines go to `progress`. */
+/**
+ * `claude plugin eval` as a child process; its stderr lines go to `progress`. It starts without the caller's git
+ * variables, so the scaffold, the setup script in it, and the agent use the run's own home for git (#991).
+ */
 export const runPluginEval: PluginEvalRun = (args, output, progress) =>
 	new Promise((done) => {
-		const child = spawn('claude', ['plugin', 'eval', ...args], { stdio: ['ignore', 'ignore', 'pipe'] })
+		const env = dropCallerGitVariables({ ...process.env })
+		const child = spawn('claude', ['plugin', 'eval', ...args], { env, stdio: ['ignore', 'ignore', 'pipe'] })
 		let tail: string[] = []
 		let buffer = ''
 		child.stderr.setEncoding('utf8')
