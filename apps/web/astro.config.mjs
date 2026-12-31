@@ -151,6 +151,7 @@ export default defineConfig({
 					items: [
 						{ label: 'Harness detection', slug: 'concepts/harness-detection' },
 						{ label: 'Verbs and skill names', slug: 'concepts/verbs' },
+						{ label: 'Content hash', slug: 'concepts/content-hash' },
 					],
 				},
 				...packages.flatMap(({ reference }) => reference),

@@ -22,6 +22,7 @@ export default defineConfig([
 		entry: {
 			index: 'src/index.ts',
 			commands: 'src/commands.ts',
+			'content-hash': 'src/content-hash/index.ts',
 			worktrees: 'src/worktrees/index.ts',
 			'instruction-language': 'src/instruction-language/index.ts',
 		},
