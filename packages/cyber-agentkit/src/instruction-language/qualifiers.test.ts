@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { checkInstructionFile } from './check-instruction-file.js'
 import { formatInstructionFile } from './format-instruction-file.js'
+import { mergeInstructionSection } from './merge-instruction-section.js'
+import { moveInstructionSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { renameInstructionId } from './rename-instruction-id.js'
+import { splitInstructionSection } from './split-instruction-section.js'
 import { findStatementState, sealInstructionStatement } from './statement-records.js'
 import { fingerprint } from './states.js'
 
@@ -118,5 +122,60 @@ describe('sealing qualifiers', () => {
 		if (formatted.status !== 'formatted') throw new Error(formatted.status)
 		expect(formatted.text).toContain('**R1** (assumed, beta, must) Keep it.')
 		expect(sealed('(assumed, -, must)').text).toContain('**R1** (assumed, -, must) Keep it.')
+	})
+})
+
+describe('commands that rewrite a file', () => {
+	const mark = '(assumed, beta, must)'
+	const text = file(
+		[
+			'## Setup',
+			`- **R1** ${mark} Install it.\n  <!-- ail seal: 00000000 -->`,
+			'### Configure',
+			'- **R2** (-, -, may) Write the config.',
+			'## Other',
+			'Text.',
+		].join('\n\n'),
+	)
+	const marks = (next: string) =>
+		model(next)
+			.entries?.map((one) => [one.id, one.state, one.qualifiers])
+			.sort()
+	const kept = [
+		['R1', 'assumed', { 'sdd.grade': 'beta', 'sdd.class': 'must' }],
+		['R2', undefined, { 'sdd.class': 'may' }],
+	]
+	const rewritten = (answer: { status: string; text?: string }) => {
+		if (answer.status !== 'rewritten') throw new Error(answer.status)
+		return answer.text as string
+	}
+
+	it('keeps qualifiers when an id is renamed', () => {
+		const next = rewritten(renameInstructionId(text, path, 'R1', 'R9'))
+		expect(next).toContain(`**R9** ${mark} Install it.`)
+		expect(marks(next)).toEqual([kept[1], ['R9', 'assumed', kept[0]?.[2]]])
+	})
+
+	it('keeps qualifiers when a section is moved', () => {
+		const next = rewritten(moveInstructionSection(text, path, 'setup', 'other'))
+		expect(marks(next)).toEqual(kept)
+		expect(next).toContain('ail.qualifiers: sdd.grade, sdd.class')
+	})
+
+	it('keeps qualifiers when a section is split', () => {
+		const next = rewritten(
+			splitInstructionSection(text, path, 'setup', { at: 'Configure', nextId: 'configure', edges: {} }),
+		)
+		expect(marks(next)).toEqual(kept)
+	})
+
+	it('keeps qualifiers when sections are merged', () => {
+		expect(marks(rewritten(mergeInstructionSection(text, path, 'setup', 'other')))).toEqual(kept)
+	})
+
+	it('keeps a seal that covers qualifiers valid through a rename', () => {
+		const sealed = sealInstructionStatement(text, path, 'R1')
+		if (sealed.status !== 'rewritten') throw new Error(sealed.status)
+		expect(failing(rewritten(renameInstructionId(sealed.text, path, 'R1', 'R9')))).toEqual([])
 	})
 })
