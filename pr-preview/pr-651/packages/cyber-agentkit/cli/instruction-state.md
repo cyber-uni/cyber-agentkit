@@ -1,8 +1,8 @@
 # cyber-agentkit instruction state
 
-> Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. It only reads: it never sets a state, and changes no file.
+> Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. The qualifiers of a statement are printed with it, each under the slot name its file declares. It only reads: it never sets a state, and changes no file.
 
-Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. It only reads: it never sets a state, and changes no file.
+Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. The qualifiers of a statement are printed with it, each under the slot name its file declares. It only reads: it never sets a state, and changes no file.
 
 ## Synopsis
 
