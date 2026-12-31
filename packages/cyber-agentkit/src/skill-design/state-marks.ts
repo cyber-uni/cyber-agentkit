@@ -7,7 +7,9 @@
 
 import { isPrefixedKey } from '../instruction-language/annotations.js'
 import { declarationOf } from '../instruction-language/declaration-keys.js'
+import { frontMatterBlock } from '../instruction-language/front-matter.js'
 import { statementStates } from '../instruction-language/index.js'
+import { markSource, qualifiersKey, readMark } from '../instruction-language/qualifiers.js'
 import { type MdNode, readMarkdown } from '../instruction-language/read-markdown.js'
 
 const word = `(?:${statementStates.join('|')})`
@@ -18,6 +20,12 @@ const underHeading = new RegExp(
 )
 /** A state right after a bold ID. */
 const afterId = new RegExp(`(\\*\\*([^*\\n]+)\\*\\*)[ \\t]+\\((${word})\\)`, 'g')
+/** A statement's whole mark after its bold ID, in a file that declares qualifiers. */
+const qualifiedAfterId = new RegExp(`(\\*\\*([^*\\n]+)\\*\\*)[ \\t]+${markSource}`, 'g')
+/** The front matter at the start of a text. */
+const frontBlock = /^---[ \t]*\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/
+/** The `ail.qualifiers` line of a front matter, with any list under it. */
+const declarationLines = /^([ \t]+)(["']?)ail\.qualifiers\2[ \t]*:.*\n(?:(?:\1[ \t]+|\1- ).*\n)*/m
 const comment = /<!--[ \t]*ail\b([\s\S]*?)-->[ \t]*\n?/g
 const records = new Set(['from', 'seal', 'plugin'])
 
@@ -28,6 +36,16 @@ function leftOut(item: string): boolean {
 	const key = item.slice(0, colon).trim()
 	// `imports.<key>` and `implements.<key>` are the language's own declarations, not a tool's.
 	return records.has(key) || (isPrefixedKey(key) && declarationOf(key) === undefined)
+}
+
+/**
+ * Whether a file's text declares qualifiers. Only there is a mark with a comma read as one, so a text without them is
+ * hashed as it is written.
+ */
+export function declaresQualifiers(text: string): boolean {
+	const value = frontMatterBlock(text.replace(/\r\n/g, '\n'))?.value
+	const metadata = (value as { metadata?: Record<string, unknown> } | null | undefined)?.metadata
+	return metadata?.[qualifiersKey] !== undefined
 }
 
 /** Whether an offset of a Markdown text lies in a code block or inline code. */
@@ -57,11 +75,19 @@ function replaceOutsideCode(text: string, pattern: RegExp, to: (match: RegExpExe
 	return out + text.slice(at)
 }
 
-/** A text without its state marks, and without the `from`, `seal`, `plugin`, and tool keys of its comments. */
-export function withoutStateRecords(text: string): string {
+/**
+ * A text without its state marks and qualifiers, the line that declares the qualifiers, and the `from`, `seal`,
+ * `plugin`, and tool keys of its comments. `qualified` says that the file the text is from declares qualifiers; a text
+ * that is a whole file says so itself.
+ */
+export function withoutStateRecords(text: string, qualified: boolean = declaresQualifiers(text)): string {
 	const unmarked = replaceOutsideCode(
-		replaceOutsideCode(text, underHeading, (match) => match[1] as string),
-		afterId,
+		replaceOutsideCode(
+			text.replace(frontBlock, (front) => front.replace(declarationLines, '')),
+			underHeading,
+			(match) => match[1] as string,
+		),
+		qualified ? qualifiedAfterId : afterId,
 		(match) => match[1] as string,
 	)
 	return replaceOutsideCode(unmarked, comment, (match) => {
@@ -79,15 +105,23 @@ export function withoutStateRecords(text: string): string {
 export type StateMark = { at: number; on: string; state: string }
 
 /** The state marks of a Markdown text, in order, those in code left out. */
-export function stateMarks(text: string): StateMark[] {
+export function stateMarks(text: string, qualified: boolean = declaresQualifiers(text)): StateMark[] {
 	const marks: StateMark[] = []
 	for (const found of text.matchAll(underHeading)) {
 		const heading = (found[1] as string).split('\n')[0] as string
 		const on = heading.replace(/^#+[ \t]+/, '').trim()
 		marks.push({ at: found.index, on, state: found[2] as string })
 	}
-	for (const found of text.matchAll(afterId))
-		marks.push({ at: found.index, on: found[2] as string, state: found[3] as string })
+	for (const found of text.matchAll(qualified ? qualifiedAfterId : afterId)) {
+		// The mark as one line, without its parentheses: a change of a qualifier is a change of it.
+		let state = found[3] as string
+		if (qualified) {
+			const mark = readMark(found[3], found[4], found[5])
+			if (mark.state === undefined && mark.slots.length === 0) continue
+			state = [mark.state ?? '-', ...mark.slots.map((value) => value ?? '-')].join(', ')
+		}
+		marks.push({ at: found.index, on: found[2] as string, state })
+	}
 	const inCode = marks.length ? codeIn(text) : () => false
 	return marks.filter((mark) => !inCode(mark.at)).sort((a, b) => a.at - b.at)
 }

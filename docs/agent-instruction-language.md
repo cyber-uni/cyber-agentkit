@@ -90,6 +90,8 @@ namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , {
 segment    = anchor | identifier ;
 address    = [ namespace , ":" ] , { segment , "/" } , segment ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
 state-mark = "(" , ( "approved" | "decided" | "accepted" | "tentative" | "derived" | "borrowed" | "assumed" ) , ")" ;   (* after the bold ID of a statement, or alone on the line under a heading with a blank line after it (D14) *)
+qualified-mark = "(" , ( "approved" | "decided" | "accepted" | "tentative" | "derived" | "borrowed" | "assumed" | "-" ) , { "," , ws , [ value ] } , ")" ;   (* after the bold ID of a statement only; "-" needs at least one "," ; a value in the Nth place is that of the Nth name of "metadata.ail.qualifiers", and "-" or nothing skips the place *)
+value      = ? text with no ",", "(", ")", or line break ? ;
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -270,7 +272,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 
 - the language version and the profile;
 - the sections, with id, id path, name, whether each is a unit, a plugin's claim, heading text, level, state and its records, and source range;
-- the entries, with id, owning section, state, and source range;
+- the entries, with id, owning section, state, qualifiers, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
 - the files it is laid over, in order, and for each section and entry the ids it removes and the text it was written over ([D17](#d17-one-file-is-laid-over-another));
 - the declarations of short keys, each with its key, its word, its target, and its line, and, on each edge and mention written with a key, the key and what it stands for;
@@ -322,7 +324,7 @@ When a skill opts in, an eval case's input hash covers only what the case depend
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no unit owns, and what its own edges reach. A unit of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. An edge from another file that names a section counts that section alone, whether or not it is a unit of its own file. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
-- State marks, the records `from`, `seal`, and `plugin`, and tool keys are not hashed, except where they are written in code ([D14](#d14-a-statement-says-how-settled-it-is)).
+- State marks, qualifiers and the line that declares them, the records `from`, `seal`, and `plugin`, and tool keys are not hashed, except where they are written in code ([D14](#d14-a-statement-says-how-settled-it-is)).
 - The declarations of short keys count for no case, in frontmatter and in the opt-in comment alike. What a key stands for counts where a `depends` uses it.
 
 A section is named in the inputs by its name, the ids of the units above it and its own, such as `SKILL.md #commands/route`. Two units that would share a name are named by their full id paths. A heading above them that is no unit can be reworded without changing the name.
@@ -682,18 +684,19 @@ A **statement** is what an entry says: a rule or a fact. The entry is the piece 
 
 - **On a statement,** right after its bold ID.
 - **On a section,** under the heading: the comment, then the state alone on its line, then a blank line. Never in the heading, where a change of state would change the heading's link. Prettier 3.10.3 leaves this order as it is (tested 2026-12-23). A state with text on the next line does not count, since Prettier may join the two lines, and the check says why.
-- **Only an exact state word counts,** in one of these two places. `(optional)` or `(see below)` stays ordinary text.
+- **Only an exact state word counts,** in one of these two places, or, after a bold ID, a state word or `-` followed by a comma and qualifiers. `(optional)` or `(see below)` stays ordinary text.
+- **Qualifiers** follow the state of a statement, as in `(decided, beta)`, in the slots that the file declares in `ail.qualifiers`. `-` skips a slot, and empty slots at the end can be left off. The language gives each by its declared name and does not judge a value. A section's state takes none.
 - **It is visible text,** because [Claude Code removes block HTML comments from CLAUDE.md](https://code.claude.com/docs/en/memory.md) before an agent reads it.
 
 **The hidden records.** Two bare keys go in the block's comment:
 
 - **`from`** says who or what the state came from, such as `from: owner 2026-12-23`, a path, or a URL. The check fails for a derived or borrowed state without one, and warns for an approved, decided, or accepted one without it. A command looks it up by the id. It makes a false claim visible, not impossible: no text file can prove that a person agreed.
 - **`seal`** holds a fingerprint of the text that a section's settled state covers: the heading's title and the text without a bold ID, leaving out marks and hidden comments. When that text changes or grows, the check fails until the owner confirms it again, or the new text gets its own ID and state. Without it, text added under an approved heading would claim an approval nobody gave. It applies to approved, decided, and accepted. An agent never renews a seal without the owner's answer.
-- **A statement's `seal`** ([cyber-agentkit#931](https://github.com/cyber-uni/cyber-agentkit/issues/931)) sits in the statement's own comment, in any state. It covers the state and the words, and each tool key its value names after the fingerprint, with that key's value, and leaves out the list marker, the bold ID, comments, and a nested statement with its own ID. The state is covered so that a seal written on an unsettled statement fails once the state is changed to a settled one. On a settled state it says the owner confirmed the text; on any other it records the text as last written, and an agent may renew it.
+- **A statement's `seal`** ([cyber-agentkit#931](https://github.com/cyber-uni/cyber-agentkit/issues/931)) sits in the statement's own comment, in any state. It covers the state, its qualifiers with their names, and the words, and each tool key its value names after the fingerprint, with that key's value, and leaves out the list marker, the bold ID, comments, and a nested statement with its own ID. The state is covered so that a seal written on an unsettled statement fails once the state is changed to a settled one. On a settled state it says the owner confirmed the text; on any other it records the text as last written, and an agent may renew it.
 
 **The explaining line.** The skill `init-cyber-agentkit`, which sets up a repository, adds one visible line to its always-loaded instructions that says how marks apply and gives their order. It shows the line first, and uses the always-loaded file the repository already has. It calls `instruction init` to opt that file in, which stays the command for one file. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
 
-**Eval results.** A change of state alone leaves a passing result current, and the report lists the states that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, `plugin`, and every `<tool>.<key>` never count.
+**Eval results.** A change of state or of a qualifier alone leaves a passing result current, and the report lists the states and qualifiers that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, `plugin`, and every `<tool>.<key>` never count.
 
 **What stays with a tool.** SDD's states are where these come from. The language owns the words, their order and meaning, who may write and change each, the form, and the two records. SDD keeps its stricter rules on top: every statement of a spec has a state, a cause or a method the owner named is tentative however firmly worded, and which of two statements with the same state changes. It also keeps readiness, verdicts, and how a question reaches the owner. Whether and when SDD adopts the states is a decision of its own.
 

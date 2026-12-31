@@ -287,6 +287,12 @@ export const instructionModelSchema = {
 						...range,
 						description: 'Where the state word sits, without its parentheses; present with `state`.',
 					},
+					qualifiers: {
+						type: 'object',
+						description:
+							'The qualifiers written beside its state, each under the name of its slot. Absent when there is none.',
+						additionalProperties: true,
+					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					fromRanges: { ...keyRanges, description: 'Where `from` is written; present with `from`.' },
 					seal: {
@@ -298,7 +304,7 @@ export const instructionModelSchema = {
 					covered: {
 						type: 'string',
 						description:
-							'What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those names. Only an entry that holds a `seal` has one.',
+							'What `seal` should hold now: the fingerprint of its state, its qualifiers, its words, and the tool keys the seal names, then those names. Only an entry that holds a `seal` has one.',
 					},
 					sealedKeys: {
 						type: 'array',
@@ -343,6 +349,11 @@ export const instructionModelSchema = {
 			},
 			additionalProperties: true,
 		},
+		qualifiers: {
+			type: 'array',
+			description: 'The slot names `metadata.ail.qualifiers` declares, in order. Absent when the file has none.',
+			items: { type: 'string' },
+		},
 		problems: {
 			type: 'array',
 			items: {
@@ -352,7 +363,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, repeated-extends, invalid-extends-call, unusable-override, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, repeated-extends, invalid-extends-call, unusable-override, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section, invalid-qualifiers, undeclared-qualifier, section-qualifier.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

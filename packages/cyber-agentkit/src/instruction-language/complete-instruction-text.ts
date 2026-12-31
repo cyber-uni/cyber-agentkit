@@ -14,6 +14,7 @@ import { identifierGrammar } from './identifier.js'
 import type { InstructionEntry, InstructionModel, InstructionSection } from './instruction-model.js'
 import { type InstructionLayout, readInstructionLayout } from './parse-instruction-file.js'
 import { targetMembers } from './parse-target.js'
+import { markSource } from './qualifiers.js'
 import { itemColumn, listMarkerPattern } from './read-markdown.js'
 import { addressMatcher } from './section-address.js'
 import { normalizedText } from './source-text.js'
@@ -139,9 +140,7 @@ function declared(model: InstructionModel, source: string) {
 	].sort((a, b) => a.at - b.at)
 }
 
-const leading = new RegExp(
-	`^\\*\\*${identifierGrammar}\\*\\*[.:)|\\u2014]?\\s*(?:\\((?:${statementStates.join('|')})\\))?\\s*`,
-)
+const leading = new RegExp(`^\\*\\*${identifierGrammar}\\*\\*[.:)|\\u2014]?\\s*(?:${markSource})?\\s*`)
 
 function firstWords(source: string, start: number) {
 	const line = source.slice(start, lineEndOf(source, start)).replace(listMarkerPattern, '').trim()

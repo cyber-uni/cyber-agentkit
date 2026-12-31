@@ -1544,7 +1544,7 @@ function stateCommand(): cli.Command {
 	return command({
 		name: 'state',
 		description:
-			'Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. It only reads: it never sets a state, and changes no file.',
+			'Print the state of a section or a statement of an opted-in agent instruction file, and who or what it came from (the key `from`). A section with no state of its own takes that of the nearest section above it, and the answer says which; a bold ID stands for itself. The qualifiers of a statement are printed with it, each under the slot name its file declares. It only reads: it never sets a state, and changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{ name: 'id', description: 'The address of a section or an entry.', type: t.string() },
@@ -1565,7 +1565,10 @@ function stateCommand(): cli.Command {
 					'section-ambiguous',
 					`the address ${args.id} matches more than one section or entry of ${args.file}: ${found.paths.join(', ')}; use a longer id path${namespaceHint(found.paths)}`,
 				)
-			const { kind, idPath, state, from, inheritedFrom } = found
+			const { kind, idPath, state, from, inheritedFrom, qualifiers } = found
+			const beside = Object.entries(qualifiers ?? {})
+				.map(([name, value]) => `, ${name} ${value}`)
+				.join('')
 			const above = inheritedFrom === undefined ? '' : ` (from the section ${inheritedFrom})`
 			const said =
 				state === undefined
@@ -1580,8 +1583,9 @@ function stateCommand(): cli.Command {
 					state: state ?? null,
 					from: from ?? null,
 					inheritedFrom: inheritedFrom ?? null,
+					...(qualifiers === undefined ? {} : { qualifiers }),
 				},
-				{ render: { text: () => `${args.file}: ${idPath}: ${said}\n` } },
+				{ render: { text: () => `${args.file}: ${idPath}: ${said}${beside}\n` } },
 			)
 		},
 	})
@@ -1605,7 +1609,7 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			cover: {
 				description:
-					"The tool keys a statement's seal covers beside its state and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them.",
+					"The tool keys a statement's seal covers beside its state, qualifiers, and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them.",
 				type: t.string().optional(),
 			},
 		},

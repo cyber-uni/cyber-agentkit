@@ -1,6 +1,6 @@
 /**
  * The value of a statement's `seal` (design D14): the fingerprint, then the tool keys it covers beside the statement's
- * state and words, as in `4a857fc7 sdd.grade`. The language reads nothing into a covered key: it holds what is written.
+ * state, qualifiers, and words, as in `4a857fc7 sdd.grade`. The language reads nothing into a covered key: it holds what is written.
  */
 
 import { isPrefixedKey } from './annotations.js'
@@ -29,7 +29,7 @@ export function sealedKey(name: string): InstructionSealedKey {
 export const sealedName = ({ tool, key }: InstructionSealedKey) => (key === '' ? tool : `${tool}.${key}`)
 
 /**
- * The text a seal covers: the statement's state and words, then a line for each covered key, in name order, so that the
+ * The text a seal covers: the statement's state, qualifiers, and words, then a line for each covered key, in name order, so that the
  * order of the names says nothing. A seal that names no key covers the words alone, as it did before keys could be named.
  */
 export function sealedWords(words: string, names: readonly string[], held: HeldToolKeys): string {

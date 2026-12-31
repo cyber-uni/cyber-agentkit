@@ -98,6 +98,11 @@ export type InstructionEntry = {
 	state?: StatementState
 	/** Where the state word sits, without its parentheses; present with `state`. */
 	stateRange?: InstructionRange
+	/**
+	 * The qualifiers written beside its state, such as `beta` under `sdd.grade`, each under the name of its slot; a skipped
+	 * slot and one the file does not declare are left out. Absent when there is none.
+	 */
+	qualifiers?: Record<string, string>
 	/** Who or what the state came from (the key `from`). */
 	from?: string
 	/** Where the `from` the model holds is written; present with `from`. */
@@ -110,7 +115,7 @@ export type InstructionEntry = {
 	/** Where the `seal` the model holds is written; present with `seal`. */
 	sealRanges?: InstructionKeyRanges
 	/**
-	 * What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those
+	 * What `seal` should hold now: the fingerprint of its state, its qualifiers, its words, and the tool keys the seal names, then those
 	 * names. Only an entry that holds a `seal` has one.
 	 */
 	covered?: string
@@ -244,6 +249,12 @@ export type InstructionProblemCode =
 	| 'conflicting-annotation'
 	/** An error: a state on text that has no id. */
 	| 'state-without-id'
+	/** An error: `ail.qualifiers` names a slot that is not `<tool>.<key>`, or names one twice. */
+	| 'invalid-qualifiers'
+	/** An error: a qualifier in a slot the file does not declare. */
+	| 'undeclared-qualifier'
+	/** An error: qualifiers on a section's state, which takes none, in a file that declares qualifiers. */
+	| 'section-qualifier'
 	/** An error: a bold ID under a section with a state, and no state of its own. */
 	| 'missing-state'
 	/** A warning: a state line with text right under it, which does not count. */
@@ -336,6 +347,8 @@ export type InstructionModel = {
 	declarations?: InstructionDeclaration[]
 	/** The annotation keys the reader does not act on (instruction-model K16), such as `toc` or another tool's `sdd.state`. */
 	keys: InstructionKey[]
+	/** The slot names `metadata.ail.qualifiers` declares, in order; absent when the file has none. */
+	qualifiers?: string[]
 	/** The paragraphs and list items that carry an annotation (instruction-model K12); absent when there are none. */
 	entries?: InstructionEntry[]
 	/** The mentions in the text, in file order; absent when there is none. */

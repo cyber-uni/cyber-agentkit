@@ -101,3 +101,62 @@ describe('a change of state against a recorded result (D14)', () => {
 		expect(select().stale).toEqual([])
 	})
 })
+
+/** `SKILL.md` declaring two qualifier slots, with one statement under `Style` that holds `mark`. */
+const qualified = (mark: string) => (text: string) =>
+	text
+		.replace('  ail: "0.1"\n', '  ail: "0.1"\n  ail.qualifiers: sdd.grade, sdd.class\n')
+		.replace('Keep lines short.\n', `Keep lines short.\n\n- **R1** ${mark} Say less.\n`)
+const remark = (from: string, to: string) => (text: string) => text.replace(`**R1** ${from}`, `**R1** ${to}`)
+
+describe('qualifiers beside a state', () => {
+	const declaring = '---\nmetadata:\n  ail: "0.1"\n  ail.qualifiers: sdd.grade\n---\n\n'
+
+	it('are left out of a hash, with the declaration, in a file that declares them', () => {
+		const plain = '---\nmetadata:\n  ail: "0.1"\n---\n\n- **R1** a\n- **R2** b'
+		expect(withoutStateRecords(`${declaring}- **R1** (decided, beta) a\n- **R2** (-, beta) b`)).toBe(plain)
+		expect(withoutStateRecords('- **R1** (decided, beta) a', true)).toBe('- **R1** a')
+	})
+
+	it('hash as written in a file that declares none, as before', () => {
+		const text = '- **R1** (decided, see below) a\n- **R2** (-, x) b'
+		expect(withoutStateRecords(text)).toBe(text)
+	})
+
+	it('leave a passing result current when only a qualifier changes, is added, or is removed', () => {
+		for (const [from, to, change] of [
+			['(assumed, beta)', '(assumed, rc)', 'assumed, beta → assumed, rc'],
+			['(assumed)', '(assumed, beta)', 'assumed → assumed, beta'],
+			['(-, beta)', '(-, rc)', '-, beta → -, rc'],
+		] as const) {
+			const { edit, select } = recorded(qualified(from))
+			edit(remark(from, to))
+			const selection = select()
+			expect(selection.stale).toEqual([])
+			expect(selection.statesChanged).toEqual([`state of SKILL.md#R1: ${change}`])
+		}
+	})
+
+	it('leave a passing result current when the first qualifier brings its declaration', () => {
+		const { edit, select } = recorded((text) =>
+			text.replace('Keep lines short.\n', 'Keep lines short.\n\n- **R1** (assumed) Say less.\n'),
+		)
+		edit((text) =>
+			remark('(assumed)', '(assumed, beta)')(text.replace('  ail: "0.1"\n', '$&  ail.qualifiers: sdd.grade\n')),
+		)
+		expect(select().stale).toEqual([])
+	})
+
+	it('make a failing result stale when one changes', () => {
+		const { edit, select } = recorded(qualified('(assumed, beta)'), 'fail')
+		expect(select().stale).toEqual([])
+		edit(remark('(assumed, beta)', '(assumed, rc)'))
+		expect(select().stale.length).toBeGreaterThan(0)
+	})
+
+	it('leave the words counted', () => {
+		const { edit, select } = recorded(qualified('(assumed, beta)'))
+		edit((text) => text.replace('Say less.', 'Say more.'))
+		expect(select().stale.length).toBeGreaterThan(0)
+	})
+})

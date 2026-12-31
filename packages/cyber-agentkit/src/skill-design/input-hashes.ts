@@ -11,6 +11,7 @@ import {
 } from '../instruction-language/declaration-text.js'
 import type { InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { qualifiersKey } from '../instruction-language/qualifiers.js'
 import { findRepeatedDeclaration, readPastRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import type { InstalledPlugin } from '../plugins/installed-plugins.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
@@ -53,7 +54,7 @@ import { walkReference } from './reference-walk.js'
 import { criteriaFiles, readSkill, type SkillFiles, sectionSpan } from './skill-files.js'
 import { findSkillPlugin, pluginSkills, type SkillPlugin } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
-import { stateMarks, withoutStateRecords } from './state-marks.js'
+import { declaresQualifiers, stateMarks, withoutStateRecords } from './state-marks.js'
 import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
 import type { EvalsFile } from './verification-checks.js'
@@ -82,9 +83,9 @@ import type { EvalsFile } from './verification-checks.js'
 const normalized = (text: string) => text.replace(/\s+/g, ' ').trim()
 
 /** One input's hash, of its text normalized, and without its state marks and their records (D14). */
-const hashText = (text: string) =>
+const hashText = (text: string, qualified?: boolean) =>
 	`sha256:${createHash('sha256')
-		.update(normalized(withoutStateRecords(text)))
+		.update(normalized(withoutStateRecords(text, qualified)))
 		.digest('hex')}`
 
 /** A hash over named parts, each normalized, so a part cannot run into the next. */
@@ -149,13 +150,20 @@ function sharedSettings(evals: EvalsFile): string {
 	return JSON.stringify(rest)
 }
 
+function withoutQualifiersKey(front: Record<string, unknown>): Record<string, unknown> {
+	const metadata = front['metadata'] as Record<string, unknown> | undefined
+	if (metadata?.[qualifiersKey] === undefined) return front
+	const { [qualifiersKey]: _qualifiers, ...kept } = metadata
+	return { ...front, metadata: kept }
+}
+
 /**
  * `SKILL.md`'s front matter as text, without the description and the argument hint, which are the trigger scope's: they
  * show in the listing a user or a model picks a skill from, and change no behavior once it is picked (#526).
  */
 function frontmatterWithoutListing(skill: SkillFiles): string {
 	const { description: _description, 'argument-hint': _hint, ...rest } = skill.frontmatter ?? {}
-	return JSON.stringify(rest)
+	return JSON.stringify(withoutQualifiersKey(rest))
 }
 
 /** A line of a Markdown table. */
@@ -328,7 +336,13 @@ export function names(text: string, heading: string): boolean {
  * names does not stale it. When the scope names none of the sections, or the reference has none, it cannot tell what
  * the scope uses, so it records every section: a change then stales it.
  */
-function referenceInputs(name: string, content: string | undefined, read: string): Covered {
+function referenceInputs(
+	name: string,
+	content: string | undefined,
+	read: string,
+	/** Whether the reference declares qualifiers, in the text or in the front matter given for it. */
+	qualified: boolean,
+): Covered {
 	const key = `reference ${name}`
 	if (content === undefined) return { inputs: { [key]: hashText(`(unresolved) ${name}`) }, covers: { [key]: none } }
 	const file = referenceKey(name)
@@ -338,13 +352,15 @@ function referenceInputs(name: string, content: string | undefined, read: string
 	const at = (lines: Line[]): CoveredText => (placed ? { file, spans: spansOf(lines) } : { file, unplaced: true })
 	const { preamble, sections } = sectionLines(linesOf(text))
 	if (!sections.length)
-		return { inputs: { [key]: hashText(content) }, covers: { [key]: { read: 'whole', texts: [{ file }] } } }
+		return { inputs: { [key]: hashText(content, qualified) }, covers: { [key]: { read: 'whole', texts: [{ file }] } } }
 	const named = sections.filter((section) => names(read, section.heading))
 	const used = named.length ? named : sections
 	return {
 		inputs: {
-			[key]: hashText(textOf(preamble)),
-			...Object.fromEntries(used.map((section) => [`${key} ## ${section.heading}`, hashText(textOf(section.lines))])),
+			[key]: hashText(textOf(preamble), qualified),
+			...Object.fromEntries(
+				used.map((section) => [`${key} ## ${section.heading}`, hashText(textOf(section.lines), qualified)]),
+			),
 		},
 		covers: {
 			[key]: { read: 'part', texts: [at(preamble)] },
@@ -734,7 +750,7 @@ function declarationsIn(
 		const front = reference === undefined ? undefined : givenFront(options.metadataOf?.(reference))
 		const spans = declarationSpans(text, front)
 		const kept = front && withoutDeclarationKeys(front)
-		const composed = front === kept ? '' : JSON.stringify(front?.['metadata'])
+		const composed = front === kept ? '' : JSON.stringify(front && withoutQualifiersKey(front)['metadata'])
 		const source = modelText(text)
 		return {
 			spans,
@@ -828,7 +844,13 @@ function scopesOf(
 			seen.add(name)
 			const content = options.resolve?.(name)
 			const front = givenFront(options.metadataOf?.(name))
-			const found = referenceInputs(name, content === undefined ? undefined : withoutDeclarations(content, front), read)
+			const found = referenceInputs(
+				name,
+				content === undefined ? undefined : withoutDeclarations(content, front),
+				read,
+				declaresQualifiers(content ?? '') ||
+					(front?.['metadata'] as Record<string, unknown> | undefined)?.[qualifiersKey] !== undefined,
+			)
 			Object.assign(out.inputs, found.inputs)
 			Object.assign(out.covers, found.covers)
 			if (content === undefined || parseInstructionFile(modelText(content), `ref:${name}`, front)) continue
@@ -853,6 +875,8 @@ function scopesOf(
 	}))
 	// Where the text each input of `SKILL.md` hashes lies in it, as the instruction model reads the file (R28).
 	const skillText = models.text('SKILL.md') ?? ''
+	// The slices of `SKILL.md` do not hold its front matter, so they are told whether it declares qualifiers.
+	const skillQualified = declaresQualifiers(models.written('SKILL.md') ?? '')
 	const bodyAt = skillText.endsWith(skill.body) ? skillText.length - skill.body.length : undefined
 	const inSkillFile = (spans: Span[]): CoveredText =>
 		bodyAt === undefined ? { file: 'SKILL.md', unplaced: true } : { file: 'SKILL.md', spans }
@@ -869,7 +893,7 @@ function scopesOf(
 	const routerRow = (folder: string, instructions: string): Covered => {
 		const own = body.rows[folder] ?? []
 		return own.length
-			? each({ [`SKILL.md router row for ${instructions}`]: hashText(textOf(own)) }, () =>
+			? each({ [`SKILL.md router row for ${instructions}`]: hashText(textOf(own), skillQualified) }, () =>
 					part([inSkillFile(spansOf(own))]),
 				)
 			: { inputs: {}, covers: {} }
@@ -935,7 +959,16 @@ function scopesOf(
 				...closure.missing.map((item) => ({ item, read: 'part' as const })),
 			]
 			return {
-				inputs: Object.fromEntries(items.map(({ item }) => [item.name, hashText(item.text)])),
+				inputs: Object.fromEntries(
+					items.map(({ item }) => [
+						item.name,
+						// A slice is read as the file it is from says, so a qualifier in it is one.
+						hashText(
+							item.text,
+							item.covers.some((covered) => declaresQualifiers(models.written(covered.file) ?? '')),
+						),
+					]),
+				),
 				covers: Object.fromEntries(items.map(({ item, read }) => [item.name, { read, texts: item.covers }])),
 			}
 		}
@@ -951,7 +984,7 @@ function scopesOf(
 		const spans = (ranges: InstructionRange[]) => ranges.map(({ start, end }) => ({ start, end }))
 		scopes[rootScope] = merge(
 			frontmatter,
-			each({ 'SKILL.md root text': hashText(rootText) }, () =>
+			each({ 'SKILL.md root text': hashText(rootText, skillQualified) }, () =>
 				part([inSkillFile(spansWithout(spans(rootRanges), rowSpans))]),
 			),
 			closed(rootScope, rootClosure, rootRanges, () => false),
@@ -982,7 +1015,7 @@ function scopesOf(
 			const rowLines = new Set(own.map((text) => text.trim()))
 			scopes[folder.name] = merge(
 				frontmatter,
-				each({ 'SKILL.md shared text': hashText(sharedPreamble) }, () =>
+				each({ 'SKILL.md shared text': hashText(sharedPreamble, skillQualified) }, () =>
 					part([inSkillFile(spansWithout(spans([preamble]), rowSpans))]),
 				),
 				routerRow(folder.name, instructions),
@@ -997,7 +1030,7 @@ function scopesOf(
 		const rootReach = reachOf(skill, [{ text: shared, from: '.' }], declared)
 		scopes[rootScope] = merge(
 			frontmatter,
-			each({ 'SKILL.md body': hashText(shared) }, () => part([inSkillFile(spansOf(body.shared))])),
+			each({ 'SKILL.md body': hashText(shared, skillQualified) }, () => part([inSkillFile(spansOf(body.shared))])),
 			fileInputs(rootReach),
 			named(rootReach, [shared]),
 			folderFiles(
@@ -1046,13 +1079,13 @@ function scopesOf(
 			}
 			scopes[folder.name] = merge(
 				frontmatter,
-				each({ 'SKILL.md shared text': hashText(textOf(sharedParts.preamble)) }, () =>
+				each({ 'SKILL.md shared text': hashText(textOf(sharedParts.preamble), skillQualified) }, () =>
 					part([inSkillFile(spansOf(sharedParts.preamble))]),
 				),
 				...sharedParts.sections.flatMap((section, index) =>
 					used.has(index)
 						? [
-								each({ [`SKILL.md ## ${section.heading}`]: hashText(textOf(section.lines)) }, () =>
+								each({ [`SKILL.md ## ${section.heading}`]: hashText(textOf(section.lines), skillQualified) }, () =>
 									part([inSkillFile(spansOf(section.lines))]),
 								),
 							]
