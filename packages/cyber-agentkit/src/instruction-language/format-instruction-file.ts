@@ -33,7 +33,15 @@ export type InstructionFormat =
 const refusingWarnings: readonly string[] = ['unplaced-annotation', 'malformed-annotation']
 
 /** The errors about states, which say nothing about where comments go, so they do not refuse a file. */
-const stateCodes: readonly string[] = ['state-without-id', 'missing-state', 'missing-source', 'broken-seal']
+const stateCodes: readonly string[] = [
+	'state-without-id',
+	'invalid-qualifiers',
+	'undeclared-qualifier',
+	'section-qualifier',
+	'missing-state',
+	'missing-source',
+	'broken-seal',
+]
 
 /** One output line: its text and its line ending, or `undefined` for a line format writes, which takes the file's. */
 type Row = { text: string; eol?: string }

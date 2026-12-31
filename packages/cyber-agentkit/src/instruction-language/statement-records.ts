@@ -25,6 +25,8 @@ export type InstructionStatement =
 			idPath: string
 			/** Its own state, else that of the nearest section above it; absent when it makes no claim. */
 			state?: StatementState
+			/** The statement's own qualifiers, each under the name of its slot; absent when it has none. */
+			qualifiers?: Record<string, string>
 			/** Who or what that state came from (the key `from`), as recorded where the state is written. */
 			from?: string
 			/** The id path of the section the state is written on, when it is not its own. */
@@ -43,7 +45,13 @@ export function findStatementState(text: string, path: string, address: string):
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const own = found.kind === 'section' ? model.sections[found.index] : model.entries?.[found.index]
-	const answer = { status: 'found' as const, kind: found.kind, idPath: found.idPath }
+	const entry = found.kind === 'entry' ? model.entries?.[found.index] : undefined
+	const answer = {
+		status: 'found' as const,
+		kind: found.kind,
+		idPath: found.idPath,
+		...(entry?.qualifiers === undefined ? {} : { qualifiers: entry.qualifiers }),
+	}
 	if (own?.state !== undefined)
 		return { ...answer, state: own.state, ...(own.from === undefined ? {} : { from: own.from }) }
 	// A bold ID stands for itself, whatever is above it.

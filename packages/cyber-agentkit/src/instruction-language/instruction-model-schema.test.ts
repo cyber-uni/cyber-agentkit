@@ -170,6 +170,9 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 		'unrecorded-source': true,
 		'broken-seal': true,
 		'unsealed-section': true,
+		'invalid-qualifiers': true,
+		'undeclared-qualifier': true,
+		'section-qualifier': true,
 	}
 	const reasons: Record<InstructionEdgeReason, true> = {
 		'missing-section': true,

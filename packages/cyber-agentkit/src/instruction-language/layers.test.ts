@@ -23,6 +23,7 @@ const layers = {
 		'section-address',
 		'source-text',
 		'states',
+		'qualifiers',
 	],
 	// What a file declares.
 	model: [

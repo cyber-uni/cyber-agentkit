@@ -39,6 +39,13 @@ import { type LaidOverItem, laidOverTargets, laidOverValue, parseLaidOverItem } 
 import { isKnownVersion, optInKey, optInMarker } from './language-version.js'
 import { readMentions } from './parse-mentions.js'
 import { parseTarget, targetMembers } from './parse-target.js'
+import {
+	declaredQualifiers,
+	namedQualifiers,
+	qualifiedMarkSource,
+	qualifiersKey,
+	statementMarkOf,
+} from './qualifiers.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
 import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
 import { brokenKeys, type HeldToolKeys, isToolKeyName, sealedKey, sealedNames, sealValue } from './seals.js'
@@ -61,7 +68,6 @@ import {
 	settledStates,
 	sourcedStates,
 	stateLinePattern,
-	statementStateOf,
 } from './states.js'
 
 /** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
@@ -111,6 +117,9 @@ export type InstructionLayout = {
 /** What `plugin` holds: the plugin's name, `:`, and its own name for the section, a path when the section sits in another of its. */
 const claimPattern = new RegExp(`^(${namespacePattern}):((?:${addressSegment}/)*${addressSegment})$`, 'u')
 
+/** Text that starts with a qualified mark, and a line that holds one and nothing else. */
+const leadingQualifiedPattern = new RegExp(`^${qualifiedMarkSource}(?=$|[ \\t])`)
+const qualifiedLinePattern = new RegExp(`^ {0,3}${qualifiedMarkSource}[ \\t]*$`)
 const containerMarksPattern = /^(?:(?:>|(?:[-*+]|\d{1,9}[.)])(?= )) ?)+/
 const leadingLabelPattern = /^\*\*[A-Z]{1,3}\d+(?:\.\d+)*\*\*/
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
@@ -301,6 +310,7 @@ function readInstruction(
 	const keys: InstructionKey[] = []
 	const entries: InstructionEntry[] = []
 	const problems: InstructionProblem[] = []
+	let qualifiers: string[] | undefined
 
 	// What the file's short keys stand for, read before any target, since a comment may write `depends` first.
 	let shortKeys: ShortKeys = new Map()
@@ -742,6 +752,16 @@ function readInstruction(
 				...referenceImplements(effective, Math.max(1, implementsLine)),
 			].sort((a, b) => a.line - b.line),
 		)
+		if (meta[qualifiersKey] !== undefined) {
+			const read = declaredQualifiers(meta[qualifiersKey])
+			qualifiers = read.names
+			if (read.invalid.length > 0)
+				problems.push({
+					code: 'invalid-qualifiers',
+					message: `\`${qualifiersKey}\` declares ${read.invalid.map((name) => `\`${name}\``).join(', ')}: each slot is named \`<tool>.<key>\`, such as \`sdd.grade\`, once`,
+					line: Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.qualifiers\s*:/.test(line)) + 2),
+				})
+		}
 		const depends = meta['ail.depends']
 		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.depends\s*:/.test(line)) + 2)
 		const items =
@@ -872,6 +892,8 @@ function readInstruction(
 	/** Reads the states where they are written, and checks each against its records (design D14). */
 	function readStates() {
 		const stateLines = new Set<number>()
+		/** Lines under a heading that hold a qualified mark, which is reported once. */
+		const refusedLines = new Set<number>()
 		/** Where the word of `(state)` sits on line `line`, which holds it. */
 		const stateRange = (line: number, state: string): InstructionRange => {
 			const start = (offsets[line] as number) + (lines[line] as string).indexOf(`(${state})`) + 1
@@ -882,7 +904,18 @@ function readInstruction(
 			let at = run.end
 			while (at < lines.length && (lines[at] as string).trim() === '') at++
 			const state = stateLinePattern.exec(lines[at] ?? '')?.[1] as InstructionSection['state']
-			if (state === undefined) return
+			if (state === undefined) {
+				if (qualifiers !== undefined && qualifiedLinePattern.test(lines[at] ?? '')) {
+					refusedLines.add(at)
+					problems.push({
+						code: 'section-qualifier',
+						message: `\`${(lines[at] as string).trim()}\` does not count, since a section's state takes no qualifiers: write the state alone, and the qualifiers on statements`,
+						section: index,
+						line: at + 1,
+					})
+				}
+				return
+			}
 			stateLines.add(at)
 			const next = (lines[at + 1] ?? '').trim()
 			if (next !== '' && !/^(#{1,6}(\s|$)|<!--)/.test(next)) {
@@ -912,19 +945,37 @@ function readInstruction(
 			kind === 'list-item'
 				? (lines[line] as string).replace(listMarkerPattern, '')
 				: (lines[line] as string).trimStart()
-		for (const entry of entries) {
-			const state = entry.id === undefined ? undefined : statementStateOf(textAt(entry.line - 1, entry.kind))
-			if (state === undefined) continue
-			entry.state = state
-			entry.stateRange = stateRange(entry.line - 1, state)
-		}
+		entries.forEach((entry, index) => {
+			if (entry.id === undefined) return
+			const first = entry.line - 1
+			// A mark with qualifiers may be wrapped, so the statement's later lines are read with its first.
+			const text = [textAt(first, entry.kind), ...lines.slice(entry.line, entry.range.endLine)].join('\n')
+			const mark = statementMarkOf(text)
+			if (mark === undefined) return
+			if (mark.state !== undefined) {
+				entry.state = mark.state
+				entry.stateRange = stateRange(first, mark.state)
+			}
+			const named = namedQualifiers(mark, qualifiers ?? [])
+			if (Object.keys(named.qualifiers).length > 0) entry.qualifiers = named.qualifiers
+			if (named.undeclared.length > 0)
+				problems.push({
+					code: 'undeclared-qualifier',
+					message: `\`${entry.id}\` has ${named.undeclared.map((value) => `\`${value}\``).join(', ')} in a slot that \`metadata.${qualifiersKey}\` does not declare: declare the slot, such as \`${qualifiersKey}: sdd.grade\`, or move the words out of the parentheses`,
+					...(entry.section === undefined ? {} : { section: entry.section }),
+					line: entry.line,
+				})
+		})
 		const blocks = [
 			...[...paragraphs.keys()].map((line) => ({ line, kind: 'paragraph' as const })),
 			...[...itemEnds.keys()].map((line) => ({ line, kind: 'list-item' as const })),
 		]
 		for (const { line, kind } of blocks) {
-			if (stateLines.has(line)) continue
-			const state = leadingStatePattern.exec(textAt(line, kind))?.[1]
+			if (stateLines.has(line) || refusedLines.has(line)) continue
+			const text = textAt(line, kind)
+			const state =
+				leadingStatePattern.exec(text)?.[1] ??
+				(qualifiers === undefined ? undefined : leadingQualifiedPattern.exec(text)?.[0].slice(1, -1))
 			if (state === undefined) continue
 			const section = sectionAt(line)
 			problems.push({
@@ -1314,6 +1365,7 @@ function readInstruction(
 		edges,
 		...(declarations.length > 0 ? { declarations } : {}),
 		keys,
+		...(qualifiers === undefined ? {} : { qualifiers }),
 		...(entries.length > 0 ? { entries } : {}),
 		...(mentions.length > 0 ? { mentions } : {}),
 		problems,

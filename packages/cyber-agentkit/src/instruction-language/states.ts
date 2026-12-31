@@ -26,14 +26,6 @@ export const stateLinePattern = new RegExp(`^ {0,3}${word}[ \\t]*$`)
 /** Text that starts with a state, as a paragraph or a list item that has no bold ID writes one by mistake. */
 export const leadingStatePattern = new RegExp(`^${word}(?=$|[ \\t])`)
 
-/** A bold ID at the start of a paragraph or list item, then its state. */
-const markedPattern = new RegExp(`^(\\*\\*[A-Z]{1,3}\\d+(?:\\.\\d+)*\\*\\*[.:]?)[ \\t]+${word}(?=$|[ \\t.,:])`)
-
-/** The state written right after the bold ID that `text` starts with. */
-export function statementStateOf(text: string): StatementState | undefined {
-	return markedPattern.exec(text)?.[2] as StatementState | undefined
-}
-
 /**
  * The fingerprint a `seal` holds: 32-bit FNV-1a of the text, as eight hex digits. It tells that text changed; it proves
  * nothing against someone who writes a new seal.

@@ -177,6 +177,7 @@ function records(model: InstructionModel, kept: (range: { start: number; end: nu
 				kind === 'entry' ? held.entry === index : held.entry === undefined && held.section === index
 			const facts = [
 				one.state,
+				'qualifiers' in one ? one.qualifiers : undefined,
 				one.from,
 				'seal' in one ? one.seal : undefined,
 				model.edges.filter(holds).map(({ target }) => target),
