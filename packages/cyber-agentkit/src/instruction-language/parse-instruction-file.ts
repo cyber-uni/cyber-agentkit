@@ -44,6 +44,7 @@ import {
 	namedQualifiers,
 	qualifiedMarkSource,
 	qualifiersKey,
+	sealedMarkWords,
 	statementMarkOf,
 } from './qualifiers.js'
 import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
@@ -1052,7 +1053,8 @@ function readInstruction(
 			const name = `\`${entry.id}\``
 			if (entry.state === undefined && stated(entry.section)) missing(name, entry.section, entry.line)
 			records(entry, name, entry.section, entry.line)
-			const text = statementText(entry)
+			const words = statementText(entry)
+			const text = qualifiers === undefined ? words : sealedMarkWords(words, qualifiers)
 			statementTexts.set(index, text)
 			if (entry.seal === undefined) return
 			const held = toolKeys(index)
@@ -1063,14 +1065,16 @@ function readInstruction(
 			if (entry.seal === entry.covered) return
 			const broken = brokenKeys(entry.seal, text, held)
 			const listed = (all: readonly string[]) => all.map((one) => `\`${one}\``).join(', ')
+			// In a file with slots, a value or a slot's name may be what changed, even when the statement holds none now.
+			const covered = qualifiers === undefined ? 'the state or the words' : 'the state, the qualifiers, or the words'
 			const what =
 				broken && 'removed' in broken
 					? `${listed(broken.removed)}, which the seal of ${name} covers, is not on it`
 					: broken
 						? `the seal of ${name} covered ${listed(broken.unnamed)} and no longer names it`
 						: names.length
-							? `the state or the words of ${name}, or a key its seal covers (${listed(names)}), changed since its seal was written`
-							: `the state or the words of ${name} changed since its seal was written`
+							? `${covered} of ${name}, or a key its seal covers (${listed(names)}), changed since its seal was written`
+							: `${covered} of ${name} changed since its seal was written`
 			// The state it was sealed in is not recorded, so the message claims nothing about it.
 			const next =
 				entry.state !== undefined && settledStates.includes(entry.state)
@@ -1093,7 +1097,7 @@ function readInstruction(
 		}
 
 		/**
-		 * What a statement's seal covers: its state and words, without its list marker and bold ID, so that a renumbered id
+		 * What a statement's seal covers: its state, any qualifiers, and its words, without its list marker and bold ID, so that a renumbered id
 		 * keeps the seal, without comments and blank lines, and without a nested statement, which stands for itself. Lines
 		 * are joined by a space, so that wrapping them anew keeps the seal; a fenced code block keeps its line breaks.
 		 */

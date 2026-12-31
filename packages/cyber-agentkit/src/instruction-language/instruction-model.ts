@@ -115,7 +115,7 @@ export type InstructionEntry = {
 	/** Where the `seal` the model holds is written; present with `seal`. */
 	sealRanges?: InstructionKeyRanges
 	/**
-	 * What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those
+	 * What `seal` should hold now: the fingerprint of its state, its qualifiers, its words, and the tool keys the seal names, then those
 	 * names. Only an entry that holds a `seal` has one.
 	 */
 	covered?: string

@@ -131,7 +131,7 @@ export type InstructionStatementSeal =
 
 /**
  * The text of a file with the `seal` of a statement, a list item or a paragraph with a bold ID, whatever its state: the
- * fingerprint of its state and words now. With `from`, its `from` is set in the same text. On a settled state, writing or
+ * fingerprint of its state, qualifiers, and words now. With `from`, its `from` is set in the same text. On a settled state, writing or
  * renewing a seal says the owner confirmed that text, so only write the answer on their word. On any other state the seal
  * records the text as last written and confirms nothing. `cover` names the tool keys the seal covers beside them, as
  * the whole list; without it, the seal keeps the names it has.

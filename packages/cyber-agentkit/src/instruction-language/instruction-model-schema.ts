@@ -304,7 +304,7 @@ export const instructionModelSchema = {
 					covered: {
 						type: 'string',
 						description:
-							'What `seal` should hold now: the fingerprint of its state, its words, and the tool keys the seal names, then those names. Only an entry that holds a `seal` has one.',
+							'What `seal` should hold now: the fingerprint of its state, its qualifiers, its words, and the tool keys the seal names, then those names. Only an entry that holds a `seal` has one.',
 					},
 					sealedKeys: {
 						type: 'array',

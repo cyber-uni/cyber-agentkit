@@ -3,6 +3,7 @@ import { checkInstructionFile } from './check-instruction-file.js'
 import { formatInstructionFile } from './format-instruction-file.js'
 import { mergeInstructionSection } from './merge-instruction-section.js'
 import { moveInstructionSection } from './move-instruction-section.js'
+import { readInstruction } from './overrides.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { renameInstructionId } from './rename-instruction-id.js'
 import { splitInstructionSection } from './split-instruction-section.js'
@@ -119,6 +120,58 @@ describe('sealing qualifiers', () => {
 			expect(failing(text)).toEqual([])
 			expect(failing(text.replace(`**R1** ${from}`, `**R1** ${to}`))).toEqual(['broken-seal'])
 		}
+	})
+
+	const resealed = (mark: string, slots = declared, words = 'Keep it.') => {
+		const answer = sealInstructionStatement(file(`- **R1** ${mark} ${words}`, slots), path, 'R1')
+		if (answer.status !== 'rewritten') throw new Error(answer.status)
+		return answer
+	}
+	const failingAfter = (mark: string, slots: string, from = sealed('(decided, beta, must)').text) =>
+		failing(
+			from.replace(`ail.qualifiers: ${declared}`, `ail.qualifiers: ${slots}`).replace('(decided, beta, must)', mark),
+		)
+
+	it('breaks the seal when the names change places and the values do not', () => {
+		expect(failingAfter('(decided, beta, must)', 'sdd.class, sdd.grade')).toEqual(['broken-seal'])
+		expect(failingAfter('(decided, beta, must)', 'sdd.grade, sdd.kind')).toEqual(['broken-seal'])
+	})
+
+	it('keeps the seal when the names and the values are reordered together', () => {
+		expect(failingAfter('(decided, must, beta)', 'sdd.class, sdd.grade')).toEqual([])
+	})
+
+	it('keeps the seal when a slot is added, and seals a skipped slot as a left-off one', () => {
+		expect(failingAfter('(decided, beta, must)', `${declared}, sdd.kind`)).toEqual([])
+		expect(resealed('(decided, beta, -)').seal).toBe(resealed('(decided, beta)').seal)
+		expect(resealed('(decided, -, -)').seal).toBe(resealed('(decided)').seal)
+		expect(resealed('(-, -)').seal).toBe(fingerprint('Keep it.'))
+		expect(resealed('(-, beta)').seal).not.toBe(resealed('(-, -, beta)').seal)
+	})
+
+	it('keeps the fingerprint of 3.8.1 for a statement without qualifiers, in a file with slots or none', () => {
+		// The values are those the published 3.8.1 writes.
+		for (const slots of [declared, '']) {
+			expect(resealed('(decided)', slots).seal).toBe('fb3e4ee8')
+			expect(resealed('', slots).seal).toBe('bbb7bec1')
+		}
+	})
+
+	it('names qualifiers in the broken-seal message', () => {
+		const changed = sealed('(decided, beta, must)').text.replace('beta', 'rc')
+		expect(model(changed).problems.map((problem) => problem.message)).toContainEqual(
+			expect.stringContaining('the state, the qualifiers, or the words of `R1` changed'),
+		)
+	})
+
+	it('holds `over` and covered tool keys beside qualifiers', () => {
+		const text = file('- **R1** (decided, beta, must) Keep it.\n  <!-- ail sdd.from: R2 -->')
+		const answer = sealInstructionStatement(text, path, 'R1', undefined, [{ tool: 'sdd', key: 'from' }])
+		if (answer.status !== 'rewritten') throw new Error(answer.status)
+		expect(failing(answer.text)).toEqual([])
+		expect(failing(answer.text.replace('must', 'may'))).toEqual(['broken-seal'])
+		expect(failing(answer.text.replace('sdd.from: R2', 'sdd.from: R3'))).toEqual(['broken-seal'])
+		expect(readInstruction(text, path)?.printOf(0)).toBe(resealed('(decided, beta, must)').seal)
 	})
 
 	it('keeps the seal value of a statement without qualifiers', () => {

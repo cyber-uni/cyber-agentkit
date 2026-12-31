@@ -1609,7 +1609,7 @@ function sealCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			cover: {
 				description:
-					"The tool keys a statement's seal covers beside its state and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them.",
+					"The tool keys a statement's seal covers beside its state, qualifiers, and words, such as `sdd.grade`, separated by commas: the whole list. Without it, the seal keeps the names it has; an empty value drops them.",
 				type: t.string().optional(),
 			},
 		},

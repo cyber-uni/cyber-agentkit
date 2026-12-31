@@ -78,6 +78,32 @@ export function declaredQualifiers(value: unknown): { names: string[]; invalid: 
 /** A bold ID at the start of a paragraph or list item, then its mark. */
 const markedPattern = new RegExp(`^(\\*\\*[A-Z]{1,3}\\d+(?:\\.\\d+)*\\*\\*[.:]?)[ \\t]+${markSource}(?=$|[\\s.,:])`)
 
+/** A mark that starts a statement's words, the bold ID already left out, and the space after it. */
+const leadingMarkPattern = new RegExp(`^${markSource}(?=$|[\\s.,:])\\s*`)
+
+/**
+ * The words a seal covers, in a file that declares slots. A mark with qualifiers is written as one object, the state and
+ * then each value under its slot's name, in name order, so that the seal says which name a value has and not where it
+ * stands. A value in a slot with no name is listed as written. A mark with no value left covers what the state alone
+ * covers, so that a statement without qualifiers seals as it did before there were any.
+ */
+export function sealedMarkWords(words: string, names: readonly string[]): string {
+	const match = leadingMarkPattern.exec(words)
+	if (match === null) return words
+	const mark = readMark(match[1], match[2], match[3])
+	const { qualifiers, undeclared } = namedQualifiers(mark, names)
+	const after = words.slice(match[0].length)
+	const values = Object.entries(qualifiers).sort(([a], [b]) => (a < b ? -1 : 1))
+	const state = mark.state === undefined ? [] : [['state', mark.state]]
+	const written =
+		values.length || undeclared.length
+			? `(${JSON.stringify(Object.fromEntries([...state, ...values, ...(undeclared.length ? [['undeclared', undeclared]] : [])]))})`
+			: mark.state === undefined
+				? ''
+				: `(${mark.state})`
+	return `${written}${written !== '' && /\s$/.test(match[0]) ? ' ' : ''}${after}`
+}
+
 /** The mark written right after the bold ID that `text` starts with, and where the text of the mark starts in it. */
 export function statementMarkOf(text: string): (StatementMark & { at: number }) | undefined {
 	const match = markedPattern.exec(text)
