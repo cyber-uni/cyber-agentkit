@@ -1,5 +1,11 @@
 # vscode-ail
 
+## 0.5.0
+
+### Minor Changes
+
+- 83ebaec: Colors the qualifiers written beside a state, as in `(decided, beta)`.
+
 ## 0.4.0
 
 ### Minor Changes
