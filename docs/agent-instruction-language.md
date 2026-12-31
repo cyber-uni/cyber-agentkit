@@ -90,6 +90,8 @@ namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , {
 segment    = anchor | identifier ;
 address    = [ namespace , ":" ] , { segment , "/" } , segment ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
 state-mark = "(" , ( "approved" | "decided" | "accepted" | "tentative" | "derived" | "borrowed" | "assumed" ) , ")" ;   (* after the bold ID of a statement, or alone on the line under a heading with a blank line after it (D14) *)
+qualified-mark = "(" , ( "approved" | "decided" | "accepted" | "tentative" | "derived" | "borrowed" | "assumed" | "-" ) , { "," , ws , [ value ] } , ")" ;   (* after the bold ID of a statement only; "-" needs at least one "," ; a value in the Nth place is that of the Nth name of "metadata.ail.qualifiers", and "-" or nothing skips the place *)
+value      = ? text with no ",", "(", ")", or line break ? ;
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -270,7 +272,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 
 - the language version and the profile;
 - the sections, with id, id path, name, whether each is a unit, a plugin's claim, heading text, level, state and its records, and source range;
-- the entries, with id, owning section, state, and source range;
+- the entries, with id, owning section, state, qualifiers, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
 - the files it is laid over, in order, and for each section and entry the ids it removes and the text it was written over ([D17](#d17-one-file-is-laid-over-another));
 - the declarations of short keys, each with its key, its word, its target, and its line, and, on each edge and mention written with a key, the key and what it stands for;
@@ -322,7 +324,7 @@ When a skill opts in, an eval case's input hash covers only what the case depend
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no unit owns, and what its own edges reach. A unit of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. An edge from another file that names a section counts that section alone, whether or not it is a unit of its own file. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
-- State marks, the records `from`, `seal`, and `plugin`, and tool keys are not hashed, except where they are written in code ([D14](#d14-a-statement-says-how-settled-it-is)).
+- State marks, qualifiers and the line that declares them, the records `from`, `seal`, and `plugin`, and tool keys are not hashed, except where they are written in code ([D14](#d14-a-statement-says-how-settled-it-is)).
 - The declarations of short keys count for no case, in frontmatter and in the opt-in comment alike. What a key stands for counts where a `depends` uses it.
 
 A section is named in the inputs by its name, the ids of the units above it and its own, such as `SKILL.md #commands/route`. Two units that would share a name are named by their full id paths. A heading above them that is no unit can be reworded without changing the name.

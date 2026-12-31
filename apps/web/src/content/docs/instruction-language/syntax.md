@@ -119,8 +119,39 @@ Keep every test small.
   change to that key's value, its removal, or dropping its name fails the check. A seal that names no key leaves every
   tool key out. `instruction seal --cover sdd.grade` writes the names; separate several with commas. Without `--cover`, a
   renewed seal keeps the names it has, and `--cover ""` drops them. A section's seal names no key. An `over` records the
-  state and words only.
-- `instruction state` prints a state and where it came from. It only reads.
+  state, its qualifiers, and the words only.
+- `instruction state` prints a state and where it came from, with a rule's [qualifiers](#qualifiers). It only reads.
+
+## Qualifiers
+
+A qualifier is a tool's value written beside a rule's state, where a reader sees it. The front matter declares what each
+slot holds, as `<tool>.<key>` names under `metadata`:
+
+```markdown
+---
+metadata:
+  ail: "0.1"
+  ail.qualifiers: sdd.grade, sdd.class
+---
+
+- **R1** (decided, beta, must) Never delete an unmerged branch.
+- **R2** (assumed, beta) Print a summary line.
+- **R3** (assumed, -, must) Ask before overwriting a file.
+- **R4** (-, beta) Exit with a code.
+```
+
+`R1` is `decided`, its `sdd.grade` is `beta`, and its `sdd.class` is `must`.
+
+- The state comes first. The qualifiers follow in the order of the declaration.
+- `-` skips a slot, and you can leave off empty slots at the end. `-` in place of the state gives a qualifier and no
+  state.
+- A tool that is new to a file adds its slot at the end, so the slots before it keep their meaning.
+- AIL does not judge a value. The check fails a qualifier that has no declared slot, in a file that declares none too.
+- A rule's `seal` covers its qualifiers, with no `--cover`, so adding, changing, or removing one breaks the seal.
+- Changing only a qualifier keeps a passing eval result current, as changing a state does.
+- A section's state takes no qualifiers.
+- Only the front matter declares slots. A file that opts in with a comment has none.
+- A program reads each value by its name, from the `qualifiers` of an entry in the model.
 
 ## Targets
 
