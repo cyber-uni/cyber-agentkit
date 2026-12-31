@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 3.10.0
+
+### Minor Changes
+
+- ac41960: Add `cyber-agentkit/content-hash`: `hashFile()`, `hashFolder()`, and `hashFileContent()` give a SHA-256 of a file or folder that is the same on any checkout of a commit, whatever line endings git wrote. For a text file with LF endings it is the plain SHA-256. It imports only Node's own modules, so a skill can bundle it.
+
+### Patch Changes
+
+- 91a401a: A skill eval no longer passes your git variables, such as `GIT_CONFIG_GLOBAL` or `GIT_DIR`, to a case's setup script or to the agent under test. Their `git config --global` uses the run's own home.
+  
+  This also changes runs for people who set none of those variables. The git the eval runs itself, to build each case's repository, no longer reads your global git config: your global ignore file, `core.autocrlf`, commit hooks, `init.templateDir`, and filters no longer shape that repository. Each case's repository now starts on `main`, whatever `init.defaultBranch` says.
+
 ## 3.9.0
 
 ### Minor Changes
