@@ -63,6 +63,7 @@ Every page below is plain Markdown in this package's `docs/` folder, so it match
 
 ## Concepts
 
+- [Content hash](./docs/concepts/content-hash.md): The recipe for one hash of a file or folder that is the same on any checkout of a commit, whatever line endings git wrote.
 - [Harness detection](./docs/concepts/harness-detection.md): How cyber-agentkit identifies which AI agent harness is running and which are installed, when it answers unknown, and how to declare a harness it cannot find.
 
 ## Source

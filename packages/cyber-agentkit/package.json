@@ -43,6 +43,7 @@
 	"exports": {
 		".": "./dist/index.js",
 		"./commands": "./dist/commands.js",
+		"./content-hash": "./dist/content-hash.js",
 		"./instruction-language": "./dist/instruction-language.js",
 		"./worktrees": "./dist/worktrees.js",
 		"./package.json": "./package.json"
@@ -54,6 +55,7 @@
 		"LICENSE",
 		"bin",
 		"dist",
+		"content-hash-cases.json",
 		"skills",
 		"!skills/*/evals",
 		"references",

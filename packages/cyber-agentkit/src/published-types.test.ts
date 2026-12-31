@@ -37,11 +37,12 @@ function typeCheck(declarations: string) {
 	}
 }
 
-it('exports the root, ./commands, ./instruction-language, and ./worktrees, and keeps command-output internal', () => {
+it('exports the root, ./commands, ./content-hash, ./instruction-language, and ./worktrees, and keeps command-output internal', () => {
 	const manifest = JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8'))
 	expect(Object.keys(manifest.exports)).toEqual([
 		'.',
 		'./commands',
+		'./content-hash',
 		'./instruction-language',
 		'./worktrees',
 		'./package.json',
@@ -50,12 +51,20 @@ it('exports the root, ./commands, ./instruction-language, and ./worktrees, and k
 
 // TypeScript 6 defaults `types` to `[]`, so a consumer without `@types/node` in its types must
 // still be able to load the published declarations.
-it.each(['index.d.ts', 'commands.d.ts', 'instruction-language.d.ts', 'worktrees.d.ts'])(
+it.each(['index.d.ts', 'commands.d.ts', 'content-hash.d.ts', 'instruction-language.d.ts', 'worktrees.d.ts'])(
 	'the published %s type-checks without @types/node',
 	(declarations) => {
 		expect(() => typeCheck(declarations)).not.toThrow()
 	},
 )
+
+// A skill bundles this entry into the script it ships, so it takes in nothing but Node's own.
+it('the content-hash bundle imports only Node modules', () => {
+	const js = readFileSync(resolve(import.meta.dirname, '../dist/content-hash.js'), 'utf8')
+	const imports = [...js.matchAll(/^import .*?from ["']([^"']+)["']/gm)].map((match) => match[1])
+	expect(imports.sort()).toEqual(['node:crypto', 'node:fs', 'node:path'])
+	expect(js).not.toMatch(/^export \* /m)
+})
 
 it('the instruction-language bundle does not include the rest of the package', () => {
 	const js = readFileSync(resolve(import.meta.dirname, '../dist/instruction-language.js'), 'utf8')

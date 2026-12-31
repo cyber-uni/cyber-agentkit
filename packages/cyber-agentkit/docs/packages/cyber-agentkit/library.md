@@ -76,6 +76,18 @@ import { parseInstructionFile, parseInstructionTree } from 'cyber-agentkit/instr
 
 `isIdentifier(token)` answers whether `token` is an Identifier: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id. `identifierGrammar` is that form as a regular-expression source. `parseIdentifier` reads one into its letters, its first number, and each dotted number, and `formatIdentifier` writes that back. `parseAddress` reads an address into its namespace, its name segments, and its final entry id, and when that id is an Identifier it keeps the Identifier's letters, number, and dotted numbers. `parseEntryId` reads that entry id into the parts between dots. `parseNamespace` reads a namespace the same way. `parseTarget` reads one `depends` item as a URL, a `ref:` reference, or a path with an optional address. On the syntax tree that item also keeps the source range of `ref:`, the reference name or path, `#`, and each part of the address.
 
+## Content hash
+
+`hashFile(path)`, `hashFolder(path)`, and `hashFileContent(bytes)`, from the `cyber-agentkit/content-hash` subpath,
+give the hash of a file or a folder that is the same on any checkout of the same commit, whatever line endings git
+wrote. Each returns `{ kind, hash }`: `kind` is `'file'` or `'folder'`, and `hash` is the full SHA-256. The subpath
+imports only Node's own modules, so a script can bundle it. The [content hash](/cyber-agentkit/concepts/content-hash/)
+page gives the recipe.
+
+```ts
+import { hashFile, hashFolder } from 'cyber-agentkit/content-hash'
+```
+
 ## Worktrees
 
 The `cyber-agentkit/worktrees` subpath leases git worktrees to concurrent agent sessions, so two
