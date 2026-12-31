@@ -46,6 +46,16 @@ const broken = async () => {
 }
 
 describe('instruction state and seal (D14)', () => {
+	it('prints the qualifiers of a statement under the names its file declares', async () => {
+		const at = join(root, 'AGENTS.md')
+		writeFileSync(
+			at,
+			'---\nmetadata:\n  ail: "0.1"\n  ail.qualifiers: sdd.grade\n---\n\n# T\n\n- **R1** (assumed, beta) Keep it.\n',
+		)
+		expect(await run(['state', at, 'R1'])).toBe(0)
+		expect(printed()).toContain('R1: assumed, no source recorded, sdd.grade beta')
+	})
+
 	it('looks up where the state of a section came from, and writes nothing', async () => {
 		expect(await run(['state', write(), 'a'])).toBe(0)
 		expect(printed()).toContain('t/a: approved, from owner 2026-12-23')
