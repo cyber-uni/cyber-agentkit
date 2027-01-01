@@ -1021,7 +1021,7 @@ function readInstruction(
 			else if (settledStates.includes(state))
 				problems.push({
 					code: 'unrecorded-source',
-					message: `${name} is \`${state}\` with no \`from\` that says who gave it`,
+					message: `${name} is \`${state}\` with no \`from\` that says who gave it: add one, such as \`<!-- ail from: owner 2026-12-23 -->\``,
 					...at,
 					line,
 				})
@@ -1046,7 +1046,7 @@ function readInstruction(
 			if (section.seal === undefined)
 				problems.push({
 					code: 'unsealed-section',
-					message: `${name} is \`${section.state}\` with no \`seal\`, so a change to its text goes unseen: write one with \`instruction seal\``,
+					message: `${name} is \`${section.state}\` with no \`seal\`, so a change to its text goes unseen: once the owner confirms the text, write one with \`instruction seal\``,
 					section: index,
 					line,
 				})

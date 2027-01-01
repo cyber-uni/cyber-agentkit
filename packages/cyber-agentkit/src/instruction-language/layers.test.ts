@@ -35,6 +35,7 @@ const layers = {
 		'front-matter',
 		'instruction-model',
 		'instruction-model-schema',
+		'keyword-help',
 		'missed-opt-in',
 		'parse-instruction-file',
 		'parse-instruction-tree',
