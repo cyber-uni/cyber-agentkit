@@ -104,6 +104,8 @@ Record before 2026-12-23: (induced, UC29)
 
 Record before 2026-12-23: (induced, UC29, N23)
 
+cyber-agentkit#713 backfill. Named a version line check the command does not have.
+
 ## R142
 
 Record before 2026-12-23: (induced, UC30, E82)
@@ -171,3 +173,7 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC33
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## R318
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). What `load` does for an absent or a partial feature was not stated. Derived from the command; a test was added.

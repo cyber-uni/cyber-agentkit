@@ -210,7 +210,7 @@ describe('resolveTestSandbox (#302)', () => {
 		])
 	})
 
-	it('never reads a local file, whether it chooses a template or changes one, and says so (#805)', () => {
+	it('reference R233: never reads a local file, whether it chooses a template or changes one, and says so (#805)', () => {
 		const off = chosen('local', 'cyber-agentkit/skill-design.test.sandbox.folder-only')
 		const loosened = tier('local', { 'claude-code': 'hook: false\n' })
 		const result = resolve([off, loosened, own()])

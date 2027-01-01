@@ -515,7 +515,7 @@ describe('create', () => {
 			expect(readSansNotice(join(folder, 'references/name.md'))).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
 		})
 
-		it('refuses merge: replace on a file extending a plugin, writing nothing; a snapshot with no extends is accepted', async () => {
+		it('R309: refuses merge: replace on a file extending a plugin, writing nothing; a snapshot with no extends is accepted', async () => {
 			const root = repo()
 			plugins(root, { a: { name: base } })
 			const folder = house(root)

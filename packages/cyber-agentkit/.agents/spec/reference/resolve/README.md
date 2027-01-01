@@ -67,11 +67,12 @@ IDs are shared across the parent and its children.
   - **UC1.19** (assumed) A project section holds `merge`, `extends`, `implements`, or `aliases` (K24): the key is ignored, with a
     warning naming it and the folder, and the section is still delivered.
     <!-- ail -->
-  - **UC1.22** (assumed) A contribution is in a legacy form (K37): as R119 says. An installed plugin's file names its author's fix
-    instead.
+  - **UC1.22** (assumed) A contribution is in a legacy form (K37): as R119 says.
     <!-- ail -->
   - **UC1.23** (assumed) A contribution whose `metadata` is not a map: it contributes no `metadata` keys, with a warning, and still answers (R175).
     <!-- ail from: R105 -->
+  - **UC1.26** (assumed) A tier or a skill still holds a `governances/` folder, the older name of `references/`: as R20 says.
+    <!-- ail -->
 
 ### **UC2** — Explain a resolution (A2.1)
 
@@ -397,7 +398,7 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Legacy forms (UC1.22)**
 
-- **R119** (derived) A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins` read as `patch`, `overrides` changes nothing, a project-folder selection's `extends` is ignored, a skill's `references/<name>.md` is not read as its default, and a qualified-name override in the `repo`, `local`, or `user` tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its warning, and its `migrate` row, say that no released version read it, so the override never applied, and that applying the plan turns it on. Each such warning carries a stable code of its own ([reference](../README.md) R219) for a legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the file, the form, its 2.0 form, and `reference migrate`. The default layout warns only when the skill's folder is given and holds no `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
+- **R119** (derived) A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins` read as `patch`, `overrides` changes nothing, a project-folder selection's `extends` is ignored, a skill's `references/<name>.md` is not read as its default, and a qualified-name override in the `repo`, `local`, or `user` tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its warning, and its `migrate` row, say that no released version read it, so the override never applied, and that applying the plan turns it on. Each such warning carries a stable code of its own ([reference](../README.md) R219) for a legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the file, the form, its 2.0 form, and who brings it up to date: for a `repo`, `local`, or `user` file or a project section, anyone with `reference migrate`; for an installed plugin's file or a skill's default, its author; for a managed file, an admin, by hand. The default layout warns only when the skill's folder is given and holds no `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
   <!-- ail from: UC1 -->
 
 **Layers**
@@ -429,7 +430,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R15** (derived) A layer skipped for a reason appears in the trace with that reason and adds no contribution.
   <!-- ail from: UC2 -->
 - **R20** (derived) No `governances/` folder is read, in any tier or skill folder.
-  <!-- ail from: UC1, UC2 -->
+  <!-- ail from: UC1.26, UC2 -->
 
 **Finding**
 
@@ -438,12 +439,18 @@ Edge IDs are in [graph.md](./graph.md).
   installed skills of one name in different folders, each holding a default of the name, get a row each: the harnesses
   disagree on which copy runs, so neither is chosen.
   <!-- ail from: UC3 -->
+- **R302** (derived) A pattern given to `list` keeps the names it matches whole: `*` stands for any run of characters, and every other character for itself, its case included.
+  <!-- ail from: UC3 -->
 - **R17** (derived) `search` gives matches best first: a match on the name (the whole name, then a prefix, then a close name) before one on the description, then a heading, then the body; ties go by name, then by folder. A name resolves as `load` would, and each default as its skill
   loads it, before it is searched; a name a `remove` turned off is left out. Each project section is searched too, and a
   match in one carries its folder.
   <!-- ail from: UC3 -->
 - **R18** (derived) `list` and `search` with no match give axi's empty answer, an explicit zero; it is not an error.
   <!-- ail from: UC3 -->
+- **R303** (derived) A `search` with an empty query is a usage error.
+  <!-- ail from: UC3.2 -->
+- **R304** (derived) `search` looks for an `ambiguous` name in each plugin's version of it, and gives a match for each one that matches, under its `<plugin>/<name>`.
+  <!-- ail from: UC3.3 -->
 - **R58** (derived) Defaults are found in the skill folders the detected harness reads. On a harness whose skill folders
   are not verified, no defaults are listed, and the answer says so. Where each harness keeps a plugin's skills:
   `.research/skill-resolution` A and B.

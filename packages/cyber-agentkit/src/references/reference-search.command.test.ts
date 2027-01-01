@@ -60,7 +60,7 @@ describe('search', () => {
 		expect(all.help).toBeUndefined()
 	})
 
-	it('exits 2 on an empty query with query-missing', async () => {
+	it('R303: exits 2 on an empty query with query-missing', async () => {
 		expect(await search('  ', { root: repo() })).toBe(2)
 		expect(json()).toMatchObject({ code: 'query-missing' })
 	})

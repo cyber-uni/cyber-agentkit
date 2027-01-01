@@ -48,7 +48,7 @@ describe('metadata files (K31, R65, R70, R93, R94)', () => {
 		})
 	})
 
-	it('gives a non-Markdown name with no metadata file only its format and empty metadata (UC13.5)', () => {
+	it('R306: gives a non-Markdown name with no metadata file only its format and empty metadata (UC13.5)', () => {
 		const resolved = resolveReference('conf', [layer('repo', { 'conf.json': json })])
 		expect(resolved).toMatchObject({ status: 'found', format: 'json', metadata: {} })
 	})
@@ -98,7 +98,7 @@ describe('metadata files (K31, R65, R70, R93, R94)', () => {
 		expect(codes(resolved)).toEqual(['metadata-ignored'])
 	})
 
-	it('reads a metadata file with extends and no data file as that tier’s selection; the top step answers whole (R93, UC13.9)', () => {
+	it('R307: reads a metadata file with extends and no data file as that tier’s selection; the top step answers whole (R93, UC13.9)', () => {
 		const resolved = resolveReference('conf', [
 			layer('repo', { 'conf.meta.md': '---\ndescription: picked\nextends: [b]\ndeclined: [a]\n---\n' }),
 			plugin('a', { 'conf.json': '{"a": true}\n' }),

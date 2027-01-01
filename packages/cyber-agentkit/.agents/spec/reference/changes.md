@@ -70,6 +70,8 @@ cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer
 
 For cyber-agentkit#867: the Council dropped the artifact idea (cyber-agentkit#137, closed as not planned), answering Q23 on 2026-12-24: 'review #137. does idea work? can handled by reference system? I lean can be closed and clean up went into main'. What the statement said of the artifact alone is removed; the rest is unchanged. Updated through the command: text.
 
+cyber-agentkit#713 backfill. Names a folder and a source folder as places a write goes.
+
 ## K2
 
 Record before 2026-12-23: (assumed)
@@ -312,6 +314,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `interfaces#UC6`.
 
+cyber-agentkit#713 backfill. Names every command that reads only, and `defaults` as one that writes.
+
 ## R219.1
 
 Record before 2026-12-23: (induced, from src/references/reference-codes.ts)
@@ -327,3 +331,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## UC8
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## R301
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC8.2, UC8.3, and the Outcome of UC8 had no criterion. Derived from what `load` prints and its tests.

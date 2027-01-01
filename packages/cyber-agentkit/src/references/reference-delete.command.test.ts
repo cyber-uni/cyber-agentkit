@@ -56,7 +56,7 @@ describe('delete', () => {
 		expect(json()).toMatchObject({ code: 'no-file', status: 'found' })
 	})
 
-	it('prints the answer afterwards with --dry-run, deleting nothing', async () => {
+	it('R312: prints the answer afterwards with --dry-run, deleting nothing', async () => {
 		const root = repo()
 		const path = write(fakeHome.value, '.agents/references/name.md', 'user\n')
 		write(root, '.agents/references/name.md', 'project\n')
@@ -87,7 +87,7 @@ describe('delete', () => {
 		expect(existsSync(join(folder, 'references/name.default.md'))).toBe(false)
 	})
 
-	it('refuses a qualified name, and exits 2 on conflicting places', async () => {
+	it('R311: refuses a qualified name, and exits 2 on conflicting places', async () => {
 		const root = repo()
 		expect(await remove('a/name', { root })).toBe(2)
 		expect(lastError().code).toBe('reference-qualified')

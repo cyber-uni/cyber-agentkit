@@ -1,6 +1,6 @@
 # reference/capabilities — decision graph
 
-Decisions a consumer can observe. Criteria in [README.md](./README.md) cite the edge IDs; the parent's
+Decisions a consumer can observe; the criteria they come from are in [README.md](./README.md). The parent's
 [graph](../graph.md) holds the edges every child shares.
 
 ## Checking

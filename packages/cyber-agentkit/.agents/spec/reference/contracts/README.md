@@ -9,8 +9,7 @@ metadata:
 # reference/contracts — two parties share one exact text, and a version names it
 
 Part of [reference](../README.md). Its What, key terms, actors, adapters, names, and output contract apply here;
-IDs are shared across the parent and its children. The work is issue #474; the first contract is
-`delegation.contract` (#447).
+IDs are shared across the parent and its children.
 
 A skill that hands work to another agent writes a brief, and judges the report that comes back. Both sides have to
 follow the same rules, and the agent doing the work may run where this package is not installed, so the rules travel
@@ -65,7 +64,8 @@ version to one text, and a function and a command check a report's opening lines
   brief. Every skill quotes a contract the same way.
 - **Success:** the version line, then that party's section word for word, ready to put into the brief.
 - **Extensions:**
-  - **UC35.1** (assumed) The name is not a contract, or the party is not one it lists: the command refuses with a code.
+  - **UC35.1** (assumed) The name is not a contract, or what is asked for is neither a party it lists nor, in an opted-in
+    contract, the id of a section ([excerpt-id](../excerpt-id/README.md)): the command refuses.
     <!-- ail -->
 
 ### **UC36** — Keep one version to one text (A6.9, A5.1)
@@ -85,6 +85,8 @@ version to one text, and a function and a command check a report's opening lines
     <!-- ail -->
   - **UC36.2** (assumed) The change is to frontmatter or trailing whitespace only: it is not a change to the text.
     <!-- ail -->
+  - **UC36.3** (assumed) The ref is not one git knows: `check` refuses, and checks nothing.
+    <!-- ail -->
 
 ### **UC37** — Check a report (A1.4)
 
@@ -100,11 +102,15 @@ version to one text, and a function and a command check a report's opening lines
   `Status: blocked`, in that order; otherwise the answer names the first wrong line. A failed report is an answer, not
   an error.
 - **Success:** the delegator learns that the report passes, or which line is wrong first.
-- **Extensions:** none, the spec records none for this use case.
+- **Extensions:**
+  - **UC37.1** (assumed) The name is not a contract, or the report cannot be read: an error, since nothing was checked.
+    <!-- ail -->
 
 ## Criteria
 
 Edge IDs are in [graph.md](./graph.md).
+
+**Declaring**
 
 - **R156** (derived) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
   a contract; a malformed block, or a name that is not `<id>.contract`, fails `check`.
@@ -114,21 +120,34 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail from: UC34.2 -->
 - **R158** (derived) A contract whose body carries a `Version:` line outside a code fence fails `check`.
   <!-- ail from: UC34.3 -->
+
+**Quoting**
+
 - **R159** (derived) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
   section, heading included, exactly as the composed document holds it.
   <!-- ail from: UC35 -->
-- **R160** (derived) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
-  exits 1 with a code and prints nothing else.
+- **R160** (derived) `excerpt` of a name that is not a found contract is refused, and so is one of a party the contract
+  does not list, unless the contract opts in and what was given is the id of a section ([excerpt-id](../excerpt-id/README.md) R1). A refusal prints no part of the contract.
   <!-- ail from: UC35.1 -->
+
+**Versions**
+
 - **R161** (derived) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
   <!-- ail from: UC36 -->
 - **R162** (derived) With `--since <ref>`, a contract file in the repository whose body differs from its
   copy at the ref while its version is not higher fails `check`; a file absent at the ref passes, and frontmatter and
   trailing whitespace are not compared.
   <!-- ail from: UC36, UC36.1, UC36.2 -->
+- **R319** (derived) `check --since` with a ref git cannot resolve is an error, and nothing is checked.
+  <!-- ail from: UC36.3 -->
+
+**Reports**
+
 - **R163** (derived) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
-  `Model:` line, then `Status: done` or `Status: blocked`; otherwise it gives the first wrong line, exit 0.
+  `Model:` line, then `Status: done` or `Status: blocked`; otherwise it gives the first wrong line, which is an answer and not an error (R43).
   <!-- ail from: UC37 -->
+- **R320** (derived) `check-report` of a name that is not a found contract, or of a report that cannot be read, is an error.
+  <!-- ail from: UC37.1 -->
 
 ## Open questions
 

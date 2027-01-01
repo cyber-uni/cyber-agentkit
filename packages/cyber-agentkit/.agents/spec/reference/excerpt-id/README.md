@@ -8,9 +8,9 @@ metadata:
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
-# reference-excerpt-id — an opted-in contract is excerpted by a declared section id
+# reference/excerpt-id — an opted-in contract is excerpted by a declared section id
 
-Child of [reference/contracts](../contracts/README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Issue [#664](https://github.com/cyber-uni/cyber-agentkit/issues/664), a slice of epic [#655](https://github.com/cyber-uni/cyber-agentkit/issues/655). Finding a section by id is [instruction-model](../../instruction-model/README.md).
+Part of [reference](../README.md), and an extension of [contracts](../contracts/README.md) UC35. Its IDs are its own, not shared with the parent: `R1` here is not the parent's R1. Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Issue [#664](https://github.com/cyber-uni/cyber-agentkit/issues/664), a slice of epic [#655](https://github.com/cyber-uni/cyber-agentkit/issues/655). Finding a section by id is [instruction-model](../../instruction-model/README.md).
 
 ## What
 
@@ -18,6 +18,8 @@ Child of [reference/contracts](../contracts/README.md). Syntax is the design's: 
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 
 Today `excerpt` finds a party's section by matching the heading text to the party name. Rewording the heading breaks every brief that quotes it, even when the section still declares an id. A file that does not opt in has no ids, so heading text is the only address it has.
+
+A reworded heading alone still fails `reference check`, whose match stays on the heading text (N1, [contracts](../contracts/README.md) R157), until the `contract:` block lists the party by the new heading. The briefs that quote the id need no change.
 
 ## Key terms
 
@@ -41,9 +43,9 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 
 | ID | Actor | Goal |
 | --- | --- | --- |
-| A1 | A1 skill that writes a brief | Quote a party's section after its heading has been reworded |
-| A2 | A2 contract author (never invokes) | Reword a party heading without rewriting every brief that quotes it |
-| A3 | A3 brief that already names a party (never invokes) | Keep receiving that party's section when the contract does not opt in, and when the heading still matches |
+| A1 | A skill that writes a brief | Quote a party's section after its heading has been reworded |
+| A2 | A contract author (never invokes) | Reword a party heading without rewriting every brief that quotes it |
+| A3 | A brief that already names a party (never invokes) | Keep receiving that party's section when the contract does not opt in, and when the heading still matches |
 
 ## Use cases
 
@@ -83,7 +85,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 - **Trigger:** a skill asks for the excerpt of a listed party of an opted-in contract, naming the party as the `contract:` block lists it.
 - **Entry points:** command `reference excerpt`, primary.
 - **Inputs:** the contract name and the listed party name.
-- **Success:** the excerpt is that party's section, found by the heading as today.
+- **Success:** the excerpt is that party's section, found by its heading.
 - **Extensions:**
   - **UC3.1** (assumed) The heading was reworded so it no longer matches the listed party, and the caller named the party rather than the id: the excerpt is refused.
     <!-- ail -->
@@ -98,6 +100,8 @@ Today `excerpt` finds a party's section by matching the heading text to the part
   <!-- ail sdd.decided-by: cyber-agentkit#664 -->
 - **R3** (decided) An argument that names no listed party and no declared id of one is refused. (UC1.1, UC1.2)
   <!-- ail from: contracts#R160; sdd.decided-by: cyber-agentkit#664 -->
+- **R8** (derived) An id two sections declare in bold under one parent names the first of them. One that only comes from the words of two headings names neither, and the excerpt is refused. (UC1)
+  <!-- ail from: instruction-model#K9 -->
 
 **Heading** (UC2, UC3)
 

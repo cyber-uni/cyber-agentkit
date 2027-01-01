@@ -169,6 +169,10 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail from: UC6 -->
 - **R34** (derived) An optional listed section left out, or marked unsupported, is listed as unsupported.
   <!-- ail from: UC6 -->
+- **R316** (derived) An implementation fails `check` when its `implements` is malformed, gives more than one interface, or names one that is missing, `ambiguous`, or malformed.
+  <!-- ail from: UC6.3, UC15.6 -->
+- **R317** (derived) An implementation fails `check` when the version it declares is not one the interface accepts. `check` does not notice an interface that changed its sections and kept its version.
+  <!-- ail from: UC6.10, UC15.5 -->
 - **R35** (derived) `implementations <id>` lists an implementation only when it passes `check` for that interface; every other candidate is left out, with each reason available. A candidate is a plugin's implementation, listed by its qualified name, or a `repo`, `local`, or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize` (R111), listed by its bare name with its tier; the consuming skill loads it by that name (`UC12.2`). When a plugin also holds that `<id>.<key>`, only the bare name is listed, since loading it returns the `repo`, `local`, or `user` one; the plugin's is left out, with that reason. A skill's default is never listed. `implementations` of an unknown interface is an error; with nothing listed it is an empty answer, not an error.
   <!-- ail from: UC6 -->
 - **R36** (derived) `check` with no names covers every name found. A name several plugins hold is also checked as each
@@ -192,8 +196,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R129** (derived) For a `one` interface, `implementations` reports the implementation in use: the pin of the
   listed candidate, or `default`, that a load of the name builds on, or none when the name is not `found`.
   <!-- ail from: UC6, UC24 -->
-- **R118** (derived) `check` passes on every warning `load` raises for a name's project sections, each naming its file,
-  and never fails a name for one.
+- **R118** (derived) `check` reports every warning `load` raises for a name's project sections, each naming its file.
+  None of them fails the check.
   <!-- ail from: UC6 -->
 
 **Families (UC24)**
@@ -214,8 +218,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R135** (derived) A family matching no interface, or a `customize` step with `sections` on a family, is an
   error, and nothing is written.
   <!-- ail from: UC24.3, UC24.4 -->
-- **R136** (derived) `*` anywhere but the last segment makes the name `invalid`, and a family given to any command
-  other than `customize` and `implementations` is `invalid`.
+- **R136** (derived) `*` anywhere but the last segment makes the name `invalid`, and a family given as a name to any
+  command other than `customize` and `implementations` is `invalid`. `list` takes no name: it reads the same text as a pattern (N18).
   <!-- ail from: UC24.5 -->
 
 ## Open questions

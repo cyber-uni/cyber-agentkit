@@ -36,9 +36,13 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. Except as R305 says.
+
 ## UC13.3
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#713 backfill. Except as R305 says.
 
 ## UC13.5
 
@@ -52,6 +56,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. A JSON or YAML name can hold only the keys that change, as the customize guide says.
+
 ## UC13.8
 
 Record before 2026-12-23: (assumed)
@@ -60,9 +66,13 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. Said that nothing merges, which the command does not do.
+
 ## R65
 
 Record before 2026-12-23: (induced, UC13)
+
+cyber-agentkit#713 backfill. Except as R305 says.
 
 ## R66
 
@@ -72,13 +82,19 @@ Record before 2026-12-23: (induced, UC13)
 
 Record before 2026-12-23: (induced, UC1.6, UC13.1)
 
+cyber-agentkit#713 backfill. Says which file answers.
+
 ## R68
 
 Record before 2026-12-23: (induced, UC13.2, UC13.3)
 
+cyber-agentkit#713 backfill. Except as R305 says.
+
 ## R92
 
 Record before 2026-12-23: (induced, UC13.7)
+
+cyber-agentkit#713 backfill. A JSON or YAML name can hold only the keys that change.
 
 ## R95
 
@@ -96,6 +112,22 @@ Record before 2026-12-23: (induced, UC13)
 
 Record before 2026-12-23: (induced, UC13)
 
+cyber-agentkit#713 backfill. Said no command accepts a path; several take one that is not a name.
+
 ## UC13
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+cyber-agentkit#713 backfill. R305 is the exception to a file answered as written.
+
+## R305
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). When data files merge was stated nowhere, and N10 disagreed with UC13.2, UC13.3, UC13.9, and R68. Derived from the command, its tests, and the customize guide.
+
+## R306
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC13.5 had no criterion.
+
+## R307
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC13.9 had no criterion.

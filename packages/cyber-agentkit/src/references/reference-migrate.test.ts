@@ -143,7 +143,7 @@ describe('overrides (R122, UC22.2)', () => {
 		expect(read(join(root, '.agents/references/tracker.md'))).toBe('---\nextends: [a, b]\n---\n\nmine\n')
 	})
 
-	it('is a manual row for a <plugin>/<name> entry, which extends now reads as another reference', () => {
+	it('R313: is a manual row for a <plugin>/<name> entry, which extends now reads as another reference', () => {
 		const content = '---\noverrides: [a/tracker, b]\n---\n\nmine\n'
 		const { root, home, layers } = setup({ '.agents/references/tracker.md': content })
 
@@ -154,7 +154,7 @@ describe('overrides (R122, UC22.2)', () => {
 		expect(read(join(root, '.agents/references/tracker.md'))).toBe(content)
 	})
 
-	it('is a manual row beside an extends that leaves one of its plugins out, and the file is not changed', () => {
+	it('R313: is a manual row beside an extends that leaves one of its plugins out, and the file is not changed', () => {
 		const content = '---\noverrides: [b]\nextends: [a]\n---\n\nmine\n'
 		const { root, home, layers } = setup({ '.agents/references/tracker.md': content })
 
@@ -181,7 +181,7 @@ describe('project sections (UC22.3, UC22.4)', () => {
 		expect(read(join(root, 'pkg/.agents/references/tracker.md'))).toBe('## Create\n\npkg\n')
 	})
 
-	it('leaves a selection in a project folder to a person, giving the customize that records it', () => {
+	it('R314: leaves a selection in a project folder to a person, giving the customize that records it', () => {
 		const content = '---\nextends: [a, default]\n---\n'
 		const { root, home, layers } = setup({ 'pkg/.agents/references/tracker.md': content })
 
@@ -272,7 +272,7 @@ describe('qualified-name overrides (K37, R122)', () => {
 		expect(read(path)).toBe(override)
 	})
 
-	it('is manual beside a file that already answers the name', () => {
+	it('R315: is manual beside a file that already answers the name', () => {
 		const { root, home, layers } = setup(
 			{ '.agents/references/a/tracker.md': override, '.agents/references/tracker.md': '## Close\n\nmine\n' },
 			plugins,
@@ -305,7 +305,7 @@ describe('qualified-name overrides (K37, R122)', () => {
 		expect(read(join(root, '.agents/references/b/tracker.md'))).toBe(override)
 	})
 
-	it('is manual when the file writes its own extends', () => {
+	it('R315: is manual when the file writes its own extends', () => {
 		const content = '---\nextends: [b]\n---\n\n## Create\n\nmine\n'
 		const { root, home, layers } = setup({ '.agents/references/a/tracker.md': content }, plugins)
 
@@ -315,7 +315,7 @@ describe('qualified-name overrides (K37, R122)', () => {
 		expect(read(join(root, '.agents/references/a/tracker.md'))).toBe(content)
 	})
 
-	it('is manual in a project folder, giving the customize that picks the plugin', () => {
+	it('R315: is manual in a project folder, giving the customize that picks the plugin', () => {
 		const { root, home, layers } = setup({ 'pkg/.agents/references/a/tracker.md': override }, plugins)
 
 		const [row] = migrateReferences(layers, { home, write: true }).rows

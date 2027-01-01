@@ -135,7 +135,7 @@ describe('checkReferences', () => {
 		])
 	})
 
-	it('fails a version the interface does not accept, and a name that does not fit it', () => {
+	it('R317: fails a version the interface does not accept, and a name that does not fit it', () => {
 		const layers = [
 			layer('repo', { 'scaffold.recipe': recipe('## Recipe\n', 'implements: scaffold.recipe@2') }),
 			layer('plugin', { 'scaffold.recipe.interface': recipeInterface }, 'repobuddy'),
@@ -147,7 +147,7 @@ describe('checkReferences', () => {
 		])
 	})
 
-	it('fails implements that is malformed, lists more than one interface, or names no interface document', () => {
+	it('R316: fails implements that is malformed, lists more than one interface, or names no interface document', () => {
 		const layers = [
 			layer('repo', {
 				'scaffold.recipe.a': recipe('## Recipe\n', 'implements: scaffold.recipe'),

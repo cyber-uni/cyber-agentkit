@@ -50,7 +50,7 @@ describe('reference advise', () => {
 		expect(found.files).toEqual([{ path: `${folder}/SKILL.md`, bytes: Buffer.byteLength(fileBug) }])
 	})
 
-	it('leads to the host, tool, path, url, and step list, each a candidate with its line', async () => {
+	it('R325: leads to the host, tool, path, url, and step list, each a candidate with its line', async () => {
 		const root = repo()
 		const folder = fileBugSkill(root)
 		const found = await adviceFor([folder])
@@ -119,7 +119,7 @@ describe('reference advise', () => {
 		expect(found['gaps']).toBeUndefined()
 	})
 
-	it('fails as a usage error on a path where nothing is, and takes no skill name', async () => {
+	it('R327: fails as a usage error on a path where nothing is, and takes no skill name', async () => {
 		const root = repo()
 		fileBugSkill(root)
 		stdout.mockClear()
@@ -136,7 +136,7 @@ describe('reference advise', () => {
 })
 
 describe('reference uses', () => {
-	it('lists the references it loads, the files that load each, which ship a default, and which have none', async () => {
+	it('R326: lists the references it loads, the files that load each, which ship a default, and which have none', async () => {
 		const root = repo()
 		const folder = fileBugSkill(root)
 		const found = await usesOf([folder], { root })
@@ -164,7 +164,7 @@ describe('reference uses', () => {
 		expect(found.gaps).toEqual(['triage'])
 	})
 
-	it('names the tiers that answer a load, and says the default no longer answers alone', async () => {
+	it('R326: names the tiers that answer a load, and says the default no longer answers alone', async () => {
 		const root = repo()
 		plugins(root, { other: { 'bug-title': '## Title\n\nplugin title\n' } })
 		write(root, '.agents/references/bug-title.md', '## Title\n\nmine\n')
@@ -173,7 +173,7 @@ describe('reference uses', () => {
 		expect(found.loads?.[0]?.answeredBy).toContain('repo')
 	})
 
-	it('reads an interface load as an interface, not as a reference with a gap', async () => {
+	it('R326: reads an interface load as an interface, not as a reference with a gap', async () => {
 		const root = repo()
 		const file = write(
 			root,
