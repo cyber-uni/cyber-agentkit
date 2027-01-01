@@ -58,6 +58,8 @@ these.
 For a [reference](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/instruction-language/references/#dependencies) such as `ref:commit.message`, version
 0.6.0 suggests the guides you have after `ref:`, opens the guide with F12, and marks a name that stands for nothing here.
 
+Version 0.6.0 also says what a word means: point at a key such as `from`, a state such as `(decided)`, or the version.
+
 Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
 gives Neovim, Vim, Emacs, Sublime Text, and PyCharm the colors and the errors. You build it from the repository.
 It also answers completion requests, which were tried in VS Code only.

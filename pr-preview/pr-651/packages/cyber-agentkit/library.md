@@ -302,6 +302,11 @@ reads no other file. With a fourth argument, an `InstructionFolderList` that ans
 suggests files and folders where a path goes. `completionTriggers` lists the characters after which to ask again. The
 [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server) is built on it.
 
+`explainInstructionWord(text, path, offset)` answers what the key, the state, or the version at an offset of an opted-in
+file means, as `{ start, end, text, url }`: where the word sits, a sentence or two, and the page that documents it. For a
+tool's key it says only whose key it is. It answers `undefined` at any other place. `instructionProblemUrl(code)` answers
+the page for a problem of the check, for the few that have one.
+
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. For a section named by its heading anchor, `nextId` is the new heading text, or a bold ID to put in front
 of it. Every other character stays as written.
