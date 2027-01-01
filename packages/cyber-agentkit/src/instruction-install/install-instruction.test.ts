@@ -128,7 +128,10 @@ describe.each(harnesses)('on $harness', ({ harness, file, userFile, userInstruct
 	it('writes a user section to the global file, which silences the user hook', () => {
 		const at = world()
 		install(at, harness, { as: 'hook', scope: 'user' })
-		expect(install(at, harness, { as: 'section', scope: 'user' }).written).toEqual([join(at.home, userInstructions)])
+		expect(install(at, harness, { as: 'section', scope: 'user' }).written).toEqual([
+			join(at.home, userInstructions),
+			join(at.home, '.agents/instructions/retros.sections.json'),
+		])
 		expect(sessionStart(at, harness, { scope: 'user' })).toBeUndefined()
 	})
 

@@ -2,7 +2,8 @@
  * The harnesses a SessionStart hook is installed for, and what each one reads. Every fact is in
  * `.research/session-start-hooks`, by the evidence ID beside it.
  */
-import { join } from 'node:path'
+import { readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { HarnessId } from '../harness/harness-id.js'
 
 export type InstallScope = 'project' | 'user'
@@ -19,6 +20,10 @@ export type HookPlace = {
 export type HookHarness = {
 	/** Where the hook is declared. */
 	hookFile(scope: InstallScope, place: HookPlace): string
+	/** The hook file holds one install and is named for it, so it goes with the install. */
+	ownFile?: boolean
+	/** The hook files that may hold an installed hook, whatever its name. */
+	hookFiles(scope: InstallScope, place: Omit<HookPlace, 'name'>): string[]
 	/** The global instruction file the harness loads in every session. */
 	globalFile(place: Pick<HookPlace, 'home' | 'env'>): string
 	/** The event's key in the hook file. */
@@ -43,10 +48,28 @@ const claudeHome = ({ home, env }: Pick<HookPlace, 'home' | 'env'>) => env['CLAU
 const codexHome = ({ home, env }: Pick<HookPlace, 'home' | 'env'>) => env['CODEX_HOME'] || join(home, '.codex')
 const copilotHome = ({ home, env }: Pick<HookPlace, 'home' | 'env'>) => env['COPILOT_HOME'] || join(home, '.copilot')
 
+const filesIn = (folder: string, pattern: RegExp) => {
+	try {
+		return readdirSync(folder)
+			.filter((file) => pattern.test(file))
+			.sort()
+			.map((file) => join(folder, file))
+	} catch {
+		return []
+	}
+}
+
+const claudeFile = (scope: InstallScope, place: Omit<HookPlace, 'name'>) =>
+	join(scope === 'user' ? claudeHome(place) : join(place.root, '.claude'), 'settings.json')
+const codexFile = (scope: InstallScope, place: Omit<HookPlace, 'name'>) =>
+	join(scope === 'user' ? codexHome(place) : join(place.root, '.codex'), 'hooks.json')
+const copilotFile = (scope: InstallScope, place: HookPlace) =>
+	join(scope === 'user' ? copilotHome(place) : join(place.root, '.github'), 'hooks', `agentkit-${place.name}.json`)
+
 export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 	'claude-code': {
-		hookFile: (scope, place) =>
-			join(scope === 'user' ? claudeHome(place) : join(place.root, '.claude'), 'settings.json'),
+		hookFile: claudeFile,
+		hookFiles: (scope, place) => [claudeFile(scope, place)],
 		globalFile: (place) => join(claudeHome(place), 'CLAUDE.md'),
 		event: 'SessionStart',
 		entry: nestedEntry,
@@ -58,7 +81,8 @@ export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 		research: ['E-CC-H1', 'E-CC-H2', 'E-CC-H3'],
 	},
 	codex: {
-		hookFile: (scope, place) => join(scope === 'user' ? codexHome(place) : join(place.root, '.codex'), 'hooks.json'),
+		hookFile: codexFile,
+		hookFiles: (scope, place) => [codexFile(scope, place)],
 		globalFile: (place) => join(codexHome(place), 'AGENTS.md'),
 		event: 'SessionStart',
 		entry: nestedEntry,
@@ -70,8 +94,10 @@ export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 		research: ['E-CODEX-H1', 'E-CODEX-H2', 'E-CODEX-H3'],
 	},
 	'copilot-cli': {
-		hookFile: (scope, place) =>
-			join(scope === 'user' ? copilotHome(place) : join(place.root, '.github'), 'hooks', `agentkit-${place.name}.json`),
+		hookFile: copilotFile,
+		hookFiles: (scope, place) =>
+			filesIn(dirname(copilotFile(scope, { ...place, name: 'any' })), /^agentkit-[a-z0-9-]+\.json$/),
+		ownFile: true,
 		globalFile: (place) => join(copilotHome(place), 'copilot-instructions.md'),
 		event: 'sessionStart',
 		entry: (command) => ({ type: 'command', bash: command, powershell: command, timeoutSec: 60 }),

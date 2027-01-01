@@ -53,3 +53,26 @@ describe('instruction install', () => {
 		expect(readdirSync(root)).toEqual(['.git'])
 	})
 })
+
+describe('instruction uninstall and list', () => {
+	it('lists a hook, previews its removal, and removes it', async () => {
+		const { root, source } = project()
+		await cli('install', source, '--as', 'hook', '--harness', 'claude-code')
+		stdout.mockClear()
+
+		expect(await cli('list', '--format', 'text')).toBe(0)
+		expect(printed()).toContain('retros: hook for claude-code, project scope, version ')
+		stdout.mockClear()
+
+		expect(await cli('uninstall', 'retros', '--harness', 'claude-code', '--format', 'text')).toBe(0)
+		expect(printed()).toContain('retros: planned\n--as hook: removes')
+		stdout.mockClear()
+
+		expect(await cli('uninstall', 'retros', '--as', 'hook', '--harness', 'all', '--format', 'text')).toBe(0)
+		expect(printed()).toContain(`removed from: ${join(root, '.claude/settings.json')}`)
+		stdout.mockClear()
+
+		expect(await cli('uninstall', 'retros', '--as', 'hook', '--format', 'text')).toBe(0)
+		expect(printed()).toContain('retros: not-installed\nNothing is changed.')
+	})
+})

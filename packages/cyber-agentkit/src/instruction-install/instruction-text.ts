@@ -10,7 +10,7 @@ function plain(node: MdNode): string {
 }
 
 /** The top-level headings, with 0-based lines. A heading inside a code block or a quote is not one. */
-function headingsOf(text: string): MarkdownHeading[] {
+export function headingsOf(text: string): MarkdownHeading[] {
 	return (readMarkdown(text).children ?? [])
 		.filter((node) => node.type === 'heading')
 		.map((node) => ({

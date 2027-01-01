@@ -4,10 +4,12 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { HarnessId } from '../harness/harness-id.js'
 import { linkRefusal } from '../references/reference-write-location.js'
 import { writeJsonFile } from '../repository-format/write-json-file.js'
+import { buildHookCommand } from './hook-command.js'
 import { HookFileError, hasHook, withHook } from './hook-file.js'
 import { type HookHarness, hookHarnesses, type InstallScope, unsupportedHookMessage } from './hook-harnesses.js'
 import { carriesInstruction, instructionText, sectionHeading } from './instruction-text.js'
 import { loadedInstructionFiles } from './loaded-instructions.js'
+import { RecordError, readRecord, recordPath, withSection, writeRecord } from './section-record.js'
 
 export type InstallForm = 'section' | 'hook'
 
@@ -53,6 +55,7 @@ export type InstallErrorCode =
 	| 'bad-name'
 	| 'unsupported-harness'
 	| 'hook-file-invalid'
+	| 'record-invalid'
 	| 'link-refused'
 	| 'conflict'
 
@@ -65,6 +68,11 @@ export class InstallError extends Error {
 	}
 }
 
+export function checkName(name: string, hint = '.'): void {
+	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name))
+		throw new InstallError('bad-name', `"${name}" is not a name of lowercase letters, digits, and \`-\`${hint}`)
+}
+
 const slug = (value: string) =>
 	value
 		.toLowerCase()
@@ -74,10 +82,7 @@ const slug = (value: string) =>
 /** Where the hook's own copy of a text is kept: beside the project's, or the user's, agent files. */
 export const snapshotPath = (base: string, name: string) => join(base, '.agents', 'instructions', `${name}.md`)
 
-const shellQuote = (value: string) =>
-	/^[A-Za-z0-9_./:@-]+$/.test(value) ? value : `'${value.replaceAll("'", `'\\''`)}'`
-
-function guard(path: string, request: InstallRequest): void {
+export function guard(path: string, request: Pick<InstallRequest, 'scope' | 'root'>): void {
 	const refusal = linkRefusal(path, request.scope === 'user' ? 'user' : 'project', request.root)
 	if (refusal !== undefined) throw new InstallError('link-refused', `${refusal} Nothing is changed.`)
 }
@@ -119,7 +124,9 @@ function installSection(request: InstallRequest, name: string, text: string): In
 	const harness = request.harness === 'unknown' ? undefined : hookHarnesses[request.harness]
 	const target = sectionTarget(request, harness)
 	if (target === undefined) throw new InstallError('unsupported-harness', noGlobalFile)
-	const before = existsSync(target) ? readFileSync(target, 'utf8') : ''
+	const created = !existsSync(target)
+	const before = created ? '' : readFileSync(target, 'utf8')
+	const written: string[] = []
 	const notes: string[] = []
 	let status: InstallReport['status'] = 'installed'
 	if (carriesInstruction(before, text)) {
@@ -131,10 +138,16 @@ function installSection(request: InstallRequest, name: string, text: string): In
 				: `${target} already has this text, or a section headed "${heading}", and it is left as it is.`,
 		)
 	} else {
+		const base = request.scope === 'user' ? request.home : request.root
+		const record = recordPath(base, name)
 		guard(target, request)
+		guard(record, request)
+		const sections = readRecord(record)
 		mkdirSync(dirname(target), { recursive: true })
 		const gap = before === '' ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
 		writeFileSync(target, `${before}${gap}${text}`)
+		writeRecord(record, withSection(sections, base, target, { text, gap, created, version: request.version }))
+		written.push(target, record)
 	}
 	if (harness && !carriers(request, text).length)
 		notes.push(
@@ -144,7 +157,7 @@ function installSection(request: InstallRequest, name: string, text: string): In
 		notes.push(
 			`The hook \`${name}\` is installed too. It stays silent while a file the harness loads carries the text.`,
 		)
-	return { name, status, written: status === 'installed' ? [target] : [], notes }
+	return { name, status, written, notes }
 }
 
 /** The paths of a hook install, and the command its entry runs. */
@@ -155,16 +168,13 @@ function hookPlan(request: InstallRequest, harness: HookHarness, name: string) {
 	// A source the project holds is read live; any other, such as a plugin's cached file, moves with updates.
 	const live = request.scope === 'project' && !inProject.startsWith('..') && !isAbsolute(inProject)
 	const snapshot = live ? undefined : snapshotPath(base, name)
-	const command = [
-		'npx -y',
-		`cyber-agentkit@${request.version}`,
-		'instruction inject',
-		`--name ${name}`,
-		`--harness ${request.harness}`,
-		`--scope ${request.scope}`,
-		...(live ? [`--source ${shellQuote(inProject.replaceAll('\\', '/'))}`] : []),
-		...(live && request.heading !== undefined ? [`--heading ${shellQuote(request.heading)}`] : []),
-	].join(' ')
+	const command = buildHookCommand({
+		version: request.version,
+		name,
+		harness: request.harness,
+		scope: request.scope,
+		...(live ? { source: inProject.replaceAll('\\', '/'), heading: request.heading } : {}),
+	})
 	return { file: harness.hookFile(request.scope, { ...request, name }), snapshot, command }
 }
 
@@ -203,7 +213,10 @@ function plan(request: InstallRequest, name: string, text: string): InstallRepor
 			{
 				as: 'section',
 				default: true,
-				writes: target === undefined ? [] : [target],
+				writes:
+					target === undefined
+						? []
+						: [target, recordPath(request.scope === 'user' ? request.home : request.root, name)],
 				...(target === undefined ? { unavailable: noGlobalFile } : {}),
 			},
 			{
@@ -232,17 +245,14 @@ export function installInstruction(request: InstallRequest): InstallReport {
 					.pop()!
 					.replace(/\.[^.]*$/, ''),
 		)
-	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name))
-		throw new InstallError(
-			'bad-name',
-			`"${name}" is not a name of lowercase letters, digits, and \`-\`; pass \`--name\`.`,
-		)
+	checkName(name, '; pass `--name`.')
 	try {
 		if (request.as === 'section') return installSection(request, name, text)
 		if (request.as === 'hook') return installHook(request, name, text)
 		return plan(request, name, text)
 	} catch (error) {
 		if (error instanceof HookFileError) throw new InstallError('hook-file-invalid', error.message)
+		if (error instanceof RecordError) throw new InstallError('record-invalid', error.message)
 		throw error
 	}
 }
