@@ -1,6 +1,6 @@
 {
 	"name": "cyber-agentkit",
-	"version": "3.10.0",
+	"version": "3.11.0",
 	"description": "Engineer your agent instructions like software. AIL, the agent instruction language, gives AGENTS.md and skills structure, so tools can catch broken references, trace what depends on a rule, and refactor safely. Also test skills, customize them without forking, and build agent tools that work across harnesses.",
 	"keywords": [
 		"ail",
