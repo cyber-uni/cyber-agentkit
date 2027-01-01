@@ -206,7 +206,7 @@ The last 16 accepted results, oldest first.
 | 2026-12-25 | 27 of 27 | 19 of 27 | $11.69 for 141 runs |
 | 2026-12-28 | 90 of 90 | 55 of 90 | $12.29 for 147 runs |
 
-Cases whose pass rate moved: `create-blueprint` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
+Cases whose pass rate moved: `create-blueprint` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3; inconclusive).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 

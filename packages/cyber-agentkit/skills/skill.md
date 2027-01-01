@@ -248,7 +248,7 @@ The last 46 accepted results, oldest first.
 | 2026-12-25 | 9 of 9 | 7 of 9 | $32.30 for 293 runs |
 | 2026-12-25 | 141 of 148 | 40 of 153 | $32.24 for 293 runs |
 
-Cases whose pass rate moved: `work-adds-skill` (2 of 3, then 2 of 3, then 2 of 3, then 2 of 2); `check-passing` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `check-flawed` (2 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `check-missing` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `create-isolation` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `fix-baseline-passes` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `test-stubs-unsupported` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `triage-capped` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `update-reports` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).
+Cases whose pass rate moved: `work-adds-skill` (2 of 3, then 2 of 3, then 2 of 3, then 2 of 2; inconclusive); `check-passing` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive); `check-flawed` (2 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive); `check-missing` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3; inconclusive); `create-isolation` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive); `fix-baseline-passes` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3; inconclusive); `test-stubs-unsupported` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive); `triage-capped` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3; inconclusive); `update-reports` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3; inconclusive).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
