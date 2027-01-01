@@ -81,6 +81,7 @@ Type `[#`, and pick from the ids the file declares, each with its heading or fir
 | Where you type | What is suggested |
 | --- | --- |
 | After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids of the file |
+| After another file's path and `#`, such as `depends: rules.md#` | The ids of that file, also those you have not saved |
 | In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends` and `from` |
 | Under `metadata` in front matter | The `ail` keys, such as `ail.extends` |
 | After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
@@ -94,8 +95,11 @@ Paths are read from the folder of your file. The list opens after `/`, and choos
 
 ![Folders suggested after ../../ in an ail.imports value](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-paths.png)
 
-It does not yet suggest the ids of other files, or reference names. VS Code for the web
-has no completion.
+The ids of another file come after its path and `#`, in `depends` and in a mention such as `[rules.md#R4]`.
+
+![The ids of rules.md suggested after ../rules.md# in a depends comment](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-other-file.png)
+
+It does not yet suggest reference names. VS Code for the web has no completion.
 
 ## Known limits
 

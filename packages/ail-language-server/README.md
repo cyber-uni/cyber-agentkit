@@ -6,7 +6,8 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - semantic tokens for comments, keys, targets, IDs, states, mentions, and the `ail` keys in front matter, using
   standard LSP token types only
 - the problems `cyber-agentkit instruction check` reports, on the same lines, as you type
-- [completion](#completion) of ids, keys, and states from the open file, and of files and folders where a path goes
+- [completion](#completion) of ids, of the file and of other files, of keys and states, and of files and folders where a
+  path goes
 
 A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, and no
 suggestions. That
@@ -17,6 +18,7 @@ includes the check's `missed-opt-in` warning.
 | Where you type | What is suggested |
 | --- | --- |
 | After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids the file declares, each with its heading or first words |
+| After another file's path and `#`, such as `depends: rules.md#` or `[rules.md#` | The ids that file declares, also those not saved yet when it is open |
 | In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends`, `remove`, and `over` |
 | Under `metadata` in front matter | `ail.depends`, `ail.extends`, `ail.imports.`, and `ail.implements.` |
 | After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
@@ -183,7 +185,7 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
 ## What it does not do
 
 - No renaming, go to definition, or quick fixes.
-- Completion reads no other file: no ids of another file (such as after `rules.md#`), and no reference or asset names.
+- Completion suggests no reference or asset names, and no ids of a reference (after `ref:name#`).
 - An editor other than VS Code may not list a chosen folder's entries until you ask again.
 - An edge to another file is checked against the text your editor holds when that file is open, saved or not, and
   against the file on disk otherwise. So it can differ from `instruction check`, which reads saved files, until you
