@@ -14,8 +14,8 @@ export interface HeadlessMode {
 	 * The flag whose value is the prompt. When absent, the prompt is the last positional argument.
 	 */
 	readonly promptFlag?: string
-	/** The flag that selects the model. */
-	readonly modelFlag: string
+	/** The flag that selects the model; absent when the command takes no model. */
+	readonly modelFlag?: string
 	/** The model each tier names, when the vendor documents a model for each; absent when it does not. */
 	readonly modelTiers?: HeadlessModelTiers
 	readonly permission: HeadlessPermission
@@ -23,7 +23,10 @@ export interface HeadlessMode {
 	readonly outputFormats: readonly HeadlessOutputFormat[]
 	/** Where a run's transcript is kept, or `undefined` when the vendor does not say. */
 	readonly transcript?: HeadlessTranscript
-	/** The exit codes the vendor documents. A code the list does not name means failure. */
+	/**
+	 * The exit codes the vendor documents or its source sets. A code the list does not name means failure. Read each
+	 * meaning: on some harnesses zero does not mean the run succeeded.
+	 */
 	readonly exitCodes: readonly HeadlessExitCode[]
 	/** Where a run keeps its config, skills, plugins, and login, when that is verified. */
 	readonly isolation?: HeadlessIsolation
@@ -205,8 +208,15 @@ const claudeUsage: HeadlessUsage = {
 
 const qwenUsage: HeadlessUsage = { event: 'result', tokens: 'usage', accumulate: 'last' }
 
-const unverified =
-	'has a documented one-shot mode, but its flags were not read directly from a vendor page, so they are not encoded'
+/** OpenCode and Kilo Code, a fork of it, print the same raw events, with usage on each finished step. */
+const opencodeFormats: readonly HeadlessOutputFormat[] = [
+	{ name: 'default', args: [] },
+	{
+		name: 'json',
+		args: ['--format', 'json'],
+		usage: { event: 'step_finish', tokens: 'part.tokens', costUsd: 'part.cost', accumulate: 'sum' },
+	},
+]
 
 /**
  * How to run a harness non-interactively on one prompt: the command, how to choose the model and
@@ -507,22 +517,131 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 				research: ['E-VSC-H1'],
 			}
 		case 'opencode':
-			return { harness, supported: 'unknown', reason: `\`opencode run\` ${unverified}`, research: ['E-OC-H1'] }
+			return {
+				harness,
+				supported: true,
+				executable: 'opencode',
+				oneShot: ['run'],
+				modelFlag: '--model',
+				// Without `--auto`, a tool that asks for permission is rejected; one the config allows still runs.
+				permission: { values: [], unattended: ['--auto'] },
+				outputFormats: opencodeFormats,
+				transcript: { path: '~/.local/share/opencode/opencode.db', baseDirEnv: 'XDG_DATA_HOME' },
+				exitCodes: [
+					{ code: 0, meaning: 'the run ended, including one whose tool call was rejected for lack of permission' },
+					{ code: 1, meaning: 'no prompt, an unknown model, or a session error' },
+				],
+				research: ['E-OC-H1', 'E-OC-H2', 'E-OC-H3'],
+			}
 		case 'kilo':
-			return { harness, supported: 'unknown', reason: `\`kilo run\` ${unverified}`, research: ['E-KILO-H1'] }
+			return {
+				harness,
+				supported: true,
+				executable: 'kilo',
+				oneShot: ['run'],
+				modelFlag: '--model',
+				permission: { values: [], unattended: ['--auto'] },
+				outputFormats: opencodeFormats,
+				transcript: { path: '~/.local/share/kilo/kilo.db', baseDirEnv: 'XDG_DATA_HOME' },
+				exitCodes: [
+					{ code: 0, meaning: 'success' },
+					{ code: 1, meaning: 'error, including a rejected permission without `--auto`' },
+					{ code: 124, meaning: 'the task exceeded its time limit' },
+				],
+				research: ['E-KILO-H1', 'E-KILO-H2', 'E-KILO-H3'],
+			}
 		case 'cline':
-			return { harness, supported: 'unknown', reason: `the Cline CLI ${unverified}`, research: ['E-CLINE-H1'] }
+			return {
+				harness,
+				supported: true,
+				executable: 'cline',
+				// The prompt alone selects a one-shot run. Cline refuses a prompt that has no whitespace in it (E-CLINE-H2).
+				oneShot: [],
+				modelFlag: '--model',
+				permission: { flag: '--auto-approve', values: ['true', 'false'], unattended: ['--auto-approve', 'true'] },
+				outputFormats: [
+					{ name: 'text', args: [] },
+					{
+						name: 'json',
+						args: ['--json'],
+						usage: {
+							event: 'run_result',
+							tokens: 'aggregateUsage',
+							costUsd: 'aggregateUsage.totalCost',
+							accumulate: 'last',
+						},
+					},
+				],
+				transcript: { path: '~/.cline/data/db/sessions.db' },
+				exitCodes: [
+					{ code: 0, meaning: 'success' },
+					{ code: 1, meaning: 'a refused argument or a failed run' },
+				],
+				research: ['E-CLINE-H1', 'E-CLINE-H2', 'E-CLINE-H3'],
+			}
 		case 'crush':
-			return { harness, supported: 'unknown', reason: `\`crush run\` ${unverified}`, research: ['E-CRUSH-H1'] }
+			return {
+				harness,
+				supported: true,
+				executable: 'crush',
+				oneShot: ['run'],
+				modelFlag: '--model',
+				// `crush run` approves every permission request of its session itself, and rejects `--yolo`.
+				permission: { values: [], unattended: [] },
+				outputFormats: [{ name: 'text', args: [] }],
+				transcript: { path: '<project>/.crush/crush.db' },
+				exitCodes: [
+					{ code: 0, meaning: 'success' },
+					{ code: 1, meaning: 'no prompt, an unknown model or flag, or a failed run' },
+				],
+				research: ['E-CRUSH-H1', 'E-CRUSH-H2', 'E-CRUSH-H3'],
+			}
 		case 'openhands':
 			return {
 				harness,
-				supported: 'unknown',
-				reason: `\`openhands --headless\` ${unverified}`,
-				research: ['E-OH-H1'],
+				supported: true,
+				executable: 'openhands',
+				// No model flag: `LLM_MODEL` with `--override-with-envs` names one (E-OH-H3).
+				oneShot: ['--headless'],
+				promptFlag: '-t',
+				// A headless run always approves every action.
+				permission: { values: [], unattended: [] },
+				outputFormats: [
+					{ name: 'text', args: [] },
+					{ name: 'json', args: ['--json'] },
+				],
+				transcript: {
+					path: '~/.openhands/conversations/<conversation-id>/events/',
+					baseDirEnv: 'OPENHANDS_PERSISTENCE_DIR',
+				},
+				exitCodes: [
+					{
+						code: 0,
+						meaning: 'the run ended, including after a failed model call: look for a ConversationErrorEvent',
+					},
+					{ code: 1, meaning: 'error or task failed' },
+					{ code: 2, meaning: 'invalid arguments' },
+				],
+				research: ['E-OH-H1', 'E-OH-H2', 'E-OH-H3'],
 			}
 		case 'augment':
-			return { harness, supported: 'unknown', reason: `\`auggie --print\` ${unverified}`, research: ['E-AUG-H1'] }
+			return {
+				harness,
+				supported: true,
+				executable: 'auggie',
+				// Auggie 1.x. Auggie 0.x selects JSON with `--output-format json` instead (E-AUG-H3).
+				oneShot: ['--print'],
+				modelFlag: '--model',
+				// A tool that no permission rule names is allowed (E-AUG-H3).
+				permission: { values: [], unattended: [] },
+				outputFormats: [
+					{ name: 'text', args: [] },
+					{ name: 'json', args: ['--mode', 'json'] },
+					{ name: 'stream', args: ['--mode', 'stream'] },
+				],
+				exitCodes: [],
+				research: ['E-AUG-H1', 'E-AUG-H2', 'E-AUG-H3'],
+			}
 	}
 }
 
@@ -544,15 +663,18 @@ export interface HeadlessCommand {
  * The command line for one headless run, built from `headlessInvocation()`. It does not run it.
  *
  * Returns `undefined` when the harness's headless mode is not supported or not verified. Throws
- * when `outputFormat` names a format the harness lacks, or `permission` names a mode the harness
- * has no flag for.
+ * when `outputFormat` names a format the harness lacks, `permission` names a mode the harness
+ * has no flag for, or `model` is given and the harness has no model flag.
  */
 export function headlessCommand(harness: HarnessId, options: HeadlessCommandOptions): HeadlessCommand | undefined {
 	const mode = headlessInvocation(harness)
 	if (mode.supported !== true) return undefined
 
 	const args = [...mode.oneShot]
-	if (options.model !== undefined) args.push(mode.modelFlag, options.model)
+	if (options.model !== undefined) {
+		if (mode.modelFlag === undefined) throw new Error(`${harness} has no model flag`)
+		args.push(mode.modelFlag, options.model)
+	}
 	if (options.permission === 'unattended') args.push(...mode.permission.unattended)
 	else if (options.permission !== undefined) {
 		const { flag, values } = mode.permission

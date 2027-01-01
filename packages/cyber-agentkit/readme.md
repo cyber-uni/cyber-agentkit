@@ -252,13 +252,21 @@ const codex = headlessInvocation('codex')
 //   usage: { event: 'turn.completed', tokens: 'usage', accumulate: 'sum' } } (no dollar cost)
 
 headlessInvocation('vscode-copilot').supported // false: no headless mode
-headlessInvocation('opencode').supported // 'unknown': a one-shot mode exists, but its flags are not verified
+headlessCommand('opencode', { prompt: 'Fix the failing test', permission: 'unattended' })
+// { executable: 'opencode', args: ['run', '--auto', 'Fix the failing test'] }
 ```
 
-Claude Code, Codex, Copilot CLI, Cursor, Gemini CLI, Qwen Code, and Grok Build are covered. `permission:
-'unattended'` lets the run edit files and run commands without asking, so use it only in a
-throwaway checkout. Exit codes are a weak signal: Claude Code documents zero for success, non-zero for a
-failure, and 143 for SIGTERM, and a run stopped by a turn or budget cap is told apart by the `result` message's `subtype`.
+Claude Code, Codex, Copilot CLI, Cursor, Gemini CLI, Qwen Code, Grok Build, OpenCode, Kilo Code, Cline,
+Crush, OpenHands, and the Auggie CLI are covered. `permission: 'unattended'` lets the run edit files and run
+commands without asking, so use it only in a throwaway checkout. Some of these harnesses act that way with no
+argument at all: Crush, OpenHands, and the Auggie CLI. Exit codes are a weak signal: Claude Code documents
+zero for success, non-zero for a failure, and 143 for SIGTERM, and a run stopped by a turn or budget cap is
+told apart by the `result` message's `subtype`. An OpenHands run whose model call fails still exits zero.
+
+- `modelFlag` is absent for OpenHands, and `headlessCommand` throws when given a model for it. Set
+  `LLM_MODEL` and add `--override-with-envs` yourself.
+- Cline refuses a prompt with no whitespace in it.
+- The Auggie CLI's output formats are those of Auggie 1.x.
 
 For Claude Code and Codex, `isolation` also says where a run keeps its config, skills, plugins, and
 login, so a run can be cut off from the user's own setup:

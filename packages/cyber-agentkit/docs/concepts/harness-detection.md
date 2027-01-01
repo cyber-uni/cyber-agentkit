@@ -76,7 +76,7 @@ Each harness comes from one or more of four sources. The first three are detecte
 | --- | --- | --- |
 | `running` | The one harness whose rule matches this process's environment (the table above) | Environment variables |
 | `environment` | One of several harnesses whose rules match, as in a nested session; `running` is then `unknown` | Environment variables |
-| `installed` | Its headless command is on `PATH`; the command is not run | `claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, or `qwen` |
+| `installed` | Its headless command is on `PATH`; the command is not run | `claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, `qwen`, `opencode`, `kilo`, `cline`, `crush`, `openhands`, or `auggie` |
 | `declared` | The repo or the user declares it | A `harnesses` declaration file |
 
 Each harness is listed once. Its `sources` lists every source that found it, detected ones first, and its
