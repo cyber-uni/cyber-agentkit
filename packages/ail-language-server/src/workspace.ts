@@ -23,8 +23,11 @@ export type Workspace = {
 	idsIn(path: string): Promise<readonly DeclaredId[]>
 }
 
-/** `failed` is told of work that could not be done. */
-export function createWorkspace(failed: (error: unknown) => void): Workspace {
+/**
+ * `failed` is told of work that could not be done, and `updated` that the index may answer otherwise than before. It comes
+ * with each key press, so what follows from it is for the caller to space out.
+ */
+export function createWorkspace(failed: (error: unknown) => void, updated: () => void = () => {}): Workspace {
 	let folders: readonly string[] = []
 	const nameOf = (path: string) => fileName(path, folders)
 	let index = createAilIndex(nameOf)
@@ -36,7 +39,7 @@ export function createWorkspace(failed: (error: unknown) => void): Workspace {
 
 	let work = Promise.resolve()
 	const then = (task: () => Promise<void>) => {
-		work = work.then(task).catch(failed)
+		work = work.then(task).catch(failed).then(updated)
 	}
 
 	const read = async (files: Iterable<string>) => {
@@ -104,6 +107,7 @@ export function createWorkspace(failed: (error: unknown) => void): Workspace {
 			if (open.get(file) === text) return
 			open.set(file, text)
 			stale.add(file)
+			updated()
 		},
 		close(path) {
 			const file = nameOf(path)
