@@ -19,8 +19,10 @@ The build also writes `ThirdPartyNotices.txt`, the licenses of the npm packages 
 `engines.vscode` is 1.101 because that is the first version whose Node (22) can run the server. `@types/vscode` stays at
 the same version, or packaging fails.
 
-`untrustedWorkspaces` is `limited`: the server only reads files, so it runs in Restricted Mode, and the install
-command does not. If a change makes the server run something from the workspace, change that too.
+`untrustedWorkspaces` is `limited`: the server only reads files and asks Git which ones a folder holds, so it runs in
+Restricted Mode, and the install command does not. Git is started with the one setting turned off by which a repository
+can have `git ls-files` run a command (`core.fsmonitor`). If a change makes the server run something from the workspace,
+change that too.
 
 ## Trying the extension
 
