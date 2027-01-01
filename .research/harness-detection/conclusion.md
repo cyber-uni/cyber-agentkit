@@ -2,7 +2,7 @@
 
 ## Last updated
 
-2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
+2027-01-01 (Gemini CLI no longer serves individual Google accounts). Earlier: 2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
 2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
 rust-v0.153.4 for R7, and 0.159.3 with source at 4ad985e for R9), GitHub Copilot CLI 1.0.83 (1.0.88
 for R7, 1.0.90 for R9).
@@ -46,6 +46,12 @@ is never read as its parent. Grok Build keeps Cursor's `CURSOR_AGENT=1` for comp
 rule must fail when `GROK_AGENT=1`. Qwen Code renamed Gemini CLI's variable outright, so the two never
 overlap. Several harnesses also set cross-vendor variables (`AGENT=1`, `AI_AGENT`). Those say that
 some agent is running, not which one.
+
+**Gemini CLI serves a smaller audience since 2026-06-18.** It no longer accepts a Google AI Pro, Google
+AI Ultra, or free individual account (E-GEM-A1). It still runs with a Gemini Code Assist Standard or
+Enterprise license, Code Assist for GitHub, a paid Gemini API key, or a Vertex AI key (E-GEM-A1,
+E-GEM-A2). Individuals are moved to Antigravity CLI, which shares `~/.gemini` (E-AGY-P1) and has no
+verified detection signal. The Gemini CLI facts below still hold for those who can run it.
 
 ## R1. Detection signals
 

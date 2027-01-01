@@ -369,3 +369,10 @@ file as `grok`. R8 now watches Grok's public Discovery section
 ## 2026-12-25 — Claude Code writes its config after close
 
 Added E-CC-H20 for [cyber-uni/cyber-agentkit#911](https://github.com/cyber-uni/cyber-agentkit/issues/911).
+
+## 2027-01-01 (Gemini CLI accounts)
+
+Added E-GEM-A1 to A3: since 2026-06-18 Gemini CLI no longer serves Google AI Pro, Google AI Ultra, or free
+individual accounts, and Google sends those users to Antigravity CLI. It still runs on an organization
+license or an API or Vertex key. The `GEMINI_CLI=1` rule is unchanged
+([cyber-agentkit#63](https://github.com/cyber-uni/cyber-agentkit/issues/63)).
