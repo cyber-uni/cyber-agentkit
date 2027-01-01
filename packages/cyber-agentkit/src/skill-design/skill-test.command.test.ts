@@ -15,6 +15,7 @@ import {
 	goodSkill,
 	makeSkill,
 	optedInSkill,
+	outsideCaseFiles,
 	scopedSkill,
 	scopedSkillFiles,
 	shippedSandbox,
@@ -2871,6 +2872,31 @@ describe('skill test runs the stale cases only (R177)', () => {
 		stdout.mockClear()
 		await test(skill.folder, fakeRun({}), root, '--estimate', '--all')
 		expect(JSON.parse(printed())).toMatchObject({ runs: 18 })
+	})
+
+	it('neither counts nor reports as stale a case with an outside effect, and still names it skipped', async () => {
+		const skill = scopedSkill(outsideCaseFiles)
+		const root = gitRepo()
+		await test(skill.folder, fakeRun({}), root)
+		stdout.mockClear()
+		await test(skill.folder, fakeRun({}), root, '--estimate')
+		expect(JSON.parse(printed())).toMatchObject({
+			runs: 0,
+			selected: { stale: [], current: 6 },
+			skipped: [{ case: 'post-it' }],
+		})
+		stdout.mockClear()
+		expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({ ran: 0, notRun: [{ case: 'post-it' }] })
+		const style = join(skill.folder, 'references', 'style.md')
+		writeFileSync(style, `${readFileSync(style, 'utf8')}Use the active voice.\n`)
+		stdout.mockClear()
+		await test(skill.folder, fakeRun({}), root, '--estimate')
+		expect(JSON.parse(printed())).toMatchObject({
+			runs: 3,
+			selected: { stale: ['write-two'] },
+			skipped: [{ case: 'post-it' }],
+		})
 	})
 
 	it("carries an instructions file's scope past a change, so the next test runs nothing", async () => {

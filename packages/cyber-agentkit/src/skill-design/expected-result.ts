@@ -140,7 +140,16 @@ export type ExpectedFile = {
 }
 
 /** A skill's eval set as an expected result needs it: each case ID in order, its kind, its scope, and the criteria it tests. */
-export type EvalSet = { cases: { id: string; kind: 'trigger' | 'outcome'; scope: string; criteria: string[] }[] }
+export type EvalSet = {
+	cases: {
+		id: string
+		kind: 'trigger' | 'outcome'
+		scope: string
+		criteria: string[]
+		/** True for a case with an outside effect, which `skill test` never runs. */
+		outside?: true
+	}[]
+}
 
 /** Reads a skill's eval set from its evals, the root file and each eval folder's (K11), or undefined when it cannot be read. */
 export function readEvalSet(skillFolder: string, criteria: string[]): EvalSet | undefined {
@@ -152,6 +161,7 @@ export function readEvalSet(skillFolder: string, criteria: string[]): EvalSet | 
 			kind: item.kind,
 			scope: item.scope,
 			criteria: item.kind === 'outcome' ? (item.item.criteria ?? criteria) : [],
+			...(item.kind === 'outcome' && item.item.effects === 'outside' ? { outside: true as const } : {}),
 		})),
 	}
 }

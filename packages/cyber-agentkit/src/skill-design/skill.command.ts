@@ -935,8 +935,10 @@ function testCommand({
 				: undefined
 		if (!args.case?.length && !args.all && staleness && evalSet) {
 			selection = withExplain(staleness, `${args.folder.replace(/\/+$/, '')}/SKILL.md`)
-			if (selection.stale.length < evalSet.cases.length) {
-				if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })
+			// A case with an outside effect is still planned, so the report names it as skipped.
+			const named = [...selection.stale, ...(selection.outside ?? [])]
+			if (named.length < evalSet.cases.length) {
+				if (named.length) planned = planTest(skill, { ...planOptions, cases: named })
 				else {
 					const { judge: _judge, ...rest } = planned.plan
 					planned = { plan: { ...rest, cases: [], notRun: [], only: [] }, warnings: planned.warnings }
@@ -1185,7 +1187,8 @@ function testCommand({
 				? sharedInputHint(selection, [
 						...new Set(
 							readEvalSet(skill.folder, planned.plan.criteria)
-								?.cases.map((item) => item.scope)
+								?.cases.filter((item) => !item.outside)
+								.map((item) => item.scope)
 								.filter((scope) => scope !== triggerScope),
 						),
 					])
@@ -1214,8 +1217,9 @@ function testCommand({
 					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}rounds: ${estimatedRounds}, one after another${args['keep-going'] ? '' : '; a failed case stops the ones after it'}\n${showBatches ? batchesText(batches) : ''}`,
 			}
 		}
-		// Every case is current: nothing runs, and the report says so (R177).
-		if (selection && !selection.stale.length) {
+		// Every case is current: nothing runs, and the report says so (R177). A skill whose every case has an outside
+		// effect has none that is current, so it goes on and reports each one as skipped.
+		if (selection && !selection.stale.length && (selection.current || !selection.outside)) {
 			const nothing = {
 				skill:
 					typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName,
@@ -1230,7 +1234,7 @@ function testCommand({
 				incomplete: false,
 				text: () =>
 					`${[
-						`${nothing.skill}: nothing to run; every case is current with its expected entry`,
+						`${nothing.skill}: nothing to run; every case${selection.outside ? ' `skill test` runs' : ''} is current with its expected entry`,
 						...selectionLines(selection),
 						...planned.plan.notRun.map((item) => notRunLine(item)),
 						'run `skill test --all` to run every case',
@@ -2488,7 +2492,8 @@ function structureCommand({
 				process.stderr.write(`error: no-evals: ${name} has no readable evals/evals.yaml to measure\n`)
 				throw CliError.reported(exitCodes.error)
 			}
-			const measure = measureStructure(inputs)
+			const neverRun = readEvalSet(skill.folder, criteria)?.cases.filter((item) => item.outside)
+			const measure = measureStructure(inputs, new Set(neverRun?.map((item) => item.id)))
 			const taken = structureSource(inputs)
 			return result(
 				{ skill: name, summary: structureSummary(measure), ...taken, ...measure },

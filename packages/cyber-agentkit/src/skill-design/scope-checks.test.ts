@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { ExpectedFile } from './expected-result.js'
 import { checkLayout } from './layout-checks.js'
 import type { CheckOutcome } from './skill-check-types.js'
-import { recordExpected, scopedSkill } from './skill-design.fixtures.js'
+import { outsideCaseFiles, recordExpected, scopedSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { checkStaleCases } from './stale-checks.js'
 import { checkVerification } from './verification-checks.js'
@@ -119,6 +119,17 @@ describe('VER-18 and VER-19: stale and carried cases (R186)', () => {
 			file: 'evals/expected.json',
 			message: '1 case is stale, and `skill test` runs it: scope write, 1 case (changed: references/style.md)',
 		})
+	})
+
+	// #1001: `skill test` never runs such a case, so it never has an entry to record.
+	it('leaves out a case with an outside effect, which `skill test` never runs', () => {
+		const skill = scopedSkill(outsideCaseFiles)
+		expect(checkStaleCases(skill)[0]).toMatchObject({ message: expect.stringMatching(/^6 cases are stale/) })
+		recordAll(skill, (file) => {
+			const { 'post-it': _never, ...entries } = file.entries
+			return { ...file, entries }
+		})
+		expect(checkStaleCases(reread(skill))[0]).toEqual({ id: 'VER-18', status: 'pass' })
 	})
 
 	it('names a case with no entry', () => {

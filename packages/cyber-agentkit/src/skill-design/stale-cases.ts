@@ -29,6 +29,8 @@ export type Selection = {
 	scopes: ScopeSelection[]
 	/** How many cases are current, so they do not run. */
 	current: number
+	/** The cases with an outside effect, which `skill test` never runs, so they are neither stale nor current; left out when none. */
+	outside?: string[]
 	/**
 	 * The current cases of a scope taken by edges that are fresh only because the text edited since they were recorded
 	 * lies outside their scope's inputs (R229), apart from those with nothing changed that they could read. Counted in
@@ -104,9 +106,14 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 	const scopes = new Map<string, ScopeSelection>()
 	const stale: string[] = []
 	const bySection: string[] = []
+	const outsideCases: string[] = []
 	const statesChanged = new Set<string>()
 	let current = 0
 	for (const item of evalSet.cases) {
+		if (item.outside) {
+			outsideCases.push(item.id)
+			continue
+		}
 		const scope = inputs.scopeOf?.[item.id] ?? item.scope
 		const entry = file?.entries[item.id]
 		const reasons: ('noEntry' | 'caseChanged' | 'unrecorded')[] = []
@@ -154,6 +161,7 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		stale,
 		scopes: [...scopes.values()],
 		current,
+		...(outsideCases.length ? { outside: outsideCases } : {}),
 		...(bySection.length ? { freshBySection: bySection } : {}),
 		...(inputs.unresolvedEdges?.length ? { unresolvedEdges: inputs.unresolvedEdges } : {}),
 		...(statesChanged.size ? { statesChanged: [...statesChanged].sort() } : {}),

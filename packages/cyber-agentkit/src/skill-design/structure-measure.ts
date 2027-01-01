@@ -106,12 +106,22 @@ export function structureSource(hashes: Pick<InputHashes, 'inputs' | 'bases'>): 
 	return { source: 'mixed', sources }
 }
 
-/** Measures the structure a skill's recorded scope inputs make. Empty when they are absent. */
-export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>): StructureMeasure {
+/**
+ * Measures the structure a skill's recorded scope inputs make. Empty when they are absent. `neverRun` are the cases
+ * `skill test` never runs, which no edit makes stale, so a part's blast radius leaves them out.
+ */
+export function measureStructure(
+	hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>,
+	neverRun: ReadonlySet<string> = new Set(),
+): StructureMeasure {
 	const inputs = hashes.inputs ?? {}
 	const scopeNames = Object.keys(inputs).sort()
 	const casesOf: Record<string, number> = Object.fromEntries(scopeNames.map((scope) => [scope, 0]))
-	for (const scope of Object.values(hashes.scopeOf ?? {})) casesOf[scope] = (casesOf[scope] ?? 0) + 1
+	const runnableOf: Record<string, number> = {}
+	for (const [id, scope] of Object.entries(hashes.scopeOf ?? {})) {
+		casesOf[scope] = (casesOf[scope] ?? 0) + 1
+		if (!neverRun.has(id)) runnableOf[scope] = (runnableOf[scope] ?? 0) + 1
+	}
 
 	const users = new Map<string, string[]>()
 	for (const scope of scopeNames)
@@ -138,7 +148,7 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 		return {
 			part,
 			scopes,
-			cases: scopes.reduce((total, scope) => total + (casesOf[scope] ?? 0), 0),
+			cases: scopes.reduce((total, scope) => total + (runnableOf[scope] ?? 0), 0),
 			global: isGlobal(part),
 			required: requiredParts.has(part),
 			cohesion: pairs ? round(sum / pairs) : 1,

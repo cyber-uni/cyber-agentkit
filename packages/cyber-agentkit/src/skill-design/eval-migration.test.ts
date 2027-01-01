@@ -170,6 +170,15 @@ describe('migrate: the plan (R184)', () => {
 		}
 	})
 
+	it('lists no case with an outside effect as stale for want of an entry', () => {
+		const skill = singleList(`outcome:
+  - { id: overview, prompt: what can you do, criteria: [C1] }
+  - { id: post-it, prompt: post the notes, criteria: [C1], effects: outside }
+`)
+		legacy(skill, [{ case: 'overview' }])
+		expect(plan(skill).expected?.scopes.flatMap((s) => s.noEntry)).toEqual([])
+	})
+
 	it('splits the expected result per scope: entries matched by prompt or ID are carried, the rest have none', () => {
 		const skill = singleList()
 		legacy(skill, [

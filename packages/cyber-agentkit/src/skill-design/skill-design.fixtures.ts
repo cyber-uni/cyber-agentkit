@@ -367,6 +367,14 @@ export const voiceSkill = (depends: string, named = false): SkillFiles =>
 	})
 
 /** A skill holding `scopedSkillFiles`, with `extra` over them. */
+/** The scoped skill's `evals/evals.yaml` with one more root case, `post-it`, which has an outside effect. */
+export const outsideCaseFiles = {
+	'evals/evals.yaml': (scopedSkillFiles['evals/evals.yaml'] as string).replace(
+		'rubrics:\n',
+		'  - { id: post-it, prompt: post the notes, criteria: [C1], effects: outside }\nrubrics:\n',
+	),
+}
+
 export const scopedSkill = (extra: Record<string, string> = {}): SkillFiles =>
 	makeSkill({ ...scopedSkillFiles, ...extra })
 

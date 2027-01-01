@@ -21,6 +21,7 @@ import {
 	makeSkill,
 	namedSkill,
 	optedInSkill,
+	outsideCaseFiles,
 	recordExpected,
 	scopedSkill,
 } from './skill-design.fixtures.js'
@@ -628,6 +629,13 @@ describe('skill structure (#538)', () => {
 		expect(printed()).toMatch(/\nisolation: .+\nwidest shared part: .+blast radius/)
 		expect(printed()).toMatch(/scope write: \d+ cases, isolation [\d.]+ \(\d+ of \d+ files private, \d+ parts\)/)
 		expect(printed()).toMatch(/part SKILL\.md front matter: .*, required in every routed skill/)
+	})
+
+	it('does not count a case with an outside effect among those an edit makes stale', async () => {
+		await structure(scopedSkill(outsideCaseFiles).folder)
+		const report = JSON.parse(printed())
+		expect(report.cases).toBe(7)
+		expect(report.parts.find((part: { part: string }) => part.part === 'evals/evals.yaml settings')?.cases).toBe(6)
 	})
 
 	it('says so when the folder holds no SKILL.md', async () => {
