@@ -38,7 +38,7 @@ import {
 	StreamMessageWriter,
 	type WorkspaceEdit,
 } from 'vscode-languageserver/node'
-import { OptsInRequest, SealRequest } from './seal.js'
+import { OptsInRequest, SealRequest } from './seal-protocol.js'
 
 const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.url))
 
