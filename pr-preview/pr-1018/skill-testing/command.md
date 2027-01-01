@@ -42,6 +42,7 @@ The pages of this section explain them by task:
 | `--model <tier or ID>` | Chooses the model each run uses |
 | `--judge <tier or ID>`, `--no-judge` | Chooses the judge, or runs without one |
 | `--baseline <folder>`, `--no-baseline` | Compares with another version of the skill, or skips the baseline |
+| `--compare <folder or revision>` | Runs another version of the skill in the same session and [says which did better](../results/#comparing-two-versions-in-one-session) |
 | `--sandbox <template>` | Picks a sandbox template for this test, such as `folder-only` |
 | `--harness`, `--backend`, `--sequential` | Picks what drives the runs |
 | `--plugin <folder>` | Loads a dependency of the skill's plugin from that folder. Repeatable |
