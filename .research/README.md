@@ -22,6 +22,7 @@
 | [agent-tool-surface](./agent-tool-surface/conclusion.md) | What an MCP server should expose when several command groups are facades over one primitive: a tool per command, a tool per job, or only the primitive; and how names of tools relate to commands |
 | [session-start-hooks](./session-start-hooks/conclusion.md) | On which harnesses a tool can install a SessionStart hook that adds a text to the context, where the hook goes, what it prints, and which instruction files each harness already loads |
 | [agent-instruction-skill-trigger](./agent-instruction-skill-trigger/conclusion.md) | Which way of triggering (description, file pattern, `AGENTS.md` line, hook) gets an agent to load a skill when it edits agent instructions, on each harness, and how often |
+| [instruction-wording](./instruction-wording/conclusion.md) | Which sentence forms and word choices save tokens in an agent instruction, which keep it from being misread or skipped, and what ASD-STE100, law, and accounting drafting offer |
 
 Each topic under `.research/<topic-slug>/` holds four files: `conclusion.md` (the current best
 answer), `topic.md` (the full investigation), `evidence.md` (claims with source URLs and
