@@ -4,7 +4,15 @@ import { parseDocument, Scalar, stringify, YAMLMap, YAMLSeq } from 'yaml'
 import { type Attestation, readAttestations } from './attestation.js'
 import { inPlace, lineStart, nextLine } from './eval-case.js'
 import { type EvalSuite, type OutcomeItem, readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
-import { type ExpectedEntry, type ExpectedFile, expectedView, isExpectedFile, readEvalSet } from './expected-result.js'
+import {
+	type ExpectedEntry,
+	type ExpectedFile,
+	expectedView,
+	isExpectedFile,
+	readEvalSet,
+	sameInputs,
+} from './expected-result.js'
+import { allEntries } from './model-entries.js'
 import type { SkillFiles } from './skill-files.js'
 import { acceptedFolder, expectedPath, readExpectedFile, stem, writeExpectedFile } from './skill-test.js'
 import { isExternal, linkTargets, resolveIn } from './skill-text.js'
@@ -645,37 +653,48 @@ export function writeMigration(
 		const { matched } = matchEntries(old, suite, evalsFolder, plan.triggerIds, plan.moves, before)
 		const renamedCase = (id: string) => given.get(id) ?? id
 		const entries: Record<string, ExpectedEntry> = {}
+		const otherModels: Record<string, ExpectedEntry[]> = {}
 		const byId = new Map(matched.map((item) => [item.id, item]))
 		for (const item of suiteCases(moved, evalsFolder)) {
 			const match = byId.get(item.id)
 			if (!match) continue
-			const { carried: _carried, ...entry } = match.entry
-			const knownFailures = entry.knownFailures?.map((k) => ({ ...k, case: item.id }))
-			const sandboxFailures = entry.sandboxFailures?.map((s) => ({ ...s, case: item.id }))
-			const caseHash = now?.cases[item.id]
-			const scopeHash = now?.scopes[item.scope]
-			const base: ExpectedEntry = {
-				...entry,
-				scope: item.scope,
-				...(knownFailures ? { knownFailures } : {}),
-				...(sandboxFailures ? { sandboxFailures } : {}),
-			}
-			entries[item.id] =
-				match.behind || !caseHash || !scopeHash
+			const migrate = (from: ExpectedEntry, behind: boolean): ExpectedEntry => {
+				const { carried: _carried, ...entry } = from
+				const knownFailures = entry.knownFailures?.map((k) => ({ ...k, case: item.id }))
+				const sandboxFailures = entry.sandboxFailures?.map((s) => ({ ...s, case: item.id }))
+				const caseHash = now?.cases[item.id]
+				const scopeHash = now?.scopes[item.scope]
+				const base: ExpectedEntry = {
+					...entry,
+					scope: item.scope,
+					...(knownFailures ? { knownFailures } : {}),
+					...(sandboxFailures ? { sandboxFailures } : {}),
+				}
+				return behind || !caseHash || !scopeHash
 					? base
 					: { ...base, hashes: { case: caseHash, scope: scopeHash }, carried: { reason: migrationReason, at } }
+			}
+			entries[item.id] = migrate(match.entry, match.behind)
+			const others = old.otherModels?.[match.from]
+			if (others)
+				otherModels[item.id] = others.map((other) =>
+					migrate(other, match.behind || (!!other.hashes && !sameInputs(other, match.entry))),
+				)
 		}
 		const inputs: Record<string, Record<string, string>> = { ...(old.inputs ?? {}) }
 		for (const [scope, hash] of Object.entries(now?.scopes ?? {})) {
 			const list = now?.inputs?.[scope]
 			if (list) inputs[hash] = list
 		}
-		const recorded = new Set(Object.values(entries).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))
+		const recorded = new Set(
+			allEntries({ entries, otherModels }).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])),
+		)
 		const keptInputs = Object.fromEntries(Object.entries(inputs).filter(([hash]) => recorded.has(hash)))
-		const { inputs: _inputs, attested: _attested, ...rest } = old
+		const { inputs: _inputs, attested: _attested, otherModels: _otherModels, ...rest } = old
 		const file: ExpectedFile = {
 			...rest,
 			entries,
+			...(Object.keys(otherModels).length ? { otherModels } : {}),
 			...(Object.keys(keptInputs).length ? { inputs: keptInputs } : {}),
 			...(now?.reported ? { reported: now.reported } : {}),
 		}

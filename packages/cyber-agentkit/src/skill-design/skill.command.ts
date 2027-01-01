@@ -37,11 +37,20 @@ import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from 
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
-import { type EvalReport, readEvalReport, reportMarkdown, resultScore, skillCriteria } from './eval-report.js'
+import {
+	type EvalReport,
+	modelLines,
+	modelScores,
+	readEvalReport,
+	reportMarkdown,
+	resultScore,
+	skillCriteria,
+} from './eval-report.js'
 import { readEvalSuite, triggerScope } from './eval-suite.js'
 import {
 	carryEntries,
 	type ExpectedEntry,
+	type ExpectedFile,
 	entryIsStale,
 	finishedCases,
 	noWorseThanEntry,
@@ -65,6 +74,7 @@ import {
 	type MarkProblem,
 	markKnownFailure,
 } from './known-failures.js'
+import { allEntries, caseRanOn, entriesForModel, modelEntry, type RanOn } from './model-entries.js'
 import { type ModelResolve, resolveModels } from './model-probe.js'
 import {
 	type PluginEvalRun,
@@ -91,7 +101,6 @@ import {
 	lookupSavedResult,
 	type PromptfooRun,
 	type ResultLookupProblem,
-	readExpected,
 	readExpectedFile,
 	readLatest,
 	readSavedReplies,
@@ -565,6 +574,7 @@ function testText(result: TestResult, folder?: string): string {
 	lines.push(...roundsText(result.rounds))
 	// After the warnings, so a score is not read as covering a run the sandbox or the limit left out (#637).
 	lines.push(...scoreText(resultScore(result, result.folder)))
+	lines.push(...modelLines(result.models))
 	const known = result.knownFailures ?? []
 	for (const item of result.trigger) {
 		const mark = known.find((entry) => entry.case === item.case && entry.criterion === undefined)
@@ -630,7 +640,7 @@ function testText(result: TestResult, folder?: string): string {
 		)
 	for (const item of result.notSavedAsExpected ?? [])
 		lines.push(
-			`${item.hasEntry ? 'expected entry not updated' : 'no expected entry'} for ${item.case}: ${item.reason}; run \`skill accept${item.reason === failedReason ? ' --allow-failing' : ''}\` on the skill to accept it anyway`,
+			`${item.hasEntry ? 'expected entry not updated' : `no expected entry${item.otherModel ? ' on this model' : ''}`} for ${item.case}: ${item.reason}; run \`skill accept${item.reason === failedReason ? ' --allow-failing' : ''}\` on the skill to accept it anyway`,
 		)
 	if (result.expectedHeld?.length)
 		lines.push(
@@ -726,7 +736,14 @@ function testCommand({
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
 		args: TestArgs,
-		batch?: { number: number; of: number; rounds: string[][]; later: string[][]; sampled?: string[] },
+		batch?: {
+			number: number
+			of: number
+			rounds: string[][]
+			later: string[][]
+			sampled?: string[]
+			accepting?: boolean
+		},
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -1038,7 +1055,7 @@ function testCommand({
 		// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked,
 		// and when a test adds runs to saved ones (#923).
 		let models: Record<string, string> | undefined
-		const recordsBaseline = Object.values(expectedRead?.entries ?? {}).some((entry) => entry.hashes?.baseline)
+		const recordsBaseline = (expectedRead ? allEntries(expectedRead) : []).some((entry) => entry.hashes?.baseline)
 		if ((keyed && !args['no-baseline'] && recordsBaseline) || adding) {
 			const names = [
 				...new Set([planned.plan.model, ...planned.plan.cases.map((item) => item.model)].flatMap((name) => name ?? [])),
@@ -1057,8 +1074,22 @@ function testCommand({
 			planned.plan = added.plan
 			kept = added.entries
 		}
+		// Each case is read from the entry of the model it is about to run on, where it has one (#575).
+		const willRunOn = (id: string): RanOn => {
+			const item = planned.plan.cases.find((found) => found.id === id)
+			const name = item?.model ?? planned.plan.model
+			return {
+				harness: harness.id,
+				model: item?.recorded ?? item?.model ?? planned.plan.recorded ?? planned.plan.model,
+				actualModel: name === undefined ? undefined : models?.[name],
+			}
+		}
 		const expectedFile = keyed
-			? withKeptEntries(expectedRead, kept, readEvalSet(skill.folder, planned.plan.criteria))
+			? withKeptEntries(
+					entriesForModel(expectedRead, willRunOn),
+					kept,
+					readEvalSet(skill.folder, planned.plan.criteria),
+				)
 			: undefined
 		const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
 		const baselines =
@@ -1093,7 +1124,9 @@ function testCommand({
 		}
 		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
 		const lastSaved = lastResult(resultFolderForHistory, skill.folder)
-		const entryCosts = recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)))
+		const entryCosts = recordedCosts(
+			entriesForModel(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)), willRunOn),
+		)
 		const suite = readEvalSuite(skill.folder)
 		const weights = resolveWeights(!('code' in suite) ? suite.root.weights : undefined)
 		// Phases follow category weight. corpus and acceptance share the first phase (#639). A resume or an already-split
@@ -1311,7 +1344,7 @@ function testCommand({
 						harness,
 						sandbox,
 						rescueFolder: resultFolder,
-						costs: recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))),
+						costs: entryCosts,
 						run,
 						listPlugins: list,
 						dependencies: {
@@ -1442,13 +1475,16 @@ function testCommand({
 			planned.plan.criteria,
 			args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
 			sampledLighter,
+			batch && !batch.accepting ? 'when-stale' : undefined,
 		)
+		const byModel = modelScores(readExpectedFile(skill.folder, undefined), skill.folder, saved)
 		const exitReasons = failureReasons(saved, harnessFailed)
 		const reported: TestResult = withAttested(
 			{
 				...saved,
 				...written,
 				...(overLimit.length ? { overLimit } : {}),
+				...(byModel ? { models: byModel } : {}),
 				...(exitReasons.length ? { exitReasons } : {}),
 			},
 			skill.folder,
@@ -1500,6 +1536,7 @@ function testCommand({
 					rounds: item.rounds,
 					later: batches.slice(index + 1).flatMap((next) => next.rounds),
 					...(sampled.length ? { sampled } : {}),
+					accepting: !!args.accept || !!args['accept-passing'],
 				},
 			)
 			if (ran.kind !== 'done') break
@@ -1806,19 +1843,32 @@ function failureReasons(result: TestResult, harnessFailed: boolean): string[] {
 /** Why a case with no entry that failed got none, the reason `skill accept --allow-failing` overrides (#479). */
 const failedReason = 'it failed'
 
-/** The cases of `cases` that have no expected entry yet and failed in `result`: an accept records none of them unasked (#479). */
+/**
+ * The cases of `cases` that failed in `result` and have no expected entry yet on the model they ran on: an accept records
+ * none of them unasked (#479, #575).
+ */
 function failingWithoutEntry(result: TestResult, skillFolder: string, cases: string[]): string[] {
-	const hasEntry = casesWithEntry(skillFolder)
+	const hasEntry = ranEntries(ownEntries(result, readExpectedFile(skillFolder, undefined)))
 	const failed = new Set(result.cases.filter((item) => item.status === 'fail').map((item) => item.case))
 	return cases.filter((id) => failed.has(id) && !hasEntry.has(id))
 }
 
-/** The cases the skill's expected result holds an entry of, one that ran. */
-function casesWithEntry(skillFolder: string): Set<string> {
+/** The expected entry of each case of `result` on the model the case ran on (#575): what another model did is none of its. */
+function ownEntries(result: TestResult, file: ExpectedFile | undefined): Record<string, ExpectedEntry> {
+	return Object.fromEntries(
+		result.cases.flatMap((item) => {
+			const entry = modelEntry(file, item.case, caseRanOn(result, item.case))
+			return entry ? [[item.case, entry]] : []
+		}),
+	)
+}
+
+/** The cases of `entries` whose entry is one that ran. */
+function ranEntries(entries: Record<string, ExpectedEntry>): Set<string> {
 	return new Set(
-		(readExpected(skillFolder)?.cases ?? [])
-			.filter((item) => item.status !== 'not-run' && item.status !== 'not-tested')
-			.map((item) => item.case),
+		Object.entries(entries)
+			.filter(([, entry]) => entry.status !== 'not-run' && entry.status !== 'not-tested')
+			.map(([id]) => id),
 	)
 }
 
@@ -1831,10 +1881,13 @@ function writeExpectedEntries(
 	criteria: string[],
 	mode: 'all' | 'passing' | undefined,
 	sampledLighter: string[] = [],
+	lead: 'always' | 'when-stale' = mode === undefined ? 'when-stale' : 'always',
 ): Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> {
 	const accept = mode !== undefined
 	const evalSet = readEvalSet(skillFolder, criteria)
-	const hasEntry = casesWithEntry(skillFolder)
+	const file = readExpectedFile(skillFolder, evalSet)
+	const entries = ownEntries(saved, file)
+	const hasEntry = ranEntries(entries)
 	const finished = new Set(finishedCases(saved))
 	const broken = sandboxFailedCases(saved)
 	const statusOf = new Map(saved.cases.map((item) => [item.case, item.status]))
@@ -1854,7 +1907,6 @@ function writeExpectedEntries(
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
 	// A stale entry is replaced without an accept when the rerun is no worse (#458); a sandbox failure holds it as before.
-	const entries = readExpectedFile(skillFolder, evalSet)?.entries
 	const stored = accept ? undefined : entries
 	const noWorse = stored
 		? [...finished].filter((id) => {
@@ -1872,7 +1924,7 @@ function writeExpectedEntries(
 		: []
 	const out: Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> = {}
 	if (cases.length || noWorse.length) {
-		const { written } = acceptResult(saved, skillFolder, [...cases, ...noWorse], evalSet)
+		const { written } = acceptResult(saved, skillFolder, [...cases, ...noWorse], evalSet, lead)
 		const groups: NonNullable<TestResult['expectedWritten']> = [
 			{ by: accept ? 'accept' : 'pass', cases: written.filter((id) => cases.includes(id)) },
 			{ by: 'no-worse', cases: written.filter((id) => noWorse.includes(id)) },
@@ -1890,10 +1942,10 @@ function writeExpectedEntries(
 			'not-run': 'it was not run',
 			'not-tested': 'it tests no criterion with a rubric',
 		}
-		const unsaved = saved.cases.flatMap((item) => {
+		const unsaved = saved.cases.flatMap((item): NonNullable<TestResult['notSavedAsExpected']> => {
 			if (hasEntry.has(item.case)) {
 				// A pass that leaves a case out of date is named too: the next test would pay to run it again (#877).
-				const entry = entries?.[item.case]
+				const entry = entries[item.case]
 				if (item.status !== 'pass' || cases.includes(item.case) || noWorse.includes(item.case)) return []
 				const reason = skip.has(item.case)
 					? spotCheckReason
@@ -1920,7 +1972,8 @@ function writeExpectedEntries(
 				: item.status === 'not-run' && skipped
 					? `it was not run: ${skipped.reason}`
 					: reasons[item.status]
-			return reason ? [{ case: item.case, reason }] : []
+			const otherModel = file?.entries[item.case] ? { otherModel: true as const } : {}
+			return reason ? [{ case: item.case, reason, ...otherModel }] : []
 		})
 		if (unsaved.length) out.notSavedAsExpected = unsaved
 	}

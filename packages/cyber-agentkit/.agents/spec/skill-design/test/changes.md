@@ -1167,3 +1167,35 @@ Cyber-agentkit#952 asks for the verdict on held-out cases on their own. No Counc
 ## R307
 
 Saved results exist in users' repositories. No Council words.
+
+## UC6.41
+
+From the use cases of cyber-agentkit#575.
+
+## R310
+
+Issue cyber-agentkit#575: "Record each case's result per model, under the model that actually ran." That one entry leads is not in the issue: without it, a test on a second model would make the cases stale for the first. R181 now names these entries.
+
+## R311
+
+Not in the issue: an accept is how an author chooses what a skill is held to. No Council words.
+
+## R312
+
+Issue cyber-agentkit#575 rules out any verdict across models.
+
+## R313
+
+Issue cyber-agentkit#575: "Show each model's own score in the report, side by side", and "no combined score, passing rule, or verdict across models".
+
+## R314
+
+Not in the issue: two scores over different versions of the skill would read as a difference between models. No Council words.
+
+## R315
+
+Issue cyber-agentkit#575: "Reuse a baseline only for the model it was recorded on."
+
+## R316
+
+Expected results exist in users' repositories. No Council words.

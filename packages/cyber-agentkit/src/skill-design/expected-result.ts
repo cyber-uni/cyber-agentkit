@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { Attestation } from './attestation.js'
 import type { BaselineParts } from './baseline-reuse.js'
 import { readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
+import { allEntries, sameModel } from './model-entries.js'
 import type { CaseCost } from './run-cost.js'
 import type { RunParts } from './run-reuse.js'
 import type {
@@ -54,6 +55,8 @@ export type ExpectedEntry = {
 	 * when the harness reported none, and the model is then recorded by the name passed.
 	 */
 	actualModel?: string
+	/** The harness its runs drove (#575), since a tier names another model on another harness; older entries lack it. */
+	harness?: string
 	/** Set when `--runs` chose the run count of the run it comes from (#536): the runs and threshold it rests on. */
 	runCount?: { runs: number; threshold: number }
 	/** What its runs cost per arm (#394), the next run's cap and estimate grow from; entries written before it lack it. */
@@ -129,6 +132,11 @@ export type ExpectedFile = {
 	/** Why a criterion was not tested, as the last whole run said, for a criterion no entry tests. */
 	notTested?: Record<string, string>
 	entries: Record<string, ExpectedEntry>
+	/**
+	 * The entries of the same cases on other models than the one in `entries` (#575), by case ID, one per model. Left out
+	 * when every case was recorded on one model, as in every file from before.
+	 */
+	otherModels?: Record<string, ExpectedEntry[]>
 	/**
 	 * The inputs of each scope an entry was recorded against, by that scope hash, each input by name to its hash, so a
 	 * later run names the input that changed (R177). Only the hashes some entry records are kept.
@@ -252,6 +260,7 @@ export function entryOf(result: TestResult, id: string): ExpectedEntry | undefin
 	const covered = baselineKey ? result.inputs?.baselineFiles?.[id] : undefined
 	const baselineGrading = baselineKey ? result.inputs?.baselineGrading?.[id] : undefined
 	const run = result.inputs?.runRecords?.[id]
+	const harness = result.inputs?.reported?.harness
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
@@ -271,6 +280,7 @@ export function entryOf(result: TestResult, id: string): ExpectedEntry | undefin
 		...(sandboxFailures.length ? { sandboxFailures } : {}),
 		...(model ? { model } : {}),
 		...(actualModel ? { actualModel } : {}),
+		...(harness ? { harness } : {}),
 		...(item.cost ? { cost: item.cost } : {}),
 		...(result.configured ? { runCount: { runs: result.runs, threshold: result.threshold } } : {}),
 		at: result.at,
@@ -379,12 +389,14 @@ export function fromLegacy(old: TestResult, evalSet: EvalSet | undefined): Expec
 	}
 }
 
-/** What a write of entries did: the cases it wrote, the entries it dropped, and whether it replaced one. */
-export type MergeOutcome = { file: ExpectedFile; written: string[]; dropped: string[]; replaced: boolean }
+/** What a write of entries did: the cases it wrote, the entries it dropped, and the cases an entry of which it replaced. */
+export type MergeOutcome = { file: ExpectedFile; written: string[]; dropped: string[]; replaced: string[] }
 
 /**
  * Merges the entries of `cases` from a run into an expected result (R181): those cases' entries are replaced or added,
- * every other entry stays as it was, and an entry of a case `evalSet` no longer holds is dropped. Entries follow the eval
+ * every other entry stays as it was, and an entry of a case `evalSet` no longer holds is dropped. An entry replaces only
+ * the one recorded on its own model (#575): that of another model moves to `otherModels` when the author accepted the run
+ * (`lead` is `always`) or when it is stale, and otherwise stays in `entries`, with the new one in `otherModels`. Entries follow the eval
  * set's order. The file's settings become the run's; its cost, run count, and duration are the run's when the run was
  * whole and every entry comes from it, and otherwise are summed over the entries (#552).
  */
@@ -393,15 +405,30 @@ export function mergeEntries(
 	result: TestResult,
 	cases: string[],
 	evalSet: EvalSet | undefined,
+	lead: 'always' | 'when-stale' = 'always',
 ): MergeOutcome {
 	const entries: Record<string, ExpectedEntry> = { ...(previous?.entries ?? {}) }
+	const others: Record<string, ExpectedEntry[]> = { ...(previous?.otherModels ?? {}) }
 	const written: string[] = []
-	let replaced = false
+	const replaced: string[] = []
+	let led = false
 	for (const id of cases) {
 		const entry = entryOf(result, id)
 		if (!entry) continue
-		if (id in entries) replaced = true
-		entries[id] = entry
+		const main = entries[id]
+		const before = others[id] ?? []
+		const kept = before.filter((item) => !sameModel(item, entry))
+		const own = !main || sameModel(main, entry)
+		if (own || lead === 'always' || entryIsStale(result, id, main)) {
+			entries[id] = entry
+			if (main) replaced.push(id)
+			if (main && !own) kept.push(main)
+			led = true
+		} else {
+			if (kept.length < before.length) replaced.push(id)
+			kept.push(entry)
+		}
+		others[id] = kept
 		written.push(id)
 	}
 	const dropped: string[] = []
@@ -412,6 +439,14 @@ export function mergeEntries(
 		ordered = Object.fromEntries(
 			evalSet.cases.flatMap((c) => (entries[c.id] ? [[c.id, entries[c.id] as ExpectedEntry]] : [])),
 		)
+	}
+	const otherModels = Object.fromEntries(Object.entries(others).filter(([id, list]) => list.length && ordered[id]))
+	const held = { entries: ordered, ...(Object.keys(otherModels).length ? { otherModels } : {}) }
+	// A run that wrote no entry of `entries` leaves what the file says of them as it was.
+	if (previous && !led) {
+		const { inputs: _inputs, otherModels: _otherModels, ...rest } = previous
+		const file = { ...rest, at: written.length ? result.at : previous.at, ...held }
+		return { file: { ...file, ...keptInputs(file, previous.inputs, result.inputs) }, written, dropped, replaced }
 	}
 	const whole = !result.partial && !result.incomplete
 	const notTested = whole
@@ -433,8 +468,8 @@ export function mergeEntries(
 		...totals,
 		criteria: result.criteria.map((c) => c.id),
 		...(Object.keys(notTested).length ? { notTested } : {}),
-		entries: ordered,
-		...keptInputs(ordered, previous?.inputs, result.inputs),
+		...held,
+		...keptInputs(held, previous?.inputs, result.inputs),
 		...(result.inputs?.reported
 			? { reported: result.inputs.reported }
 			: previous?.reported
@@ -488,7 +523,7 @@ function headerTotals(
  * scopes, and none an entry no longer records.
  */
 function keptInputs(
-	entries: Record<string, ExpectedEntry>,
+	file: Pick<ExpectedFile, 'entries' | 'otherModels'>,
 	known: ExpectedFile['inputs'],
 	now: InputHashes | undefined,
 ): Pick<ExpectedFile, 'inputs'> {
@@ -497,14 +532,15 @@ function keptInputs(
 		const list = now?.inputs?.[scope]
 		if (list) byHash[hash] = list
 	}
-	const used = [...new Set(Object.values(entries).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))]
+	const used = [...new Set(allEntries(file).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))]
 	const inputs = Object.fromEntries(used.flatMap((hash) => (byHash[hash] ? [[hash, byHash[hash]]] : [])))
 	return Object.keys(inputs).length ? { inputs } : {}
 }
 
 /**
  * Marks entries carried forward to the current inputs, without a run (R183): each takes the hashes `inputs` gives now
- * and the reason, and keeps its result and the date it was recorded. Answers the IDs carried and those with no entry.
+ * and the reason, and keeps its result and the date it was recorded. The entry of another model goes with it only when it
+ * was recorded against the same inputs (#575), since the reason is about the change since those. Answers the IDs carried and those with no entry.
  */
 export function carryEntries(
 	file: ExpectedFile,
@@ -513,6 +549,7 @@ export function carryEntries(
 	carried: Carried,
 ): { file: ExpectedFile; carried: string[]; missing: string[] } {
 	const entries = { ...file.entries }
+	const otherModels = { ...(file.otherModels ?? {}) }
 	const done: string[] = []
 	const missing: string[] = []
 	for (const id of ids) {
@@ -527,34 +564,51 @@ export function carryEntries(
 		const basis = inputs.bases?.[scope]
 		const outside = inputs.outside?.[scope]
 		const states = inputs.states?.[scope]
-		const baseline = entry.hashes?.baseline
-		const baselineParts = entry.hashes?.baselineParts
-		const baselineSkills = entry.hashes?.baselineSkills
-		const baselineOpened = entry.hashes?.baselineOpened
-		const baselineFiles = entry.hashes?.baselineFiles
-		const baselineGrading = entry.hashes?.baselineGrading
-		entries[id] = {
-			...entry,
-			scope,
-			hashes: {
-				case: caseHash,
-				scope: scopeHash,
-				...(basis ? { basis } : {}),
-				...(outside ? { outside } : {}),
-				...(states ? { states } : {}),
-				...(baseline ? { baseline } : {}),
-				...(baseline && baselineParts ? { baselineParts } : {}),
-				...(baseline && baselineSkills ? { baselineSkills } : {}),
-				...(baseline && baselineOpened ? { baselineOpened } : {}),
-				...(baseline && baselineFiles ? { baselineFiles } : {}),
-				...(baseline && baselineGrading ? { baselineGrading } : {}),
-			},
-			carried,
+		const carry = (from: ExpectedEntry): ExpectedEntry => {
+			const baseline = from.hashes?.baseline
+			const baselineParts = from.hashes?.baselineParts
+			const baselineSkills = from.hashes?.baselineSkills
+			const baselineOpened = from.hashes?.baselineOpened
+			const baselineFiles = from.hashes?.baselineFiles
+			const baselineGrading = from.hashes?.baselineGrading
+			return {
+				...from,
+				scope,
+				hashes: {
+					case: caseHash,
+					scope: scopeHash,
+					...(basis ? { basis } : {}),
+					...(outside ? { outside } : {}),
+					...(states ? { states } : {}),
+					...(baseline ? { baseline } : {}),
+					...(baseline && baselineParts ? { baselineParts } : {}),
+					...(baseline && baselineSkills ? { baselineSkills } : {}),
+					...(baseline && baselineOpened ? { baselineOpened } : {}),
+					...(baseline && baselineFiles ? { baselineFiles } : {}),
+					...(baseline && baselineGrading ? { baselineGrading } : {}),
+				},
+				carried,
+			}
 		}
+		entries[id] = carry(entry)
+		const others = otherModels[id]
+		if (others) otherModels[id] = others.map((other) => (sameInputs(other, entry) ? carry(other) : other))
 		done.push(id)
 	}
-	const { inputs: _inputs, ...rest } = file
-	return { file: { ...rest, entries, ...keptInputs(entries, file.inputs, inputs) }, carried: done, missing }
+	const { inputs: _inputs, otherModels: _otherModels, ...rest } = file
+	const held = { entries, ...(Object.keys(otherModels).length ? { otherModels } : {}) }
+	return { file: { ...rest, ...held, ...keptInputs(held, file.inputs, inputs) }, carried: done, missing }
+}
+
+/** Whether two entries of a case were recorded against the same inputs; false when either does not say. */
+export function sameInputs(a: ExpectedEntry, b: ExpectedEntry): boolean {
+	return (
+		!!a.hashes &&
+		!!b.hashes &&
+		a.hashes.case === b.hashes.case &&
+		a.hashes.scope === b.hashes.scope &&
+		a.hashes.basis === b.hashes.basis
+	)
 }
 
 const sum = (values: (number | undefined)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0)
@@ -627,6 +681,7 @@ export function expectedView(value: unknown): TestResult | undefined {
 			...(entry.baseline ? { baseline: entry.baseline } : {}),
 			...(entry.model && entry.model !== file.model ? { model: entry.model } : {}),
 			...(entry.actualModel ? { actualModel: entry.actualModel } : {}),
+			...(entry.harness ? { harness: entry.harness } : {}),
 			...(entry.criteria ? { criteria: entry.criteria } : {}),
 			...(entry.cost ? { cost: entry.cost } : {}),
 			at: entry.at,
