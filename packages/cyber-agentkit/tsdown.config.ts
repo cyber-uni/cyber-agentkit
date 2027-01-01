@@ -22,13 +22,14 @@ export default defineConfig([
 		entry: {
 			index: 'src/index.ts',
 			commands: 'src/commands.ts',
+			exec: 'src/package-exec/index.ts',
 			'content-hash': 'src/content-hash/index.ts',
 			worktrees: 'src/worktrees/index.ts',
 			'instruction-language': 'src/instruction-language/index.ts',
 		},
 		dts: true,
 		clean: true,
-		deps: { alwaysBundle: ['yaml', 'mdast-util-from-markdown', 'micromark'], onlyBundle: false },
+		deps: { alwaysBundle: ['@cyberuni/upx', 'yaml', 'mdast-util-from-markdown', 'micromark'], onlyBundle: false },
 		outputOptions: {
 			codeSplitting: {
 				groups: [

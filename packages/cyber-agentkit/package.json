@@ -44,6 +44,7 @@
 		".": "./dist/index.js",
 		"./commands": "./dist/commands.js",
 		"./content-hash": "./dist/content-hash.js",
+		"./exec": "./dist/exec.js",
 		"./instruction-language": "./dist/instruction-language.js",
 		"./worktrees": "./dist/worktrees.js",
 		"./package.json": "./package.json"
@@ -90,6 +91,7 @@
 	},
 	"devDependencies": {
 		"@anthropic-ai/sandbox-runtime": "0.0.84",
+		"@cyberuni/upx": "0.4.0",
 		"@repobuddy/vitest": "3.1.0",
 		"@types/node": "^24.10.1",
 		"ajv": "^8.20.0",
