@@ -176,6 +176,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail from: cyber-agentkit#906 -->
   - **UC6.41** (derived) A user choosing a model for the skill, or an author deciding whether to adjust it, tests the skill on more than one model. The report shows what each model made of the same cases side by side.
     <!-- ail from: cyber-agentkit#575 -->
+  - **UC6.42** (derived) Before merging an edit, the author wants to know whether it made the skill better or worse, without the model's own change from one day to another in the answer. They test the working copy and another version, such as the one on the main branch, in one session.
+    <!-- ail from: cyber-agentkit#907 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -617,6 +619,21 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6.41, cyber-agentkit#575 -->
 - **R316** (assumed) An expected result from before entries were kept per model is still read: its one entry per case is the entry of the model it names, or of any model when it names none, and it is rewritten only when a case is. (UC6.41)
   <!-- ail from: UC6.41 -->
+
+**Two versions in one session (UC6.42)**
+
+- **R320** (derived) When the author asks for it, a test runs another version of the skill beside the working copy and reports how the two compare by the rule of R300 to R303. Without being asked, no test runs another version this way, since it takes about twice the runs. (UC6.42)
+  <!-- ail from: UC6.42, cyber-agentkit#907 -->
+- **R321** (derived) Both versions run the same cases, a trigger case included, the same number of times on the same model, and their runs are mixed in time rather than one version after the other. The cases are the working copy's. (UC6.42)
+  <!-- ail from: UC6.42, cyber-agentkit#907 -->
+- **R322** (derived) The estimate before the run counts and prices the runs of both versions. (UC6.42)
+  <!-- ail from: cyber-agentkit#907 -->
+- **R323** (assumed) The other version is a folder, or a commit of the skill's repository. Only the skill's own folder comes from it: everything else a run loads, such as the plugin's other files, is the working copy's in both. A version that cannot be found, or that holds another skill, stops the test before any run. (UC6.42)
+  <!-- ail from: UC6.42 -->
+- **R324** (assumed) Every run of a comparison is made in its session: no saved run or baseline stands in for one, and a failed case stops no later round. A test resumed after the usage limit (R163) finishes the comparison with the same version. (UC6.42)
+  <!-- ail from: UC6.42 -->
+- **R325** (assumed) The comparison of one session takes the place of the one with the earlier result (R300). Whether the test fails, and which entries it writes, follow the working copy alone, and an entry it writes holds no baseline, since the other version's runs are not runs without the skill. (UC6.42)
+  <!-- ail from: UC6.42 -->
 
 ## Open questions
 

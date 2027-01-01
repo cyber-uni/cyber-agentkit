@@ -880,7 +880,8 @@ export default class SkillRun {
     // A skill loaded from a plugin is called <plugin>:<skill> (research E21).
     const names = pluginName ? [skillName, pluginName + ':' + skillName] : [skillName]
     const vars = context.vars
-    if (vars.kind === 'trigger' && arm !== 'skill') return { output: '', metadata: { arm, skipped: true } }
+    // A trigger case runs without the skill only when that arm holds another version of it (#907).
+    if (vars.kind === 'trigger' && arm !== 'skill' && !vars.__bothArms) return { output: '', metadata: { arm, skipped: true } }
     // A resume runs only the arms a run has left (R163); vars.__run is then the run's number.
     if (vars.__arms && !JSON.parse(vars.__arms).includes(arm)) return { output: '', metadata: { arm, skipped: true } }
     // A case topping up a reused baseline makes only the baseline runs it lacks (#568): the first __baselineRuns runs.

@@ -441,11 +441,13 @@ export async function runTest(
 				verification: options.verification,
 				baseline: options.plan.noBaseline
 					? noBaselineLabel
-					: baselineFolder
-						? `the skill at ${baselineFolder}`
-						: dropped
-							? 'not run: the baseline folder holds no skill'
-							: 'without the skill',
+					: plan.compare
+						? plan.compare
+						: baselineFolder
+							? `the skill at ${baselineFolder}`
+							: dropped
+								? 'not run: the baseline folder holds no skill'
+								: 'without the skill',
 				baselineRan: !dropped,
 			})
 			stage = 'reading the replies'

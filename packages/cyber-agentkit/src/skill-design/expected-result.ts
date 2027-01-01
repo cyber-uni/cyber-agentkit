@@ -393,6 +393,29 @@ export function fromLegacy(old: TestResult, evalSet: EvalSet | undefined): Expec
 export type MergeOutcome = { file: ExpectedFile; written: string[]; dropped: string[]; replaced: string[] }
 
 /**
+ * A result of two versions of the skill (#907) as one that ran no baseline: an expected entry's baseline is what the
+ * model does without the skill, which the other version's runs do not say.
+ */
+function withoutOtherVersion(result: TestResult): TestResult {
+	if (!result.comparison?.against) return result
+	return {
+		...result,
+		baseline: 'not run: the test compared two versions of the skill',
+		cases: result.cases.map(({ baseline: _baseline, baselineRuns: _runs, cost, ...item }) => ({
+			...item,
+			...(item.criteria
+				? {
+						criteria: Object.fromEntries(
+							Object.entries(item.criteria).map(([id, { baseline: _base, ...rest }]) => [id, rest]),
+						),
+					}
+				: {}),
+			...(cost?.skill ? { cost: { skill: cost.skill } } : {}),
+		})),
+	}
+}
+
+/**
  * Merges the entries of `cases` from a run into an expected result (R181): those cases' entries are replaced or added,
  * every other entry stays as it was, and an entry of a case `evalSet` no longer holds is dropped. An entry replaces only
  * the one recorded on its own model (#575): that of another model moves to `otherModels` when the author accepted the run
@@ -402,11 +425,12 @@ export type MergeOutcome = { file: ExpectedFile; written: string[]; dropped: str
  */
 export function mergeEntries(
 	previous: ExpectedFile | undefined,
-	result: TestResult,
+	ran: TestResult,
 	cases: string[],
 	evalSet: EvalSet | undefined,
 	lead: 'always' | 'when-stale' = 'always',
 ): MergeOutcome {
+	const result = withoutOtherVersion(ran)
 	const entries: Record<string, ExpectedEntry> = { ...(previous?.entries ?? {}) }
 	const others: Record<string, ExpectedEntry[]> = { ...(previous?.otherModels ?? {}) }
 	const written: string[] = []

@@ -29,6 +29,11 @@ export type VersionVerdict = {
 
 /** A comparison of two versions: the cases counted, why others were not, and the verdict for each model. */
 export type VersionComparison = {
+	/**
+	 * Set when both versions ran in this session, their runs mixed (#907): what the other version is. Without it the
+	 * comparison is with the result saved earlier.
+	 */
+	against?: string
 	cases: ComparedCase[]
 	leftOut?: { case: string; reason: string }[]
 	verdicts: VersionVerdict[]
@@ -87,7 +92,10 @@ export function versionVerdicts(cases: readonly ComparedCase[]): VersionVerdict[
 	})
 }
 
-/** The report's lines on a comparison: each model's verdict and why, and the cases no verdict counts. */
+/**
+ * The report's lines on a comparison: each model's verdict and why, the rates of each case that differs when both versions
+ * ran in this session, and the cases no verdict counts.
+ */
 export function verdictLines(comparison: VersionComparison, against: string): string[] {
 	const cases = (count: number) => `${count} ${count === 1 ? 'case' : 'cases'}`
 	const lines = comparison.verdicts.map((item) => {
@@ -100,6 +108,12 @@ export function verdictLines(comparison: VersionComparison, against: string): st
 					: `${split}; too few differ: a verdict needs at least ${item.needs}`
 		return `verdict against ${against}, on ${item.model}: ${item.verdict} (${why})`
 	})
+	if (comparison.against)
+		for (const item of comparison.cases)
+			if (direction(item))
+				lines.push(
+					`${direction(item) > 0 ? 'better' : 'worse'}: ${item.case} — ${item.to.passed} of ${item.to.ran}, was ${item.from.passed} of ${item.from.ran}`,
+				)
 	const reasons = new Map<string, string[]>()
 	for (const item of comparison.leftOut ?? [])
 		reasons.set(item.reason, [...(reasons.get(item.reason) ?? []), item.case])

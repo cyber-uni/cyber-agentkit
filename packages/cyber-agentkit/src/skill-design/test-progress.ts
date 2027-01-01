@@ -54,13 +54,15 @@ export function planLine(
 	const reused = plan.cases.filter(
 		(item) => item.kind === 'outcome' && (item.baselineFrom || item.baselineRegrade),
 	).length
-	const arms = plan.noBaseline
-		? 'with the skill only, as --no-baseline asks'
-		: triggers === 0
-			? 'with and without the skill'
-			: triggers === plan.cases.length
-				? 'with the skill'
-				: 'outcome cases with and without the skill, trigger cases with it'
+	const arms = plan.compare
+		? `each with this version and with ${plan.compare}`
+		: plan.noBaseline
+			? 'with the skill only, as --no-baseline asks'
+			: triggers === 0
+				? 'with and without the skill'
+				: triggers === plan.cases.length
+					? 'with the skill'
+					: 'outcome cases with and without the skill, trigger cases with it'
 	// A case that reuses its baseline runs with the skill only (#551).
 	const reusing = reused
 		? `, ${reused} outcome case${reused === 1 ? '' : 's'} reusing ${reused === 1 ? 'its' : 'their'} baseline`

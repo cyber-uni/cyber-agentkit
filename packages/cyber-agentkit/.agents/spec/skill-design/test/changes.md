@@ -1199,3 +1199,31 @@ Issue cyber-agentkit#575: "Reuse a baseline only for the model it was recorded o
 ## R316
 
 Expected results exist in users' repositories. No Council words.
+
+## UC6.42
+
+From the use cases of cyber-agentkit#907.
+
+## R320
+
+Issue cyber-agentkit#907: "This costs about twice the runs, so it runs only when asked for."
+
+## R321
+
+Issue cyber-agentkit#907: "Both run the same cases on the same model, with their runs mixed in time, and the report compares the two."
+
+## R322
+
+Issue cyber-agentkit#907: "the estimate before the run counts both versions."
+
+## R323
+
+The issue names the version on the main branch. That only the skill's folder differs is not in it: the question is whether the edit to the skill helped. No Council words.
+
+## R324
+
+Not in the issue: a run of another day would bring back the drift the comparison removes. No Council words.
+
+## R325
+
+Not in the issue. No Council words.

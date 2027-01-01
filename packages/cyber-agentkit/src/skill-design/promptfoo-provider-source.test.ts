@@ -267,7 +267,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '4594efb507e9fc8440caefd0b0a9ac6a0e446b20953d143405d3f69d96623a47',
+			hash: '36f5fd2148e6f3b0b2bc89ec837db8634f41286a02cf4210f811e416af09103e',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)

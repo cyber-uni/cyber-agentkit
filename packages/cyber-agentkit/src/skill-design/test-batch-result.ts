@@ -121,7 +121,8 @@ function mergeComparisons(results: TestResult[]): VersionComparison | undefined 
 	if (!present(results, (item) => item.comparison)) return undefined
 	const cases = results.flatMap((item) => item.comparison?.cases ?? [])
 	const leftOut = joinBy(results, (item) => item.comparison?.leftOut)
-	return { cases, ...(leftOut ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
+	const against = results.find((item) => item.comparison?.against)?.comparison?.against
+	return { ...(against ? { against } : {}), cases, ...(leftOut ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
 }
 
 /** The rounds of every batch as one count, a batch that records none being one round (R246). */
