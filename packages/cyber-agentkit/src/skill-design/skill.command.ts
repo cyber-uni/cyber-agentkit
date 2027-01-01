@@ -117,6 +117,7 @@ import {
 } from './skill-test.js'
 import {
 	harnessDefault,
+	recordedHarness,
 	renamedTierWarning,
 	resolveModel,
 	resolvePlanModels,
@@ -623,6 +624,7 @@ function testText(result: TestResult, folder?: string): string {
 		lines.push(
 			`sandbox: ${result.sandbox} — ${{ none: 'no sandbox around shell commands or scripts', 'shell-only': 'setup scripts and script checks ran without the script sandbox', 'scripts-only': 'shell commands ran without the OS sandbox' }[result.sandbox]}`,
 		)
+	if (result.leaks) lines.push(`not isolated: every run read ${result.leaks}`)
 	for (const item of result.wroteOutside ?? [])
 		lines.push(`wrote outside: ${item.case} run ${item.run} (${item.arm}) changed ${item.target}`)
 	for (const item of result.blocked ?? [])
@@ -1108,7 +1110,13 @@ function testCommand({
 				)
 			else models = asked.models
 		}
-		const runContext = { harness: harness.id, sandbox, models, skillFolder: skill.folder, scripts: scriptsHash }
+		const runContext = {
+			harness: recordedHarness(harness),
+			sandbox,
+			models,
+			skillFolder: skill.folder,
+			scripts: scriptsHash,
+		}
 		let kept: Record<string, ExpectedEntry> = {}
 		if (recordable && !resume) {
 			const added = withReusedRuns(planned.plan, runRecords(planned.plan, inputs, runContext), savedByCase)
@@ -1132,7 +1140,7 @@ function testCommand({
 					readEvalSet(skill.folder, planned.plan.criteria),
 				)
 			: undefined
-		const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
+		const baselineContext = { harness: recordedHarness(harness), sandbox, skillFolder: skill.folder, models }
 		const baselines =
 			inputs && keyed
 				? baselineKeys(

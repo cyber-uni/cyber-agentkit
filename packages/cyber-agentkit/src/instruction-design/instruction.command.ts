@@ -50,7 +50,12 @@ import { runsRerunLines } from '../skill-design/run-reuse.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
-import { harnessDefault, skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
+import {
+	harnessDefault,
+	recordedHarness,
+	skillTestHarness,
+	skillTestHarnesses,
+} from '../skill-design/skill-test-harness.js'
 import { notRunLine } from '../skill-design/test-result.js'
 import { compareBudget, compareEstimateText, estimateCompare, overBudgetText } from './compare-budget.js'
 import { type CompareReuse, compareRecords, compareReuse, savedComparisons } from './compare-reuse.js'
@@ -143,6 +148,7 @@ export function compareText(result: CompareResult, folder?: string): string {
 		)
 	lines.push(...runsRerunLines(result.runsRerun ?? []))
 	for (const item of result.notRun) lines.push(notRunLine(item))
+	if (result.leaks) lines.push(`not isolated: every run read ${result.leaks}`)
 	for (const item of result.blocked ?? [])
 		lines.push(
 			`blocked: ${item.case} run ${item.run} (${item.arm}) tried to ${item.what === 'network' ? 'reach' : item.what} ${item.target}`,
@@ -338,7 +344,12 @@ function compareCommand({
 			}
 			const recordsFor = (ranOn?: Record<string, string>) =>
 				sandbox
-					? compareRecords(planned.plan, cases, { A: a, B: b }, { harness: harness.id, sandbox, models, model, ranOn })
+					? compareRecords(
+							planned.plan,
+							cases,
+							{ A: a, B: b },
+							{ harness: recordedHarness(harness), sandbox, models, model, ranOn },
+						)
 					: {}
 			const reuse = compareReuse(planned.plan, recordsFor(), saves)
 			const line = comparePlanLine(planned.plan, last, reuse.kept)

@@ -83,6 +83,8 @@ export type CompareResult = {
 	score: { A: number; B: number; tie: number }
 	notRun: NotRun[]
 	blocked?: CompareBlocked[]
+	/** What reached every run from the user's own setup, in words (#278); left out when nothing did. */
+	leaks?: string
 	cost?: number
 	durationMs?: number
 	totalRuns?: number
@@ -361,6 +363,7 @@ export async function runCompare(
 				...result,
 				durationMs,
 				totalRuns: total,
+				...(harness.leaks ? { leaks: harness.leaks } : {}),
 				...(typeof evalId === 'string' && evalId ? { evalId } : {}),
 			},
 			replies: readReplies(ran.output, (label) => label ?? '?'),

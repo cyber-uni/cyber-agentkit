@@ -347,6 +347,8 @@ export type TestResult = {
 	 * scripts did. Left out when both sandboxes ran.
 	 */
 	sandbox?: 'none' | 'shell-only' | 'scripts-only'
+	/** What reached every run from the user's own setup, in words (#278); left out when nothing did. */
+	leaks?: string
 	/** In a result whose shell commands ran without a sandbox, each path outside a run's folders that one changed (#302). */
 	wroteOutside?: WroteOutside[]
 	/**

@@ -1259,3 +1259,7 @@ Issue cyber-agentkit#749: "close WSL interop (`/proc/sys/fs/binfmt_misc/WSLInter
 ## R346
 
 Issue cyber-agentkit#749: "Refuse `--sandbox folder-only` for a skill that declares a system effect". The same for an engine that runs each case out of reach of the sandbox is an agent's choice, for the same reason.
+
+## R326
+
+Issue cyber-agentkit#278: "`skill test` on Codex says in its report and saved result that the global AGENTS.md loaded, when one exists." That runs with and without an empty config never stand in for each other is not in it. No Council words.
