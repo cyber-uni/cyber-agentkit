@@ -97,7 +97,7 @@ up. Never copy private data into a case. Each run starts from a fresh copy of th
 | `stubs` | Skills a run replaces with a stub, and the file holding each reply. `commands` lists the [commands](#command-stubs) it replaces |
 | `guard` | `true` for a regression guard that is expected to pass without the skill too |
 | `network` | The hosts a run may reach; none by default |
-| `effects` | `outside` for a case that would reach past the sandbox, such as posting to GitHub; it is not run. [Stub the command](#command-stubs) instead to run it |
+| `effects` | `outside` for a case that would reach past the sandbox, such as posting to GitHub; it is not run. [Stub the command](#command-stubs) instead to run it. `none` says the case reaches none of the [effects the skill declares](#declare-a-skills-effects) |
 | `subagents` | `true` when the skill hands a step to a fresh subagent, so both arms get the harness's subagent tool |
 | `model` | A tier (`low`, `mid`, `top`) or a model ID its runs use, over `--model` |
 | `costCap`, `turnCap` | More room for a case whose runs stop at the default cap |
@@ -270,7 +270,34 @@ outcome:
 - To have a command print something, write your own executable into `.skill-test/bin/` in a
   [setup script](#setup-scripts), and leave the command out of `stubs.commands`.
 - A case marked `effects: outside` is not run, whatever it stubs. Remove the mark once the stubs cover its effect.
+- A command run through `sudo` is found as `sudo`, so stub that name too.
 - The `plugin-eval` backend reports a case that stubs a command as not run. Run it on the default backend.
+
+### Declare a skill's effects
+
+A skill that changes something outside its own files says so in its front matter, as one string of names separated by
+spaces:
+
+```yaml
+metadata:
+  effects: system:power net:github-write
+```
+
+Each name is `<area>:<effect>`. `skill check` knows the commands behind `system:power`, `net:npm-publish`, and
+`net:github-write` (merging, releases, and deleting a repository). Any other name can be declared too. The check then
+reports an `effects` aspect, all of it warnings:
+
+| Check | Warns when |
+| --- | --- |
+| `EFF-1` | The effect is made in more than one script, or its script takes no override or dry-run switch from the environment, such as `"${LOCK_CMD:-lock-screen}"`, or calls the command by its path, which no stub replaces |
+| `EFF-2` | An outcome case neither stubs the command nor is marked `effects: outside`. Mark a case that reaches no effect `effects: none`; that does not stale it |
+| `EFF-3` | A script makes one of the known effects, and the skill does not declare it |
+
+A skill that declares nothing and makes no known effect gets no such report. The checks read the scripts as text, so a
+command whose name is built as the script runs is not found.
+
+`skill test` runs a skill that declares a `system:` effect only in the sandbox: with `--sandbox folder-only`, or on the
+`plugin-eval` backend, it stops with `error: effect-uncontained:` before any run.
 
 ## Eval folders
 
