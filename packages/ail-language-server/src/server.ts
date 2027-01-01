@@ -4,16 +4,19 @@ import { type InstructionAssets, instructionAssets } from 'cyber-agentkit'
 import { completionTriggers } from 'cyber-agentkit/instruction-language'
 import {
 	createConnection,
+	DidChangeWatchedFilesNotification,
 	SemanticTokensBuilder,
 	StreamMessageReader,
 	StreamMessageWriter,
 	TextDocumentSyncKind,
+	WatchKind,
 } from 'vscode-languageserver/node'
 import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
 import { semanticTokens } from './semantic-tokens.js'
 import { tokenModifiers, tokenTypes } from './token-types.js'
+import { createWorkspace } from './workspace.js'
 
 const pathOf = (uri: string) => (uri.startsWith('file:') ? resolve(fileURLToPath(uri)) : undefined)
 
@@ -27,6 +30,10 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	const assetsByFolder = new Map<string, Promise<InstructionAssets | undefined>>()
 	let folders: string[] = []
 	let snippets = false
+	let watches = false
+	const workspace = createWorkspace((error) =>
+		connection.console.error(`the workspace is not fully indexed: ${(error as Error).message}`),
+	)
 
 	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
 
@@ -69,6 +76,8 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		snippets = capabilities.textDocument?.completion?.completionItem?.snippetSupport === true
 		const uris = workspaceFolders?.map((folder) => folder.uri) ?? (rootUri ? [rootUri] : [])
 		folders = uris.flatMap((uri) => pathOf(uri) ?? [])
+		watches = capabilities.workspace?.didChangeWatchedFiles?.dynamicRegistration === true
+		workspace.setFolders(folders)
 		return {
 			capabilities: {
 				textDocumentSync: { openClose: true, change: TextDocumentSyncKind.Full, save: true },
@@ -82,18 +91,41 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		}
 	})
 
+	connection.onInitialized(() => {
+		if (!watches) return
+		// A folder that is deleted or moved in may be all an editor tells of, so everything that comes or goes is asked for.
+		const watchers = [
+			{ globPattern: '**/*.{md,markdown}' },
+			{ globPattern: '**/.gitignore' },
+			{ globPattern: '**/*', kind: WatchKind.Create | WatchKind.Delete },
+		]
+		connection.client
+			.register(DidChangeWatchedFilesNotification.type, { watchers })
+			.catch((error: unknown) => connection.console.error(`files are not watched: ${(error as Error).message}`))
+	})
+	connection.onDidChangeWatchedFiles(({ changes }) =>
+		workspace.changed(changes.flatMap(({ uri }) => pathOf(uri) ?? [])),
+	)
+
+	const hold = (uri: string, text: string) => {
+		open.set(uri, text)
+		const path = pathOf(uri)
+		if (path !== undefined) workspace.open(path, text)
+	}
 	connection.onDidOpenTextDocument(({ textDocument }) => {
-		open.set(textDocument.uri, textDocument.text)
+		hold(textDocument.uri, textDocument.text)
 		checkAll()
 	})
 	connection.onDidChangeTextDocument(({ textDocument, contentChanges }) => {
 		const text = contentChanges.at(-1)?.text
-		if (text !== undefined) open.set(textDocument.uri, text)
+		if (text !== undefined) hold(textDocument.uri, text)
 		checkAll()
 	})
 	connection.onDidSaveTextDocument(checkAll)
 	connection.onDidCloseTextDocument(({ textDocument: { uri } }) => {
 		open.delete(uri)
+		const path = pathOf(uri)
+		if (path !== undefined) workspace.close(path)
 		if (shown.delete(uri)) connection.sendDiagnostics({ uri, diagnostics: [] })
 		checkAll()
 	})
