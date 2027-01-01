@@ -142,18 +142,55 @@ the author asks, and its result stands beside the default tier’s.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="harnesses-and-backends">Harnesses and backends</h2><a class="sl-anchor-link" href="#harnesses-and-backends"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Harnesses and backends”</span></a></div>
 <p>Runs drive Claude Code by default.</p>
 <ul>
-<li><code dir="auto">--harness codex</code> runs each case through <code dir="auto">codex exec --json</code>, writing only inside the run’s folder. Codex reports no
+<li>
+<p><code dir="auto">--harness codex</code> runs each case through <code dir="auto">codex exec --json</code>, writing only inside the run’s folder. Codex reports no
 cost, and its definition declares no containment, so only Codex’s own <code dir="auto">workspace-write</code> sandbox applies. The test
 warns about it. Before the first run the test asks <code dir="auto">codex login status</code> whether a run is logged in, and stops with
 <code dir="auto">error: login:</code> when it is not. A stored Codex login lives in the same folder as your global <code dir="auto">AGENTS.md</code>, so each run
 reads that file when you have one, and the report and the saved result say so (<code dir="auto">not isolated:</code>). To keep it out, set
-<code dir="auto">CODEX_API_KEY</code> or <code dir="auto">CODEX_ACCESS_TOKEN</code>: each run then starts from an empty Codex folder.</li>
-<li><code dir="auto">--backend plugin-eval</code> runs the cases on Claude Code’s own <code dir="auto">claude plugin eval</code> instead of promptfoo. It has no
+<code dir="auto">CODEX_API_KEY</code> or <code dir="auto">CODEX_ACCESS_TOKEN</code>: each run then starts from an empty Codex folder.</p>
+</li>
+<li>
+<p><code dir="auto">--harness copilot-cli</code>, <code dir="auto">--harness gemini-cli</code>, and <code dir="auto">--harness qwen-code</code> run each case through that CLI, from an
+empty config folder. A login stored by the CLI does not reach a run, so set a variable, or the test stops with
+<code dir="auto">error: login:</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Harness</th>
+<th>One of these variables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copilot CLI</td>
+<td><code dir="auto">COPILOT_GITHUB_TOKEN</code>, <code dir="auto">GH_TOKEN</code>, <code dir="auto">GITHUB_TOKEN</code>, or <code dir="auto">COPILOT_PROVIDER_BASE_URL</code> for your own provider</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td><code dir="auto">GEMINI_API_KEY</code>. A sign-in with a Google account does not reach a run</td>
+</tr>
+<tr>
+<td>Qwen Code</td>
+<td><code dir="auto">OPENAI_API_KEY</code>, with <code dir="auto">OPENAI_BASE_URL</code> and <code dir="auto">OPENAI_MODEL</code> for the service you use</td>
+</tr>
+</tbody>
+</table>
+<p>None of them is contained: a run may write outside its folder, and the test warns about it. The result has no token
+count on Copilot CLI. Only Copilot CLI loads a skill’s plugin; the other two get the plugin’s skills as project skills,
+without its references.</p>
+</li>
+<li>
+<p>Cursor is not driven yet: nobody has verified that its output shows when a skill was used.</p>
+</li>
+<li>
+<p><code dir="auto">--backend plugin-eval</code> runs the cases on Claude Code’s own <code dir="auto">claude plugin eval</code> instead of promptfoo. It has no
 custom-code or tool-call graders, so a criterion with a <code dir="auto">script</code>, tool-call, or skill-call check is reported as not
 tested. It runs every case on one plugin
 copy, so a case with stubs is not run (<code dir="auto">stubs-unsupported:</code>) unless you pass <code dir="auto">--sequential</code>. A plugin that declares
 <code dir="auto">dependencies</code> stops it with <code dir="auto">error: dependency-unsupported:</code>. A case with <code dir="auto">beside</code> is not run either
-(<code dir="auto">beside-unsupported:</code>); run it on promptfoo.</li>
+(<code dir="auto">beside-unsupported:</code>); run it on promptfoo.</p>
+</li>
 </ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="the-budget">The budget</h2><a class="sl-anchor-link" href="#the-budget"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “The budget”</span></a></div>
 <p>A full test makes many runs. Before any test starts, estimate it:</p>

@@ -20,7 +20,7 @@ cyber-agentkit skill rescore <arguments> [options]
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--harness` | string | no | The harness the judge runs on: claude-code or codex. Defaults to the one the last test drove, else claude-code. |
+| `--harness` | string | no | The harness the judge runs on: claude-code or codex or copilot-cli or gemini-cli or qwen-code. Defaults to the one the last test drove, else claude-code. |
 | `--judge` | string | no | The model that decides `judge` rubrics: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known. |
 | `--case` | string | no | Grade the newest saved result that ran this case. With --result, that file must have run the case. |
 | `--result` | string | no | Read this saved result file instead of searching. A path, or a file name in the skill's results folder. |
