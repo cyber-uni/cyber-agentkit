@@ -209,3 +209,7 @@ The message is what imports R5 asks for. Updated through the command: added sdd.
 ## E32
 
 Written for cyber-agentkit#942. The failing codes are repeated-extends and invalid-extends-call; unusable-override stays a warning, as an unplaced key does.
+
+## E33
+
+Written for cyber-agentkit#903. Other words in a heading, and a state further along in one, stay ordinary text.

@@ -363,7 +363,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, repeated-extends, invalid-extends-call, unusable-override, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section, invalid-qualifiers, undeclared-qualifier, section-qualifier.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, repeated-extends, invalid-extends-call, unusable-override, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, state-in-heading, missing-source, unrecorded-source, broken-seal, unsealed-section, invalid-qualifiers, undeclared-qualifier, section-qualifier.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },
