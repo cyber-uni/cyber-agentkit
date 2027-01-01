@@ -75,7 +75,7 @@ Then pick one:
 | `--as section` (the default) | The section, at the end of the project's `AGENTS.md`, or with `--scope user` the harness's global instruction file; `--file` names another | Always works, also where hooks are banned |
 | `--as hook` | A SessionStart hook for the harness you run in, or the one `--harness` names | You do not want the text in an instruction file |
 
-The hook is supported on Claude Code, Codex, and GitHub Copilot CLI. On any other harness the command says why and writes nothing. Cursor is left out because it has an open bug that drops the context a session-start hook returns. Claude Code and Copilot CLI run a project's hook only after you trust the folder, and Codex only after you trust the hook in `/hooks`.
+The hook is supported on Claude Code, Codex, and GitHub Copilot CLI. On any other harness the command says why and writes nothing. Cursor is left out because it has an open bug that drops the context a session-start hook returns. Copilot CLI runs a project's hook only after you trust the folder, and an interactive Claude Code session does too (`claude -p` runs it without). Codex runs a hook only after you trust it in `/hooks`, and a project's hook also needs a trusted project. After `/compact`, Copilot CLI does not run the hook again, so the text lasts only as far as its summary keeps it.
 
 Installing both ways does not load the text twice. At session start the hook looks at the instruction files the harness loads there, and adds nothing when one of them already holds the text or a section under the same heading. It also adds nothing when it is installed for both the project and the user with the same text.
 
