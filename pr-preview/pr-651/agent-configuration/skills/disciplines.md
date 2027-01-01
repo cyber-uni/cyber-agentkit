@@ -81,6 +81,23 @@ Installing both ways does not load the text twice. At session start the hook loo
 
 The hook reads a source file inside the project at each session start. A source outside the project, such as one a plugin ships, is copied to `.agents/instructions/`, so run the command again to take a newer text.
 
+### Removing it
+
+`cyber-agentkit instruction list` shows what was installed: each name, as a section or a hook, for which harness, at which scope, and from which version. It marks an install older than the version you run.
+
+`cyber-agentkit instruction uninstall <name>` takes one out. As with install, run it without `--as` first. It shows what is installed under the name and writes nothing:
+
+```bash
+npx cyber-agentkit instruction uninstall my-discipline
+npx cyber-agentkit instruction uninstall my-discipline --as hook --harness all
+```
+
+It looks in the project for the harness you run in. `--scope user` looks in your user folders, `--harness` names another harness, and `--harness all` covers every one.
+
+Only what install added is removed. Your other hooks and settings stay, and a settings file that does not parse is left alone. The copy in `.agents/instructions/` is deleted once no hook reads it. A section or hook you edited since is reported and left; `--force` removes it anyway.
+
+To tell your edits from its own text, `--as section` records what it wrote in `.agents/instructions/<name>.sections.json`. Keep that file with the section. A section installed by 3.10.0 or earlier has no record, so remove it by hand.
+
 ## Related
 
 - [Commit Discipline](https://cyberuni.github.io/cyberplace/disciplines/commit-discipline/) — the canonical example
