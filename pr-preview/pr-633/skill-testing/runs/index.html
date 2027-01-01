@@ -144,7 +144,10 @@ the author asks, and its result stands beside the default tier’s.</p>
 <ul>
 <li><code dir="auto">--harness codex</code> runs each case through <code dir="auto">codex exec --json</code>, writing only inside the run’s folder. Codex reports no
 cost, and its definition declares no containment, so only Codex’s own <code dir="auto">workspace-write</code> sandbox applies. The test
-warns about it.</li>
+warns about it. Before the first run the test asks <code dir="auto">codex login status</code> whether a run is logged in, and stops with
+<code dir="auto">error: login:</code> when it is not. A stored Codex login lives in the same folder as your global <code dir="auto">AGENTS.md</code>, so each run
+reads that file when you have one, and the report and the saved result say so (<code dir="auto">not isolated:</code>). To keep it out, set
+<code dir="auto">CODEX_API_KEY</code> or <code dir="auto">CODEX_ACCESS_TOKEN</code>: each run then starts from an empty Codex folder.</li>
 <li><code dir="auto">--backend plugin-eval</code> runs the cases on Claude Code’s own <code dir="auto">claude plugin eval</code> instead of promptfoo. It has no
 custom-code or tool-call graders, so a criterion with a <code dir="auto">script</code>, tool-call, or skill-call check is reported as not
 tested. It runs every case on one plugin
