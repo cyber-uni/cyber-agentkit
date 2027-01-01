@@ -20,7 +20,7 @@ cyber-agentkit skill test <arguments> [options]
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--harness` | string | no | The harness each run drives: claude-code or codex. Defaults to claude-code. |
+| `--harness` | string | no | The harness each run drives: claude-code or codex or copilot-cli or gemini-cli or qwen-code. Defaults to claude-code. |
 | `--sandbox` | string | no | The sandbox template each run takes: the name of a `skill-design.test.sandbox.<template>` reference, such as `folder-only`, which runs shell commands, setup scripts, and `script` checks without a sandbox for a machine that cannot run one, or `default` (`claude-code`). Without it, the runs take what `skill-design.test.sandbox` holds in the managed, repo, or user tier, else the plugin's, which extends `claude-code`. |
 | `--backend` | string | no | What runs the cases: `promptfoo` (the default), or `plugin-eval` for Claude Code's own `claude plugin eval`, which drives claude-code only and cannot run `script` checks. |
 | `--sequential` | boolean | no | Run one run at a time. On promptfoo that is concurrency 1. On plugin-eval, which runs every case of a call on one plugin copy, it makes one `claude plugin eval` call per stub set, one after another, so a case can stub a skill it calls (`stubs`); without it plugin-eval does not run those cases. Inside a call the cases keep the normal concurrency. |
