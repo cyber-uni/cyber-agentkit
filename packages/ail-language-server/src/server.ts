@@ -17,6 +17,7 @@ import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
 import { otherFileIds } from './other-file-ids.js'
+import { serveSeal } from './seal.js'
 import { semanticTokens } from './semantic-tokens.js'
 import { serveNavigation } from './serve-navigation.js'
 import { tokenModifiers, tokenTypes } from './token-types.js'
@@ -59,6 +60,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	)
 
 	const navigation = serveNavigation(connection, { workspace, open, versions, folders: () => folders, pathOf, uriOf })
+	const seal = serveSeal(connection, { open, versions, pathOf })
 
 	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
 
@@ -114,6 +116,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 				},
 				codeLensProvider: {},
 				...navigation(capabilities),
+				...seal(initializationOptions?.seal === true),
 				completionProvider: { triggerCharacters: [...completionTriggers] },
 			},
 			serverInfo: { name: 'ail-language-server' },
