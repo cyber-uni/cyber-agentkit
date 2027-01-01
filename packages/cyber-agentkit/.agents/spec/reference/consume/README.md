@@ -31,7 +31,7 @@ IDs are shared across the parent and its children.
     <!-- ail -->
   - **UC4.2** (assumed) `ambiguous`: with a user present, the options are listed (each `<plugin>/<name>`, and the skill's default
     if it has one), the user picks one even when only one is left, and says whether the pick is for the repository
-    (the default) or only for themselves. The pick is recorded as a customization (UC9) at that
+    (the default), for themselves everywhere, or for themselves in this repository alone. The pick is recorded as a customization (UC9) at that
     scope, and the name loads from it. With no user, the consumer carries on without it, and the user is told to settle
     it.
     <!-- ail -->
@@ -182,9 +182,8 @@ IDs are shared across the parent and its children.
 
 Edge IDs are in [graph.md](./graph.md).
 
-Every criterion here, like R85 and R107 in [write](../write/README.md), is behavior of the skill's text, which no
-deterministic unit test reaches (C5). For now each is checked by a fixture run confirming the skill's text holds the
-instruction, not by what an agent does.
+Every criterion of UC4, UC12, and UC17, like R85 and R107 in [write](../write/README.md), is behavior of the skill's text.
+It is checked by confirming that the text holds the instruction, not by what an agent does.
 
 **Fallback (UC4)**
 
@@ -218,6 +217,26 @@ instruction, not by what an agent does.
 - **R91** (derived) Load tells the agent to follow a project section whenever its work is in that folder, from the moment
   the work moves there, without loading again.
   <!-- ail from: UC17 -->
+
+**Bundled copies (UC25)**
+
+- **R321** (derived) `defaults` gives each name a folder's text loads one state: `current`, `missing`, `stale`, `misnamed`, or `unbundled`, and each copy of a name it no longer loads `orphan`. A copy is `current` when it holds the plugin's canonical reference with `default` taken out of its `extends` and the notice that names it a default, or, for a non-Markdown one, the same text.
+  <!-- ail from: UC25, UC25.2, UC25.3, UC25.4, UC25.5 -->
+- **R322** (derived) Without `--check`, `defaults` writes the missing and stale copies. It deletes and renames none.
+  <!-- ail from: UC25, UC25.3, UC25.4 -->
+- **R323** (derived) With `--check`, `defaults` writes nothing, and fails when a copy is neither `current` nor `unbundled`.
+  <!-- ail from: UC25 -->
+- **R324** (derived) `defaults` for a folder with no plugin manifest at or above it, and no plugin folder given, is refused, and nothing is written.
+  <!-- ail from: UC25.1 -->
+
+**Advice (UC28)**
+
+- **R325** (derived) `advise` gives each lead with its line, as a suggestion: no lead makes it fail.
+  <!-- ail from: UC28 -->
+- **R326** (derived) `uses` gives each name a text loads, whether a bundled default ships beside it, and which tier answers it here, and each interface whose implementations it loads.
+  <!-- ail from: UC28 -->
+- **R327** (derived) `advise` and `uses` given a path where nothing is end in an error, and read nothing.
+  <!-- ail from: UC28.1 -->
 
 ## Open questions
 

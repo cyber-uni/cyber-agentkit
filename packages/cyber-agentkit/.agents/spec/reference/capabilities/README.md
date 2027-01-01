@@ -176,8 +176,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R140** (derived) `create <system>.capabilities` stubs System, Detect, and Verified, in that order, each saying what it
   holds.
   <!-- ail from: UC29 -->
-- **R141** (derived) `check` reads only a capability reference's shape (R137 to R139, R138's markers, version lines);
-  nothing about what a section says fails it.
+- **R141** (derived) `check` reads only a capability reference's shape (R137 to R139). Nothing else a
+  section says fails it, a version line (K43) included.
   <!-- ail from: UC29, N23 -->
 
 **Support levels (UC29, UC30)**
@@ -206,6 +206,9 @@ Edge IDs are in [graph.md](./graph.md).
   capability reference, resolved for the same working folder, marks `**Unsupported.**`; the blueprint is still
   returned.
   <!-- ail from: UC31.1 -->
+- **R318** (derived) `load` of a blueprint also warns for each needed feature the capability reference has no section for, as for any failed
+  check, and still returns the blueprint. It says nothing for a needed feature marked `**Partial.**`.
+  <!-- ail from: UC31.1, UC30.2 -->
 - **R148** (derived) `load` of a blueprint whose capability reference is not `found` returns the blueprint with a
   warning.
   <!-- ail from: UC31.2 -->

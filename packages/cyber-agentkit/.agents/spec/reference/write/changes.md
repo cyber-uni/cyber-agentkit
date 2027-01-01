@@ -168,6 +168,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. Cited R24, which no spec defines.
+
 ## UC22.9
 
 Record before 2026-12-23: (assumed)
@@ -252,11 +254,15 @@ Record before 2026-12-23: (induced, UC22, E74)
 
 Record before 2026-12-23: (induced, UC22)
 
+cyber-agentkit#713 backfill. Points to R313 for what it contradicted.
+
 ## R123
 
 Record before 2026-12-23: (induced, UC22, E75)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
+cyber-agentkit#713 backfill. Says what makes a source folder qualify, in place of R24, which no spec defines.
 
 ## R124
 
@@ -311,6 +317,8 @@ Induced after review: the folder was taken as its own boundary, so a linked fold
 Changed: a link in a home folder's own repository, such as one of dotfiles, is the person's own. Updated through the command: text.
 
 Re-review S11: name the real location and the rule that bounds it. Updated through the command: text.
+
+cyber-agentkit#713 backfill. Cites UC25, the use case of `defaults`.
 
 ## R225.1
 
@@ -426,6 +434,8 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 
 cyber-agentkit#942, the agent's reading, not the Council's words. The Outcome follows K35 of the parent and R114: a plugin is declined by its file of the name, also when a step names another file of that plugin.
 
+cyber-agentkit#713 backfill. Names the step `<plugin>/<name>`, as K15 does.
+
 ## UC11
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
@@ -437,3 +447,37 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC23
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+cyber-agentkit#713 backfill. Names the `local` tier, as R127 does.
+
+## R308
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC18.2 had no criterion.
+
+## R309
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC5.12 had no criterion.
+
+## R310
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). The `sections` of a step (UC9) had no criterion.
+
+## R311
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC11.2 had no criterion.
+
+## R312
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC11.3 had no criterion.
+
+## R313
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC22.2 had no criterion, and R122 disagreed with it. The `<plugin>/<name>` entry is as the command and its test have it.
+
+## R314
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC22.3 had no criterion.
+
+## R315
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC22.9 had no criterion.

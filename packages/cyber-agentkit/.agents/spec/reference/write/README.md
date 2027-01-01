@@ -2,6 +2,7 @@
 spec-type: behavioral
 metadata:
   ail: "0.1"
+  ail.imports.consume: ../consume/README.md
   ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
   ail.imports.reference-skill: ../../../../skills/reference/SKILL.md
   ail.imports.reference-customize: ../../../../skills/reference/references/customize.md
@@ -159,7 +160,7 @@ IDs are shared across the parent and its children.
   in what order, and which of their sections.
 - **Entry points:** Skill: Load mode asks (UC4.2), or Customize mode (UC18). Code: `reference customize <name>` with
   the picks, given as steps or as a file holding the whole `extends` list.
-- **Inputs:** a bare name; one or more steps, bottom first, each a `<plugin>` or `default`, optionally with the keys
+- **Inputs:** a bare name; one or more steps, bottom first, each a `<plugin>`, a `<plugin>/<name>` for another file of that plugin, or `default` (K15), optionally with the keys
   `merge`, `extends`, and `sections` (the top-level sections, by heading, that it contributes); the tier written to
   (`repo` by default, `local`, or `user`); the root.
 - **Outcome:** `<name>.md` in that tier's folder holds an `extends` listing the steps, and a `declined` listing each
@@ -253,7 +254,7 @@ IDs are shared across the parent and its children.
     other files may be the skill's own documents, not defaults.
     <!-- ail -->
   - **UC22.8** (assumed) A plugin's or a skill's source folder that does not qualify, or lies outside the repository (an installed
-    copy): refused, and nothing is written (R24).
+    copy): refused, and nothing is written (R123).
     <!-- ail -->
   - **UC22.9** (assumed) A qualified-name override for a plugin the plugin tier does not hold, beside a file that already answers
     the name, or in a project folder (which carries no `extends`, K24): manual. The row says what it would extend, and
@@ -273,7 +274,7 @@ IDs are shared across the parent and its children.
 - **Entry points:** Skill: the `reference` skill's Migrate mode, reached as `/cyber-agentkit:reference migrate` in
   Claude Code. This use case is behavior of the skill's instructions.
 - **Inputs:** the request; the plan `migrate` returns.
-- **Outcome:** the user sees every change, with the `user` tier's rows called out, and the skill applies them only once
+- **Outcome:** the user sees every change, with the `user` and `local` tiers' rows called out, and the skill applies them only once
   the user approves, then checks the names again.
 - **Success:** the changes the user approves are applied, and the names are checked again.
 - **Extensions:**
@@ -293,6 +294,8 @@ Edge IDs are in [graph.md](./graph.md).
 - **R60** (derived) `create` never overwrites a file with a body, nor a file that answers the name in another form. On a
   file holding only a selection, it adds the body and keeps the `extends`.
   <!-- ail from: UC5 -->
+- **R309** (derived) `create` refuses, and writes nothing, for a plugin's file or a skill's default that extends another plugin with `merge: replace`, since it would drop what it builds on.
+  <!-- ail from: UC5.12 -->
 - **R26** (derived) `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
@@ -304,6 +307,10 @@ Edge IDs are in [graph.md](./graph.md).
 - **R83** (derived) picks on a target holding a body keep the body; when that body records a request, the output suggests
   customizing again with it.
   <!-- ail from: UC18 -->
+- **R308** (derived) `customize` with a request refuses, and writes nothing, when the target holds a body that records no request. A body that records one is replaced.
+  <!-- ail from: UC18.2 -->
+- **R310** (derived) A step that gives `sections` contributes those top-level sections alone, each with the operation the step gives it. One its file does not hold is skipped, with a warning.
+  <!-- ail from: UC9 -->
 - **R84** (derived) the generator's input never includes the target file itself, managed text, the tier above the target, or, for a target others read, personal text. A `local` target's input holds the `repo` and `user` text below it, since its file is personal; no other target's holds `local` text. A managed contribution's `extends` still builds the stack, being structure. For a folder target, it holds the main document, the sections of the folders above, and the package plugins' sections for that folder (K36), whose plugins it records as sources. For a `user` target the stack holds only the harness's enabled plugins (R13), so a `user` document means the same in every repository. `customize` can print this input without writing. With an interface named, the input is the interface's stub, followed by the name's current resolved reference when it is found. `load` offers no way to leave tiers out.
   <!-- ail from: UC20, UC18 -->
 - **R109** (derived) picks under a managed contribution whose `extends` builds the stack (R8) are written, since the file
@@ -320,6 +327,10 @@ Edge IDs are in [graph.md](./graph.md).
   held a selection, the report says so. A name left `missing` or `ambiguous` is reported, not a failure. With no
   file there, it is a no-op saying nothing was there and what answers the name now.
   <!-- ail from: UC11 -->
+- **R311** (derived) `delete` of a qualified name is refused as a usage error that gives the bare name.
+  <!-- ail from: UC11.2 -->
+- **R312** (derived) `delete` in a dry run gives the path and what would answer the name afterwards, and deletes nothing.
+  <!-- ail from: UC11.3 -->
 - **R111** (derived) an implementation of an interface can be written by request for a name nothing implements, or for
   one already found, whose stack the whole document then replaces. The name must fall under the interface's namespace.
   The written document is whole and records the interface and its version. A `missing` name under a found interface's
@@ -334,12 +345,18 @@ Edge IDs are in [graph.md](./graph.md).
   it applies every row that is not manual, and returns the same plan.
   <!-- ail from: UC22 -->
 - **R122** (derived) Each legacy form becomes its 2.0 form (K37): `merge: merge-sections` is removed, `merge: first-wins`
-  becomes `merge: replace`, `overrides` becomes `extends` with each qualified entry reduced to its plugin, and a
+  becomes `merge: replace`, `overrides` becomes `extends` (R313 says when it does not), a
   default's `references/<name>.md` becomes `<name>.default.md`, and a qualified-name override moves out of its
   subfolder to `<name>.md` with `extends: [<plugin>]`. In a project section, a legacy `merge` and `overrides` are
   removed. The body and every other key are kept as written.
   <!-- ail from: UC22 -->
-- **R123** (derived) By default `migrate` reads the `repo`, `user`, and `local` tiers, and every project section below the root in a folder git does not ignore. Given a plugin's or a skill's source folder (`--plugin`, `--default`), it reads only that folder's `references/`, which must qualify (R24). It never reads to change a managed folder, an installed plugin, or an installed skill.
+- **R313** (derived) An `overrides` beside an `extends` that already names every plugin it names is removed. One that names a plugin the `extends` leaves out, or that holds a `<plugin>/<name>` entry, which `extends` now reads as another reference, is a manual row, and the file is not changed.
+  <!-- ail from: UC22.2 -->
+- **R314** (derived) A selection in a project folder is a manual row that gives the `customize` command recording the same pick for the repository.
+  <!-- ail from: UC22.3 -->
+- **R315** (derived) A qualified-name override is a manual row when its plugin is not installed, when its file writes its own `extends`, when a file already answers the name in that folder, or in a project folder. The row says what stands in the way, and for a project folder gives the `customize` command that picks the plugin.
+  <!-- ail from: UC22.9 -->
+- **R123** (derived) By default `migrate` reads the `repo`, `user`, and `local` tiers, and every project section below the root in a folder git does not ignore. Given a plugin's or a skill's source folder (`--plugin`, `--default`), it reads only that folder's `references/`, which must qualify: a plugin's folder holds a plugin manifest, a skill's holds a `SKILL.md`, and either lies in the repository. It never reads to change a managed folder, an installed plugin, or an installed skill.
   <!-- ail from: UC22 -->
 - **R124** (derived) A `repo`, `local`, `user`, or project-section file filed under an older name, from a rename table (K38) of a plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file. When the new name already has a file in that folder, or two sources give different new names, the row is manual. When the file is in its folder form and the new name is a folder that holds anything, or is not a folder, the rename is a manual row saying which, every file of the old name keeps its name, and the other rows still apply; an empty folder of the new name is replaced.
   <!-- ail from: UC22 -->
@@ -357,8 +374,8 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail from: UC5, UC11, UC18 -->
 - **R227** (derived) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply. The files of one name are renamed together or not at all: one of them linked off, or being a link to a file the plan moves, keeps the whole name, whose files still take their other changes; a write through such a link is a manual row. When a name's files are left, the new name stays free for another file. Folders that lead to one place are read once, and a repository folder that only links to the `user` or the `local` tier's folder is read as that tier's. (UC22)
   <!-- ail from: UC22 -->
-- **R228** (derived) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. (UC5)
-  <!-- ail from: UC5 -->
+- **R228** (derived) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. ([consume](../consume/README.md) UC25)
+  <!-- ail from: consume#UC25 -->
 
 ## Open questions
 

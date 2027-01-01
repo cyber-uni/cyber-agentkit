@@ -8,6 +8,8 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 
+cyber-agentkit#713 backfill. `as today` left out.
+
 ## UC3.1
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
@@ -85,3 +87,7 @@ No record was written before 2026-12-24. The statement dates from the draft of t
 The Council answered on 2026-12-24 with 'q18 q19 yes' (Q18 asked this spec's Q1 and Q19 its Q2, with examples run on the command). Yes, the declared id wins, which the command already does. The closed question Q2 read, in its record: "For cyber-agentkit#744: was `induced` with no source named; now `assumed`."
 
 Q2 (.agents/spec/reference/excerpt-id/README.md#Q2) was removed through the command (The Council answered on 2026-12-24 with 'q18 q19 yes' (Q18 asked this spec's Q1 and Q19 its Q2, with examples run on the command).) and replaced by this statement.
+
+## R8
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). What an id two sections share does was not stated. Derived from the command; a test was added.

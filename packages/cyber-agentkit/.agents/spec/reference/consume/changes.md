@@ -10,6 +10,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. Names the `local` tier, which the load guide offers.
+
 ## UC4.3
 
 Record before 2026-12-23: (assumed)
@@ -155,3 +157,31 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC28
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## R321
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC25 had no criterion.
+
+## R322
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC25 had no criterion.
+
+## R323
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC25 had no criterion.
+
+## R324
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC25.1 had no criterion.
+
+## R325
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC28 had no criterion.
+
+## R326
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC28 had no criterion.
+
+## R327
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC28.1 had no criterion.

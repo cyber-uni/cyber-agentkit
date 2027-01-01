@@ -62,6 +62,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. The fix a warning names moved to R119.
+
 ## UC1.23
 
 Record before 2026-12-23: (assumed, as R105 treats malformed front matter)
@@ -508,6 +510,8 @@ Record before 2026-12-23: (induced, UC1, E72)
 
 cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
+cyber-agentkit#713 backfill. Says who fixes each file, as the command's warning does.
+
 ## R12
 
 Record before 2026-12-23: (induced, UC1)
@@ -563,6 +567,8 @@ Record before 2026-12-23: (induced, UC2, E17)
 ## R20
 
 Record before 2026-12-23: (induced, UC1, UC2, E22)
+
+cyber-agentkit#713 backfill. Comes from UC1.26.
 
 ## R16
 
@@ -1161,3 +1167,19 @@ The Council chose this fix on 2026-12-28 ("o3", fix and review again), after rou
 ## R300
 
 [cyber-agentkit#954](https://github.com/cyber-uni/cyber-agentkit/pull/954) lowered the version to 0.1 and listed as a known limit that `reference load` merges a file on 1.0 and says nothing; only `instruction check` reported it. A warning that never fails `check`, since a file on an older version may belong to an installed plugin, and one in a repository would break CI that passes today. `instruction check` still fails it.
+
+## UC1.26
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). R20 had no use case. Assumed: an agent's wording of when it matters.
+
+## R302
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). The pattern of `list` had no criterion. Derived from the command and its tests.
+
+## R303
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC3.2 had no criterion. Derived from the command and its tests.
+
+## R304
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC3.3 had no criterion. Derived from the command and its tests.

@@ -194,6 +194,8 @@ Record before 2026-12-23: (induced, UC6, UC24, E37)
 
 Record before 2026-12-23: (induced, UC6, E71)
 
+cyber-agentkit#713 backfill. Worded so that it reads one way.
+
 ## R130
 
 Record before 2026-12-23: (induced, UC24, E77)
@@ -222,6 +224,8 @@ Record before 2026-12-23: (induced, UC24.3, UC24.4, E77)
 
 Record before 2026-12-23: (induced, UC24.5, E77)
 
+cyber-agentkit#713 backfill. `list` reads a family's text as a pattern.
+
 ## UC6
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
@@ -233,3 +237,11 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC24
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+## R316
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC6.3 had no criterion.
+
+## R317
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). UC6.10 and UC15.5 had no criterion.

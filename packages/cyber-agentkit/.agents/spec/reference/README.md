@@ -11,7 +11,7 @@ metadata:
 
 # reference — an agent gets the instructions that apply wherever it works, however many places customize them
 
-The work to make the code meet this spec and its child specs is tracked in #130; its test cases hold the functional detail.
+The test cases of this spec and its child specs hold the functional detail.
 
 ## What
 
@@ -32,10 +32,10 @@ plugin can ship a version of its own that meets those requirements, or build on 
 adding to some of its sections. Either takes effect as soon as the plugin is installed, unless a customizer has already
 chosen what the name builds on; then it waits until they add it, and each load says so until they add it or leave it
 out. Where several versions could answer, the customizer
-picks one. A customizer then states, in their own words, what to change, either for the repository or for themselves in
-every repository, and an agent writes the finished document from the chosen versions and those changes, recording what
+picks one. A customizer then states, in their own words, what to change, for the repository, for themselves in
+every repository, or for themselves in this repository alone, and an agent writes the finished document from the chosen versions and those changes, recording what
 it was built from. When a skill asks for the name, it gets one main document: what the plugins ship, with the user's own
-changes applied over it and the repository's over those. An admin's instructions on the machine apply over it, changing,
+changes applied over it, the repository's over those, and the user's own for this repository over both. An admin's instructions on the machine apply over it, changing,
 adding to, or replacing its sections the way a plugin does. Each project folder adds only what differs there, marked
 with the folder it applies to, so the agent follows the right additions wherever its work goes. When a plugin a document
 was built from changes, the agent is told to revise the document.
@@ -49,7 +49,7 @@ what can be found, and every fault is reported as a warning.
 
 Shared terms: [glossary](../glossary.md).
 
-- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `local`, `repo`, `project`, `user`, `plugin`, or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, `repo` over that, and `local` over that (K23). `managed` applies over the main document, and each project section (K27); `project` adds sections after the main document (K24). A write goes to `repo`, which reaches everyone working in the repository, to `local`, which reaches only you, in this repository, or to `user`, which reaches only you, in every repository.
+- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `local`, `repo`, `project`, `user`, `plugin`, or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, `repo` over that, and `local` over that (K23). `managed` applies over the main document, and each project section (K27); `project` adds sections after the main document (K24). A write goes to `repo`, which reaches everyone working in the repository, to `local`, which reaches only you, in this repository, or to `user`, which reaches only you, in every repository; or to one folder's project section. An author also writes to their plugin's or skill's source folder in the repository ([write](write/README.md) UC5, UC11, UC22; [consume](consume/README.md) UC25).
   <!-- ail -->
 - **K2** (assumed) **layer**: one folder read for a name: one per plugin for `plugin`, the calling skill's folder for `default`, `~/.agents/references/` for `user`, `.agents/references/` at the root for `repo`, `cyber-agentkit/references/` in the git folder every worktree of the clone shares for `local`, each `.agents/references/` below the root and each package plugin's (K36) for `project`, and, for `managed`, the one beside the managed settings of the harness that detection names as running. Other harnesses' managed folders are never read, and none is read when detection names more than one harness.
   <!-- ail -->
@@ -200,7 +200,8 @@ Shared terms: [glossary](../glossary.md).
 
 ## Use Cases
 
-**Actors and goals.** A4, A7, and A8 are affected by the outcome without invoking it.
+**Actors and goals.** A4, A7, and A8 are mostly affected by the outcome without invoking it. They invoke it to confirm
+a managed contribution (UC10), to examine a system (UC32), and to customize a name for one folder (UC18).
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -240,10 +241,11 @@ Shared terms: [glossary](../glossary.md).
 | [annotations](./annotations/README.md) | resolve's UC1.24, UC1.25 | Annotation composition |
 | [write](./write/README.md) | UC5, UC9, UC11, UC18, UC20, UC22, UC23 | Writing, Migrating |
 | [interfaces](./interfaces/README.md) | UC6, UC15, UC24 | Interfaces, Families |
-| [consume](consume/README.md) | UC4, UC12, UC17 | Fallback, Load |
-| [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
+| [consume](consume/README.md) | UC4, UC12, UC17, UC25, UC28 | Fallback, Load, Bundled copies, Advice |
+| [formats](./formats/README.md) | UC13 | Loading, Merging, Writing |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
-| [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
+| [contracts](./contracts/README.md) | UC34 to UC37 | Declaring, Quoting, Versions, Reports |
+| [excerpt-id](./excerpt-id/README.md) | its own UC1 to UC3, which extend UC35 | Id, Heading |
 | [statement-override](./statement-override/spec.md) | UC38 to UC42 | R246 to R299 |
 
 ### **UC8** — Consumers read a stable output (A1.1)
@@ -299,6 +301,10 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
   name not `found` is `missing`, `ambiguous`, or `invalid`, and a stale generated document warns (UC4.6 acts on it).
   The human wording is not a contract.
   <!-- ail from: UC8 -->
+- **R301** (derived) In structured output, a name's entry holds its status, its metadata when asked for, every warning in one list, and each
+  project section as a record of its own, with its folder and its text, apart from the main document's text. A name with a
+  project section is a record also where a name without one is given as bare content. The library gives the same records.
+  <!-- ail from: UC8, UC8.2, UC8.3 -->
 - **R219** (derived) This rule defines two warning codes, and every other rule links to it. A contribution
   in a legacy form warns with the code `reference-legacy-format` (resolve R119), and a load of a name a plugin's rename table
   lists as older warns with `reference-renamed` (resolve R120). Consumers, such as the reference skill's Migrate mode, act on
@@ -307,8 +313,8 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 **Read-only reads**
 
-- **R19** (derived) `load`, `where`, `list`, `search`, `check`, `implementations`, and `migrate` without
-  `--write` create, change, or delete no file. Only `create`, `customize`, `delete`, and `migrate --write` write; none
+- **R19** (derived) `load`, `where`, `list`, `search`, `check`, `implementations`, `excerpt`, `check-report`, `advise`, `uses`, `defaults --check`, and `migrate` without
+  `--write` create, change, or delete no file. Only `create`, `customize`, `delete`, `defaults`, and `migrate --write` write a reference file; none
   writes in the managed tier or an installed copy of a plugin or skill.
   <!-- ail from: interfaces#UC6 -->
 
@@ -316,18 +322,14 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 
 - Q15: Do `patch`, the stack, and the composed front matter take in merging by statement and the laid-over list as written, and a step the sections it takes (K5, K14, K15, K49)? It is assumed.
 - Q16: Are the order of a stack and what a customizer declined counted by file, a plugin's file of the name apart from its other files (K17, K35)? It is assumed.
+- Q40: Does the list of places a write goes also name a folder's project section and a plugin's or skill's source folder (K1)? It is assumed.
 
 ## References
 
-- Legacy forms and `migrate` (K37, K38, UC22): issue #142; the qualified-name override: issue #147.
-- Interfaces design: issue #97 (closed). Name-pattern listing: #79 (closed). #110 (open): its default marker and pin
-  file are replaced by `extends` and selection (UC7, UC9), and its alias by K32 (UC19). #107 (open): overrides and hard
-  plugin dependencies.
+- Issues: legacy forms and `migrate` (K37, K38, UC22) #142, the qualified-name override #147; interfaces #97; name patterns #79.
 - Output rules (R43, R44): clibuilder v12's `axi` output. A returned value goes to stdout in the asked format,
   diagnostics to stderr, errors coded; this spec's extra fields are opt-in.
-- Harness facts for enabled-plugin layers and managed folders: `.research/harness-detection`. What stays unverified
-  about skill folders and plugin records (Cursor's enabled marketplace plugins, Claude Code's project-scope records, the
-  text OpenCode and Gemini CLI give a loaded skill): #114.
+- Harness facts for enabled-plugin layers and managed folders: `.research/harness-detection`.
 - Machine-wide and managed content, including admin skill folders: `.research/machine-wide-content`.
 - Where each harness keeps a plugin's skills, its install records, same-name precedence, what a loaded skill is told
   about its folder, and that a plugin-root `references/` is ours: [`.research/skill-resolution`](../../../../../.research/skill-resolution/conclusion.md).

@@ -30,6 +30,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#713 backfill. An opted-in contract takes a section's id (excerpt-id R1).
+
 ## UC36.1
 
 Record before 2026-12-23: (assumed)
@@ -58,6 +60,8 @@ Record before 2026-12-23: (induced, UC35, E88)
 
 Record before 2026-12-23: (induced, UC35.1, E88)
 
+cyber-agentkit#713 backfill. An opted-in contract takes a section's id (excerpt-id R1); the exit code left out.
+
 ## R161
 
 Record before 2026-12-23: (induced, UC36, E89)
@@ -71,6 +75,8 @@ Record before 2026-12-23: (induced, UC36, UC36.1, UC36.2, E90)
 ## R163
 
 Record before 2026-12-23: (induced, UC37, E91)
+
+cyber-agentkit#713 backfill. The exit code left out.
 
 ## UC34
 
@@ -87,3 +93,21 @@ No record was written before 2026-12-24. The use case had a plain heading with n
 ## UC37
 
 No record was written before 2026-12-24. The use case had a plain heading with no state until cyber-agentkit#866 (commit bfc37ed0c, 2026-12-24) made it a keyed heading, `induced`, with the source in its annotation. No earlier history of a state is held.
+
+cyber-agentkit#713 backfill. Gains UC37.1.
+
+## UC36.3
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). What a ref git cannot resolve does was not stated. Assumed: the command's behavior, in an agent's words.
+
+## UC37.1
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). What an unknown contract and an unreadable report do was not stated. Assumed: the command's behavior, in an agent's words.
+
+## R319
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). From UC36.3.
+
+## R320
+
+Backfill for cyber-agentkit#713, from the 37 findings of the first judge round (commit 6cfa990a1). From UC37.1; a test was added.
