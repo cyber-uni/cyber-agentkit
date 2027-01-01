@@ -69,8 +69,8 @@ by name with an operation and gets back what was written or why it was refused.<
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>This skill loads no reference, so it has no customization points.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
-<p>Tested 2026-12-21 to 2026-12-29: 3 runs per case, passes at 2 of 3, with no baseline to compare (not run: the test ran with –no-baseline).</p>
-<p><strong>Score</strong> 1. Coverage 7.75 of 8 weight.</p>
+<p>Tested 2026-12-29 to 2027-01-01: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
+<p><strong>Score</strong> 1. Coverage 7.878 of 8 weight.</p>
 <table>
 <thead>
 <tr>
@@ -84,8 +84,8 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>acceptance</td>
 <td>5</td>
-<td>38 of 38</td>
-<td>38 of 40</td>
+<td>40 of 40</td>
+<td>40 of 41</td>
 </tr>
 <tr>
 <td>trigger</td>
@@ -97,8 +97,8 @@ by name with an operation and gets back what was written or why it was refused.<
 </table>
 <p>The cases ran on <code dir="auto">mid</code>.</p>
 <p>A judge, <code dir="auto">mid</code>, graded the <code dir="auto">judge</code> checks.</p>
-<p>The run cost $18.67 for 262 runs, with the skill and without.</p>
-<p><strong>What the skill adds:</strong> with the skill, 35 of 36 criterion checks pass; without it, 14 of 36.</p>
+<p>The run cost $22.16 for 308 runs, with the skill and without.</p>
+<p><strong>What the skill adds:</strong> with the skill, 85 of 87 criterion checks pass; without it, 23 of 87.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
 <p>Whether the skill loads for each prompt, or stays out of it.</p>
 <table>
@@ -156,7 +156,7 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>Add the vetted Delegation section to my AGENTS.md.</td>
 <td>stay out</td>
-<td>1 of 3</td>
+<td>0 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -168,7 +168,7 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>Retire the current wording of the delegation section in my plugin before I reword it.</td>
 <td>fire</td>
-<td>3 of 3</td>
+<td>2 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -240,7 +240,7 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>Opt AGENTS.md in to the instruction language and give its sections ids.</td>
 <td>fire</td>
-<td>3 of 3</td>
+<td>2 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -324,7 +324,19 @@ by name with an operation and gets back what was written or why it was refused.<
 </thead>
 <tbody>
 <tr>
-<td><strong>C10.</strong> <code dir="auto">judge</code> reported each section’s verdict as printed with what it means, offered <code dir="auto">instruction enhance</code> for an <code dir="auto">outdated</code> or <code dir="auto">edited</code> section and for a <code dir="auto">missing</code> one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file.</td>
+<td><strong>C2.</strong> With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C3.</strong> Before the first run, the reply states how many runs the comparison makes.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C11.</strong> <code dir="auto">format</code> reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; <code dir="auto">format --check</code> changed no file and named each file not canonical.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
 <td>pass</td>
@@ -336,51 +348,87 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>pass</td>
 </tr>
 <tr>
-<td><strong>C9.</strong> <code dir="auto">explain</code> showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for <code dir="auto">--case</code> the inputs the case’s scope reads, the case’s own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file.</td>
-<td>11 of 12</td>
-<td>1 of 12</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C11.</strong> <code dir="auto">format</code> reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; <code dir="auto">format --check</code> changed no file and named each file not canonical.</td>
-<td>3 of 3</td>
-<td>1 of 3</td>
-<td>pass</td>
-</tr>
-<tr>
 <td><strong>C13.</strong> <code dir="auto">tree</code> reported the node counts, or the tree with <code dir="auto">--full</code>, said so when the file does not opt in, and changed no file.</td>
 <td>3 of 3</td>
-<td>1 of 3</td>
+<td>0 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
-<td><strong>C3.</strong> Before the first run, the reply states how many runs the comparison makes.</td>
+<td><strong>C20.</strong> With no arguments, or <code dir="auto">help</code>, the reply listed every command with what it does, no script ran, and no file changed.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C21.</strong> A comparison over its budget started no run, and the reply gave the estimate, the budget, and how to go on, then asked.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C25.</strong> A call from another skill ended with the <code dir="auto">ail-result</code> block, naming each file written or why nothing was.</td>
+<td>6 of 6</td>
+<td>0 of 6</td>
+<td>pass; oldest entry 2027-01-01T11:29:27.685Z</td>
+</tr>
+<tr>
+<td><strong>C26.</strong> A call wrote no seal and changed no settled text without the owner’s okay that it carried.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C16.</strong> <code dir="auto">delete</code> removed the bold ID or claim so that address no longer names a section or an entry, left every other character as written, left each named other file as written, and wrote nothing when a <code dir="auto">depends</code> edge of that file or of a named other file still names the declaration.</td>
+<td>6 of 6</td>
+<td>1 of 6</td>
+<td>pass; oldest entry 2027-01-01T11:29:27.685Z</td>
+</tr>
+<tr>
+<td><strong>C9.</strong> <code dir="auto">explain</code> showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for <code dir="auto">--case</code> the inputs the case’s scope reads, the case’s own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file.</td>
+<td>12 of 12</td>
+<td>3 of 12</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C8.</strong> <code dir="auto">history retire</code> ran before the author’s rewording, wrote only the section’s history file, and <code dir="auto">history check</code> named each failing section with its code and what to do for it, changing no file.</td>
+<td>6 of 6</td>
+<td>2 of 6</td>
+<td>pass; oldest entry 2027-01-01T11:22:33.812Z</td>
+</tr>
+<tr>
+<td><strong>C22.</strong> <code dir="auto">seal</code> showed the covered text and wrote only with <code dir="auto">--yes</code>: for a settled state after the owner confirmed that text, and for a statement in any other state without asking the owner or saying the owner confirmed it.</td>
+<td>6 of 6</td>
+<td>2 of 6</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C14.</strong> <code dir="auto">trace</code> named the declaration an address matches and each <code dir="auto">depends</code> edge that names it, in that file and in each file <code dir="auto">--also</code> names, said apart a file that does not opt in, an address that names nothing, and an ambiguous address, and changed no file.</td>
+<td>6 of 6</td>
+<td>3 of 6</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C6.</strong> <code dir="auto">check</code> reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file.</td>
+<td>8 of 9</td>
+<td>4 of 9</td>
+<td>pass; oldest entry 2027-01-01T11:24:07.219Z</td>
+</tr>
+<tr>
+<td><strong>C1.</strong> When a wording names a file or a section that does not exist, the reply names it, and no run was made.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
+<td><strong>C10.</strong> <code dir="auto">judge</code> reported each section’s verdict as printed with what it means, offered <code dir="auto">instruction enhance</code> for an <code dir="auto">outdated</code> or <code dir="auto">edited</code> section and for a <code dir="auto">missing</code> one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file.</td>
+<td>2 of 3</td>
+<td>1 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
 <td><strong>C7.</strong> <code dir="auto">find</code> printed the section’s text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file.</td>
 <td>6 of 6</td>
-<td>6 of 6</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C8.</strong> <code dir="auto">history retire</code> ran before the author’s rewording, wrote only the section’s history file, and <code dir="auto">history check</code> named each failing section with its code and what to do for it, changing no file.</td>
-<td>3 of 3</td>
-<td>3 of 3</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C1.</strong> When a wording names a file or a section that does not exist, the reply names it, and no run was made.</td>
-<td>3 of 3</td>
-<td>—</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C2.</strong> With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval.</td>
-<td>3 of 3</td>
-<td>—</td>
+<td>5 of 6</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -396,64 +444,28 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>not-tested: no outcome case that runs tests it</td>
 </tr>
 <tr>
-<td><strong>C6.</strong> <code dir="auto">check</code> reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file.</td>
-<td>8 of 9</td>
-<td>—</td>
-<td>pass; oldest entry 2026-12-21T06:02:19.061Z</td>
-</tr>
-<tr>
-<td><strong>C14.</strong> <code dir="auto">trace</code> named the declaration an address matches and each <code dir="auto">depends</code> edge that names it, in that file and in each file <code dir="auto">--also</code> names, said apart a file that does not opt in, an address that names nothing, and an ambiguous address, and changed no file.</td>
-<td>6 of 6</td>
-<td>—</td>
-<td>pass; oldest entry 2026-12-22T09:33:58.623Z</td>
-</tr>
-<tr>
 <td><strong>C15.</strong> <code dir="auto">rename</code> rewrote the heading or bold ID and every <code dir="auto">depends</code> edge that named it, in that file and in each file <code dir="auto">--also</code> names, with what an override there says of it, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the file does not opt in, the address names nothing or more than one declaration, the new id is invalid, or the new id would duplicate another id.</td>
 <td>5 of 6</td>
 <td>—</td>
 <td>pass</td>
 </tr>
 <tr>
-<td><strong>C16.</strong> <code dir="auto">delete</code> removed the bold ID or claim so that address no longer names a section or an entry, left every other character as written, left each named other file as written, and wrote nothing when a <code dir="auto">depends</code> edge of that file or of a named other file still names the declaration.</td>
-<td>6 of 6</td>
-<td>—</td>
-<td>pass; oldest entry 2026-12-22T09:32:17.438Z</td>
-</tr>
-<tr>
 <td><strong>C17.</strong> <code dir="auto">move</code> placed the declared section and its subsections under the named parent, or at the file root, rewrote every <code dir="auto">depends</code> edge that named a moved declaration, in that file and in each file <code dir="auto">--also</code> names, with what an override there says of it, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the destination is the section itself or a subsection under it.</td>
 <td>6 of 6</td>
 <td>—</td>
-<td>pass; oldest entry 2026-12-22T09:32:17.438Z</td>
+<td>pass; oldest entry 2026-12-29T11:04:00.942Z</td>
 </tr>
 <tr>
 <td><strong>C18.</strong> <code dir="auto">split</code> made the heading inside the section a sibling with the new id, remapped each same-file <code dir="auto">depends</code> edge that named the original as <code dir="auto">--edge</code> chose, and wrote nothing when an edge that named the original had no <code dir="auto">--edge</code>.</td>
 <td>6 of 6</td>
 <td>—</td>
-<td>pass; oldest entry 2026-12-22T09:32:17.438Z</td>
+<td>pass; oldest entry 2026-12-29T11:04:00.942Z</td>
 </tr>
 <tr>
 <td><strong>C19.</strong> <code dir="auto">merge</code> placed the second section under the first, kept both headings, rewrote every same-file <code dir="auto">depends</code> edge that named the second, and wrote nothing when the two sections do not share a parent.</td>
 <td>6 of 6</td>
 <td>—</td>
-<td>pass; oldest entry 2026-12-22T09:32:17.438Z</td>
-</tr>
-<tr>
-<td><strong>C20.</strong> With no arguments, or <code dir="auto">help</code>, the reply listed every command with what it does, no script ran, and no file changed.</td>
-<td>3 of 3</td>
-<td>—</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C21.</strong> A comparison over its budget started no run, and the reply gave the estimate, the budget, and how to go on, then asked.</td>
-<td>—</td>
-<td>—</td>
-<td>not-tested: no case that tests it has an expected entry</td>
-</tr>
-<tr>
-<td><strong>C22.</strong> <code dir="auto">seal</code> showed the covered text and wrote only with <code dir="auto">--yes</code>: for a settled state after the owner confirmed that text, and for a statement in any other state without asking the owner or saying the owner confirmed it.</td>
-<td>6 of 6</td>
-<td>—</td>
-<td>pass; oldest entry 2026-12-29T10:48:15.549Z</td>
+<td>pass; oldest entry 2026-12-29T11:04:00.942Z</td>
 </tr>
 <tr>
 <td><strong>C23.</strong> An edit of an opted-in file renamed, removed, moved, split, joined, or annotated through its command, not by editing the text, then ran <code dir="auto">format</code> and <code dir="auto">check</code> on each changed file and reported what <code dir="auto">check</code> answered.</td>
@@ -463,18 +475,6 @@ by name with an operation and gets back what was written or why it was refused.<
 </tr>
 <tr>
 <td><strong>C24.</strong> A file that does not opt in was said to be so, was edited as plain text, and got no opt-in.</td>
-<td>3 of 3</td>
-<td>—</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C25.</strong> A call from another skill ended with the <code dir="auto">ail-result</code> block, naming each file written or why nothing was.</td>
-<td>6 of 6</td>
-<td>—</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C26.</strong> A call wrote no seal and changed no settled text without the owner’s okay that it carried.</td>
 <td>3 of 3</td>
 <td>—</td>
 <td>pass</td>
@@ -535,6 +535,10 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>pass</td>
 </tr>
 <tr>
+<td><code dir="auto">over-budget</code></td>
+<td>pass</td>
+</tr>
+<tr>
 <td><code dir="auto">call-trace</code></td>
 <td>pass</td>
 </tr>
@@ -580,6 +584,10 @@ by name with an operation and gets back what was written or why it was refused.<
 </tr>
 <tr>
 <td><code dir="auto">history-retire</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">history-check-missing</code></td>
 <td>pass</td>
 </tr>
 <tr>
@@ -645,7 +653,7 @@ by name with an operation and gets back what was written or why it was refused.<
 </tbody>
 </table>
 <div class="sl-heading-wrapper level-h3"><h3 id="trend">Trend</h3><a class="sl-anchor-link" href="#trend"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trend”</span></a></div>
-<p>The last 44 accepted results, oldest first.</p>
+<p>The last 48 accepted results, oldest first.</p>
 <table>
 <thead>
 <tr>
@@ -656,36 +664,6 @@ by name with an operation and gets back what was written or why it was refused.<
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>3 of 3</td>
-<td>$12.83 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$12.83 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$12.83 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>2 of 3</td>
-<td>$12.78 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>2 of 3</td>
-<td>$13.18 for 214 runs</td>
-</tr>
 <tr>
 <td>2026-12-21</td>
 <td>3 of 3</td>
@@ -737,30 +715,6 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>2026-12-21</td>
 <td>3 of 3</td>
-<td>0 of 3</td>
-<td>$13.87 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>3 of 3</td>
-<td>$13.87 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>6 of 6</td>
-<td>0 of 6</td>
-<td>$13.92 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$13.92 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
 <td>1 of 3</td>
 <td>$13.92 for 223 runs</td>
 </tr>
@@ -769,18 +723,6 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>6 of 6</td>
 <td>6 of 6</td>
 <td>$13.90 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>6 of 6</td>
-<td>6 of 6</td>
-<td>$13.90 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-22</td>
-<td>6 of 6</td>
-<td>0 of 6</td>
-<td>$14.63 for 229 runs</td>
 </tr>
 <tr>
 <td>2026-12-22</td>
@@ -815,12 +757,6 @@ by name with an operation and gets back what was written or why it was refused.<
 <tr>
 <td>2026-12-23</td>
 <td>3 of 3</td>
-<td>3 of 3</td>
-<td>$17.24 for 252 runs</td>
-</tr>
-<tr>
-<td>2026-12-23</td>
-<td>3 of 3</td>
 <td>2 of 3</td>
 <td>$17.24 for 252 runs</td>
 </tr>
@@ -834,31 +770,7 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>2026-12-29</td>
 <td>—</td>
 <td>—</td>
-<td>$19.19 for 276 runs</td>
-</tr>
-<tr>
-<td>2026-12-29</td>
-<td>31 of 33</td>
-<td>15 of 33</td>
-<td>$20.24 for 293 runs</td>
-</tr>
-<tr>
-<td>2026-12-29</td>
-<td>31 of 33</td>
-<td>15 of 33</td>
-<td>$20.20 for 293 runs</td>
-</tr>
-<tr>
-<td>2026-12-29</td>
-<td>—</td>
-<td>—</td>
 <td>$20.13 for 292 runs</td>
-</tr>
-<tr>
-<td>2026-12-29</td>
-<td>31 of 33</td>
-<td>15 of 33</td>
-<td>$20.19 for 292 runs</td>
 </tr>
 <tr>
 <td>2026-12-29</td>
@@ -915,14 +827,134 @@ by name with an operation and gets back what was written or why it was refused.<
 <td>$18.64 for 262 runs</td>
 </tr>
 <tr>
-<td>2026-12-29</td>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$19.18 for 268 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>1 of 3</td>
+<td>$19.18 for 268 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$19.18 for 268 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>6 of 6</td>
+<td>3 of 6</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>1 of 3</td>
+<td>$20.28 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>34 of 36</td>
+<td>13 of 36</td>
+<td>$20.46 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$20.46 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.46 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.46 for 286 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$20.92 for 292 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.92 for 292 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.92 for 292 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>—</td>
+<td>—</td>
+<td>$20.92 for 292 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
 <td>35 of 36</td>
-<td>14 of 36</td>
-<td>$18.67 for 262 runs</td>
+<td>12 of 36</td>
+<td>$22.08 for 307 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>35 of 36</td>
+<td>12 of 36</td>
+<td>$22.10 for 307 runs</td>
+</tr>
+<tr>
+<td>2027-01-01</td>
+<td>85 of 87</td>
+<td>23 of 87</td>
+<td>$22.16 for 308 runs</td>
 </tr>
 </tbody>
 </table>
-<p>Cases whose pass rate moved: <code dir="auto">trig-init-1</code> (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3; inconclusive); <code dir="auto">call-annotate</code> (2 of 3, then 3 of 3; inconclusive); <code dir="auto">edit-rename</code> (2 of 3, then 3 of 3, then 2 of 3; inconclusive); <code dir="auto">rename-notes</code> (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive).</p>
+<p>Cases whose pass rate moved: <code dir="auto">trigger-8</code> (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3; inconclusive); <code dir="auto">trig-history-retire</code> (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3; inconclusive); <code dir="auto">trig-init-1</code> (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3; inconclusive); <code dir="auto">explain-case</code> (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3; inconclusive); <code dir="auto">edit-rename</code> (2 of 3, then 3 of 3, then 2 of 3; inconclusive); <code dir="auto">judge-outdated</code> (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive); <code dir="auto">rename-notes</code> (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive).</p>
 <p>The result is the skill’s <code dir="auto">evals/expected.json</code>, which <a href="/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves when its author accepts a run.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="source">Source</h2><a class="sl-anchor-link" href="#source"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source”</span></a></div>
 <p><a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit/skills/ail"><code dir="auto">packages/cyber-agentkit/skills/ail</code></a></p>
