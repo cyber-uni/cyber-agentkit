@@ -1,5 +1,6 @@
 import type { BaselinePass, CriterionResult, InputHashes, Status, TestResult } from './test-result.js'
 import type { RoundsRun } from './test-rounds.js'
+import { type VersionComparison, versionVerdicts } from './version-verdict.js'
 
 /**
  * One saved result for a command that ran several batches (#638). The cases stay in the order the batches ran, on the
@@ -37,6 +38,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		modelChanged: _modelChanged,
 		comparedCarried: _comparedCarried,
 		moved: _moved,
+		comparison: _comparison,
 		comparedWith: _comparedWith,
 		noPrevious: _noPrevious,
 		rounds: _rounds,
@@ -72,6 +74,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 	const modelChanged = joinBy(results, (item) => item.modelChanged)
 	const comparedCarried = joinBy(results, (item) => item.comparedCarried)
 	const moved = joinBy(results, (item) => item.moved)
+	const comparison = mergeComparisons(results)
 	const changed = present(results, (item) => item.changed) ? (joinBy(results, (item) => item.changed) ?? []) : undefined
 	const partial = results.every((item) => item.partial)
 		? { cases: [...new Set(results.flatMap((item) => item.partial?.cases ?? []))] }
@@ -107,9 +110,18 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(modelChanged ? { modelChanged } : {}),
 		...(comparedCarried ? { comparedCarried } : {}),
 		...(moved ? { moved } : {}),
+		...(comparison ? { comparison } : {}),
 		...(comparedWith ? { comparedWith } : {}),
 		...(comparedWith || !results.some((item) => item.noPrevious) ? {} : { noPrevious: true as const }),
 	}
+}
+
+/** The cases every batch compared as one comparison, its verdicts decided over them all (#906). */
+function mergeComparisons(results: TestResult[]): VersionComparison | undefined {
+	if (!present(results, (item) => item.comparison)) return undefined
+	const cases = results.flatMap((item) => item.comparison?.cases ?? [])
+	const leftOut = joinBy(results, (item) => item.comparison?.leftOut)
+	return { cases, ...(leftOut ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
 }
 
 /** The rounds of every batch as one count, a batch that records none being one round (R246). */

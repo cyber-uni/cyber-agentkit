@@ -167,6 +167,7 @@ import {
 	sandboxReferenceName,
 	sandboxTemplatePrefix,
 } from './test-sandbox.js'
+import { verdictLines } from './version-verdict.js'
 import { type GitHubGet, githubGet, type JsonGet, jsonGet, type SupplyChainSignals } from './vet-signals.js'
 import { cloneSource, type FetchSource, parseVetSource } from './vet-source.js'
 import { readTrustList, trustListName } from './vet-trust.js'
@@ -641,6 +642,14 @@ function testText(result: TestResult, folder?: string): string {
 	else
 		for (const item of result.changed ?? [])
 			lines.push(`changed since ${result.comparedWith}: ${item.case} ${item.from} → ${item.to}`)
+	// Whether the skill as a whole did better, by a rule that takes chance into account (#906).
+	if (result.comparison)
+		lines.push(
+			...verdictLines(
+				result.comparison,
+				result.comparedWith === 'expected' ? 'the expected result' : 'the previous result',
+			),
+		)
 	// A comparison across models says so (R161): the same change and its models, one line for the cases sharing them.
 	const models = new Map<string, string[]>()
 	for (const item of result.modelChanged ?? []) {
@@ -653,7 +662,7 @@ function testText(result: TestResult, folder?: string): string {
 		)
 	for (const item of result.moved ?? [])
 		lines.push(
-			`moved across accepted results: ${item.case} ${item.rates.map((rate, index) => `${index === item.rates.length - 1 ? 'now ' : ''}${rate.passed} of ${rate.ran}`).join(' → ')}`,
+			`moved across accepted results: ${item.case} ${item.rates.map((rate, index) => `${index === item.rates.length - 1 ? 'now ' : ''}${rate.passed} of ${rate.ran}`).join(' → ')}${item.inconclusive ? '; inconclusive: runs this few can differ that much by chance' : ''}`,
 		)
 	// Last, so the reason for exit 1 is not lost among the lines above (#877).
 	if (result.exitReasons?.length) lines.push(`exit 1: ${result.exitReasons.join('; ')}`)

@@ -476,8 +476,21 @@ describe('compareWithHistory', () => {
 					{ at: at(2), passed: 3, ran: 3 },
 					{ at: at(3), passed: 2, ran: 3 },
 				],
+				inconclusive: true,
 			},
 		])
+	})
+
+	it('calls a moved case inconclusive only while no two of its rates differ by more than chance (#906)', () => {
+		const moved = (...passed: number[]) => {
+			const [last, ...history] = passed
+				.map((count, index) => result(index + 1, [{ case: 'a', status: 'pass', passed: count, ran: 5 }]))
+				.reverse()
+			return compareWithHistory(last as TestResult, history.reverse()).moved?.[0]
+		}
+		expect(moved(5, 3)).toMatchObject({ inconclusive: true })
+		expect(moved(5, 0)).not.toHaveProperty('inconclusive')
+		expect(moved(5, 0, 1)).not.toHaveProperty('inconclusive')
 	})
 
 	it('names a case that moved and came back, and treats equal rates over different run counts as unmoved', () => {

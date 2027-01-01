@@ -1131,3 +1131,39 @@ From cyber-agentkit#926: "result and report show mark used". Assumed: the Counci
 ## R287
 
 From cyber-agentkit#943: "The stub runs the way the skill does: `context` is kept (with `agent`, if set)." Leaving the agent off a stub that runs its reply script is an agent's choice; no Council words approve it.
+
+## UC6.40
+
+From the use cases of cyber-agentkit#906.
+
+## R300
+
+Issue cyber-agentkit#906: "Count the cases where the two versions disagree, and in which direction, and apply an exact two-sided sign test. At p below 0.05 the verdict is improved or worsened. Otherwise it is inconclusive."
+
+## R301
+
+Issue cyber-agentkit#906: "At least 6 cases must disagree before any verdict is possible, and the report says so when there are fewer."
+
+## R302
+
+Issue cyber-agentkit#906: "Results of different models are never pooled."
+
+## R303
+
+Not in the issue: without it, a change to a case, or runs counted on both sides, would read as a change of the skill. No Council words.
+
+## R304
+
+Issue cyber-agentkit#906: "A moved case is still listed with its rates, and is called inconclusive when its own runs cannot show a change." The test on one case is the one the issue's example uses (Fisher).
+
+## R305
+
+Issue cyber-agentkit#906: "Which cases pass, and the exit code, do not change."
+
+## R306
+
+Cyber-agentkit#952 asks for the verdict on held-out cases on their own. No Council words.
+
+## R307
+
+Saved results exist in users' repositories. No Council words.

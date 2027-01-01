@@ -148,7 +148,7 @@ describe('reportMarkdown', () => {
 		expect(text).toContain('### Trend')
 		expect(text).toContain('| 2026-11-01 | 2 of 3 | 1 of 3 | $2.00 for 30 runs |')
 		expect(text).toContain('| 2026-11-14 | 6 of 6 | 3 of 6 | $1.23 |')
-		expect(text).toContain('Cases whose pass rate moved: `two-prs` (2 of 3, then 3 of 3).')
+		expect(text).toContain('Cases whose pass rate moved: `two-prs` (2 of 3, then 3 of 3; inconclusive).')
 	})
 
 	it('shows no trend with a single accepted result', () => {

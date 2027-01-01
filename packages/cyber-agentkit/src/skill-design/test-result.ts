@@ -10,6 +10,7 @@ import type { Selection } from './stale-cases.js'
 import { armRuns, baselineRunsLeft, caseArms, type PlannedCase, type TestPlan } from './test-plan.js'
 import type { RoundsRun } from './test-rounds.js'
 import { recognizeUsageLimit } from './usage-limits.js'
+import { rateTest, type VersionComparison, verdictLevel, versionVerdicts } from './version-verdict.js'
 
 /**
  * `known-failure` is a case or criterion marked known to fail (#329) whose runs are below the threshold: no pass, and no
@@ -120,6 +121,8 @@ export type CaseStatus = {
 }
 /** One point of a case's pass rate: the result it comes from (its `at`), and how many runs went right of how many ran. */
 export type RatePoint = { at: string; passed: number; ran: number }
+/** A case whose pass rate moved; `inconclusive` when no two of its rates differ by more than chance can explain (#906). */
+export type MovedCase = { case: string; rates: RatePoint[]; inconclusive?: true }
 /** One thing a run tried that its containment refused, with the run that tried it. */
 export type Blocked = {
 	case: string
@@ -463,7 +466,12 @@ export type TestResult = {
 	 */
 	comparedCarried?: { case: string; reason: string }[]
 	/** The cases whose pass rate moved across the kept accepted results and this run, each with its rate in each, oldest first. */
-	moved?: { case: string; rates: RatePoint[] }[]
+	moved?: MovedCase[]
+	/**
+	 * What this run says of the skill against the version `comparedWith` holds (#906): each case both ran on the same
+	 * model, and the verdict for each model. Left out when no case can be compared; older results lack it.
+	 */
+	comparison?: VersionComparison
 	/** Set when there is neither an expected nor a previous result to compare with. */
 	noPrevious?: true
 	/**
@@ -1220,19 +1228,25 @@ export function compareWithHistory(result: TestResult, history: TestResult[]): T
 			return rate ? [{ at: point.at, ...rate }] : []
 		})
 		const differs = rates.some((rate) => rate.passed * rates[0]!.ran !== rates[0]!.passed * rate.ran)
-		return rates.length > 1 && differs ? [{ case: item.case, rates }] : []
+		if (rates.length < 2 || !differs) return []
+		const shown = rates.some((a, i) => rates.slice(i + 1).some((b) => rateTest(a, b) < verdictLevel))
+		return [{ case: item.case, rates, ...(shown ? {} : { inconclusive: true as const }) }]
 	})
 	return moved.length ? { ...rest, moved } : rest
 }
 
-/** Adds the cases that changed between pass and fail since `compared` (the expected result, else the previous one), or marks that there is none (R26). */
+/**
+ * Adds the cases that changed between pass and fail since `compared` (the expected result, else the previous one) and
+ * the verdict against it (#906), or marks that there is none (R26).
+ */
 export function compareWithPrevious(
 	result: TestResult,
 	compared: TestResult | undefined,
 	comparedWith: 'expected' | 'previous' = 'previous',
+	definitions?: Record<string, string>,
 ): TestResult {
 	if (!compared) return { ...result, noPrevious: true }
-	const { modelChanged: _modelChanged, ...rest } = result
+	const { modelChanged: _modelChanged, comparison: _comparison, ...rest } = result
 	const before = new Map(compared.cases.map((item) => [item.case, item.status]))
 	const changed = result.cases.flatMap((item) => {
 		if (result.partial && !result.partial.cases.includes(item.case)) return []
@@ -1241,7 +1255,49 @@ export function compareWithPrevious(
 		return flipped && from ? [{ case: item.case, from, to: item.status }] : []
 	})
 	const modelChanged = modelChanges(result, compared)
-	return { ...rest, comparedWith, changed, ...(modelChanged.length ? { modelChanged } : {}) }
+	const comparison = compareVersions(result, compared, definitions)
+	return {
+		...rest,
+		comparedWith,
+		changed,
+		...(modelChanged.length ? { modelChanged } : {}),
+		...(comparison ? { comparison } : {}),
+	}
+}
+
+/**
+ * This run against an earlier result, as two versions of the skill (#906). A case counts only when its rates differ by
+ * the skill alone: both hold a rate, it ran on the same model, its own definition is the same, and the runs are not the
+ * same runs. `definitions` is the hash of each case's definition in `compared`, its own when left out; a case with no
+ * hash on either side is taken as the same. Undefined when the two share no case with a rate.
+ */
+export function compareVersions(
+	result: TestResult,
+	compared: TestResult,
+	definitions: Record<string, string> = compared.inputs?.cases ?? {},
+): VersionComparison | undefined {
+	// A resume holds the runs of the result it resumed.
+	if (result.resumedFrom !== undefined && result.resumedFrom === compared.at) return undefined
+	const before = caseRates(compared)
+	const now = caseRates(result)
+	const otherModel = new Map(modelChanges(result, compared).map((item) => [item.case, item]))
+	const cases: VersionComparison['cases'] = []
+	const leftOut: NonNullable<VersionComparison['leftOut']> = []
+	for (const { case: id, runsReused } of result.cases) {
+		const from = before.get(id)
+		const to = now.get(id)
+		if (!from || !to || (result.partial && !result.partial.cases.includes(id))) continue
+		const model = otherModel.get(id)
+		const definition = result.inputs?.cases[id]
+		const at = compared.cases.find((item) => item.case === id)?.at ?? compared.at
+		if (model) leftOut.push({ case: id, reason: `it ran on another model then (${model.from}, now ${model.to})` })
+		else if (definition && definitions[id] && definitions[id] !== definition)
+			leftOut.push({ case: id, reason: 'the case itself changed since' })
+		else if (runsReused?.at === at) leftOut.push({ case: id, reason: 'it kept the runs it would be compared with' })
+		else cases.push({ case: id, model: caseModel(result, id), from, to })
+	}
+	if (!cases.length && !leftOut.length) return undefined
+	return { cases, ...(leftOut.length ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
 }
 
 /** The value seen most often, the first seen of those tied; undefined for none. */

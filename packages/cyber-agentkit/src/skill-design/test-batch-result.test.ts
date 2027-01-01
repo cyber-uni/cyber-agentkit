@@ -53,6 +53,26 @@ describe('combineBatchResults (#638)', () => {
 		expect(combined.noPrevious).toBeUndefined()
 	})
 
+	it('decides one verdict over the cases every batch compared (#906)', () => {
+		const batch = (at: string, ids: string[]) =>
+			result({
+				at,
+				cases: [],
+				comparedWith: 'expected',
+				comparison: {
+					cases: ids.map((id) => ({
+						case: id,
+						model: 'sonnet',
+						from: { passed: 0, ran: 3 },
+						to: { passed: 3, ran: 3 },
+					})),
+					verdicts: [],
+				},
+			})
+		const combined = combineBatchResults([batch('1', ['a', 'b', 'c']), batch('2', ['d', 'e', 'f'])])
+		expect(combined.comparison?.verdicts).toMatchObject([{ verdict: 'improved', compared: 6 }])
+	})
+
 	it('keeps the resume record of the batch a usage limit stopped, and the cases that finished before it', () => {
 		const combined = combineBatchResults([
 			result({
