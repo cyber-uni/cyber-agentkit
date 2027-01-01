@@ -44,7 +44,9 @@ Paths are relative to the file you write in.
 A dependency on a **section** covers everything under it, subsections included. A dependency on an **entry** covers that
 one item or paragraph, what is nested in it, and what it depends on.
 
-`instruction check` does not look up `ref:` targets, because what a name resolves to depends on the machine.
+`instruction check` does not look up `ref:` targets, because what a name resolves to depends on the machine. The
+[editor extension](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-1010/instruction-language/start/#1-install-the-editor-extension) does look, and marks a name
+it cannot find with a hint.
 
 An asset is a file an agent loads by name. Its name is the full file name, with the extension, and it has no `#id`. The file
 with exactly that name answers, from the highest tier that holds it. `instruction check`, `format`, and `explain` do look
