@@ -2,7 +2,7 @@
 	"name": "vscode-ail",
 	"displayName": "Agent Instruction Language (AIL)",
 	"description": "Syntax highlighting, check errors, completion, and rename for the Agent Instruction Language (AIL) in Markdown files.",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"private": true,
 	"publisher": "unional",
 	"icon": "images/icon.png",

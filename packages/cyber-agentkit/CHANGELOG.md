@@ -1,5 +1,43 @@
 # cyber-agentkit
 
+## 3.11.0
+
+### Minor Changes
+
+- 6d58dce: Keep every `skill test` run from stopping the machine, whatever its case declares. `shutdown`, `reboot`, `poweroff`, `halt`, the `systemctl` verbs that power off, restart, or suspend, and PowerShell's `Stop-Computer` and `Restart-Computer` are refused in a run, also through `sudo` and with `--sandbox folder-only`, unless the case stubs them. The sandbox also hides the programs themselves. On WSL a run can no longer start Windows programs or read the Windows drives.
+- 731aa84: `skill test` and `instruction compare` on Codex now say when your global `AGENTS.md` reached every run, in the report and in the saved result (`leaks`), and only when you have one. With `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN` set, each run starts from an empty Codex folder, so that file stays out. Before the first run the test asks `codex login status`, with no model call, and stops with `error: login:` when a run would not be logged in. `headlessInvocation('codex').isolation` names the files behind the leak (`leakFiles`), the login check (`login.status`), and the sign-in command (`login.signIn`); `login.passEnv` no longer lists `OPENAI_API_KEY`, which `codex exec` does not read as a login.
+- abdf6c3: Let a skill declare its effects outside its own files with `metadata.effects`, such as `system:power`. `skill check` then warns when an effect does not go through one script with an override or dry-run switch, and when an eval case neither stubs it nor is marked `effects: outside` or the new `effects: none`. It also warns when a script powers the machine off, publishes, or merges and the skill does not declare it. `skill test` refuses to run a skill that declares a `system:` effect without the sandbox. A skill that declares nothing is checked as before.
+- 3031a7b: Add `cyber-agentkit exec <pkg>@<range>`, and `execPackage()` from `cyber-agentkit/exec`, to run a package's command from a copy this machine has installed. It looks in `node_modules`, in npm's global folder, and in the plugins of every harness, so a session can run a package that only another harness has as a plugin, with nothing on `PATH`. With no match it runs `npx`, or with `--local-only` exits 127 and downloads nothing.
+- 141f0dc: Ask what a word of an instruction file means: `explainInstructionWord` answers it for a key, a state, or the version, with a link to its documentation. The `instruction check` warning `unrecorded-source` now shows how to add the source, and `unsealed-section` says to seal once the owner has confirmed the text.
+- 1e26236: Add `cyber-agentkit instruction uninstall <name>`, which takes out what `instruction install` added and nothing else, and `cyber-agentkit instruction list`, which shows what is installed and what is out of date. `instruction install --as section` now records what it wrote in `.agents/instructions/<name>.sections.json`.
+- 89088ea: `skill test` and `instruction compare` can drive Copilot CLI, Gemini CLI, and Qwen Code: `--harness copilot-cli`, `gemini-cli`, or `qwen-code`. Each run starts from an empty config folder, so it takes its login only from a variable, such as `GH_TOKEN`, `GEMINI_API_KEY`, or `OPENAI_API_KEY`; without one the test stops with `error: login:`. `headlessInvocation()` declares the `isolation` of the three, with the new `login.store` value `'env'`. Cursor is still refused, now with the reason, in `isolationGap` too: its output is not verified to show that a skill was used.
+- 4ff1157: Warn in `skill check` when a skill's script names a path that holds on one machine only, such as `/home/<user>`, `/Users/<user>`, `/mnt/c`, or `C:\Windows` (`POR-1`). A skill with no such path is reported as before.
+- a6c4db5: `headlessInvocation` and `headlessCommand` now cover OpenCode, Kilo Code, Cline, Crush, OpenHands, and the
+  Auggie CLI, which they reported as `unknown`. So `installedHarnesses` also reports the ones on `PATH`.
+  `modelFlag` is now optional: OpenHands takes no model on the command line, and `headlessCommand` throws when
+  given one.
+- f5ef8a3: `referencePlace` is exported: it tells which reference a Markdown file contributes to, and from which tier, by the folder it sits in. Pass it to `renameInstructionIdAcross` and the other functions that change several files, so that an override follows the file it is laid over, as the commands do.
+- 0d8975e: `skill test --compare <folder or git revision>` runs another version of the skill beside the working copy in the same session, with their runs mixed in time, and reports whether the skill improved, worsened, or is inconclusive against it. The estimate counts the runs of both versions.
+- 28efd33: `skill test` and `skill report` show each model's own score and case results side by side when two models ran the same case. There is no score, pass, or verdict across models.
+  
+  The expected result keeps one entry per model for a case, named by the model that ran, with the other models' entries under `otherModels`. A run is compared with its own model's entries, and a baseline is reused only for the model it was recorded on. Expected results from before are read as they are.
+- aa35a90: `skill test` says whether the skill improved, worsened, or is inconclusive against the result it is compared with. It applies an exact two-sided sign test over the cases whose pass rate differs, needs at least 6 of them, and gives each model a verdict of its own. The saved result holds it as `comparison`.
+  
+  A case listed under `moved` is marked `inconclusive` when its own runs are too few to show a change. Which cases pass, and the exit code, do not change.
+- 1d78b0d: `instruction check` warns when a state is written in a heading, as in `### **UC1** (assumed) — Title`, with the new problem `state-in-heading`. A state there was never read, and nothing said so. Write it alone on its own line under the heading. The warning fails the check only with `--strict`.
+- 71c9767: Let an eval case replace commands with `stubs: { commands: [...] }`, so `skill test` runs a skill that ends in a system effect without the effect. Each run finds a stand-in for the command first on `PATH`, which records the call and does nothing. The new checks `command-called` and `command-not-called` decide a criterion from the recorded calls: the arguments, the count, and whether the call came after a file was written. The `plugin-eval` backend does not run such a case.
+
+### Patch Changes
+
+- 15336c8: The `ail` skill's argument hint and command table now show that `check` takes several instruction files and folders, and `--strict`. They showed one file, though `check` already took more.
+- 57b6d7b: Run the stub of a forked skill on a subagent. `skill test` dropped `context: fork` from a stub, so it ran inline and its caller saw the reply as something it had written itself, where the real skill returns a tool result. The stub now keeps `context`, and `agent` unless the stub runs its reply script. It also drops `disallowed-tools`, which could stop that script.
+- 5141ca8: Reading references no longer runs a command that a repository's own Git configuration names as its file watcher (`core.fsmonitor`), so it is safe in a repository you have not vouched for.
+- 6b95c32: The notes of `instruction install --as hook` say what real sessions showed: `claude -p` runs a project hook in an
+  untrusted folder, `codex exec` skips an untrusted hook without saying so, and Copilot CLI does not run the hook again
+  after `/compact`.
+- beaa31d: Stop reporting an eval case marked `effects: outside` as stale. `skill test` never runs such a case, so `skill check` (VER-18) no longer warns about it, `skill test` and its estimate no longer count it as stale, and `skill structure` leaves it out of the cases an edit makes stale. The test still names it as skipped.
+- 9a11a4e: The place of a state with qualifiers, such as `(decided, beta)`, is right. `stateRange` pointed at the start of the line instead.
+
 ## 3.10.0
 
 ### Minor Changes
