@@ -15,9 +15,20 @@
 
 The claims are in [evidence.md](./evidence.md), the answer in [conclusion.md](./conclusion.md).
 
+## Live test
+
+[cyber-agentkit#940](https://github.com/cyber-uni/cyber-agentkit/issues/940), 2027-01-01, with the hooks
+`cyber-agentkit` 3.10.0 wrote. The instruction named a made-up code word, and every session got the same prompt asking
+for it, so a quoted word shows the text arrived. The control removed the hook and its copy of the text. Transcripts,
+rollouts, and event logs showed how many times the text was added. The project was a throwaway git repository outside
+any session scratchpad (E-CC-L5). The results are E-CC-L1 to E-CC-L5, E-CODEX-L1 to E-CODEX-L4, and E-COPILOT-L1 to
+E-COPILOT-L4.
+
 ## Open
 
-- None of the output shapes was run against a live harness.
+- The Codex user hook was not run.
+- `/clear` and `/compact` were not typed in Codex's TUI; its app server was driven instead.
+- Copilot CLI's compaction was tried once, by hand. Automatic compaction was not tried.
 - The working directory Copilot CLI gives a hook with no `cwd` is not documented. The installed command finds the
   repository root from it.
 - Whether Copilot CLI honors the nested output shape a `.claude/settings.json` hook prints is not documented. The

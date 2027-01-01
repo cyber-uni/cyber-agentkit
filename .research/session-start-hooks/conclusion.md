@@ -2,7 +2,8 @@
 
 ## Last updated
 
-2026-12-25. Read from vendor documentation, source, and forum posts. No hook was run live.
+2027-01-01. The three harnesses offered a hook were run live (Claude Code 2.1.358, codex-cli 0.177.4, Copilot CLI
+1.0.129). Cursor rests on its documentation and forum posts only.
 
 ## Question
 
@@ -19,6 +20,20 @@ the file and the output, so one shape does not serve all.
 | Claude Code | `.claude/settings.json` / `$CLAUDE_CONFIG_DIR/settings.json` | `hookSpecificOutput.additionalContext` | folder trust |
 | Codex | `.codex/hooks.json` / `$CODEX_HOME/hooks.json` | `hookSpecificOutput.additionalContext` | the user trusts the hook in `/hooks` |
 | Copilot CLI | `.github/hooks/*.json` / `$COPILOT_HOME/hooks/*.json` | `additionalContext` | folder trust |
+
+## Seen live
+
+| Check | Claude Code | Codex | Copilot CLI |
+| --- | --- | --- | --- |
+| Project hook reaches the session | yes (E-CC-L1) | yes (E-CODEX-L1) | yes (E-COPILOT-L1) |
+| User hook reaches the session | yes (E-CC-L1) | not run: it needs a write to the real `$CODEX_HOME` | yes (E-COPILOT-L1) |
+| Held once beside the instruction file | yes (E-CC-L2) | yes (E-CODEX-L3) | yes (E-COPILOT-L3) |
+| After resume | there (E-CC-L3) | there, one more copy each time (E-CODEX-L4) | there, hook runs again (E-COPILOT-L4) |
+| After clear | there (E-CC-L3) | there (E-CODEX-L4) | there (E-COPILOT-L4) |
+| After compaction | there (E-CC-L3) | there (E-CODEX-L4) | only through the summary (E-COPILOT-L4) |
+| Needed first | folder trust, interactive only (E-CC-L4) | trusted project and trusted hook (E-CODEX-L2) | folder trust (E-COPILOT-L2) |
+
+## Other facts
 
 - **Cursor** documents `sessionStart` with `additional_context`, but acknowledges that a timing bug drops that context,
   and no fix is announced for the desktop app (E-CUR-H1). A hook that usually works is worse than an instruction file,
