@@ -1,32 +1,30 @@
 {
 	"version": 2,
 	"skill": "ail",
-	"at": "2026-12-29T11:14:40.832Z",
+	"at": "2027-01-01T11:38:33.106Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
-	"baseline": "not run: the test ran with --no-baseline",
+	"baseline": "without the skill",
 	"model": "mid",
 	"judge": "mid",
-	"cost": 18.6713,
-	"totalRuns": 262,
+	"cost": 22.1639,
+	"totalRuns": 308,
 	"totalsFrom": {
 		"runs": [
-			"2026-12-21T06:02:19.061Z",
-			"2026-12-21T06:05:41.389Z",
-			"2026-12-22T09:32:17.438Z",
-			"2026-12-22T09:33:58.623Z",
-			"2026-12-22T11:20:59.702Z",
-			"2026-12-23T09:39:09.676Z",
-			"2026-12-29T10:48:15.549Z",
-			"2026-12-29T10:50:29.502Z",
-			"2026-12-29T10:51:44.242Z",
-			"2026-12-29T10:57:57.180Z",
 			"2026-12-29T11:00:43.709Z",
 			"2026-12-29T11:04:00.942Z",
-			"2026-12-29T11:14:40.832Z"
+			"2026-12-29T11:14:40.832Z",
+			"2027-01-01T11:21:46.894Z",
+			"2027-01-01T11:22:33.812Z",
+			"2027-01-01T11:24:07.219Z",
+			"2027-01-01T11:26:40.964Z",
+			"2027-01-01T11:29:27.685Z",
+			"2027-01-01T11:32:53.676Z",
+			"2027-01-01T11:37:02.016Z",
+			"2027-01-01T11:38:33.106Z"
 		],
-		"entries": 69
+		"entries": 72
 	},
 	"criteria": [
 		"C1",
@@ -61,7 +59,7 @@
 		"C5": "no outcome case that runs tests it"
 	},
 	"reported": {
-		"scripts": "sha256:0bfe4a8834b4c8bd3ca89883ddd3c20288f4257566d6942347316c1a81505453",
+		"scripts": "sha256:518a452a65c63e58ebb7c5ea182c8b7017674a94254a1788da0dd93af20c95a4",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},

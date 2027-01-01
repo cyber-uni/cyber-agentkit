@@ -9,3 +9,15 @@ outcome:
       C8:
         - script: grep -q "Hand mechanical work to a subagent" sections/delegation.history.md && grep -q "tighten the first rule" sections/delegation.history.md
         - script: grep -q "Hand mechanical work to a subagent and keep the decisions." sections/delegation.md && test "$(grep -c '^## ' sections/delegation.md)" = 1
+  - id: history-check-missing
+    prompt: I reworded two of the AGENTS.md sections this plugin ships. Compare this
+      branch with main. Did I retire the old wording of each one? If not, tell
+      me what is wrong and how to fix it, but don't change anything.
+    files: files/history-check-missing
+    setup: setup/history-check-missing.sh
+    criteria: [C8]
+    checks:
+      C8:
+        - regex: 'delegation[\s\S]{0,400}history-entry-missing|history-entry-missing[\s\S]{0,400}delegation'
+        - regex: '\b[Rr]etir(e|ing)\b|\b[Aa]dd(ing)?\b[^\n]{0,80}\bentry\b'
+        - script: test -z "$(git status --porcelain)" && test "$(git rev-list --count main..HEAD)" = 2
