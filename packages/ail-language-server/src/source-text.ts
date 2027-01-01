@@ -45,3 +45,21 @@ export function sourceText(text: string) {
 		positionAt: (offset: number) => position(lineAt(offset), offset - (starts[lineAt(offset)] as number)),
 	}
 }
+
+/**
+ * Where an edit that ends at `end` and adds `close` has to end: an editor that pairs `<` with `>` leaves a `>` behind an
+ * open comment, which goes once the comment is closed.
+ */
+export function closedEnd(source: string, end: number, close: string): number {
+	const at = source.indexOf('\n', end)
+	const lineEnd = at < 0 ? source.length : at
+	return close.endsWith('-->') && /^[ \t]*>[ \t]*$/.test(source.slice(end, lineEnd)) ? lineEnd : end
+}
+
+/** What may have to close what the writer has left open at `offset`, the least first. */
+export function closings(source: string, offset: number): string[] {
+	const front = /^---\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(source)?.[0].length ?? 0
+	if (offset < front) return ['', '"', "'", ']', '"]', "']"]
+	const commented = source.lastIndexOf('<!--', offset - 1) > source.lastIndexOf('-->', offset - 1)
+	return commented ? ['', ' -->', ']', '] -->'] : ['', ']']
+}
