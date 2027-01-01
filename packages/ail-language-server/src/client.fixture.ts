@@ -19,6 +19,8 @@ import {
 	DidSaveTextDocumentNotification,
 	ExitNotification,
 	type FileChangeType,
+	type Hover,
+	HoverRequest,
 	InitializedNotification,
 	InitializeRequest,
 	type InitializeResult,
@@ -178,6 +180,8 @@ export async function startClient(
 			})
 			return answer as CompletionItem[]
 		},
+		hover: (uri: string, line: number, character: number): Promise<Hover | null> =>
+			connection.sendRequest(HoverRequest.type, { textDocument: { uri }, position: { line, character } }),
 		/** The next diagnostics of `uri` after the `seen` first notifications. */
 		async diagnosticsAfter(seen: number, uri: string): Promise<Diagnostic[]> {
 			for (;;) {

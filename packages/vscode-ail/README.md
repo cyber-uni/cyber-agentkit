@@ -69,6 +69,8 @@ These are the errors and warnings that `cyber-agentkit instruction check` report
 - **In Restricted Mode**, files are colored and checked as usual. The checker reads the files that yours names, and runs
   nothing from the workspace.
 
+A settled state with no source (`unrecorded-source`) or no seal (`unsealed-section`) links to the page that explains it.
+
 To fix a file from the command line, use the
 [`cyber-agentkit` commands](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/).
 
@@ -101,6 +103,16 @@ The ids of another file come after its path and `#`, in `depends` and in a menti
 ![The ids of rules.md suggested after ../rules.md# in a depends comment](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-other-file.png)
 
 VS Code for the web has no completion.
+
+## What a word means
+
+Point at a key such as `from` or `seal`, a state such as `(decided)`, or the version, and a sentence or two says what it
+means, with a link to its documentation.
+
+![The meaning of the key from, shown on hover with a link](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/hover.png)
+
+For another tool's key, such as `sdd.from`, you see whose key it is, and that AIL does not read it. VS Code for the web
+shows none of this.
 
 ## Guides named by `ref:`
 

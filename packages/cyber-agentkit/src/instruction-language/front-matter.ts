@@ -84,6 +84,25 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 	}
 }
 
+/** Each key of the `metadata` map as YAML reads it, and where the text writes the key and, for a scalar, its value. */
+export function frontMatterKeys(
+	text: string,
+): { key: string; keySpan: FrontMatterSpan; valueSpan?: FrontMatterSpan }[] {
+	const match = blockPattern.exec(text)
+	if (match === null || match[1] === undefined) return []
+	const raw = match[1]
+	const base = match[0].indexOf('\n') + 1
+	const pairs = mapPairs(parseDocument(raw).value)
+	const metadata = mapPairs(pairs?.find((pair) => scalarValue(pair.key) === 'metadata')?.value) ?? []
+	return metadata.flatMap((pair) => {
+		const key = scalarValue(pair.key)
+		const keySpan = spanOf(raw, base, scalarOf(pair.key))
+		if (typeof key !== 'string' || keySpan === undefined) return []
+		const valueSpan = spanOf(raw, base, scalarOf(pair.value))
+		return [{ key, keySpan, ...(valueSpan === undefined ? {} : { valueSpan }) }]
+	})
+}
+
 /** A tool's own key of the `metadata` map, with its values as YAML reads them and where the text writes them. */
 export type FrontMatterToolKey = {
 	/** The key without YAML quotes, such as `sdd.from`. */

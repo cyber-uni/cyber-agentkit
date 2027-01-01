@@ -3,6 +3,7 @@ import {
 	type InstructionAssetLookup,
 	type InstructionCheckProblem,
 	type InstructionFileLookup,
+	instructionProblemUrl,
 } from 'cyber-agentkit/instruction-language'
 import { type Diagnostic, DiagnosticSeverity } from 'vscode-languageserver'
 import { sourceText } from './source-text.js'
@@ -34,6 +35,7 @@ export function diagnostics(
 		.map(({ severity, code, message, line }) => {
 			const at = Math.min(Math.max(line, 1), lines.length) - 1
 			const written = lines[at] as string
+			const href = instructionProblemUrl(code)
 			return {
 				range: {
 					start: position(at, written.length - written.trimStart().length),
@@ -41,6 +43,7 @@ export function diagnostics(
 				},
 				severity: severities[severity],
 				code,
+				...(href === undefined ? {} : { codeDescription: { href } }),
 				source: 'ail',
 				message,
 			}

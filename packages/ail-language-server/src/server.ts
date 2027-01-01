@@ -16,6 +16,7 @@ import { codeLenses } from './code-lens.js'
 import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
+import { hover } from './hover.js'
 import { otherFileIds } from './other-file-ids.js'
 import { referenceHints, referenceNameItems, referenceTargets } from './reference-targets.js'
 import { createReferences } from './references.js'
@@ -136,6 +137,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 				codeLensProvider: {},
 				...navigation(capabilities),
 				...seal(initializationOptions?.seal === true),
+				hoverProvider: true,
 				completionProvider: { triggerCharacters: [...completionTriggers] },
 			},
 			serverInfo: { name: 'ail-language-server' },
@@ -209,6 +211,11 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 				? undefined
 				: await referenceNameItems(text, path, position, () => references.guides(path))
 		return ids ?? names ?? completions(text, path, position, snippets, folderList)
+	})
+
+	connection.onHover(({ textDocument: { uri }, position }) => {
+		const text = open.get(uri)
+		return text === undefined ? null : hover(text, pathOf(uri), position)
 	})
 
 	connection.onCodeLens(async ({ textDocument: { uri } }) => {

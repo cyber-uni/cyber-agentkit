@@ -9,12 +9,13 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - [completion](#completion) of ids, of the file and of other files, of keys and states, and of files and folders where a
   path goes
 - [go to definition](#references) of a guide named by `ref:`, and a hint on a name that stands for nothing
+- [hover](#hover): what a key, a state, or the version means, with a link to its documentation
 - [code lens](#code-lens): above each id, how many places in the workspace cite it
 - [go to definition, find references, and rename](#definition-references-and-rename) for ids, across the workspace
 - [sealing](#seal) a statement or a section, in an editor that shows the text and asks first
 
 A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, no
-suggestions, no code lens, no definition, references, or rename, and no seal. That
+suggestions, no code lens, no hovers, no definition, references, or rename, and no seal. That
 includes the check's `missed-opt-in` warning.
 
 ## Completion
@@ -58,6 +59,17 @@ one that has the name answers.
 
 Answers are kept for 30 seconds and looked up once you pause typing, so a hint may come a moment after the other
 problems. A guide that changes outside the workspace is seen after that time, at your next edit.
+
+This was tried in VS Code. It was not tried in the other editors below.
+
+## Hover
+
+On a key such as `from` or `seal`, on a state such as `(decided)`, or on the version, hover says what it means in a
+sentence or two and links to its documentation. It works in comments and for the `ail` keys in front matter. For another
+tool's key, such as `sdd.from`, it says whose key it is and that AIL does not read it. What the key means is for that tool
+to say.
+
+The problems `unrecorded-source` and `unsealed-section` carry a link of their own, and their messages say how to fix them.
 
 This was tried in VS Code. It was not tried in the other editors below.
 

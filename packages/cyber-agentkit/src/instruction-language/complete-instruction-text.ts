@@ -12,13 +12,14 @@ import { declarationWords } from './declaration-keys.js'
 import { frontMatterBlock } from './front-matter.js'
 import { identifierGrammar } from './identifier.js'
 import type { InstructionEntry, InstructionModel, InstructionSection } from './instruction-model.js'
+import { declarationHelp, keyHelp, stateHelp } from './keyword-help.js'
 import { type InstructionLayout, readInstructionLayout } from './parse-instruction-file.js'
 import { targetMembers } from './parse-target.js'
 import { markSource } from './qualifiers.js'
 import { itemColumn, listMarkerPattern } from './read-markdown.js'
 import { addressMatcher } from './section-address.js'
 import { normalizedText } from './source-text.js'
-import { type StatementState, settledStates, sourcedStates, statementStates } from './states.js'
+import { settledStates, sourcedStates, statementStates } from './states.js'
 
 /** A replacement of the text from `start` to `end`, offsets into the text as `normalizeInstructionText` gives it. */
 export type InstructionCompletionEdit = { start: number; end: number; text: string }
@@ -203,17 +204,6 @@ function mentions(place: Place): InstructionCompletion[] {
 	return ids(probe, source, { start, end }, { after })
 }
 
-/** The sentence a key is shown with. */
-const keyDetails: Record<LanguageKey, string> = {
-	depends: 'what this relies on',
-	plugin: "a plugin's claim on the section",
-	seal: 'a fingerprint of the text it covers',
-	from: 'who or what a state came from',
-	extends: 'the files this one is laid over',
-	remove: 'rules of the file below to leave out',
-	over: 'a fingerprint of the rule below that this replaces',
-}
-
 /** The value written with a key: one the check accepts, with tab stops for what only the writer knows. */
 type Value = { text: string; snippet?: string }
 
@@ -392,9 +382,9 @@ function inComment(place: Place, open: number): InstructionCompletion[] {
 	const taken = new Set(written.map(({ key }) => key))
 	const suggestions = (Object.keys(languageKeys) as LanguageKey[]).flatMap((name) => {
 		if (!(languageKeys[name] as readonly AnnotationPlace[]).includes(at.kind) || taken.has(name)) return []
-		if (renaming) return [key(name, keyDetails[name], range, { lead })]
+		if (renaming) return [key(name, keyHelp[name].brief, range, { lead })]
 		const holds = value(name)
-		return holds === undefined ? [] : [key(name, keyDetails[name], range, { lead, value: holds, tail })]
+		return holds === undefined ? [] : [key(name, keyHelp[name].brief, range, { lead, value: holds, tail })]
 	})
 	// Only the comment that opts the file in declares short keys.
 	const optsIn =
@@ -404,18 +394,13 @@ function inComment(place: Place, open: number): InstructionCompletion[] {
 	return [
 		...suggestions,
 		...declarationWords.map((word) =>
-			key(`${word}.`, declarationDetails[word], range, {
+			key(`${word}.`, declarationHelp[word].brief, range, {
 				lead,
 				tail,
 				value: { ...stop('ref:', 'reference'), name: stop('', 'name') },
 			}),
 		),
 	]
-}
-
-const declarationDetails: Record<(typeof declarationWords)[number], string> = {
-	imports: 'a short key for a file or a reference',
-	implements: 'a short key for what this file fulfils',
 }
 
 function inFrontMatter(place: Place): InstructionCompletion[] {
@@ -479,7 +464,7 @@ function inFrontMatter(place: Place): InstructionCompletion[] {
 	const keys = (Object.keys(languageKeys) as LanguageKey[])
 		.filter((name) => (languageKeys[name] as readonly AnnotationPlace[]).includes('file') && !taken.has(`ail.${name}`))
 		.map((name) =>
-			key(`ail.${name}`, keyDetails[name], range, {
+			key(`ail.${name}`, keyHelp[name].brief, range, {
 				...(renaming ? {} : { value: name === 'depends' ? target(offered, '"') : { ...stop('"ref:', 'name', '"') } }),
 			}),
 		)
@@ -487,22 +472,11 @@ function inFrontMatter(place: Place): InstructionCompletion[] {
 	return [
 		...keys,
 		...declarationWords.map((word) =>
-			key(`ail.${word}.`, declarationDetails[word], range, {
+			key(`ail.${word}.`, declarationHelp[word].brief, range, {
 				value: { ...stop('ref:', 'reference'), name: stop('', 'name') },
 			}),
 		),
 	]
-}
-
-/** What each state says of where a statement came from. */
-const stateDetails: Record<StatementState, string> = {
-	approved: 'the owner wrote it or approved its wording',
-	decided: 'the owner said it firmly',
-	accepted: 'the owner said ok to a proposal',
-	tentative: 'the owner hedged',
-	derived: 'worked out from the project',
-	borrowed: 'comes from outside the project',
-	assumed: 'nothing is behind it',
 }
 
 const labelledStart = new RegExp(
@@ -549,7 +523,7 @@ function states(place: Place): InstructionCompletion[] {
 		const item: InstructionCompletion = {
 			kind: 'state',
 			label: word,
-			detail: stateDetails[state],
+			detail: stateHelp[state].brief,
 			start,
 			end,
 			text: `${word}${space}`,

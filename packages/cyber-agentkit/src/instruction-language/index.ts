@@ -50,6 +50,8 @@ export type {
 	InstructionSection,
 } from './instruction-model.js'
 export { instructionModelSchema } from './instruction-model-schema.js'
+export type { InstructionHelp, InstructionWordHelp } from './keyword-help.js'
+export { explainInstructionWord, instructionProblemUrl } from './keyword-help.js'
 export type { InstructionExtendsFunction } from './laid-over.js'
 export { extendsFunctions } from './laid-over.js'
 export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } from './merge-instruction-section.js'
