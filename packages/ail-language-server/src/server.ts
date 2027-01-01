@@ -14,6 +14,7 @@ import {
 import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
+import { otherFileIds } from './other-file-ids.js'
 import { semanticTokens } from './semantic-tokens.js'
 import { tokenModifiers, tokenTypes } from './token-types.js'
 import { createWorkspace } from './workspace.js'
@@ -141,9 +142,12 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		return builder.build()
 	})
 
-	connection.onCompletion(({ textDocument: { uri }, position }) => {
+	connection.onCompletion(async ({ textDocument: { uri }, position }) => {
 		const text = open.get(uri)
-		return text === undefined ? [] : completions(text, pathOf(uri), position, snippets, folderList)
+		if (text === undefined) return []
+		const path = pathOf(uri)
+		const ids = path === undefined ? undefined : await otherFileIds(text, path, position, workspace.idsIn)
+		return ids ?? completions(text, path, position, snippets, folderList)
 	})
 
 	connection.listen()
