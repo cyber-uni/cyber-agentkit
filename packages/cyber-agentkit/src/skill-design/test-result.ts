@@ -243,6 +243,8 @@ export type ReuseSnapshot = Pick<
 
 /** The options of a test that a resume of it runs with again (R163). */
 export type ResumeOptions = {
+	/** The other version the test compares with (#907): its folder's path, or its commit. */
+	compare?: string
 	harness: string
 	backend: string
 	cases?: string[]
@@ -1080,7 +1082,7 @@ export function readPromptfooOutput(
 			target,
 		})),
 	)
-	return {
+	const made: TestResult = {
 		version: 1,
 		skill: meta.skill,
 		at: meta.at,
@@ -1125,6 +1127,11 @@ export function readPromptfooOutput(
 				}
 			: {}),
 		...(cost ? { cost: Math.round(cost * 10000) / 10000 } : {}),
+	}
+	if (!plan.compare) return made
+	return {
+		...made,
+		comparison: sessionComparison(made, plan, plan.compare, (id) => byCase(id, other).filter(ok)),
 	}
 }
 
@@ -1257,7 +1264,7 @@ export function compareWithPrevious(
 	definitions?: Record<string, string>,
 ): TestResult {
 	if (!compared) return { ...result, noPrevious: true }
-	const { modelChanged: _modelChanged, comparison: _comparison, ...rest } = result
+	const { modelChanged: _modelChanged, comparison: own, ...rest } = result
 	const before = new Map(compared.cases.map((item) => [item.case, item.status]))
 	const changed = result.cases.flatMap((item) => {
 		if (result.partial && !result.partial.cases.includes(item.case)) return []
@@ -1266,7 +1273,8 @@ export function compareWithPrevious(
 		return flipped && from ? [{ case: item.case, from, to: item.status }] : []
 	})
 	const modelChanged = modelChanges(result, compared)
-	const comparison = compareVersions(result, compared, definitions)
+	// Two versions run in one session say more than a result of another day does (#907).
+	const comparison = own?.against ? own : compareVersions(result, compared, definitions)
 	return {
 		...rest,
 		comparedWith,
@@ -1312,6 +1320,39 @@ export function compareVersions(
 	}
 	if (!cases.length && !leftOut.length) return undefined
 	return { cases, ...(leftOut.length ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
+}
+
+/**
+ * The two versions a test ran in one session (#907): each case's rate with the other version, from that arm's runs, and
+ * with the skill, from the result. A case with no finished run in one of the arms is left out.
+ */
+export function sessionComparison(
+	result: TestResult,
+	plan: TestPlan,
+	against: string,
+	otherRuns: (id: string) => Row[],
+): VersionComparison {
+	const now = caseRates(result)
+	const cases: VersionComparison['cases'] = []
+	const leftOut: NonNullable<VersionComparison['leftOut']> = []
+	for (const item of plan.cases) {
+		const ids = [...new Set([...Object.keys(item.rubrics), ...Object.keys(item.judged)])]
+		// An outcome case with nothing to check has no rate in either version.
+		if (item.kind === 'outcome' && !ids.length) continue
+		const runs = otherRuns(item.id)
+		const right = (row: Row) =>
+			item.kind === 'trigger'
+				? !!row.response?.metadata?.fired === (item.expect === 'fire')
+				: ids.every((id) => criterionPassed(row, id).pass)
+		const to = now.get(item.id)
+		if (!to) leftOut.push({ case: item.id, reason: 'no run with this version finished' })
+		else if (!runs.length) leftOut.push({ case: item.id, reason: 'no run with the other version finished' })
+		else {
+			const from = { passed: runs.filter(right).length, ran: runs.length }
+			cases.push({ case: item.id, model: caseModel(result, item.id), from, to })
+		}
+	}
+	return { against, cases, ...(leftOut.length ? { leftOut } : {}), verdicts: versionVerdicts(cases) }
 }
 
 /** The value seen most often, the first seen of those tied; undefined for none. */

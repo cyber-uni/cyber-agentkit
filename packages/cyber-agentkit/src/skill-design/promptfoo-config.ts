@@ -230,6 +230,8 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				...(item.network?.length ? { network: JSON.stringify(item.network) } : {}),
 				// The harness's subagent tool, for a case that hands a step to a fresh subagent; both arms get it (#439).
 				...(tool ? { subagentTool: tool } : {}),
+				// The other arm holds another version of the skill, so a trigger case runs there too (#907).
+				...(plan.compare ? { __bothArms: 'true' } : {}),
 				rubrics: JSON.stringify(item.rubrics),
 			},
 			assert,

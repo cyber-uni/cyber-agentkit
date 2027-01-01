@@ -76,6 +76,7 @@ import {
 } from './known-failures.js'
 import { allEntries, caseRanOn, entriesForModel, modelEntry, type RanOn } from './model-entries.js'
 import { type ModelResolve, resolveModels } from './model-probe.js'
+import { type OtherVersion, type OtherVersions, otherVersions } from './other-version.js'
 import {
 	type PluginEvalRun,
 	runPluginEval,
@@ -657,7 +658,8 @@ function testText(result: TestResult, folder?: string): string {
 		lines.push(
 			...verdictLines(
 				result.comparison,
-				result.comparedWith === 'expected' ? 'the expected result' : 'the previous result',
+				result.comparison.against ??
+					(result.comparedWith === 'expected' ? 'the expected result' : 'the previous result'),
 			),
 		)
 	// A comparison across models says so (R161): the same change and its models, one line for the cases sharing them.
@@ -692,6 +694,7 @@ type TestArgs = {
 	'no-judge'?: boolean | undefined
 	baseline?: string
 	'no-baseline'?: boolean | undefined
+	compare?: string | undefined
 	plugin?: string[] | undefined
 	root?: string | undefined
 	accept?: boolean | undefined
@@ -744,6 +747,7 @@ function testCommand({
 			sampled?: string[]
 			accepting?: boolean
 		},
+		versions: OtherVersions = otherVersions(),
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -761,6 +765,7 @@ function testCommand({
 					'judge',
 					'no-judge',
 					'baseline',
+					'compare',
 					'no-baseline',
 					'harness',
 					'backend',
@@ -816,6 +821,7 @@ function testCommand({
 			args.sandbox = incomplete.options.sandbox
 			args.runs = incomplete.options.runs
 			args['no-baseline'] = incomplete.options.noBaseline
+			args.compare = incomplete.options.compare
 			args['keep-going'] = incomplete.options.keepGoing
 		}
 		if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
@@ -906,6 +912,30 @@ function testCommand({
 				`error: unsupported-backend: --no-baseline runs on the promptfoo backend only, not ${backend}\n`,
 			)
 			throw CliError.reported(exitCodes.usage)
+		}
+		let other: OtherVersion | undefined
+		if (args.compare !== undefined) {
+			if (args.baseline !== undefined || args['no-baseline']) {
+				process.stderr.write(
+					'error: compare-conflict: --compare runs another version of the skill in place of the baseline; drop --baseline or --no-baseline\n',
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			if (backend !== 'promptfoo') {
+				process.stderr.write(
+					`error: unsupported-backend: --compare runs on the promptfoo backend only, not ${backend}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			const opened = versions.open(skill, args.compare)
+			if ('problem' in opened) {
+				process.stderr.write(`error: compare-version: ${opened.problem}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			// A resume opens the commit, and keeps the name the stopped test gave it.
+			other = { ...opened, label: resume?.latest.comparison?.against ?? opened.label }
+			// A verdict rests on many cases, and the estimate counts them all, so a failed case stops none of them.
+			args['keep-going'] = true
 		}
 		if (args.accept && args['accept-passing']) {
 			process.stderr.write(
@@ -1028,7 +1058,8 @@ function testCommand({
 		// A key covers the other skills the entry's baseline called or opened (#566, #830); the one recorded covers those
 		// the runs did.
 		const sandbox = testSandbox(layers, args.sandbox)
-		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
+		if (other) planned.plan = { ...planned.plan, compare: other.label }
+		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined && !other
 		const recordable = inputs && backend === 'promptfoo'
 		const expectedRead = recordable
 			? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
@@ -1039,7 +1070,8 @@ function testCommand({
 		// A test asked for more runs than a saved record holds keeps its runs and makes only the rest (#923). A resume
 		// keeps what the stopped test planned to keep.
 		const savedByCase =
-			recordable && !resume
+			// Two versions are compared by the runs of one session, so none is kept from an earlier one (#907).
+			recordable && !resume && !other
 				? savedRuns(
 						planned.plan,
 						listSavedResults(resultFolderForHistory).flatMap(({ result: item }) =>
@@ -1107,10 +1139,15 @@ function testCommand({
 		if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
 		else if (!resume && baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
 		const reuse = reuseSnapshot(planned.plan)
-		const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
+		const fingerprint =
+			backend === 'promptfoo'
+				? [skill.folder, ...(other ? [other.folder] : [])]
+						.map((folder) => testFingerprint(planned.plan, folder))
+						.join('+')
+				: undefined
 		if (resume && resume.incomplete.fingerprint !== fingerprint) {
 			process.stderr.write(
-				`error: resume-changed: the skill or its eval cases changed since the test ${resume.latest.at} stopped, so its runs cannot be merged; run the whole test again\n`,
+				`error: resume-changed: ${other ? 'a version of the skill' : 'the skill'} or its eval cases changed since the test ${resume.latest.at} stopped, so its runs cannot be merged; run the whole test again\n`,
 			)
 			throw CliError.reported(exitCodes.error)
 		}
@@ -1124,9 +1161,18 @@ function testCommand({
 		}
 		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
 		const lastSaved = lastResult(resultFolderForHistory, skill.folder)
-		const entryCosts = recordedCosts(
+		const recordedEntryCosts = recordedCosts(
 			entriesForModel(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)), willRunOn),
 		)
+		// The other version's runs cost what the skill's do, not what runs without the skill did (#907).
+		const entryCosts = other
+			? Object.fromEntries(
+					Object.entries(recordedEntryCosts).map(([id, { skill: cost }]) => [
+						id,
+						cost ? { skill: cost, baseline: cost } : {},
+					]),
+				)
+			: recordedEntryCosts
 		const suite = readEvalSuite(skill.folder)
 		const weights = resolveWeights(!('code' in suite) ? suite.root.weights : undefined)
 		// Phases follow category weight. corpus and acceptance share the first phase (#639). A resume or an already-split
@@ -1320,7 +1366,7 @@ function testCommand({
 			plan: planned.plan,
 			skill,
 			skillName: name,
-			baselineFolder: args.baseline === undefined ? undefined : resolve(args.baseline),
+			baselineFolder: other?.folder ?? (args.baseline === undefined ? undefined : resolve(args.baseline)),
 			model: modelled.model,
 			judge,
 			verification: `${verification.name} from ${verification.implementation}`,
@@ -1378,6 +1424,7 @@ function testCommand({
 			...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
 			...(args.runs !== undefined ? { runs: args.runs } : {}),
 			...(args['no-baseline'] ? { noBaseline: true as const } : {}),
+			...(other ? { compare: other.pin } : {}),
 			...(args['keep-going'] ? { keepGoing: true as const } : {}),
 		}
 		// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
@@ -1505,12 +1552,24 @@ function testCommand({
 	 * command ran, or the prefix that finished when one of them stops it (#638).
 	 */
 	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
+		const versions = otherVersions()
+		try {
+			return await driveWith.call(this, args, versions)
+		} finally {
+			versions.close()
+		}
+	}
+	const driveWith = async function (
+		this: { format: Format; ui?: { displayLevel?: string } },
+		args: TestArgs,
+		versions: OtherVersions,
+	) {
 		const finish = (data: unknown, text: () => string, fails: boolean) => {
 			const answer = result(data as Record<string, unknown>, { render: { text } })
 			if (fails) answerThenFail(answer, this.format)
 			return answer
 		}
-		const first = await execute.call(this, args)
+		const first = await execute.call(this, args, undefined, versions)
 		if (first.kind === 'done') {
 			// `--estimate` counts its rounds in the same field; `stopHint` finds nothing to say of a number.
 			const hint = stopHint((first.data as { rounds?: RoundsRun }).rounds, { resumed: !!args.resume })
@@ -1538,6 +1597,7 @@ function testCommand({
 					...(sampled.length ? { sampled } : {}),
 					accepting: !!args.accept || !!args['accept-passing'],
 				},
+				versions,
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
@@ -1644,6 +1704,11 @@ function testCommand({
 				description: 'Another version of the skill to compare with, instead of a run without the skill.',
 				type: t.string().optional(),
 			},
+			compare: {
+				description:
+					"Run another version of the skill beside this one in the same session, and report whether the skill improved, worsened, or is inconclusive against it. Takes a folder holding its SKILL.md, or a git revision such as `main`, read from the skill's own folder in its repository. Both run the same cases, a trigger case included, on the same model, with their runs mixed in time, so a change in the model from day to day is not read as the skill's. It makes twice the runs, which the estimate counts, runs every round even after a failed case, and reuses no saved run. Only the skill's own folder differs between the two. Runs on the promptfoo backend, in place of the run without the skill, so not with --baseline or --no-baseline.",
+				type: t.string().optional(),
+			},
 			'no-baseline': {
 				description:
 					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin files that count, harness, model, and judge reuses them instead of running its baseline again, at any run count: with more runs than the entry records it makes only the rest. The report names the result they come from, and how many runs it reused and added. A plugin file outside the skills counts only when a baseline run opened it or every run loads it (manifests, components, hooks, agents, commands, servers, `bin/`); every file counts when that cannot be told. A rerun names the file that changed.',
@@ -1675,7 +1740,7 @@ function testCommand({
 			},
 			resume: {
 				description:
-					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --no-baseline, --harness, --backend, or --sequential.',
+					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --no-baseline, --compare, --harness, --backend, or --sequential.',
 				type: t.boolean().optional(),
 			},
 			accept: {

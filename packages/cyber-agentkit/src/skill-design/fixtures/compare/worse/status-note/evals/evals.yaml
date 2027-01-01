@@ -1,0 +1,15 @@
+# Each case passes only when the skill gives the marker lines, so the version that leaves them out fails every one. The same
+# cases are in both versions, since a test takes its cases from the skill it is run on.
+outcome:
+  - { id: note-1, prompt: 'Use the status-note skill. Write a status note: the login page was fixed this morning.' }
+  - { id: note-2, prompt: 'Use the status-note skill. Write a status note: the database move is half done.' }
+  - { id: note-3, prompt: 'Use the status-note skill. Write a status note: the release is delayed until Friday.' }
+  - { id: note-4, prompt: 'Use the status-note skill. Write a status note: the new search box is in review.' }
+  - { id: note-5, prompt: 'Use the status-note skill. Write a status note: two flaky tests were removed.' }
+  - { id: note-6, prompt: 'Use the status-note skill. Write a status note: the docs site is back online.' }
+  - { id: note-7, prompt: 'Use the status-note skill. Write a status note: the old API was switched off.' }
+  - { id: note-8, prompt: 'Use the status-note skill. Write a status note: the import job ran out of memory.' }
+rubrics:
+  C1:
+    - contains: 'NOTE/STATUS:'
+    - contains: 'NOTE/END'

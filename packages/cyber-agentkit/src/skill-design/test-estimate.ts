@@ -57,6 +57,8 @@ export type TestEstimate = {
 	runs: number
 	/** The estimated cost in US dollars, or `null` when no cost is known and the run count stands in for it. */
 	estimate: number | null
+	/** When the test compares two versions of the skill (#907): the other one, which makes half of `runs`. */
+	compare?: string
 	/**
 	 * `per-case` sums each planned case's recorded cost per arm (#394), pricing a run with no recorded cost at the
 	 * average of the runs the entries record (#552), else the last saved result's average, else the default; `last-result` scales the last saved result's cost; `per-run-default`
@@ -146,6 +148,7 @@ export function estimateTest(
 	return {
 		skill,
 		runs,
+		...(plan.compare ? { compare: plan.compare } : {}),
 		estimate: rounded,
 		basis,
 		...(basis === 'per-case' && unrecorded ? { unrecordedRuns: unrecorded } : {}),
@@ -194,7 +197,10 @@ export function estimateText(estimate: TestEstimate): string {
 							? 'from the last result'
 							: 'at the default per-run cost'
 				})`
-	let line = `skill test: ${estimate.runs} runs, ${cost}; budget $${estimate.budget.cost} or ${estimate.budget.runs} runs: ${estimate.within ? 'within' : 'over'}`
+	const both = estimate.compare
+		? ` (${estimate.runs / 2} with this version, ${estimate.runs / 2} with ${estimate.compare})`
+		: ''
+	let line = `skill test: ${estimate.runs} runs${both}, ${cost}; budget $${estimate.budget.cost} or ${estimate.budget.runs} runs: ${estimate.within ? 'within' : 'over'}`
 	const took = estimate.last?.durationMs
 	if (took)
 		line += `; last time ${estimate.last?.runs ?? 'an unknown number of'} runs took about ${Math.max(1, Math.round(took / 60_000))} min`

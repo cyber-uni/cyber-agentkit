@@ -195,13 +195,20 @@ export type TestPlan = {
 	notRun: { case: string; reason: string; kind: 'skipped' }[]
 	/** Set by `--no-baseline` (#551): only the arm with the skill runs, so no case has a baseline. */
 	noBaseline?: true
+	/**
+	 * Set when the test compares the skill with another version of it in the same session (#907): what the report calls
+	 * that version. It takes the baseline's arm, and runs every case as often as the skill does, a trigger case included.
+	 */
+	compare?: string
 }
 
 /**
  * How many baseline runs an outcome case of the plan makes: all its runs, or with a reused baseline only those it lacks
- * to reach the plan's run count (#568); none for a trigger case or with `--no-baseline`.
+ * to reach the plan's run count (#568); none for a trigger case or with `--no-baseline`. When the plan compares two
+ * versions (#907), the other version's runs: every run of every case.
  */
 export function baselineRunsLeft(plan: TestPlan, item: PlannedCase): number {
+	if (plan.compare) return plan.runs
 	if (item.kind === 'trigger' || plan.noBaseline) return 0
 	// Saved runs graded again count as reused ones (#565).
 	const reused = item.baselineFrom ?? item.baselineRegrade
