@@ -30,6 +30,11 @@ rule applies there, so detection reports `unknown`.
 | OpenHands | `AI_AGENT=openhands` (SDK 1.40.1 and later; not the OpenHands CLI 1.16.0) | `AI_AGENT=openhands`, or `OPENHANDS_EVENT_TYPE` with `OPENHANDS_PROJECT_DIR` | — |
 | Auggie CLI | — | `AUGMENT_HOOK_EVENT` with `AUGMENT_PROJECT_DIR` | — |
 
+Since 2026-06-18, Gemini CLI no longer serves individual Google accounts, free or paid. It runs with a
+Gemini Code Assist Standard or Enterprise license, or an API or Vertex AI key. Google sends individual
+users to Antigravity CLI, which the library does not detect.
+([Google's announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/))
+
 ## When the answer is unknown
 
 The library reports `unknown` rather than guess:
