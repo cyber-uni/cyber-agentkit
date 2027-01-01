@@ -1,6 +1,6 @@
 # Agent Instruction Language (AIL) for VS Code
 
-Syntax highlighting, check errors as you type, completion, and reference counts, for the
+Syntax highlighting, check errors as you type, completion, navigation, and rename, for the
 [Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) in Markdown files,
 such as `AGENTS.md` and `SKILL.md`.
 
@@ -69,7 +69,7 @@ These are the errors and warnings that `cyber-agentkit instruction check` report
 - **In Restricted Mode**, files are colored and checked as usual. The checker reads the files that yours names, and runs
   nothing from the workspace.
 
-To rename a section or fix a file from the command line, use the
+To fix a file from the command line, use the
 [`cyber-agentkit` commands](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/).
 
 ## What it completes
@@ -117,6 +117,24 @@ To turn the lines off, clear **Ail > Code Lens: Enabled** in the settings, or se
 ```
 
 VS Code for the web does not show them.
+
+## Go to an ID, and rename it
+
+With the cursor on `[#R4]`, or on a target such as `depends: rules.md#R4`:
+
+- **Go to Definition** (F12) opens the place that declares R4, in this file or another one.
+- **Find All References** (Shift+F12) lists every place in the workspace that cites it. It works on the ID itself too.
+- **Rename Symbol** (F2) changes the ID and everything that names it, in every AIL file of the workspace. One undo takes it
+  back in all of them.
+
+When R9 is already taken, or a place cannot follow, such as the range `#{R1..R9}`, VS Code shows why and nothing changes.
+On a heading without an ID, type the new heading.
+
+A key of another tool, such as `sdd.from`, is not changed, and nor is an ordinary link such as `[later](#later-work)`. A
+message tells you where one still names the old ID. In a Markdown file that does not use AIL, renaming a heading works as
+VS Code does it without this extension.
+
+VS Code for the web has none of these.
 
 ## Known limits
 

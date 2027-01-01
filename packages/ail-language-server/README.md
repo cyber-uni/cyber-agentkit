@@ -9,9 +9,10 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - [completion](#completion) of ids, of the file and of other files, of keys and states, and of files and folders where a
   path goes
 - [code lens](#code-lens): above each id, how many places in the workspace cite it
+- [go to definition, find references, and rename](#definition-references-and-rename) for ids, across the workspace
 
 A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, no
-suggestions, and no code lens. That
+suggestions, no code lens, and no definition, references, or rename. That
 includes the check's `missed-opt-in` warning.
 
 ## Completion
@@ -52,6 +53,32 @@ the editor only if the editor watches files for it (`workspace/didChangeWatchedF
 
 Code lens was tried in VS Code. It was not tried in the other editors below. To turn it off in VS Code, see the
 [extension](../vscode-ail/README.md#what-cites-an-id).
+
+## Definition, references, and rename
+
+| Request | On | What it gives |
+| --- | --- | --- |
+| Go to definition | A mention, or a target of `depends` or `extends` that names an id | Where the id is declared, in this file or another one. A range such as `#{R1..R3}` gives each id it takes in |
+| Find references | An id, or a place that cites it | The places [code lens](#code-lens) counts |
+| Rename | An id, or a place that cites it | One edit that changes the id and everything that names it |
+
+All three read the text of an open file as the editor holds it, saved or not.
+
+Rename follows the rules of `cyber-agentkit instruction rename`. It looks in the AIL files of the workspace, and it is all
+or nothing: when the new id is taken or not valid, or one place cannot follow, such as a range that takes the id in, the
+editor shows why and nothing changes. A heading without an id of its own is renamed by its words. An edit names the
+version of each open file, where the editor takes that.
+
+- The key `from` follows, as the command does it, although it is not listed as a reference.
+- A tool's own key, such as `sdd.from`, does not follow. Nor does a `ref:` target such as `ref:commit.message#R1`, or an
+  ordinary Markdown link to a heading. When one names the id, a message says where.
+- A seal that was valid and covers a renamed id is written again, as the command does it, since the text says the same. A
+  broken seal stays broken, and a rename never adds one.
+
+In an editor that asks several servers for a rename, this one has to come first: a Markdown server that renames headings,
+as VS Code's own does, changes links and not what AIL reads.
+
+They were tried in VS Code, and not in the other editors below.
 
 ## Get the server
 
@@ -202,7 +229,7 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
 
 ## What it does not do
 
-- No renaming, go to definition, or quick fixes.
+- No quick fixes.
 - Completion suggests no reference or asset names, and no ids of a reference (after `ref:name#`).
 - An editor other than VS Code may not list a chosen folder's entries until you ask again.
 - An edge to another file is checked against the text your editor holds when that file is open, saved or not, and
