@@ -51,7 +51,7 @@ async function output(run: () => Promise<number>): Promise<{ code: number; text:
 const style = (text: string) => `## Style\n\n${text}\n`
 
 describe('the local tier (#805)', () => {
-	it('applies over the repo tier, and under the managed one', async () => {
+	it('R100, R230: applies over the repo tier, and under the managed one', async () => {
 		const { root, local } = clone()
 		write(root, '.agents/references/name.md', `${style('repo')}\n## Repo\n\nkept\n`)
 		write(fakeHome.value, '.agents/references/name.md', `${style('user')}\n## User\n\nkept\n`)
@@ -64,7 +64,7 @@ describe('the local tier (#805)', () => {
 		expect((await output(() => load(['name'], { root }))).text).toContain('## Style\n\nmanaged')
 	})
 
-	it('is shared by the worktrees of a clone, and git never lists its files', async () => {
+	it('R229: is shared by the worktrees of a clone, and git never lists its files', async () => {
 		const { root, dir } = clone()
 		git(root, 'commit', '-q', '--allow-empty', '-m', 'first')
 		const linked = join(root, '..', 'linked')
@@ -180,7 +180,7 @@ describe('the local tier (#805)', () => {
 })
 
 describe('a local write outside a git repository (#805)', () => {
-	it('is refused with a clear message, while loading passes over the tier', async () => {
+	it('R232: is refused with a clear message, while loading passes over the tier', async () => {
 		const root = tempDir()
 		write(root, '.agents/references/name.md', style('repo'))
 		expect((await output(() => load(['name'], { root }))).code).toBe(0)

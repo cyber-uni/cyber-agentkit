@@ -65,7 +65,7 @@ describe('listReferences', () => {
 		expect(listing.layers[1]?.outcome).toMatch(/^shadowed by repo .*\(remove\)$/)
 	})
 
-	it('keeps exactly the names a pattern matches, * standing for any run of characters', () => {
+	it('R302: keeps exactly the names a pattern matches, * standing for any run of characters', () => {
 		const layers = [
 			layer('repo', { 'tracker.github.md': doc('g'), 'tracker.jira.md': doc('j'), 'trackers.md': doc('t') }),
 		]
@@ -107,7 +107,7 @@ describe('searchReferences', () => {
 		expect(searchReferences('gone', layers()).matches).toEqual([])
 	})
 
-	it('searches a name no extends orders once per plugin, as its qualified name', () => {
+	it('R304: searches a name no extends orders once per plugin, as its qualified name', () => {
 		const plugins = [
 			layer('plugin', { 'shared.md': doc('one') }, 'a'),
 			layer('plugin', { 'shared.md': doc('two') }, 'b'),

@@ -41,7 +41,7 @@ describe('step sections (R52, UC9)', () => {
 		expect(warnings).toEqual(['extends-invalid'])
 	})
 
-	it('contributes only the listed sections of a step; its other sections are not used', () => {
+	it('R310: contributes only the listed sections of a step; its other sections are not used', () => {
 		const resolved = resolveReference('name', [
 			layer('repo', { 'name.md': '---\nextends:\n  - base\n  - house:\n      sections: [Close]\n---\n' }),
 			plugin('house', { 'name.md': house }),

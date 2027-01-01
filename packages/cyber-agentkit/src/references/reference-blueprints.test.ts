@@ -276,6 +276,30 @@ describe('loading a blueprint (UC31)', () => {
 		])
 	})
 
+	it('R318: warns for a needed feature the capability reference has no section for, and says nothing for a partial one', async () => {
+		const root = setup()
+		write(
+			root,
+			'.agents/references/gitlab.capabilities.md',
+			`---
+merge: replace
+---
+
+${gitlab
+	.replace('\n## Issue links\n\nLinks between issues.\n', '')
+	.replace('## Epics\n\n', '## Epics\n\n**Partial.** Only at the group level.\n\n')
+	.replace(/^---\n[\s\S]*?\n---\n/, '')}`,
+		)
+
+		expect(await load(['project-tracker.blueprints.gitlab.issues'], { root, format: 'json' })).toBe(0)
+		const [entry] = json<Loaded[]>()
+		expect(entry?.content).toContain('glab issue create')
+		expect(entry?.warnings?.map(({ code }) => code)).toEqual(['interface-check', 'interface-check'])
+		expect(entry?.warnings?.[0]?.message).toContain(
+			'needs Issue links, which gitlab.capabilities has no feature section for',
+		)
+	})
+
 	it('reports the same warning from check, which it never fails (R116)', () => {
 		const repoLayer = layer('repo', {
 			'gitlab.capabilities': '## Epics\n\n**Unsupported.** Our self-hosted tier has no epics.\n',

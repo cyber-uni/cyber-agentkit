@@ -6,7 +6,8 @@ import type { ReferenceLayer } from './reference-layers.js'
 import { parseReferenceName, referenceNames, resolveReference } from './resolve-reference.js'
 
 function layer(tier: ReferenceLayer['tier'], documents: Record<string, string> = {}): ReferenceLayer {
-	const dir = mkdtempSync(join(tmpdir(), 'reference-formats-'))
+	const dir = join(mkdtempSync(join(tmpdir(), 'reference-formats-')), 'references')
+	mkdirSync(dir)
 	for (const [file, content] of Object.entries(documents)) {
 		mkdirSync(dirname(join(dir, file)), { recursive: true })
 		writeFileSync(join(dir, file), content)
@@ -61,6 +62,14 @@ describe('non-Markdown references (R65 to R71)', () => {
 			layer('user', { 'checks.json': json }),
 		])
 		expect(resolved.status).toBe('missing')
+	})
+
+	it('R72: takes no path for a name, and answers none from an assets folder', () => {
+		const held = layer('repo', { 'checks.json': json })
+		mkdirSync(join(held.dir, '../assets'), { recursive: true })
+		writeFileSync(join(held.dir, '../assets/table.json'), json)
+		expect(parseReferenceName('../assets/table').invalid).toBeDefined()
+		expect(resolveReference('table', [held]).status).toBe('missing')
 	})
 
 	it('rejects a name that ends in a data extension (R69)', () => {

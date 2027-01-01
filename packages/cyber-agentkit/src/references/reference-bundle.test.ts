@@ -87,7 +87,7 @@ describe('bundleDefaults', () => {
 	const canonical = '---\nextends: [default]\n---\n## Title\n\n[Bug] <summary>\n'
 	const expectedCopy = `---\n${noticeLine('bug-title')}\n---\n\n## Title\n\n[Bug] <summary>\n`
 
-	it('writes a missing copy in --write mode, and it then checks current', () => {
+	it('R322: writes a missing copy in --write mode, and it then checks current', () => {
 		const folder = plugin('bug-title', canonical)
 		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
 		expect(written.entries).toEqual([
@@ -123,14 +123,14 @@ describe('bundleDefaults', () => {
 		expect(report.entries[0]).toMatchObject({ name: 'bug-title', state: 'stale' })
 	})
 
-	it('reports a missing copy without writing it when only checking', () => {
+	it('R323: reports a missing copy without writing it when only checking', () => {
 		const folder = plugin('bug-title', canonical)
 		const report = bundleDefaults({ folder, pluginRoot: root, write: false })
 		expect(report.ok).toBe(false)
 		expect(report.entries[0]).toEqual({ name: 'bug-title', state: 'missing', file: 'references/bug-title.default.md' })
 	})
 
-	it('rewrites a stale copy in --write mode', () => {
+	it('R322: rewrites a stale copy in --write mode', () => {
 		const folder = plugin('bug-title', canonical)
 		put(join(folder, 'references/bug-title.default.md'), 'old text\n')
 		const report = bundleDefaults({ folder, pluginRoot: root, write: true })
@@ -138,7 +138,7 @@ describe('bundleDefaults', () => {
 		expect(readFileSync(join(folder, 'references/bug-title.default.md'), 'utf8')).toBe(expectedCopy)
 	})
 
-	it('flags a copy held under the wrong name, and leaves it alone', () => {
+	it('R321, R322: flags a copy held under the wrong name, and leaves it alone', () => {
 		const folder = plugin('bug-title', canonical)
 		put(join(folder, 'references/bug-title.md'), 'copy\n')
 		const report = bundleDefaults({ folder, pluginRoot: root, write: true })
@@ -146,7 +146,7 @@ describe('bundleDefaults', () => {
 		expect(report.ok).toBe(false)
 	})
 
-	it('reports a copy the skill no longer loads as an orphan, and never deletes it', () => {
+	it('R321, R322: reports a copy the skill no longer loads as an orphan, and never deletes it', () => {
 		const folder = plugin('bug-title', canonical)
 		put(join(folder, 'references/retired.default.md'), 'gone\n')
 		const report = bundleDefaults({ folder, pluginRoot: root, write: true })
@@ -159,7 +159,7 @@ describe('bundleDefaults', () => {
 		expect(readFileSync(join(folder, 'references/retired.default.md'), 'utf8')).toBe('gone\n')
 	})
 
-	it('treats a name with no canonical reference in the plugin as unbundled, not a failure', () => {
+	it('R321: treats a name with no canonical reference in the plugin as unbundled, not a failure', () => {
 		const folder = plugin('bug-title', canonical, 'Load `triage` with the `reference` skill of `cyber-agentkit`.\n')
 		const report = bundleDefaults({ folder, pluginRoot: root, write: true })
 		expect(report.entries).toEqual([{ name: 'triage', state: 'unbundled', file: 'references/triage.default.md' }])

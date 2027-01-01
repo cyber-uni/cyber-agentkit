@@ -18,7 +18,7 @@ describe('readContract', () => {
 		expect(readContract(block).value).toEqual({ id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] })
 	})
 
-	it('names each problem of a malformed block', () => {
+	it('R156: names each problem of a malformed block', () => {
 		expect(readContract({}).problems).toEqual(['has no `contract:` block in its frontmatter'])
 		expect(readContract({ contract: { id: 'Bad Id', version: 0, parties: ['A', 'a'] } }).problems).toEqual([
 			'id is "Bad Id"; it is one kebab-case segment, such as delegation',
@@ -41,13 +41,13 @@ describe('checkContract', () => {
 		expect(checkContract('delegation.contract', block, body)).toEqual([])
 	})
 
-	it('fails a name that is not <id>.contract', () => {
+	it('R156: fails a name that is not <id>.contract', () => {
 		expect(checkContract('other.contract', block, body)).toEqual([
 			{ check: 'contract', message: 'name other.contract is not delegation.contract' },
 		])
 	})
 
-	it('fails a party with no section, and parties out of order', () => {
+	it('R157: fails a party with no section, and parties out of order', () => {
 		expect(checkContract('delegation.contract', block, '## Delegator\n\nx\n')).toEqual([
 			{ check: 'parties', message: 'party Delegatee has no top-level section' },
 		])
@@ -59,7 +59,7 @@ describe('checkContract', () => {
 		])
 	})
 
-	it('fails a version line left in the body, but not one in a code fence', () => {
+	it('R158: fails a version line left in the body, but not one in a code fence', () => {
 		expect(checkContract('delegation.contract', block, `Version: delegation-contract 1\n\n${body}`)).toEqual([
 			{
 				check: 'version-line',
@@ -76,14 +76,14 @@ describe('checkContract', () => {
 describe('contractExcerpt', () => {
 	const contract = { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] }
 
-	it('gives the version line, then the party section word for word, with its subsections', () => {
+	it('contracts R159: gives the version line, then the party section word for word, with its subsections', () => {
 		expect(contractVersionLine(contract)).toBe('Version: delegation-contract 1')
 		expect(contractExcerpt(contract, body, 'delegatee').text).toBe(
 			'Version: delegation-contract 1\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n',
 		)
 	})
 
-	it('names a party the contract does not list', () => {
+	it('contracts R160: names a party the contract does not list', () => {
 		expect(contractExcerpt(contract, body, 'Reviewer').problem).toBe(
 			'Reviewer is not a party of the contract; its parties are Delegator, Delegatee',
 		)
@@ -114,6 +114,13 @@ describe('contractExcerpt', () => {
 		)
 	})
 
+	it('R8: an id two sections declare in bold is the first of them, and one two headings share is refused', () => {
+		const bold = '## **P1** — Delegator\n\nbrief it\n\n## **P1** — Delegatee\n\nDo the work.\n'
+		expect(contractExcerpt(contract, bold, 'P1', opted).text).toContain('brief it')
+		const shared = '## Notes\n\none\n\n## Notes\n\ntwo\n'
+		expect(contractExcerpt(contract, shared, 'notes', opted).problem).toContain('names more than one section')
+	})
+
 	it('R4: a contract that does not opt in is still excerpted by the party heading', () => {
 		expect(contractExcerpt(contract, body, 'Delegatee').text).toBe(
 			'Version: delegation-contract 1\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n',
@@ -129,7 +136,7 @@ describe('contractExcerpt', () => {
 })
 
 describe('checkContractVersion', () => {
-	it('passes a file the baseline lacks, and unchanged text', () => {
+	it('R162: passes a file the baseline lacks, and unchanged text', () => {
 		expect(checkContractVersion('f', file(1), undefined, 'main')).toEqual([])
 		expect(checkContractVersion('f', file(1), file(1), 'main')).toEqual([])
 	})
@@ -138,7 +145,7 @@ describe('checkContractVersion', () => {
 		expect(checkContractVersion('f', file(2, `${body}More.\n`), file(1), 'main')).toEqual([])
 	})
 
-	it('fails changed text that keeps its version, and a lower version', () => {
+	it('R162: fails changed text that keeps its version, and a lower version', () => {
 		expect(checkContractVersion('f', file(1, `${body}More.\n`), file(1), 'main')).toEqual([
 			{ check: 'contract-version', message: 'f: the text changed since main but the version is still 1; raise it' },
 		])
@@ -147,7 +154,7 @@ describe('checkContractVersion', () => {
 		])
 	})
 
-	it('ignores trailing whitespace and a frontmatter change', () => {
+	it('R162: ignores trailing whitespace and a frontmatter change', () => {
 		const touched = file(1, body.replace('brief it', 'brief it   ')).replace('description: d', 'description: e')
 		expect(checkContractVersion('f', touched, file(1), 'main')).toEqual([])
 	})
@@ -156,13 +163,13 @@ describe('checkContractVersion', () => {
 describe('checkContractReport', () => {
 	const contract = { id: 'delegation', version: 1 }
 
-	it('passes a report that opens with the version line, Model, and Status', () => {
+	it('R163: passes a report that opens with the version line, Model, and Status', () => {
 		expect(
 			checkContractReport(contract, '\nVersion: delegation-contract 1\nModel: m\nStatus: blocked\n\nrest'),
 		).toEqual({ status: 'blocked' })
 	})
 
-	it('names the first wrong line', () => {
+	it('R163: names the first wrong line', () => {
 		expect(checkContractReport(contract, 'Version: delegation-contract 2\nModel: m\nStatus: done\n')).toEqual({
 			failure: { line: 1, expected: 'Version: delegation-contract 1', found: 'Version: delegation-contract 2' },
 		})

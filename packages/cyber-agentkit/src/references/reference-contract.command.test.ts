@@ -31,7 +31,7 @@ describe('check of a contract', () => {
 		])
 	})
 
-	it('fails a customization that keeps the shipped id and version', async () => {
+	it('R161: fails a customization that keeps the shipped id and version', async () => {
 		const root = repo()
 		plugins(root, { kit: { 'delegation.contract': contract() } })
 		write(root, '.agents/references/delegation.contract.md', '## Delegatee\n\nDo it our way.\n')
@@ -42,7 +42,7 @@ describe('check of a contract', () => {
 		])
 	})
 
-	it('passes a customization that gives the contract its own version', async () => {
+	it('R161: passes a customization that gives the contract its own version', async () => {
 		const root = repo()
 		plugins(root, { kit: { 'delegation.contract': contract() } })
 		write(
@@ -88,7 +88,7 @@ describe('check --since', () => {
 		expect(json<ReferenceCheckReport>()).toEqual({ passed: 1 })
 	})
 
-	it('refuses a ref git cannot resolve', async () => {
+	it('R319: refuses a ref git cannot resolve', async () => {
 		const root = gitRepo()
 
 		expect(await check(['delegation.contract'], { root, since: 'no-such-ref', format: 'text' })).toBe(1)
@@ -122,7 +122,7 @@ describe('excerpt', () => {
 		)
 	})
 
-	it('refuses a party the contract does not list, and a name that is not a contract', async () => {
+	it('contracts R160: refuses a party the contract does not list, and a name that is not a contract', async () => {
 		const root = repo()
 		plugins(root, { kit: { 'delegation.contract': contract(), plain: '## A\n\na\n' } })
 
@@ -150,5 +150,16 @@ describe('check-report', () => {
 			passed: false,
 			failure: { line: 1, expected: 'Version: delegation-contract 1', found: 'Model: m' },
 		})
+	})
+
+	it('R320: is an error for a name that is not a contract, and for a report that cannot be read', async () => {
+		const root = repo()
+		plugins(root, { kit: { 'delegation.contract': contract(), plain: 'text\n' } })
+		const report = write(root, 'report.md', 'Version: delegation-contract 1\nModel: m\nStatus: done\n')
+
+		expect(await checkReport('plain', report, { root })).toBe(1)
+		expect(written()).toContain('contract-not-found')
+		expect(await checkReport('delegation.contract', join(root, 'none.md'), { root })).toBe(1)
+		expect(written()).toContain('file-unreadable')
 	})
 })

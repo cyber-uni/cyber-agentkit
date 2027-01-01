@@ -34,7 +34,7 @@ describe('parseDocument', () => {
 	it.each([
 		['a list', '---\n- a\n- b\n---\nbody\n'],
 		['invalid YAML', '---\nfoo: [unclosed\n---\nbody\n'],
-	])('drops frontmatter that is %s, with a warning', (_, raw) => {
+	])('R105: drops frontmatter that is %s, with a warning', (_, raw) => {
 		const warn = vi.fn()
 
 		expect(parseDocument(raw, warn)).toEqual({ metadata: {}, body: 'body\n' })

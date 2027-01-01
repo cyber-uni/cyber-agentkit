@@ -232,7 +232,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		expect(await customize('name', { root, extends: ['a'], request: ask(root), body: draft(root) })).toBe(0)
 	})
 
-	it('refuses a body that records no request, and replaces one that does (UC18.2)', async () => {
+	it('R308: refuses a body that records no request, and replaces one that does (UC18.2)', async () => {
 		const root = repo()
 		const path = write(root, '.agents/references/name.md', '## Create\n\nby hand\n')
 
