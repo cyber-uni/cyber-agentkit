@@ -76,9 +76,9 @@ export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 		emptyFile: {},
 		output: nestedOutput,
 		notes: [
-			'Claude Code runs the hook only after you trust the folder, and not while `disableAllHooks` or a managed hooks-only policy is on.',
+			'An interactive Claude Code session runs the hook only after you trust the folder (`claude -p` runs it without), and not while `disableAllHooks` or a managed hooks-only policy is on.',
 		],
-		research: ['E-CC-H1', 'E-CC-H2', 'E-CC-H3'],
+		research: ['E-CC-H1', 'E-CC-H2', 'E-CC-H3', 'E-CC-L4'],
 	},
 	codex: {
 		hookFile: codexFile,
@@ -89,9 +89,9 @@ export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 		emptyFile: {},
 		output: nestedOutput,
 		notes: [
-			'Codex skips a new or changed hook until you trust it: run `/hooks` in Codex. A project hook also needs a trusted project.',
+			'Codex skips a new or changed hook until you trust it: run `/hooks` in Codex. A project hook also needs a trusted project. `codex exec` runs without an untrusted hook and says nothing about it.',
 		],
-		research: ['E-CODEX-H1', 'E-CODEX-H2', 'E-CODEX-H3'],
+		research: ['E-CODEX-H1', 'E-CODEX-H2', 'E-CODEX-H3', 'E-CODEX-L2'],
 	},
 	'copilot-cli': {
 		hookFile: copilotFile,
@@ -103,8 +103,11 @@ export const hookHarnesses: Partial<Record<HarnessId, HookHarness>> = {
 		entry: (command) => ({ type: 'command', bash: command, powershell: command, timeoutSec: 60 }),
 		emptyFile: { version: 1 },
 		output: (text) => ({ additionalContext: text }),
-		notes: ['Copilot CLI runs a repository hook only after you trust the folder.'],
-		research: ['E-COPILOT-H1', 'E-COPILOT-H2'],
+		notes: [
+			'Copilot CLI runs a repository hook only after you trust the folder.',
+			'After `/compact`, Copilot CLI does not run the hook again, so the text lasts only as far as the compaction summary keeps it.',
+		],
+		research: ['E-COPILOT-H1', 'E-COPILOT-H2', 'E-COPILOT-L2', 'E-COPILOT-L4'],
 	},
 }
 
