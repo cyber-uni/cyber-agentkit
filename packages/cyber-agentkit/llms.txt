@@ -10,7 +10,7 @@ Every page below is plain Markdown in this package's `docs/` folder, so it match
 
 - [Get started](./docs/packages/cyber-agentkit/index.md): Overview of cyber-agentkit, an agent-harness-agnostic toolkit shipped as a library, a command line, and an agent plugin.
 - [Install](./docs/packages/cyber-agentkit/install.md): Install cyber-agentkit as a library, as a command, or as an agent plugin, and run your first reference command.
-- [Library API](./docs/packages/cyber-agentkit/library.md): The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, and lease git worktrees.
+- [Library API](./docs/packages/cyber-agentkit/library.md): The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, run a package's command from any harness's install, and lease git worktrees.
 
 ## Instruction language (AIL)
 

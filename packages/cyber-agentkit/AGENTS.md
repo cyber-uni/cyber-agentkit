@@ -7,8 +7,8 @@ No agent-layer dependencies. This package sits under the agent tools (`universal
 another agent-layer package. Ordinary npm libraries (`yaml`, `clibuilder`)
 are fine, but the package declares no runtime `dependencies`: `yaml` is bundled into `dist`, the bin
 bundles `clibuilder`, and it is an optional peer for `./commands` so a
-consumer of `.`, `./worktrees`, or `./instruction-language` installs nothing extra. The root entry (`.`) keeps its published declarations free of `@types/node` and of
-`clibuilder`; the clibuilder commands live behind the `./commands` subpath. The content hash lives behind `./content-hash`, which imports only Node's own modules, so a skill can bundle it. The parser lives behind `./instruction-language` so a bundler can leave out the rest of the package. Commands answer by
+consumer of `.`, `./exec`, `./worktrees`, or `./instruction-language` installs nothing extra. The root entry (`.`) keeps its published declarations free of `@types/node` and of
+`clibuilder`; the clibuilder commands live behind the `./commands` subpath. `execPackage` lives behind `./exec`, with `@cyberuni/upx` bundled into it, so the root entry carries neither. The content hash lives behind `./content-hash`, which imports only Node's own modules, so a skill can bundle it. The parser lives behind `./instruction-language` so a bundler can leave out the rest of the package. Commands answer by
 returning `result()` or `document()` from `clibuilder/axi`, and read the global `--format` as `this.format`;
 `src/command-output` keeps only what clibuilder does not cover, and no subpath exports it.
 

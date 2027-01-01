@@ -10,6 +10,7 @@ import { detectHarness } from './detection/detect-harness.js'
 import { createHarnessCommand } from './detection/harness.command.js'
 import { installedHarnesses } from './detection/present-harnesses.js'
 import { createInstructionCommand } from './instruction-design/instruction.command.js'
+import { createExecCommand, splitExecArgv } from './package-exec/exec.command.js'
 import { createProseUpdateCommand } from './prose-update/prose-update.command.js'
 import { createReferenceCommand } from './references/reference.command.js'
 import { createSkillCommand } from './skill-design/skill.command.js'
@@ -34,7 +35,7 @@ function packageHost(): CliHost {
 
 // A factory, not a module-level constant: `cli()` builds state, and state built at import time
 // would be shared by every later call in the process.
-function app({ name, version, root }: CliHost, format: 'toon' | 'text') {
+function app({ name, version, root }: CliHost, format: 'toon' | 'text', execArgs?: readonly string[]) {
 	return cli({
 		format,
 		name: 'cyber-agentkit',
@@ -65,7 +66,7 @@ function app({ name, version, root }: CliHost, format: 'toon' | 'text') {
 						installed: installedHarnesses().map(({ harness, evidence }) => ({ harness, evidence })),
 						declared: declared.harnesses.map(({ harness, evidence }) => ({ harness, evidence })),
 						...(declared.rejected.length ? { rejected: declared.rejected } : {}),
-						commands: ['reference', 'asset', 'prose-update', 'skill', 'instruction', 'harness', 'dependency'],
+						commands: ['reference', 'asset', 'prose-update', 'skill', 'instruction', 'harness', 'dependency', 'exec'],
 					},
 					{
 						help: [
@@ -83,6 +84,7 @@ function app({ name, version, root }: CliHost, format: 'toon' | 'text') {
 		.command(createInstructionCommand({ plugin: { name, root }, version }))
 		.command(createHarnessCommand())
 		.command(createDependencyCommand())
+		.command(createExecCommand(execArgs))
 }
 
 /**
@@ -116,7 +118,9 @@ function defaultFormat(argv: string[]): 'toon' | 'text' {
 /** argv in, exit code out — returned rather than written, so a caller that is not the process can act on it. */
 export async function run(argv: string[], host: CliHost = packageHost()): Promise<number> {
 	try {
-		const code = await app(host, defaultFormat(argv)).parse<number | undefined>(argv)
+		const exec = splitExecArgv(argv)
+		const own = exec?.argv ?? argv
+		const code = await app(host, defaultFormat(own), exec?.childArgs).parse<number | undefined>(own)
 		return typeof code === 'number' ? code : exitCodes.success
 	} catch (error) {
 		// stderr, not stdout — stdout carries TOON an agent parses.

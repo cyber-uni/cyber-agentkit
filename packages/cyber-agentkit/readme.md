@@ -24,6 +24,8 @@ For developers who build agent tools:
   run it headless.
 - **Plugin dependencies.** Check which plugins another plugin needs against what the harness has,
   from the library or with `cyber-agentkit dependency doctor`.
+- **Package commands.** Run a package's command from the copy any harness here has installed as a
+  plugin, from the library or with `cyber-agentkit exec`.
 - **Worktrees.** Lease git worktrees to concurrent agent sessions.
 
 It depends on no other agent tool, so any of them can build on it. It ships as this library, as the
@@ -347,12 +349,20 @@ is not installed.
 ## Commands
 
 The `cyber-agentkit` command runs the `reference`, `asset`, `prose-update`, `skill`, `instruction`,
-`harness`, and `dependency` commands. The [CLI reference](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) documents each
+`harness`, `dependency`, and `exec` commands. The [CLI reference](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) documents each
 subcommand, its options, and its output formats:
 
 ```sh
 npx -y cyber-agentkit reference list
 npx -y cyber-agentkit reference load <name> --trace
+```
+
+`exec` runs another package's command from a copy this machine has installed, such as one only another
+harness holds as a plugin, and falls back to `npx`. See
+[Package commands](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/#package-commands):
+
+```sh
+npx -y cyber-agentkit exec cyberlegion@^2 --help
 ```
 
 A CLI built on [`clibuilder`](https://www.npmjs.com/package/clibuilder) 12 can host the `reference`
