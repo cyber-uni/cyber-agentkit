@@ -18,6 +18,7 @@ import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../refe
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
 import { type ResolvedReference, resolveReference } from '../references/resolve-reference.js'
 import { behavioralPart } from './case-fields.js'
+import { skillStubs } from './command-stubs.js'
 import {
 	bodyStartOf,
 	type Closure,
@@ -423,28 +424,27 @@ function caseHash(
 			}
 		}
 		// A stub's reply is an input of the case as its setup is (#484).
-		const stubs = item.item.stubs
-		if (stubs && typeof stubs === 'object')
-			for (const [name, value] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
-				of.stubs.push(name)
-				if (typeof value === 'string') {
-					const stub = resolve(item.folder, value)
-					if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
-				} else if (value && typeof value === 'object') {
-					// A stub with replies (#588): its entries, each reply as the text its file holds.
-					const read = (file: string) => {
-						const path = resolve(item.folder, file)
-						return isFile(path) ? readFileSync(path, 'utf8') : ''
-					}
-					runParts.push([`stub/${name}`, JSON.stringify(stubReplies(value as Stub, read))])
-					// The files a reply's `files` folder holds are what it writes into the run (#601).
-					for (const folder of stubFolders(value as Stub)) {
-						const root = resolve(item.folder, folder)
-						for (const path of filesUnder(root))
-							runParts.push([`stub/${name}/${folder}/${path}`, readFileSync(join(root, path), 'utf8')])
-					}
+		const stubs = skillStubs(item.item.stubs)
+		for (const [name, value] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
+			of.stubs.push(name)
+			if (typeof value === 'string') {
+				const stub = resolve(item.folder, value)
+				if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
+			} else if (value && typeof value === 'object') {
+				// A stub with replies (#588): its entries, each reply as the text its file holds.
+				const read = (file: string) => {
+					const path = resolve(item.folder, file)
+					return isFile(path) ? readFileSync(path, 'utf8') : ''
+				}
+				runParts.push([`stub/${name}`, JSON.stringify(stubReplies(value as Stub, read))])
+				// The files a reply's `files` folder holds are what it writes into the run (#601).
+				for (const folder of stubFolders(value as Stub)) {
+					const root = resolve(item.folder, folder)
+					for (const path of filesUnder(root))
+						runParts.push([`stub/${name}/${folder}/${path}`, readFileSync(join(root, path), 'utf8')])
 				}
 			}
+		}
 	}
 	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts), of }
 }
@@ -471,7 +471,7 @@ function ownedBy(item: SuiteCase, evalsFolder: string): string[] {
 	return [
 		item.item.files,
 		item.item.setup,
-		...Object.values(item.item.stubs ?? {}).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
+		...Object.values(skillStubs(item.item.stubs)).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
 	]
 		.filter((path): path is string => typeof path === 'string')
 		.map(relativeToOwner)

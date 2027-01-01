@@ -29,7 +29,7 @@ import {
 	stubReplyScript,
 	stubSkillText,
 } from './stub-skill.js'
-import { offersBesideSkills, runsPluginPerRun } from './test-backends.js'
+import { offersBesideSkills, runsPluginPerRun, stubsCommands } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import {
@@ -531,6 +531,20 @@ export async function runPluginEvalTest(
 			notRun: [...plan.notRun, ...besides.map((item) => ({ case: item.id, reason, kind: 'skipped' as const }))],
 		}
 		warnings.push(`beside-unsupported: ${besides.map((item) => item.id).join(', ')} not run; run them on promptfoo`)
+	}
+	// The real command would run, so the case does not, --sequential or not (#749).
+	const commanded = plan.cases.filter((item) => item.commandStubs?.length)
+	if (commanded.length && !stubsCommands('plugin-eval')) {
+		const reason =
+			'command-stubs-unsupported: plugin-eval cannot replace a command for one case, so the run would reach the real one; use a backend that can, such as promptfoo'
+		plan = {
+			...plan,
+			cases: plan.cases.filter((item) => !commanded.includes(item)),
+			notRun: [...plan.notRun, ...commanded.map((item) => ({ case: item.id, reason, kind: 'skipped' as const }))],
+		}
+		warnings.push(
+			`command-stubs-unsupported: ${commanded.map((item) => item.id).join(', ')} not run; run them on promptfoo`,
+		)
 	}
 	// One plugin copy serves every case of a call, so a case with stubs runs only under --sequential, which gives each
 	// stub set its own call. Otherwise it is not run, and the result says so (#484, R198).

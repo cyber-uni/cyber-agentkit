@@ -4,12 +4,13 @@ import { parse } from 'yaml'
 import { readAttestations, skillFingerprint } from './attestation.js'
 import { besideProblems } from './beside-skills.js'
 import { type Category, categories } from './category-score.js'
+import { type CaseStubs, commandStubProblems, commandsKey, skillStubs } from './command-stubs.js'
 import { evalFolderNames } from './eval-suite.js'
 import { isNameOnly } from './name-only-skills.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin } from './skill-plugin.js'
-import { type Stub, stubFiles, stubFolders } from './stub-skill.js'
+import { stubFiles, stubFolders } from './stub-skill.js'
 
 /** The checks a rubric may list; each is a mapping with exactly one of these keys. */
 export const rubricChecks = [
@@ -25,6 +26,8 @@ export const rubricChecks = [
 	'skill-called',
 	'skill-not-called',
 	'skill-before',
+	'command-called',
+	'command-not-called',
 	'script',
 	'judge',
 ] as const
@@ -74,9 +77,9 @@ export type EvalsFile = {
 		/**
 		 * Skills the case replaces with a stub (#484, R198): a skill name, bare or `<plugin>:<skill>`, and the path, relative
 		 * to the folder of the eval file, of the file holding the stub's reply, or a stub object whose `replies` pick the
-		 * reply by the call (#588).
+		 * reply by the call (#588). `commands` lists the commands it replaces (#749).
 		 */
-		stubs?: Record<string, Stub>
+		stubs?: CaseStubs
 		criteria?: string[]
 		effects?: 'outside'
 		/** Hosts the case's runs may reach, such as `registry.npmjs.org` or `*.github.com`; none by default. */
@@ -148,7 +151,8 @@ function stubsProblems(stubs: unknown, where: string, own: string[]): string[] {
 	if (!isRecord(stubs)) return [`${where}: \`stubs\` is not a mapping of skill names to paths`]
 	const problems: string[] = []
 	for (const [name, stub] of Object.entries(stubs)) {
-		if (name.trim() === '' || (typeof stub !== 'string' && !isRecord(stub)) || stub === '')
+		if (name === commandsKey && Array.isArray(stub)) problems.push(...commandStubProblems(stub, where))
+		else if (name.trim() === '' || (typeof stub !== 'string' && !isRecord(stub)) || stub === '')
 			problems.push(`${where}: \`stubs\` entry ${JSON.stringify(name)} is not a skill name with the path of its reply`)
 		else if (own.includes(name))
 			problems.push(`${where}: \`stubs\` replaces ${name}, the skill under test; stub a skill it calls`)
@@ -721,7 +725,7 @@ function withEvals(skill: SkillFiles): CheckOutcome[] {
 		...(item.setup !== undefined && !isFile(join(skill.folder, base, item.setup))
 			? [`case ${item.id}: setup script ${base}/${item.setup} does not exist`]
 			: []),
-		...Object.entries(item.stubs ?? {}).flatMap(([name, stub]) => [
+		...Object.entries(skillStubs(item.stubs)).flatMap(([name, stub]) => [
 			...stubFiles(stub)
 				.filter((path) => !isFile(join(skill.folder, base, path)))
 				.map((path) => `case ${item.id}: stub file for ${name} ${base}/${path} does not exist`),

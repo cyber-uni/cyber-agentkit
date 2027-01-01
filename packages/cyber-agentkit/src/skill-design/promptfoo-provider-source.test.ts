@@ -267,7 +267,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '36f5fd2148e6f3b0b2bc89ec837db8634f41286a02cf4210f811e416af09103e',
+			hash: '37a1045db28f435eeca55c66be06c5abba45981b5cc80c325155ac2ab42821bd',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1748,7 +1748,10 @@ describe('promptfooProviderSource setup scripts and script checks (R155, R156, R
 		shell,
 		keep,
 		unsandboxed,
+		commandStubs,
 	}: {
+		/** The commands the case stubs (#749): only names that exist on no machine. */
+		commandStubs?: string[]
 		unsandboxed?: boolean
 		/** A shell command the fake run runs in its folder, with the run's environment. */
 		shell?: string
@@ -1776,6 +1779,7 @@ describe('promptfooProviderSource setup scripts and script checks (R155, R156, R
 			files: join(root, 'files'),
 			rubrics: JSON.stringify(rubrics),
 			...(setup !== undefined ? { setup: join(root, 'setup.sh') } : {}),
+			...(commandStubs ? { commandStubs: JSON.stringify(commandStubs) } : {}),
 		}
 		writeFileSync(
 			join(root, 'run.mjs'),
@@ -2030,6 +2034,45 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 		})
 		expect(response.error).toBeUndefined()
 		expect(response.metadata.checks.C1).toEqual({ pass: true })
+	})
+
+	/** A skill that writes its report, then ends on a command with an effect outside the run (#749). */
+	const stubbedCommand = {
+		commandStubs: ['pretend-off'],
+		setup:
+			"#!/bin/sh\nset -e\npretend-off from setup\nprintf '#!/bin/sh\\nexit 9\\n' > .skill-test/bin/pretend-off\nchmod +x .skill-test/bin/pretend-off\n",
+		shell: 'echo done > report.md && sleep 0.05 && mkdir -p sub && cd sub && pretend-off /s /t 120',
+		rubrics: {
+			C1: [
+				{ 'command-called': { command: 'pretend-off', matches: '^/s /t 120$', count: 1, 'after-file': 'report.md' } },
+			],
+			C2: [{ script: 'pretend-off again' }, { 'command-called': { command: 'pretend-off', count: 1 } }],
+			C3: [{ 'command-not-called': { command: 'pretend-off', with: 'from setup' } }],
+			C4: [{ 'command-called': { command: 'pretend-off', with: '/t 60' } }],
+		},
+	}
+	const stubbedChecks = {
+		C1: { pass: true },
+		C2: { pass: true },
+		C3: { pass: true },
+		C4: { pass: false, detail: expect.stringContaining('1. pretend-off /s /t 120') },
+	}
+
+	it.skipIf(!sandboxStarts)(
+		"stubs a case's commands for its setup, its run, and its checks, and records the run's calls alone (#749)",
+		() => {
+			const { response } = scripted(stubbedCommand)
+			expect(response.error).toBeUndefined()
+			expect(response.metadata.checks).toEqual(stubbedChecks)
+			// What the stubs write never shows as a change the run made.
+			expect(JSON.parse(response.output).status).toBe('?? report.md')
+		},
+	)
+
+	it('in a folder-only run, stubs them too (#749)', () => {
+		const { response } = scripted({ ...stubbedCommand, unsandboxed: true })
+		expect(response.error).toBeUndefined()
+		expect(response.metadata.checks).toEqual(stubbedChecks)
 	})
 
 	it('in a folder-only run, also puts .skill-test/bin first on PATH (R195, #436)', () => {

@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { besideProblems, readBesideSkill } from './beside-skills.js'
 import { unclassifiedFields } from './case-fields.js'
 import { type Category, resolveCategory } from './category-score.js'
+import { commandStubs, skillStubs } from './command-stubs.js'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
@@ -47,6 +48,8 @@ export type PlannedCase = {
 	 * stub's reply (#484, R198), or a stub object whose files are absolute paths (#588).
 	 */
 	stubs?: Record<string, Stub>
+	/** For an outcome case: the commands its runs replace with a stand-in that records each call (#749). */
+	commandStubs?: string[]
 	/**
 	 * For a trigger case: the skills offered beside the skill under test (#803), each by the name its saved copy gives
 	 * and the copy's absolute path.
@@ -406,7 +409,14 @@ export function planEvals(
 	})
 	for (const item of evals.outcome ?? []) {
 		if (item.effects === 'outside') {
-			notRun.push({ case: item.id, reason: 'it has an outside effect the run cannot contain', kind: 'skipped' })
+			const stubbed = commandStubs(item.stubs).length
+				? '; it stubs commands, so remove `effects: outside` to run it'
+				: ''
+			notRun.push({
+				case: item.id,
+				reason: `it has an outside effect the run cannot contain${stubbed}`,
+				kind: 'skipped',
+			})
 			continue
 		}
 		const cited = (item.criteria ?? criteria).filter((id) => criteria.includes(id))
@@ -430,10 +440,13 @@ export function planEvals(
 		if (item.turnCap) planned.turnCap = item.turnCap
 		if (item.files !== undefined) planned.files = resolve(folder, item.files)
 		if (item.setup !== undefined) planned.setup = resolve(folder, item.setup)
-		if (item.stubs && Object.keys(item.stubs).length)
+		const stubs = skillStubs(item.stubs)
+		if (Object.keys(stubs).length)
 			planned.stubs = Object.fromEntries(
-				Object.entries(item.stubs).map(([name, stub]) => [name, mapStubFiles(stub, (file) => resolve(folder, file))]),
+				Object.entries(stubs).map(([name, stub]) => [name, mapStubFiles(stub, (file) => resolve(folder, file))]),
 			)
+		const commands = commandStubs(item.stubs)
+		if (commands.length) planned.commandStubs = commands
 		if (item.network?.length) planned.network = item.network
 		if (item.subagents) planned.subagents = true
 		if (item.guard) planned.guard = true

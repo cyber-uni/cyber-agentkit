@@ -542,6 +542,30 @@ describe('runPluginEvalTest', () => {
 			expect(ran.warnings).toContain('beside-unsupported: plain not run; run them on promptfoo')
 		})
 
+		it('does not run a case that stubs a command, with --sequential too, and says why (#749)', async () => {
+			const { skill, plan } = stubbed()
+			const seen: Seen[] = []
+			const ran = await runPluginEvalTest({
+				...base,
+				plan: {
+					...plan,
+					cases: plan.cases.map((item) => (item.id === 'plain' ? { ...item, commandStubs: ['pretend-off'] } : item)),
+				},
+				skill,
+				run: watching(seen),
+				sequential: true,
+				sandbox: shippedSandbox('folder-only'),
+			})
+			if (!('result' in ran)) throw new Error('expected a result')
+			expect(seen.flatMap((call) => call.cases)).not.toContain('plain')
+			expect(ran.result.notRun).toContainEqual({
+				case: 'plain',
+				kind: 'skipped',
+				reason: expect.stringMatching(/^command-stubs-unsupported: /),
+			})
+			expect(ran.warnings).toContain('command-stubs-unsupported: plain not run; run them on promptfoo')
+		})
+
 		it('without --sequential, does not run the cases with stubs, reports them not run with the reason, and runs the rest', async () => {
 			const { skill, plan } = stubbed()
 			const seen: Seen[] = []
