@@ -6,6 +6,10 @@ Testing a skill means running it. `skill check` reads a skill's files and decide
 never starts a model. `skill test` does: it gives the skill a request, lets a model carry it out, and grades what came
 back. Those runs are the skill's **evals**.
 
+`skill check` also reads the skill's own scripts. It warns when one names a path that holds on one machine only, such as
+`/home/<user>`, `/Users/<user>`, `/mnt/c`, or `C:\Windows` (`POR-1`), or makes an
+[effect the skill does not declare](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-1033/skill-testing/cases/#declare-a-skills-effects) (`EFF-3`).
+
 ```text
 /skill test release-notes
 ```
