@@ -381,3 +381,11 @@ license or an API or Vertex key. The `GEMINI_CLI=1` rule is unchanged
 
 Added E-CC-H21 for [cyber-uni/cyber-agentkit#943](https://github.com/cyber-uni/cyber-agentkit/issues/943): a skill with
 `context: fork` runs on a subagent, and `skill test` stubs it the same way.
+
+## 2027-01-01 (headless runs of six more harnesses)
+
+Added E-OC-H2 to H3, E-KILO-H2 to H3, E-CLINE-H2 to H3, E-CRUSH-H2 to H3, E-OH-H2 to H3, and E-AUG-H2 to H3, and
+marked the headless mode of all six as supported
+([cyber-agentkit#277](https://github.com/cyber-uni/cyber-agentkit/issues/277)). Five were run against a local mock
+model server; Auggie needs an account and rests on its docs and bundle. An OpenHands run that fails to call its model
+still exits 0. OpenCode 2.x, Crush 1.x, and Auggie 1.x are newer than the versions run.

@@ -41,12 +41,31 @@ describe('headlessInvocation', () => {
 		expect(headlessInvocation('vscode-copilot')).toMatchObject({ supported: false, research: ['E-VSC-H1'] })
 	})
 
-	it.each(['opencode', 'kilo', 'cline', 'crush', 'openhands', 'augment'] as const)(
-		'reports %s as unknown, since its flags are not verified',
-		(harness) => {
-			expect(headlessInvocation(harness)).toMatchObject({ harness, supported: 'unknown' })
-		},
-	)
+	it.each([
+		['opencode', 'opencode', ['run'], ['--auto'], ['default', 'json'], 'E-OC-H2'],
+		['kilo', 'kilo', ['run'], ['--auto'], ['default', 'json'], 'E-KILO-H2'],
+		['cline', 'cline', [], ['--auto-approve', 'true'], ['text', 'json'], 'E-CLINE-H2'],
+		['crush', 'crush', ['run'], [], ['text'], 'E-CRUSH-H2'],
+		['openhands', 'openhands', ['--headless'], [], ['text', 'json'], 'E-OH-H2'],
+		['augment', 'auggie', ['--print'], [], ['text', 'json', 'stream'], 'E-AUG-H2'],
+	] as const)('runs %s one-shot', (harness, executable, oneShot, unattended, formats, claim) => {
+		const mode = headlessInvocation(harness)
+		expect(mode).toMatchObject({ harness, supported: true, executable, oneShot, permission: { unattended } })
+		if (mode.supported !== true) throw new Error('unreachable')
+		expect(mode.outputFormats.map((f) => f.name)).toEqual(formats)
+		expect(mode.research).toContain(claim)
+		expect(mode.isolation).toBeUndefined()
+	})
+
+	it('names no model flag for OpenHands, which takes its model from the environment', () => {
+		const mode = headlessInvocation('openhands')
+		expect(mode.supported === true && mode.modelFlag).toBeUndefined()
+	})
+
+	it('does not list zero as a success for an OpenHands run, since a failed model call exits zero', () => {
+		const mode = headlessInvocation('openhands')
+		expect(mode.supported === true && mode.exitCodes[0]?.meaning).toContain('failed model call')
+	})
 
 	it('declares where a Claude Code run keeps its config, skills, plugins, and login', () => {
 		const mode = headlessInvocation('claude-code')
@@ -143,7 +162,32 @@ describe('headlessCommand', () => {
 
 	it('returns undefined for a harness without a verified headless mode', () => {
 		expect(headlessCommand('vscode-copilot', { prompt: 'p' })).toBeUndefined()
-		expect(headlessCommand('opencode', { prompt: 'p' })).toBeUndefined()
+	})
+
+	it('builds an unattended OpenCode run with the prompt last', () => {
+		expect(
+			headlessCommand('opencode', {
+				prompt: 'p',
+				model: 'anthropic/claude-sonnet-5',
+				permission: 'unattended',
+				outputFormat: 'json',
+			}),
+		).toEqual({
+			executable: 'opencode',
+			args: ['run', '--model', 'anthropic/claude-sonnet-5', '--auto', '--format', 'json', 'p'],
+		})
+	})
+
+	it('passes the OpenHands task as the value of -t', () => {
+		expect(headlessCommand('openhands', { prompt: 'p', permission: 'unattended' })?.args).toEqual([
+			'--headless',
+			'-t',
+			'p',
+		])
+	})
+
+	it('throws on a model for a harness that has no model flag', () => {
+		expect(() => headlessCommand('openhands', { prompt: 'p', model: 'm' })).toThrow('openhands has no model flag')
 	})
 
 	it('throws on an output format the harness lacks', () => {

@@ -21,7 +21,7 @@ export type SkillTestHarness = {
 	 * The command line before the prompt, for a harness driven through its CLI, with the flag that selects the model so
 	 * a case that names its own model can replace the run's.
 	 */
-	command?: { executable: string; args: string[]; modelFlag: string } | undefined
+	command?: { executable: string; args: string[]; modelFlag?: string } | undefined
 	/** The model each tier names on this harness, when its definition says (R161). */
 	tiers?: HeadlessModelTiers | undefined
 	/** What still reaches a run from the user's setup, to report as a warning. */
@@ -55,7 +55,11 @@ export function skillTestHarness(id: HarnessId, model?: string): SkillTestHarnes
 	return {
 		id,
 		isolation,
-		command: { executable: command.executable, args, modelFlag: mode.modelFlag },
+		command: {
+			executable: command.executable,
+			args,
+			...(mode.modelFlag === undefined ? {} : { modelFlag: mode.modelFlag }),
+		},
 		leaks,
 		...tiers,
 	}

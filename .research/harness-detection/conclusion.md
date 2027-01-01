@@ -2,7 +2,8 @@
 
 ## Last updated
 
-2027-01-01 (Gemini CLI no longer serves individual Google accounts). Earlier: 2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
+2027-01-01 (Gemini CLI no longer serves individual Google accounts; headless runs of OpenCode, Kilo
+Code, Cline, Crush, OpenHands, and Auggie, R9). Earlier: 2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
 2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
 rust-v0.153.4 for R7, and 0.159.3 with source at 4ad985e for R9), GitHub Copilot CLI 1.0.83 (1.0.88
 for R7, 1.0.90 for R9).
@@ -320,7 +321,12 @@ with no vendor doc, so the library reports them as `unknown` rather than guess.
 | Grok Build | `grok -p <prompt>` | `--permission-mode bypassPermissions` | `--output-format json` (fields not documented) | Not documented | Not documented | E-GROK-H1 |
 | Gemini CLI | `gemini -p <prompt>` | `--approval-mode yolo` | `stats` / `result` event; fields not documented | `~/.gemini/tmp/<project_hash>/chats/` | 0, 1, 42, 53 | E-GEM-H1–H3 |
 | Qwen Code | `qwen -p <prompt>` | `--approval-mode yolo` | `result` message `usage`; fields not documented | `~/.qwen/projects/<sanitized-cwd>/chats/` | 53, 55, 130 | E-QWEN-H1–H2 |
-| OpenCode, Kilo Code, Cline, Crush, OpenHands, Auggie CLI | Each has a one-shot mode | — | — | — | — | E-OC-H1, E-KILO-H1, E-CLINE-H1, E-CRUSH-H1, E-OH-H1, E-AUG-H1 |
+| OpenCode | `opencode run <prompt>` | `--auto` | `--format json`: `part.tokens`, `part.cost` on each `step_finish`, summed | `~/.local/share/opencode/opencode.db` | 0 / 1 (source, observed) | E-OC-H1–H3 |
+| Kilo Code | `kilo run <prompt>` | `--auto` | As OpenCode | `~/.local/share/kilo/kilo.db` | 0, 1, 124 | E-KILO-H1–H3 |
+| Cline | `cline <prompt>` (the prompt must hold whitespace) | `--auto-approve true`, the default | `--json`: `aggregateUsage` on `run_result` | `~/.cline/data/db/` | 0 / 1 (observed) | E-CLINE-H1–H3 |
+| Crush | `crush run <prompt>` | None needed | None: text only | `<project>/.crush/crush.db` | 0 / 1 (observed) | E-CRUSH-H1–H3 |
+| OpenHands | `openhands --headless -t <prompt>`; no model flag | None needed | None seen | `~/.openhands/conversations/<id>/events/` | 0, 1, 2; a failed model call exits 0 | E-OH-H1–H3 |
+| Auggie CLI | `auggie --print <prompt>` | None needed (bundle read) | Not documented | Not documented | Not documented | E-AUG-H1–H3 |
 | Copilot in VS Code | None documented | — | — | — | — | E-VSC-H1 |
 
 Only Claude Code reports a dollar cost. Exit codes are a weak signal across the board: Claude Code
@@ -365,16 +371,16 @@ E-PA-5): the file and its `dependencies.tools` field are in Codex's own source a
 
 R1 detects only the harness running the process. A harness that is installed but not running leaves no
 environment signal. Its command does: each harness with a verified headless mode (R9) runs as a named
-executable (`claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, `qwen`, per E-CC-H1, E-CODEX-H1,
-E-COPILOT-H1, E-CUR-H1, E-GROK-H1, E-GEM-H1, E-QWEN-H1). An executable of that name on `PATH` is the signal this
+executable (`claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, `qwen`, `opencode`, `kilo`, `cline`, `crush`, `openhands`, `auggie`, per E-CC-H1, E-CODEX-H1,
+E-COPILOT-H1, E-CUR-H1, E-GROK-H1, E-GEM-H1, E-QWEN-H1, E-OC-H2, E-KILO-H2, E-CLINE-H2, E-CRUSH-H2, E-OH-H2, E-AUG-H2). An executable of that name on `PATH` is the signal this
 package accepts for "installed". `grok` is the Grok Build command (E-GROK-N1). `agent` is not accepted
 (E-GROK-N3). When `cursor-agent` on `PATH` is the same file as `grok` (Grok's installer alias), it is
 not accepted as Cursor (E-GROK-N1).
 
 Limits:
 
-- A harness with no verified command is never reported installed this way: Copilot in VS Code, the
-  Cursor IDE without `cursor-agent`, and the harnesses R9 marks `unknown`.
+- A harness with no verified command is never reported installed this way: Copilot in VS Code, and
+  the Cursor IDE without `cursor-agent`.
 - A harness's config folder (`~/.claude`, `~/.codex`) is not accepted. Other tools write into some of
   them (Cursor reads `.claude/skills` and `.codex/skills`, R6), so the folder alone does not prove the
   harness is there.
