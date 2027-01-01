@@ -6,6 +6,7 @@ import {
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
+	realpathSync,
 	symlinkSync,
 	utimesSync,
 	writeFileSync,
@@ -15,6 +16,7 @@ import { homedir, tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
+import { deniedCommands, systemDenies } from './denied-commands.js'
 import {
 	promptfooHookSource,
 	promptfooProviderSource,
@@ -74,6 +76,12 @@ const sandboxStarts = sandboxDown === undefined
 // The CI job that installs the sandbox's tools sets this, so the tests that need it cannot pass by being skipped there.
 if (process.env['SKILL_TEST_REQUIRE_SANDBOX'] && sandboxDown)
 	throw new Error(`the script sandbox does not start on this machine: ${sandboxDown}`)
+
+/** What this machine's runs are kept from (#749). */
+const denies = systemDenies({
+	mounts: existsSync('/proc/mounts') ? readFileSync('/proc/mounts', 'utf8') : '',
+	real: (at) => (existsSync(at) ? realpathSync(at) : undefined),
+})
 
 const claude = headlessInvocation('claude-code')
 const isolation = JSON.stringify(claude.supported === true ? claude.isolation : undefined)
@@ -267,7 +275,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '37a1045db28f435eeca55c66be06c5abba45981b5cc80c325155ac2ab42821bd',
+			hash: '7510f6765afeb4e407971c7e0f5b3de91a254976d9f50c48a0300fcac1203eda',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -342,9 +350,10 @@ describe('promptfooProviderSource home (F4, F10)', () => {
 		expect(env.CLAUDE_CONFIG_DIR).toBe(join(env.HOME, '.claude'))
 		if (process.platform !== 'darwin')
 			expect(env.CLAUDE_SECURESTORAGE_CONFIG_DIR).toBe(process.env['CLAUDE_SECURESTORAGE_CONFIG_DIR'] ?? real)
-		// The run's stub folder goes first (#436), then the node running the provider.
+		// The run's stub folder goes first (#436), then the blocked commands (#749), then the node running the provider.
 		expect(env.PATH?.split(delimiter)[0]).toMatch(/[/\\]\.skill-test[/\\]bin$/)
-		expect(env.PATH?.split(delimiter)[1]).toBe(dirname(process.execPath))
+		expect(env.PATH?.split(delimiter)[1]).toMatch(/[/\\]\.skill-test[/\\]denied$/)
+		expect(env.PATH?.split(delimiter)[2]).toBe(dirname(process.execPath))
 		expect(env.TMPDIR).toBe(join(env.HOME, 'tmp'))
 		expect(env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe('false')
 		// Nothing is copied from the real home; only the profile files that put the stub folder first (#602) and tmp.
@@ -415,7 +424,8 @@ describe('promptfooProviderSource containment (R107)', () => {
 		}
 		const report = runProvider(true, { box })
 		expect(report.sandbox).toMatchObject({ enabled: true, failIfUnavailable: false, allowUnsandboxedCommands: true })
-		expect(report.sandbox.filesystem.denyRead).toEqual([])
+		// What every run is kept from stays hidden (#749).
+		expect(report.sandbox.filesystem.denyRead).toEqual(denies.hidden)
 		expect(report.settings.permissions).toEqual({
 			blockReadsOutsideWorkingDirectories: false,
 			blockWritesOutsideWorkingDirectories: true,
@@ -2074,6 +2084,48 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 		expect(response.error).toBeUndefined()
 		expect(response.metadata.checks).toEqual(stubbedChecks)
 	})
+
+	// The blocked commands are looked at as files. Nothing here calls one (#749).
+	it.each([false, true])(
+		'puts a stand-in for each blocked command on PATH whatever the case declares, and no Windows drive (#749), folder-only: %s',
+		(unsandboxed) => {
+			const { response } = scripted({ unsandboxed })
+			expect(response.error).toBeUndefined()
+			const { env } = JSON.parse(response.output)
+			const folders = env.PATH.split(delimiter)
+			expect(folders[1]).toMatch(/\.skill-test\/denied$/)
+			for (const drive of denies.drives) expect(folders.filter((at: string) => at.startsWith(drive))).toEqual([])
+			expect(env).toMatchObject(denies.env)
+		},
+	)
+
+	it('writes the stand-ins of the blocked commands, also in the profile files a shell reads (#749)', () => {
+		const { outside } = scripted({
+			unsandboxed: true,
+			shell: 'ls .skill-test/denied > "$OUTSIDE/names"; cat "$HOME/.profile" > "$OUTSIDE/profile"',
+		})
+		expect(readFileSync(join(outside, 'names'), 'utf8').trim().split('\n').sort()).toEqual([...deniedCommands].sort())
+		expect(readFileSync(join(outside, 'profile'), 'utf8')).toMatch(
+			/PATH="[^"]*\.skill-test\/bin:[^"]*\.skill-test\/denied":"\$PATH"/,
+		)
+	})
+
+	it.skipIf(!sandboxStarts)(
+		'hides the power programs, the Windows drives, and the interop sockets in the sandbox (#749)',
+		() => {
+			const empty = (at: string) => `if test -d '${at}'; then test -z "$(ls -A '${at}')"; else test ! -s '${at}'; fi`
+			const { response } = scripted({
+				rubrics: {
+					C0: [{ script: 'true' }],
+					...Object.fromEntries(denies.hidden.map((at, i) => [`C${i + 1}`, [{ script: empty(at) }]])),
+				},
+			})
+			expect(response.error).toBeUndefined()
+			expect(Object.values(response.metadata.checks)).toEqual(
+				[...Array(denies.hidden.length + 1)].map(() => ({ pass: true })),
+			)
+		},
+	)
 
 	it('in a folder-only run, also puts .skill-test/bin first on PATH (R195, #436)', () => {
 		const { response } = scripted({ ...stubGh, unsandboxed: true })
