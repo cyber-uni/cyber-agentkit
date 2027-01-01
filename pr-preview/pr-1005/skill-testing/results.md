@@ -117,7 +117,8 @@ A change to built scripts, the harness, or the Verification implementation selec
   up. A case with fewer saved runs keeps them, as [Adding runs](../runs/#adding-runs) says.
 
 `skill check` warns about every stale case without a run (VER-18), naming the scope and the input that changed. That is how a
-change shows its reach before a test starts.
+change shows its reach before a test starts. A case marked [`effects: outside`](../cases/) is never run, so it is never
+stale and never warned about. The test names it as skipped.
 
 ## The expected result
 
