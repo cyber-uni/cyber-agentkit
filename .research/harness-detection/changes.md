@@ -397,3 +397,9 @@ config, skills, plugins, and login, and how its output shows a skill's use
 ([cyber-agentkit#276](https://github.com/cyber-uni/cyber-agentkit/issues/276)). Copilot CLI, Gemini CLI, and Qwen Code
 were run against a local mock model server. Cursor was not run: its CLI docs now redirect to Grok Build's, and how its
 output shows a skill's use is unknown.
+
+## 2027-01-01 — Codex: a login without the global AGENTS.md
+
+For [cyber-agentkit#278](https://github.com/cyber-uni/cyber-agentkit/issues/278). Added E-CODEX-H10: no flag skips the
+global `AGENTS.md`, and a login given by `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN` works with an empty `CODEX_HOME`. Added
+E-CODEX-H11: `codex login status` tells whether a stored login is found, without a model call, and misses `CODEX_API_KEY`.
