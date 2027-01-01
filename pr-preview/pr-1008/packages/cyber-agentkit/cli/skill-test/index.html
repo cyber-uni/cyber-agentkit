@@ -138,6 +138,12 @@
 <td>Another version of the skill to compare with, instead of a run without the skill.</td>
 </tr>
 <tr>
+<td><code dir="auto">--compare</code></td>
+<td>string</td>
+<td>no</td>
+<td>Run another version of the skill beside this one in the same session, and report whether the skill improved, worsened, or is inconclusive against it. Takes a folder holding its SKILL.md, or a git revision such as <code dir="auto">main</code>, read from the skill’s own folder in its repository. Both run the same cases, a trigger case included, on the same model, with their runs mixed in time, so a change in the model from day to day is not read as the skill’s. It makes twice the runs, which the estimate counts, runs every round even after a failed case, and reuses no saved run. Only the skill’s own folder differs between the two. Runs on the promptfoo backend, in place of the run without the skill, so not with –baseline or –no-baseline.</td>
+</tr>
+<tr>
 <td><code dir="auto">--no-baseline</code></td>
 <td>boolean</td>
 <td>no</td>
@@ -177,7 +183,7 @@
 <td><code dir="auto">--resume</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no –case, –all, –model, –judge, –no-judge, –baseline, –no-baseline, –harness, –backend, or –sequential.</td>
+<td>Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no –case, –all, –model, –judge, –no-judge, –baseline, –no-baseline, –compare, –harness, –backend, or –sequential.</td>
 </tr>
 <tr>
 <td><code dir="auto">--accept</code></td>
