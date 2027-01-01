@@ -421,6 +421,14 @@ rubrics:
 				overview: entry('root', inputs.cases['overview'] as string),
 				'write-two': entry('root', 'sha256:an-older-definition'),
 			},
+			// the entries of other models move with their case, carried under the same condition (#575)
+			otherModels: {
+				overview: [
+					{ ...entry('root', inputs.cases['overview'] as string), model: 'low' },
+					{ ...entry('root', 'sha256:an-older-definition'), model: 'top' },
+				],
+				'write-two': [{ ...entry('root', 'sha256:an-older-definition'), model: 'low' }],
+			},
 		}
 		writeFileSync(join(skill.folder, 'evals', 'expected.json'), JSON.stringify(file))
 		const made = plan(skill)
@@ -428,6 +436,13 @@ rubrics:
 		write(skill, made)
 		expect(json(skill, 'evals/expected.json').entries['overview']?.carried?.reason).toBe(migrationReason)
 		expect(json(skill, 'evals/write/expected.json').entries['write-two']?.carried).toBeUndefined()
+		const others = (path: string, id: string) =>
+			json(skill, path).otherModels?.[id]?.map((item) => [item.model, item.carried?.reason])
+		expect(others('evals/expected.json', 'overview')).toEqual([
+			['low', migrationReason],
+			['top', undefined],
+		])
+		expect(others('evals/write/expected.json', 'write-two')).toEqual([['low', undefined]])
 	})
 
 	it('has nothing to migrate for a skill already in scopes', () => {

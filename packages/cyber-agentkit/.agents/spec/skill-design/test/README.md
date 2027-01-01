@@ -174,6 +174,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail from: cyber-agentkit#869 -->
   - **UC6.40** (derived) The author edits the skill and wants to know whether the result differs by more than chance. The report says whether the skill improved, worsened, or cannot be told apart from the version it is compared with, and says when the suite has too few cases to show a change.
     <!-- ail from: cyber-agentkit#906 -->
+  - **UC6.41** (derived) A user choosing a model for the skill, or an author deciding whether to adjust it, tests the skill on more than one model. The report shows what each model made of the same cases side by side.
+    <!-- ail from: cyber-agentkit#575 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -386,7 +388,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R180** (derived) A case's own definition is its entry in the eval set, its files folder, its setup script, and the
   rubrics of the criteria it tests. A change to it makes that case stale and no other.
   <!-- ail from: UC6.25 -->
-- **R181** (derived) The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed by its ID. Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it was recorded, the hash of the scope's inputs at that time (R180, with R178 or R224 to R227), and which way the scope's inputs were taken (by the headings its text names, or by edges, R224 to R227), so that a skill opting in or out makes its entries stale instead of reusing them. Writing it changes only the entries of cases the run finished; an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
+- **R181** (derived) The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed by its ID, or one per model when a case ran on several (R310). Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it was recorded, the hash of the scope's inputs at that time (R180, with R178 or R224 to R227), and which way the scope's inputs were taken (by the headings its text names, or by edges, R224 to R227), so that a skill opting in or out makes its entries stale instead of reusing them. Writing it changes only the entries of cases the run finished; an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
   <!-- ail from: UC6.11, UC6.12 -->
 - **R182** (derived) A criterion's result beside the expected one is computed from the entries of the cases that test it.
   When those entries were recorded at different times, the report gives the oldest.
@@ -598,6 +600,23 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6.40, cyber-agentkit#952 -->
 - **R307** (assumed) A result saved before verdicts existed is still read: it is compared by the pass rates it holds, with no verdict when it holds none. A case whose model it does not name counts as one that ran on another model. (UC6.40)
   <!-- ail from: UC6.40 -->
+
+**Results by model (UC6.41)**
+
+- **R310** (derived) The expected result holds one entry for each model a case has one on. The model is the one that ran, when the harness reports it, so two models behind one alias have an entry each. One of a case's entries leads: it alone decides whether the case is stale, so testing on another model makes no case stale. (UC6.41)
+  <!-- ail from: UC6.41, cyber-agentkit#575 -->
+- **R311** (assumed) Writing an entry replaces only the entry of the same model. The entry of another model leads from then on when the author asked for the write, or when the leading one was stale; otherwise the leading entry stays. (UC6.41)
+  <!-- ail from: UC6.41 -->
+- **R312** (derived) A run is compared with the entries of the model it ran on: a case's pass without an entry on that model is a first one (R80), and its failure is no fall from what another model did. (UC6.41)
+  <!-- ail from: UC6.41, cyber-agentkit#575 -->
+- **R313** (derived) When two models have a result for the same case, the report of a test and of the expected result show each model's own score and its result on each case, side by side. Neither states a score, a pass, or a verdict across models. (UC6.41)
+  <!-- ail from: UC6.41, cyber-agentkit#575 -->
+- **R314** (assumed) An entry recorded on an earlier version of the skill than the run, or than the leading entry, is shown as such beside the others. (UC6.41)
+  <!-- ail from: UC6.41 -->
+- **R315** (derived) A baseline is reused only for the model it was recorded on, so one recorded on a model is not reused for another behind the same alias. Each model's baseline is kept with its entry. (UC6.41)
+  <!-- ail from: UC6.41, cyber-agentkit#575 -->
+- **R316** (assumed) An expected result from before entries were kept per model is still read: its one entry per case is the entry of the model it names, or of any model when it names none, and it is rewritten only when a case is. (UC6.41)
+  <!-- ail from: UC6.41 -->
 
 ## Open questions
 

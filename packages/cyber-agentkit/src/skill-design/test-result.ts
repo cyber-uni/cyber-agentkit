@@ -2,7 +2,9 @@ import type { AttestationView } from './attestation.js'
 import type { BaselineFileRecord } from './baseline-files.js'
 import type { BaselineParts } from './baseline-reuse.js'
 import { bareName } from './beside-skills.js'
+import type { ModelScore } from './eval-report.js'
 import type { AgreementSet } from './judge-agreement.js'
+import { caseRanOn, sameModel } from './model-entries.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import type { RunParts } from './run-reuse.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
@@ -98,6 +100,8 @@ export type CaseStatus = {
 	 * for a case that names its own model.
 	 */
 	actualModel?: string
+	/** In an expected result only: the harness the entry's runs drove (#575). */
+	harness?: string
 	/** For an outcome case that ran: each criterion it tests, as its runs decided it (R181). */
 	criteria?: Record<string, CaseCriterion>
 	/**
@@ -431,6 +435,11 @@ export type TestResult = {
 	partial?: { cases: string[] }
 	/** Report only: cases the lighter-category sample left out, over the run or cost limit (#640, #877). */
 	overLimit?: { case: string; reason: string }[]
+	/**
+	 * Report only: the score and cases of each model that ran a case of this skill, when two ran the same one (#575).
+	 * Each stands on its own; there is no result across them.
+	 */
+	models?: ModelScore[]
 	/** Report only: why the command exits 1 (#877). */
 	exitReasons?: string[]
 	/**
@@ -484,7 +493,7 @@ export type TestResult = {
 	 * In a `test` report only (#322, R80): the cases that ran with no expected entry and got none, each with why: it
 	 * failed, was not run or not tested, or is known to fail.
 	 */
-	notSavedAsExpected?: { case: string; reason: string; hasEntry?: true }[]
+	notSavedAsExpected?: { case: string; reason: string; hasEntry?: true; otherModel?: true }[]
 	/** In a `test` report only (R154): the cases whose entries were held back because their runs had sandbox failures. */
 	expectedHeld?: string[]
 	cost?: number
@@ -1216,15 +1225,17 @@ export function caseRates(result: TestResult): Map<string, { passed: number; ran
 /**
  * Adds the cases whose pass rate moved across `history` (the kept accepted results, oldest first, the expected one
  * last) and this run. A case is named when its rate differs between any two results that hold one for it; each point
- * is a result's `at` and count. A partial run is compared for its cases alone. With no such case, `moved` is left out.
+ * is a result's `at` and count, of the model the case ran on now. A partial run is compared for its cases alone. With no such case, `moved` is left out.
  */
 export function compareWithHistory(result: TestResult, history: TestResult[]): TestResult {
 	const { moved: _moved, ...rest } = result
-	const points = [...history, result].map((item) => ({ at: item.at, rates: caseRates(item) }))
+	const points = [...history, result].map((item) => ({ at: item.at, rates: caseRates(item), of: item }))
 	const moved = result.cases.flatMap((item) => {
 		if (result.partial && !result.partial.cases.includes(item.case)) return []
 		const rates = points.flatMap((point) => {
 			const rate = point.rates.get(item.case)
+			// The rate of another model says nothing of this one's (#575); one that names no model is kept as it was.
+			if (!sameModel(caseRanOn(point.of, item.case), caseRanOn(result, item.case))) return []
 			return rate ? [{ at: point.at, ...rate }] : []
 		})
 		const differs = rates.some((rate) => rate.passed * rates[0]!.ran !== rates[0]!.passed * rate.ran)
@@ -1289,8 +1300,11 @@ export function compareVersions(
 		if (!from || !to || (result.partial && !result.partial.cases.includes(id))) continue
 		const model = otherModel.get(id)
 		const definition = result.inputs?.cases[id]
+		const harness = [caseRanOn(compared, id).harness, caseRanOn(result, id).harness]
 		const at = compared.cases.find((item) => item.case === id)?.at ?? compared.at
 		if (model) leftOut.push({ case: id, reason: `it ran on another model then (${model.from}, now ${model.to})` })
+		else if (harness[0] && harness[1] && harness[0] !== harness[1])
+			leftOut.push({ case: id, reason: `it ran on another harness then (${harness[0]}, now ${harness[1]})` })
 		else if (definition && definitions[id] && definitions[id] !== definition)
 			leftOut.push({ case: id, reason: 'the case itself changed since' })
 		else if (runsReused?.at === at) leftOut.push({ case: id, reason: 'it kept the runs it would be compared with' })

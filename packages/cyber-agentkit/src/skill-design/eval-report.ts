@@ -2,9 +2,18 @@ import { existsSync, readFileSync } from 'node:fs'
 import { type AttestationView, attestationsIn, skillFingerprint, viewAttestations } from './attestation.js'
 import { type CategoryScore, type ScoreSource, scoreResult, shown } from './category-score.js'
 import { readEvalSuite, suiteCases } from './eval-suite.js'
+import {
+	type ExpectedEntry,
+	type ExpectedFile,
+	entryOf,
+	expectedView,
+	finishedCases,
+	sameInputs,
+} from './expected-result.js'
+import { caseEntries, caseRanOn, modelName } from './model-entries.js'
 import { type LiftUsage, liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
 import { criteriaFiles, readText, type SkillFiles } from './skill-files.js'
-import { acceptedHistory, expectedPath, readExpected } from './skill-test.js'
+import { acceptedHistory, expectedPath, readExpected, readExpectedFile } from './skill-test.js'
 import type { Carried, KnownFailure, MovedCase, NotRun, SandboxFailure, Status, TestResult } from './test-result.js'
 import { compareWithHistory, notRunKind } from './test-result.js'
 
@@ -102,6 +111,130 @@ export type EvalReport = {
 	 * when the result holds no case. `value` is left out when no category has a verdict.
 	 */
 	score?: CategoryScore
+	/** Each model's own score and cases, when two ran the same case (#575); there is no result across them. */
+	models?: ModelScore[]
+}
+
+/** What one model made of a skill's cases (#575). It stands on its own: nothing is counted across models. */
+export type ModelScore = {
+	/** The model that ran: its ID when the harness reported it, else the name passed. */
+	model: string
+	/** The harness, when the skill was tested on more than one. */
+	harness?: string
+	/** Set on the model of the run a `test` report is about. */
+	thisRun?: true
+	score: CategoryScore
+	cases: {
+		case: string
+		status: Status
+		passed?: number
+		ran?: number
+		at: string
+		/** Set when it was recorded on an earlier version of the skill or the case than the others. */
+		behind?: true
+	}[]
+}
+
+/**
+ * Each model's score and cases side by side (#575): from the entries `file` holds of each, and from `run`, the result a
+ * `test` report is about, over its own model's. Undefined unless two models ran the same case, since there is then
+ * nothing to set side by side.
+ */
+export function modelScores(
+	file: ExpectedFile | undefined,
+	folder: string | undefined,
+	run?: TestResult,
+): ModelScore[] | undefined {
+	type Group = { model: string; harness?: string | undefined; thisRun: boolean; entries: Record<string, ExpectedEntry> }
+	const groups: Group[] = []
+	const add = (id: string, entry: ExpectedEntry, thisRun: boolean) => {
+		// The oldest entries name no model, so they are no model's score.
+		if (!entry.model && !entry.actualModel) return
+		const model = modelName(entry)
+		const found = groups.find(
+			(group) => group.model === model && (!group.harness || !entry.harness || group.harness === entry.harness),
+		)
+		const group = found ?? { model, harness: entry.harness, thisRun, entries: {} }
+		if (!found) groups.push(group)
+		group.harness ??= entry.harness
+		const held = group.entries[id]
+		if (!held || held.at < entry.at) group.entries[id] = entry
+	}
+	const now = new Map(
+		(run ? finishedCases(run) : []).flatMap((id) => {
+			const entry = entryOf(run as TestResult, id)
+			return entry ? [[id, { ...entry, harness: entry.harness ?? caseRanOn(run as TestResult, id).harness }]] : []
+		}) as [string, ExpectedEntry][],
+	)
+	for (const [id, entry] of now) add(id, entry, true)
+	const recorded = Object.keys(file?.entries ?? {})
+	for (const id of recorded) for (const entry of caseEntries(file, id)) add(id, entry, false)
+	const ids = [...new Set([...recorded, ...now.keys()])]
+	if (!ids.some((id) => groups.filter((group) => group.entries[id]).length > 1)) return undefined
+	const harnesses = new Set(groups.flatMap((group) => group.harness ?? []))
+	return groups.map((group) => {
+		const view = expectedView({
+			version: 2,
+			skill: '',
+			at: '',
+			verification: '',
+			runs: 0,
+			threshold: 0,
+			baseline: '',
+			criteria: [],
+			// One model under two names, such as a tier and its ID, is one model here.
+			entries: Object.fromEntries(
+				Object.entries(group.entries).map(([id, { model: _model, actualModel: _actual, ...entry }]) => [id, entry]),
+			),
+		}) as TestResult
+		return {
+			model: group.model,
+			...(harnesses.size > 1 && group.harness ? { harness: group.harness } : {}),
+			...(group.thisRun ? { thisRun: true as const } : {}),
+			score: resultScore(view, folder),
+			cases: ids.flatMap((id) => {
+				const entry = group.entries[id]
+				if (!entry) return []
+				const current = now.get(id) ?? file?.entries[id]
+				const behind = !!entry.hashes && !!current?.hashes && !sameInputs(entry, current)
+				return [
+					{
+						case: id,
+						status: entry.status,
+						...(entry.passed !== undefined ? { passed: entry.passed } : {}),
+						...(entry.ran !== undefined ? { ran: entry.ran } : {}),
+						at: entry.at,
+						...(behind ? { behind: true as const } : {}),
+					},
+				]
+			}),
+		}
+	})
+}
+
+const columnName = (item: ModelScore) => `${item.model}${item.harness ? ` on ${item.harness}` : ''}`
+const scoreCell = (item: ModelScore) => (item.score.value === undefined ? 'no verdict' : shown(item.score.value))
+const passedOf = (item: ModelScore) =>
+	`${item.cases.filter((c) => c.status === 'pass').length} of ${item.cases.length} cases pass`
+function caseCell(item: ModelScore, id: string): string {
+	const found = item.cases.find((c) => c.case === id)
+	if (!found) return 'no result'
+	return `${found.status.replace('-', ' ')}${found.ran ? ` ${found.passed} of ${found.ran}` : ''}${found.behind ? ' (earlier version)' : ''}`
+}
+const idsOf = (models: ModelScore[]) => [...new Set(models.flatMap((item) => item.cases.map((c) => c.case)))]
+
+/** The text report's lines on each model (#575): a line per model for its own score, then one per case. */
+export function modelLines(models: ModelScore[] | undefined): string[] {
+	if (!models) return []
+	return [
+		...models.map(
+			(item) =>
+				`score on ${columnName(item)}${item.thisRun ? ' (this run)' : ''}: ${scoreCell(item)}, ${passedOf(item)}, coverage ${shown(item.score.covered)} of ${shown(item.score.weight)} weight`,
+		),
+		...idsOf(models).map(
+			(id) => `by model ${id}: ${models.map((item) => `${columnName(item)} ${caseCell(item, id)}`).join(' | ')}`,
+		),
+	]
 }
 
 /** The criterion text in a `SKILL.md` body's `## Done when`, by ID: `- **C1.** text`. */
@@ -219,11 +352,13 @@ export function evalReport(
 		history = [],
 		attested = [],
 		score,
+		models,
 	}: {
 		labels?: Record<string, string>
 		history?: TestResult[]
 		attested?: AttestationView[]
 		score?: CategoryScore
+		models?: ModelScore[] | undefined
 	} = {},
 ): EvalReport {
 	const attestedOf = attested.length ? { attested } : {}
@@ -240,6 +375,7 @@ export function evalReport(
 		baseline: result.baseline,
 		baselineRan: result.baseline === 'without the skill',
 		...(score?.categories.length ? { score } : {}),
+		...(models ? { models } : {}),
 		...attestedOf,
 	}
 	const dates = [...new Set((result.cases ?? []).flatMap((c) => (c.at ? [c.at] : [])))].sort()
@@ -344,7 +480,8 @@ export function evalReport(
  */
 export function readEvalReport(skill: string, folder: string, labels: Record<string, string>): EvalReport {
 	const path = expectedPath(folder)
-	const history = acceptedHistory(folder)
+	const main = readExpected(folder)
+	const history = acceptedHistory(folder, main && ((id) => caseRanOn(main, id)))
 	if (!existsSync(path) && !history.length) return evalReport(skill, undefined)
 	let value: unknown = {}
 	if (existsSync(path))
@@ -355,13 +492,19 @@ export function readEvalReport(skill: string, folder: string, labels: Record<str
 		}
 	const attested = viewAttestations(attestationsIn(value), skillFingerprint(folder))
 	// The per-case form is read as a saved result, each criterion computed from its entries (R182), every scope's as one.
-	const result = readExpected(folder)
+	const result = main
 	// A file that holds only attested passes (#323) has no run to report, only them.
 	if (!result) {
 		if (attested.length) return evalReport(skill, undefined, { attested })
 		throw new Error(`${path} is not a saved test result: it has no \`at\` and no entries`)
 	}
-	return evalReport(skill, result, { labels, history, attested, score: resultScore(result, folder) })
+	return evalReport(skill, result, {
+		labels,
+		history,
+		attested,
+		score: resultScore(result, folder),
+		models: modelScores(readExpectedFile(folder, undefined), folder),
+	})
 }
 
 const cell = (text: unknown) =>
@@ -413,6 +556,22 @@ export function reportMarkdown(report: EvalReport, { testLink = defaultTestLink 
 		const own = (report.caseModels ?? []).map((c) => `\`${cell(c.case)}\` on \`${cell(c.model)}\``)
 		out.push(
 			`${report.model === 'default' ? "The cases ran on the harness's default model" : `The cases ran on \`${cell(report.model)}\``}${own.length ? `, except ${own.join(', ')}` : ''}.`,
+			'',
+		)
+	}
+	if (report.models) {
+		const row = (label: string, of: (item: ModelScore) => string) =>
+			`| ${label} | ${(report.models as ModelScore[]).map((item) => cell(of(item))).join(' | ')} |`
+		out.push(
+			'### By model',
+			'',
+			"Each model's score stands on its own. Use them to choose a model for the skill.",
+			'',
+			row('', columnName),
+			`| --- |${' --- |'.repeat(report.models.length)}`,
+			row('**Score**', scoreCell),
+			row('**Cases**', passedOf),
+			...idsOf(report.models).map((id) => row(`\`${cell(id)}\``, (item) => caseCell(item, id))),
 			'',
 		)
 	}

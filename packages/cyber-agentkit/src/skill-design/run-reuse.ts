@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { calledSkillHashes, gradingHashes, keyedModel, pluginWithoutSkillHash } from './baseline-reuse.js'
 import { type EvalSet, type ExpectedEntry, type ExpectedFile, entryOf, finishedCases } from './expected-result.js'
+import { caseEntries } from './model-entries.js'
 import { promptfooProviderVersion, stubReplyScriptVersion } from './promptfoo-provider-source.js'
 import { stubNeedsScript, stubReplies } from './stub-skill.js'
 import type { PlannedCase, ReusedRuns, TestPlan } from './test-plan.js'
@@ -100,7 +101,7 @@ export type SavedRuns = { entry: ExpectedEntry; planned: number; failures?: Reco
 
 /**
  * Each planned case's saved runs, the newest first: those of the results saved on this machine, and of its expected
- * entry.
+ * entry on each model (#575).
  */
 export function savedRuns(
 	plan: TestPlan,
@@ -123,8 +124,8 @@ export function savedRuns(
 				)
 				return [{ entry, planned: result.runs, ...(Object.keys(failures).length ? { failures } : {}) }]
 			})
-			const entry = file?.entries[item.id]
-			if (file && entry) found.push({ entry, planned: entry.runCount?.runs ?? file.runs })
+			for (const entry of caseEntries(file, item.id))
+				if (file) found.push({ entry, planned: entry.runCount?.runs ?? file.runs })
 			return [item.id, found.sort((a, b) => (a.entry.at < b.entry.at ? 1 : a.entry.at > b.entry.at ? -1 : 0))]
 		}),
 	)

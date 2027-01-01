@@ -100,6 +100,16 @@ describe('the expected result per scope (R181)', () => {
 		expect(Object.keys(json(scopeExpectedPath(skill.folder, 'write')).entries)).toEqual(['write-two'])
 	})
 
+	it("keeps the entries of other models in their case's own file, and reads them back (#575)", () => {
+		const skill = scopedSkill()
+		const other = { ...entry('write'), model: 'low', actualModel: 'haiku-5' }
+		writeExpectedFile(skill.folder, { ...file(every()), otherModels: { 'write-two': [other] } })
+		expect(json(scopeExpectedPath(skill.folder, 'write')).otherModels).toEqual({ 'write-two': [other] })
+		expect(json(scopeExpectedPath(skill.folder, 'root'))).not.toHaveProperty('otherModels')
+		const read = readExpectedFile(skill.folder, readEvalSet(skill.folder, criteria)) as ExpectedFile
+		expect(read.otherModels).toEqual({ 'write-two': [other] })
+	})
+
 	it('keeps a skill with no eval folder in evals/expected.json alone', () => {
 		const skill = goodSkill()
 		const paths = writeExpectedFile(skill.folder, file({ 'one-pr': entry('root') }))

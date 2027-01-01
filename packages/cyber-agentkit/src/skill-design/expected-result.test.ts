@@ -105,7 +105,7 @@ describe('the per-case expected result (R181)', () => {
 			['two-prs'],
 			evalSet,
 		)
-		expect(second.replaced).toBe(true)
+		expect(second.replaced).toEqual(['two-prs'])
 		expect(second.file.entries['one-pr']).toEqual(first.entries['one-pr'])
 		expect(second.file.entries['two-prs']).toMatchObject({ status: 'fail', at: '2026-11-21T00:00:00.000Z' })
 		const gone = mergeEntries(second.file, run('2026-11-22T00:00:00.000Z', []), [], {

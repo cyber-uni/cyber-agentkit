@@ -29,6 +29,7 @@ import {
 	mergeEntries,
 } from './expected-result.js'
 import { judgeRubrics, labelsConfig, readAgreement, readLabels } from './judge-agreement.js'
+import { allEntries, caseRanOn, entriesForModel, type RanOn } from './model-entries.js'
 import { checkPluginsLoad, type DependencySources, type PluginList, resolveDependencyPlugins } from './plugin-load.js'
 import { promptfooConfig, promptfooPackages } from './promptfoo-config.js'
 import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provider-source.js'
@@ -614,12 +615,12 @@ function readJson(path: string): unknown {
 /**
  * The skill's expected result laid out as a saved result (`expectedView`): the per-case form with each criterion
  * computed from its entries (R182), or a version 1 file as it is. With eval folders that keep their own, it is every
- * scope's entries as one. A file that holds only attested passes (#323), or that cannot be read, holds none.
+ * scope's entries as one. With `ranOn`, each case is read from the entry of the model it names when there is one (#575). A file that holds only attested passes (#323), or that cannot be read, holds none.
  */
-export function readExpected(skillFolder: string): TestResult | undefined {
-	if (!scopeExpectedFiles(skillFolder).length) return readResult(expectedPath(skillFolder))
+export function readExpected(skillFolder: string, ranOn?: (id: string) => RanOn): TestResult | undefined {
+	if (!scopeExpectedFiles(skillFolder).length) return readResult(expectedPath(skillFolder), ranOn)
 	const file = readExpectedFile(skillFolder, undefined)
-	return file ? expectedView(file) : undefined
+	return file ? expectedView(ranOn ? entriesForModel(file, ranOn) : file) : undefined
 }
 
 /**
@@ -643,9 +644,11 @@ export function readExpectedFile(skillFolder: string, evalSet: EvalSet | undefin
 	if (!parts.length) return root
 	const base = root ?? (parts[0] as ExpectedFile)
 	const entries: Record<string, ExpectedEntry> = { ...(root?.entries ?? {}) }
+	const otherModels: Record<string, ExpectedEntry[]> = { ...(root?.otherModels ?? {}) }
 	let inputs: Record<string, Record<string, string>> = { ...(root?.inputs ?? {}) }
 	for (const part of parts) {
 		Object.assign(entries, part.entries)
+		Object.assign(otherModels, part.otherModels)
 		inputs = { ...inputs, ...(part.inputs ?? {}) }
 	}
 	const ordered = evalSet
@@ -654,8 +657,13 @@ export function readExpectedFile(skillFolder: string, evalSet: EvalSet | undefin
 				...Object.entries(entries).filter(([id]) => !evalSet.cases.some((c) => c.id === id)),
 			])
 		: entries
-	const { inputs: _inputs, ...rest } = base
-	return { ...rest, entries: ordered, ...(Object.keys(inputs).length ? { inputs } : {}) }
+	const { inputs: _inputs, otherModels: _otherModels, ...rest } = base
+	return {
+		...rest,
+		entries: ordered,
+		...(Object.keys(otherModels).length ? { otherModels } : {}),
+		...(Object.keys(inputs).length ? { inputs } : {}),
+	}
 }
 
 /**
@@ -671,9 +679,9 @@ export const keptAcceptedResults = 3
 
 /**
  * The skill's kept accepted results, every scope's, oldest first, with the expected result last; a file that cannot be
- * read is skipped. A past result of one eval folder holds that scope's cases only, which is all a case's trend reads.
+ * read is skipped. With `ranOn`, each is read as `readExpected` reads the expected one. A past result of one eval folder holds that scope's cases only, which is all a case's trend reads.
  */
-export function acceptedHistory(skillFolder: string): TestResult[] {
+export function acceptedHistory(skillFolder: string, ranOn?: (id: string) => RanOn): TestResult[] {
 	const scopes = [rootScope, ...evalFolderNames(skillFolder)]
 	const past = scopes
 		.flatMap((scope) => {
@@ -686,16 +694,17 @@ export function acceptedHistory(skillFolder: string): TestResult[] {
 		})
 		.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 		.flatMap(({ path }) => {
-			const read = readResult(path)
+			const read = readResult(path, ranOn)
 			return read ? [read] : []
 		})
-	const expected = readExpected(skillFolder)
+	const expected = readExpected(skillFolder, ranOn)
 	return expected ? [...past, expected] : past
 }
 
-function readResult(path: string): TestResult | undefined {
+function readResult(path: string, ranOn?: (id: string) => RanOn): TestResult | undefined {
 	try {
-		return expectedView(JSON.parse(readFileSync(path, 'utf8')))
+		const value: unknown = JSON.parse(readFileSync(path, 'utf8'))
+		return expectedView(ranOn && isExpectedFile(value) ? entriesForModel(value, ranOn) : value)
 	} catch {
 		return undefined
 	}
@@ -728,18 +737,23 @@ export function saveResult(
 		previous = JSON.parse(readFileSync(latest, 'utf8')) as TestResult
 		renameSync(latest, join(folder, `${stem(previous.at)}.json`))
 	}
-	const expected = readExpected(skillFolder)
+	// The result is compared with the entries of the model it ran on, where there are any (#575).
+	const ranOn = (id: string) => caseRanOn(result, id)
+	const expected = readExpected(skillFolder, ranOn)
 	const ran = new Set(finishedCases(result))
 	const carried = (expected?.cases ?? []).flatMap((item) =>
 		item.carried && ran.has(item.case) ? [{ case: item.case, reason: item.carried.reason }] : [],
 	)
 	const compared = expected
 		? {
-				...compareWithPrevious(result, expected, 'expected', entryDefinitions(skillFolder)),
+				...compareWithPrevious(result, expected, 'expected', entryDefinitions(skillFolder, ranOn)),
 				...(carried.length ? { comparedCarried: carried } : {}),
 			}
 		: compareWithPrevious(result, previous, 'previous')
-	const saved: TestResult = { ...compareWithHistory(compared, acceptedHistory(skillFolder)), folder: skillFolder }
+	const saved: TestResult = {
+		...compareWithHistory(compared, acceptedHistory(skillFolder, ranOn)),
+		folder: skillFolder,
+	}
 	if (replies) {
 		saved.replies = `${stem(result.at)}.replies.json`
 		writeFileSync(join(folder, saved.replies), `${JSON.stringify(replies, null, '\t')}\n`)
@@ -756,10 +770,10 @@ export function saveResult(
 }
 
 /** The hash of each case's own definition when its expected entry was recorded; a carried one takes the current hash. */
-function entryDefinitions(skillFolder: string): Record<string, string> {
+function entryDefinitions(skillFolder: string, ranOn: (id: string) => RanOn): Record<string, string> {
 	return Object.fromEntries(
-		Object.entries(readExpectedFile(skillFolder, undefined)?.entries ?? {}).flatMap(([id, entry]) =>
-			entry.hashes ? [[id, entry.hashes.case]] : [],
+		Object.entries(entriesForModel(readExpectedFile(skillFolder, undefined), ranOn)?.entries ?? {}).flatMap(
+			([id, entry]) => (entry.hashes ? [[id, entry.hashes.case]] : []),
 		),
 	)
 }
@@ -771,6 +785,7 @@ function withoutReportFields(result: TestResult): TestResult {
 	delete saved.notSavedAsExpected
 	delete saved.expectedHeld
 	delete saved.overLimit
+	delete saved.models
 	delete saved.exitReasons
 	delete saved.attested
 	return saved
@@ -859,21 +874,22 @@ function removeVanished(resultsRoot: string, current: string): void {
  * replies or an absolute path, since the file is committed. Each scope's entries go to its own file
  * (`writeExpectedFile`). When the write replaces or drops an entry a file holds, that file moves to its scope's
  * `accepted/<its at>.json` first, unless it is the same run, and only the newest `keptAcceptedResults` stay there. A
- * write of no case changes nothing.
+ * write of no case changes nothing. `lead` is `mergeEntries`'s.
  */
 export function acceptResult(
 	result: TestResult,
 	skillFolder: string,
 	cases: string[] = finishedCases(result),
 	evalSet?: EvalSet,
+	lead: 'always' | 'when-stale' = 'always',
 ): { path: string; written: string[]; dropped: string[] } {
 	const path = expectedPath(skillFolder)
 	const previous = readExpectedFile(skillFolder, evalSet)
-	const merged = mergeEntries(previous, result, cases, evalSet)
+	const merged = mergeEntries(previous, result, cases, evalSet, lead)
 	if (!merged.written.length && !merged.dropped.length) return { path, written: [], dropped: [] }
 	// The passes the author attested (#323) outlive the expected result they were recorded beside.
 	const attested = readAttestations(skillFolder)
-	const changed = new Set([...merged.written.filter((id) => previous?.entries[id]), ...merged.dropped])
+	const changed = new Set([...merged.replaced, ...merged.dropped])
 	for (const stored of storedExpected(skillFolder)) {
 		if (stored.at === result.at || !stored.ids.some((id) => changed.has(id))) continue
 		const folder = acceptedFolder(skillFolder, stored.scope)
@@ -908,7 +924,7 @@ export function writeExpectedFile(
 	file: ExpectedFile,
 	attested = readAttestations(skillFolder),
 ): string[] {
-	const { attested: _attested, entries, inputs, ...rest } = file
+	const { attested: _attested, entries, otherModels, inputs, ...rest } = file
 	const folders = new Set(evalFolderNames(skillFolder))
 	const byScope = new Map<string, Record<string, ExpectedEntry>>([[rootScope, {}]])
 	for (const scope of folders) byScope.set(scope, {})
@@ -923,9 +939,11 @@ export function writeExpectedFile(
 			rmSync(path, { force: true })
 			continue
 		}
-		const used = new Set(Object.values(own).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))
+		const others = Object.fromEntries(Object.entries(otherModels ?? {}).filter(([id]) => id in own))
+		const held = { entries: own, ...(Object.keys(others).length ? { otherModels: others } : {}) }
+		const used = new Set(allEntries(held).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))
 		const kept = Object.fromEntries(Object.entries(inputs ?? {}).filter(([hash]) => used.has(hash)))
-		const part = { ...rest, entries: own, ...(Object.keys(kept).length ? { inputs: kept } : {}) }
+		const part = { ...rest, ...held, ...(Object.keys(kept).length ? { inputs: kept } : {}) }
 		writeJsonFile(path, scope === rootScope && attested.length ? { ...part, attested } : part)
 		written.push(path)
 	}

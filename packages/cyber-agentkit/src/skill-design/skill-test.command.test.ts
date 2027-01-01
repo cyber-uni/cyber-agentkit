@@ -584,6 +584,7 @@ describe('skill test', () => {
 					C2: { status: 'fail', passed: 0, ran: 3, baseline: { passed: 3, ran: 3 } },
 				},
 				model: latest.model,
+				harness: 'claude-code',
 				at: latest.at,
 				baselineAt: first.at,
 				baselineRuns: 3,
@@ -2172,7 +2173,10 @@ describe('skill test model (R161)', () => {
 			'warning: model changed since expected: mid → top for trigger-2, trigger-3, trigger-4, trigger-5, trigger-6',
 		)
 		const third = await text('--model', 'top', '--all')
-		expect(third).toContain('warning: model changed since expected: mid → top')
+		// the cases that passed on top got an entry of their own there, which the next run on top is compared with (#575)
+		expect(third).not.toContain('model changed')
+		expect(third).toMatch(/^score on top \(this run\): 1, 5 of 5 cases pass/m)
+		expect(third).toMatch(/^score on mid: 1, 5 of 5 cases pass/m)
 		acceptLatest(skill.folder)
 		expect(await text('--model', 'top', '--all')).not.toContain('model changed')
 	})
@@ -3209,6 +3213,120 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			expect(said).toContain('warning: model changed since')
 			expect(said).toContain('claude-sonnet-5-5 → claude-sonnet-6')
 			expect(latestOf(root)).toMatchObject({ model: 'mid', actualModel: 'claude-sonnet-6' })
+		})
+
+		describe("each model's score, side by side (#575)", () => {
+			const sonnet = { resolveModels: lists({ sonnet: 'claude-sonnet-5-5' }) }
+			const haiku = { resolveModels: lists({ haiku: 'claude-haiku-5-5' }) }
+			/** A skill that passes every case on Sonnet and fails its outcome case on Haiku. */
+			const onBoth = async (...extra: string[]) => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await textOf(
+					{ ...sonnet, runPromptfoo: armRun({ baselineRuns: 0 }, false, [], 'claude-sonnet-5-5') },
+					skill.folder,
+					root,
+					'--all',
+				)
+				const said = await textOf(
+					{
+						...haiku,
+						runPromptfoo: armRun({ baselineRuns: 0, skillPass: () => false }, false, [], 'claude-haiku-5-5'),
+					},
+					skill.folder,
+					root,
+					'--all',
+					// a failed case stops the lighter ones after it otherwise
+					'--keep-going',
+					'--model',
+					'haiku',
+					...extra,
+				)
+				return { skill, root, said }
+			}
+
+			it('sets a case that passes on one model beside its failure on another, with no result across them', async () => {
+				const { root, said } = await onBoth()
+				const lines = said.split('\n').filter((line) => /^(score on|by model) /.test(line))
+				expect(lines[0]).toMatch(/^score on claude-haiku-5-5 \(this run\): [\d.]+, 6 of 7 cases pass, coverage /)
+				expect(lines[1]).toMatch(/^score on claude-sonnet-5-5: 1, 7 of 7 cases pass, coverage /)
+				expect(lines).toContain('by model two-prs: claude-haiku-5-5 fail 0 of 3 | claude-sonnet-5-5 pass 3 of 3')
+				expect(lines).toHaveLength(2 + 7)
+				// the failure is the run's own, and no case is said to have moved from what another model did
+				expect(latestOf(root)).not.toHaveProperty('moved')
+				expect(said).toContain('no expected entry on this model')
+			})
+
+			it('holds one entry per model for the same case, and keeps the one of the model the skill is tested on', async () => {
+				const { skill } = await onBoth()
+				const held = expectedOf(skill)
+				for (const entry of Object.values(held.entries))
+					expect(entry).toMatchObject({ actualModel: 'claude-sonnet-5-5' })
+				const triggers = Object.keys(held.entries).filter((id) => id !== 'two-prs')
+				expect(Object.keys(held.otherModels).sort()).toEqual(triggers.sort())
+				for (const id of triggers)
+					expect(held.otherModels[id]).toMatchObject([{ actualModel: 'claude-haiku-5-5', status: 'pass' }])
+			})
+
+			it('reports the accepted entries of both models, a failing one once it is accepted', async () => {
+				const { skill, root } = await onBoth()
+				const run = async (format: 'text' | 'json', ...args: string[]) => {
+					stdout.mockClear()
+					const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format }).command(
+						createSkillCommand(offline),
+					)
+					await app.parse(['node', 'cyber-agentkit', 'skill', ...args])
+					return printed()
+				}
+				await run('text', 'accept', skill.folder, '--root', root, '--allow-failing')
+				expect(expectedOf(skill).entries['two-prs']).toMatchObject({ status: 'fail', actualModel: 'claude-haiku-5-5' })
+				expect(expectedOf(skill).otherModels['two-prs']).toMatchObject([
+					{ status: 'pass', actualModel: 'claude-sonnet-5-5' },
+				])
+				const text = await run('text', 'report', skill.folder)
+				expect(text).toContain('### By model')
+				expect(text).toContain('|  | claude-haiku-5-5 | claude-sonnet-5-5 |')
+				expect(text).toContain('| `two-prs` | fail 0 of 3 | pass 3 of 3 |')
+				const report = JSON.parse(await run('json', 'report', skill.folder))
+				expect(report.models.map((item: { model: string }) => item.model)).toEqual([
+					'claude-haiku-5-5',
+					'claude-sonnet-5-5',
+				])
+			})
+
+			it("does not reuse one model's baseline for another behind the same alias, and keeps each model's own", async () => {
+				const { skill, root } = await onBoth('--accept')
+				const path = join(skill.folder, 'SKILL.md')
+				writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+				// mid now stands for a model nothing was recorded on
+				const moved: Seen = { baselineRuns: 0 }
+				const next = { resolveModels: lists({ sonnet: 'claude-sonnet-6' }) }
+				await textOf(
+					{ ...next, runPromptfoo: armRun(moved, false, [], 'claude-sonnet-6') },
+					skill.folder,
+					root,
+					'--all',
+				)
+				expect(moved.baselineRuns).toBe(3)
+				// and the baseline of the model it stood for before is still that model's to reuse
+				const back: Seen = { baselineRuns: 0 }
+				await textOf(
+					{ ...sonnet, runPromptfoo: armRun(back, false, [], 'claude-sonnet-5-5') },
+					skill.folder,
+					root,
+					'--all',
+				)
+				expect(back.baselineRuns).toBe(0)
+			})
+
+			it('says nothing of models when a skill ran on one', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				const fake = { ...sonnet, runPromptfoo: armRun({ baselineRuns: 0 }, false, [], 'claude-sonnet-5-5') }
+				await textOf(fake, skill.folder, root, '--all')
+				expect(await textOf(fake, skill.folder, root, '--all')).not.toMatch(/^(score on|by model) /m)
+				expect(expectedOf(skill)).not.toHaveProperty('otherModels')
+			})
 		})
 
 		it("reruns the baseline when the harness's default moves to a new model", async () => {
