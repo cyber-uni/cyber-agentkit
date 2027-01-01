@@ -1127,3 +1127,7 @@ From cyber-agentkit#926: "A `threshold` evals set used written". The reference t
 ## R286
 
 From cyber-agentkit#926: "result and report show mark used". Assumed: the Council approved the issue's text, not this wording.
+
+## R287
+
+From cyber-agentkit#943: "The stub runs the way the skill does: `context` is kept (with `agent`, if set)." Leaving the agent off a stub that runs its reply script is an agent's choice; no Council words approve it.

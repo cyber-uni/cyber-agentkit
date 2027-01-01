@@ -376,3 +376,8 @@ Added E-GEM-A1 to A3: since 2026-06-18 Gemini CLI no longer serves Google AI Pro
 individual accounts, and Google sends those users to Antigravity CLI. It still runs on an organization
 license or an API or Vertex key. The `GEMINI_CLI=1` rule is unchanged
 ([cyber-agentkit#63](https://github.com/cyber-uni/cyber-agentkit/issues/63)).
+
+## 2027-01-01 — forked skills
+
+Added E-CC-H21 for [cyber-uni/cyber-agentkit#943](https://github.com/cyber-uni/cyber-agentkit/issues/943): a skill with
+`context: fork` runs on a subagent, and `skill test` stubs it the same way.

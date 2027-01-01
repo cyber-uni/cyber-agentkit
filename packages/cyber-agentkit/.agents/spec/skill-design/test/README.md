@@ -575,6 +575,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6, cyber-agentkit#926 -->
 - **R286** (assumed) The result of a test and the report built from it show the pass mark the test used. (UC6)
   <!-- ail from: UC6, cyber-agentkit#926 -->
+- **R287** (derived) The stub of a skill that runs on a subagent of its own runs on one too, so its reply returns to the caller as the skill's would. It runs on the skill's own kind of subagent, except where the stub has to run its reply script, which that kind may not be able to do. (UC6.31)
+  <!-- ail from: UC6.31, cyber-agentkit#943 -->
 
 ## Open questions
 

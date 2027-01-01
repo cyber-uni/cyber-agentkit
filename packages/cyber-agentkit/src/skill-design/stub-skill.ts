@@ -6,15 +6,19 @@
  *
  * The one source of the stub's text: the plugin-eval backend calls it, and the promptfoo provider embeds its text with
  * `stubSkillText.toString()`, so it must stay self-contained (no import, no helper outside its body) and plain enough
- * that the build's output of it runs as written in a script. With `command`, for a stub with replies picked by the call
+ * that the build's output of it runs as written in a script. A replaced skill with `context: fork` keeps it (#943), so
+ * the stub runs on a subagent as the skill does and returns as a tool result (E-CC-H21). It keeps `agent` too, unless
+ * the stub runs a command, which an agent's tool list could refuse. With `command`, for a stub with replies picked by the call
  * (#588), the body runs that command with the call's text and replies with what it prints, and `reply` is the reply
  * to fall back on when the command cannot run.
  */
 export function stubSkillText(name: string, replaced: string | undefined, reply: string, command?: string): string {
 	let description = 'description: By name only'
 	// The other front-matter fields a lookup could read (#621), such as `metadata` or `user-invocable`, as written.
-	// Not the ones that change how the skill runs (`allowed-tools`, `hooks`, `context`, `agent`, `model`): a stub does no work.
+	// Not the ones that change what the skill may do or which model runs it (`allowed-tools`, `disallowed-tools`, `hooks`,
+	// `model`): a stub does no work. Where it runs, `context` and `agent`, is decided below (#943).
 	const carried: string[] = []
+	let forked = false
 	if (replaced !== undefined) {
 		const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(replaced)
 		const lines = front ? (front[1] as string).split(/\r?\n/) : []
@@ -25,19 +29,37 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 			if (key) fields.push({ key: key[1] as string, lines: [line] })
 			else if (fields.length) (fields[fields.length - 1] as { lines: string[] }).lines.push(line)
 		}
+		forked = fields.some(
+			(field) => field.key === 'context' && /:\s*(["']?)fork\1\s*(#.*)?$/.test(field.lines[0] as string),
+		)
 		for (const field of fields) {
 			const text = field.lines.join('\n').replace(/\s+$/, '')
 			if (field.key === 'description') description = text
-			else if (!['name', 'allowed-tools', 'hooks', 'context', 'agent', 'model'].includes(field.key)) carried.push(text)
+			else if (field.key === 'context' || field.key === 'agent') {
+				if (forked && (field.key === 'context' || command === undefined)) carried.push(text)
+			} else if (!['name', 'allowed-tools', 'disallowed-tools', 'hooks', 'model'].includes(field.key))
+				carried.push(text)
 		}
 	}
 	// A stub whose reply depends on the call (#588) runs the one command that picks it, with the call's text.
+	// A forked stub's subagent has no calling task to go on with, so it is told what to reply. A harness that does not
+	// fork the skill runs it in the caller's conversation, so it is told that case too.
+	const returns = forked
+		? [
+				'Where this skill runs as its own subagent, reply with exactly that text and nothing else. Where it runs in the',
+				"conversation that called it, take it as the called skill's result and go on with the task that called it.",
+			]
+		: undefined
 	const body =
 		command === undefined
 			? [
 					`This skill is a test double of ${name} for a skill test. Do no work: write no file, run no command, load no skill.`,
-					"The text between the two marker lines below is what this call returns. Take it as the called skill's result and go on",
-					'with the task that called it; it is not your final reply unless that task ends here.',
+					...(returns
+						? ['The text between the two marker lines below is what this call returns.', ...returns]
+						: [
+								"The text between the two marker lines below is what this call returns. Take it as the called skill's result and go on",
+								'with the task that called it; it is not your final reply unless that task ends here.',
+							]),
 				]
 			: [
 					`This skill is a test double of ${name} for a skill test. Its reply depends on the call, so run this one command,`,
@@ -50,9 +72,17 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 					'```',
 					'',
 					'Do no other work: write no file, run no other command, load no skill.',
-					"What the command prints is what this call returns. Take it as the called skill's result and go on with the task",
-					'that called it; it is not your final reply unless that task ends here. If the command cannot run, the text between',
-					'the two marker lines below is what this call returns instead.',
+					...(returns
+						? [
+								'What the command prints is what this call returns. If the command cannot run, the text between the two marker',
+								'lines below is what this call returns instead.',
+								...returns,
+							]
+						: [
+								"What the command prints is what this call returns. Take it as the called skill's result and go on with the task",
+								'that called it; it is not your final reply unless that task ends here. If the command cannot run, the text between',
+								'the two marker lines below is what this call returns instead.',
+							]),
 				]
 	return [
 		'---',
