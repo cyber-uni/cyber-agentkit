@@ -46,9 +46,16 @@ export function isClassified(field: string): boolean {
 	)
 }
 
-/** A case's behavioral fields only, in the case's own order: what its staleness hashes. */
+/**
+ * A case's behavioral fields only, in the case's own order: what its staleness hashes. `effects: none` says something
+ * about the case and changes no run (#749), so it is left out as an annotation is.
+ */
 export function behavioralPart(item: Record<string, unknown>): Record<string, unknown> {
-	return Object.fromEntries(Object.entries(item).filter(([field]) => behavioral.has(field)))
+	return Object.fromEntries(
+		Object.entries(item).filter(
+			([field, value]) => behavioral.has(field) && !(field === 'effects' && value === 'none'),
+		),
+	)
 }
 
 /** The fields of a case that are in no list, in the case's own order. */

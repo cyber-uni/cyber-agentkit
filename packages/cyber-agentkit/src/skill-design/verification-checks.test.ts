@@ -158,7 +158,7 @@ describe('checkVerification', () => {
 			'`runs` is not a positive whole number',
 			'trigger case 1 needs a `prompt` and `expect: fire` or `skip`',
 			'outcome case 1: `criteria` is not a list of IDs',
-			'outcome case 1: `effects` is not `outside`',
+			'outcome case 1: `effects` is not `outside` or `none`',
 			'rubric C1 has a check that is not one of contains, not-contains, regex, not-regex, file-exists, file-contains, tool-called, tool-not-called, tool-before, skill-called, skill-not-called, skill-before, command-called, command-not-called, script, judge',
 			'rubric C2 is not a list of checks',
 		])

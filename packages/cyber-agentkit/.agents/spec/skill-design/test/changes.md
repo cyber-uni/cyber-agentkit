@@ -1255,3 +1255,7 @@ Issue cyber-agentkit#749: "Whatever a case declares, block `shutdown`, `reboot`,
 ## R345
 
 Issue cyber-agentkit#749: "close WSL interop (`/proc/sys/fs/binfmt_misc/WSLInterop`, `/mnt/<drive>`) inside the sandbox." The handler in `binfmt_misc` is left as it is: the kernel does not read that file again, and turning the handler off changes the whole machine. The sockets a Windows program is started through are closed in its place.
+
+## R346
+
+Issue cyber-agentkit#749: "Refuse `--sandbox folder-only` for a skill that declares a system effect". The same for an engine that runs each case out of reach of the sandbox is an agent's choice, for the same reason.
