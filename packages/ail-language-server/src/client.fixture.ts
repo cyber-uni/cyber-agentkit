@@ -8,6 +8,7 @@ import {
 	type CompletionItem,
 	CompletionRequest,
 	createProtocolConnection,
+	DefinitionRequest,
 	type Diagnostic,
 	DidChangeTextDocumentNotification,
 	DidChangeWatchedFilesNotification,
@@ -19,13 +20,21 @@ import {
 	InitializedNotification,
 	InitializeRequest,
 	type InitializeResult,
+	type Location,
+	type LocationLink,
+	PrepareRenameRequest,
 	PublishDiagnosticsNotification,
+	type Range,
+	ReferencesRequest,
 	type Registration,
 	RegistrationRequest,
+	RenameRequest,
 	SemanticTokensRequest,
+	ShowMessageNotification,
 	ShutdownRequest,
 	StreamMessageReader,
 	StreamMessageWriter,
+	type WorkspaceEdit,
 } from 'vscode-languageserver/node'
 
 const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.url))
@@ -34,7 +43,7 @@ const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.
 export type ReadToken = { text: string; type: string; line: number; character: number; declaration: boolean }
 
 /** `server` is the script to start: this package's own by default, or a bundle of it. */
-export async function startClient(root: string, server = bin, snippets = true) {
+export async function startClient(root: string, server = bin, snippets = true, richEdits = true) {
 	const child: ChildProcess = spawn(process.execPath, [server, '--stdio'], { stdio: ['pipe', 'pipe', 'inherit'] })
 	const connection = createProtocolConnection(
 		new StreamMessageReader(child.stdout as NodeJS.ReadableStream),
@@ -53,6 +62,8 @@ export async function startClient(root: string, server = bin, snippets = true) {
 		refreshes++
 		for (const wake of waiting.splice(0)) wake()
 	})
+	const messages: string[] = []
+	connection.onNotification(ShowMessageNotification.type, ({ message }) => void messages.push(message))
 	connection.listen()
 	const uriOf = (path: string) => pathToFileURL(path).href
 	const initialized: InitializeResult = await connection.sendRequest(InitializeRequest.type, {
@@ -60,8 +71,16 @@ export async function startClient(root: string, server = bin, snippets = true) {
 		rootUri: uriOf(root),
 		workspaceFolders: [{ uri: uriOf(root), name: 'root' }],
 		capabilities: {
-			textDocument: { completion: { completionItem: { snippetSupport: snippets } } },
-			workspace: { codeLens: { refreshSupport: true }, didChangeWatchedFiles: { dynamicRegistration: true } },
+			textDocument: {
+				completion: { completionItem: { snippetSupport: snippets } },
+				definition: { linkSupport: richEdits },
+				rename: { prepareSupport: richEdits },
+			},
+			workspace: {
+				workspaceEdit: { documentChanges: richEdits },
+				codeLens: { refreshSupport: true },
+				didChangeWatchedFiles: { dynamicRegistration: true },
+			},
 		},
 		initializationOptions: { showReferences: true },
 	})
@@ -95,6 +114,28 @@ export async function startClient(root: string, server = bin, snippets = true) {
 			connection.sendNotification(DidCloseTextDocumentNotification.type, { textDocument: { uri } }),
 		lenses: (uri: string): Promise<CodeLens[] | null> =>
 			connection.sendRequest(CodeLensRequest.type, { textDocument: { uri } }),
+		define: (uri: string, line: number, character: number): Promise<Location | Location[] | LocationLink[] | null> =>
+			connection.sendRequest(DefinitionRequest.type, { textDocument: { uri }, position: { line, character } }),
+		references: (
+			uri: string,
+			line: number,
+			character: number,
+			includeDeclaration = false,
+		): Promise<Location[] | null> =>
+			connection.sendRequest(ReferencesRequest.type, {
+				textDocument: { uri },
+				position: { line, character },
+				context: { includeDeclaration },
+			}),
+		prepareRename: async (uri: string, line: number, character: number) =>
+			(await connection.sendRequest(PrepareRenameRequest.type, {
+				textDocument: { uri },
+				position: { line, character },
+			})) as { range: Range; placeholder: string } | null,
+		rename: (uri: string, line: number, character: number, newName: string): Promise<WorkspaceEdit | null> =>
+			connection.sendRequest(RenameRequest.type, { textDocument: { uri }, position: { line, character }, newName }),
+		/** The messages the server asked the editor to show. */
+		messages,
 		/** What the server asked the editor to do for it, such as to watch files. */
 		registered,
 		refreshes: () => refreshes,

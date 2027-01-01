@@ -5,6 +5,7 @@ import { LanguageClient, TransportKind } from 'vscode-languageclient/node'
 import { codeLensMiddleware, codeLensOptions, registerCodeLens } from './code-lens.js'
 import { documentSelector } from './document-selector.js'
 import { registerInstallCommand } from './install/command.js'
+import { afterMarkdown, renameMiddleware } from './rename.js'
 
 let client: LanguageClient | undefined
 
@@ -23,6 +24,7 @@ export async function activate(context: ExtensionContext): Promise<void> {
 			// same text other colors a moment later, and could take the place of the ones VS Code has for prompt files.
 			middleware: {
 				...codeLensMiddleware,
+				...renameMiddleware,
 				provideDocumentSemanticTokens: () => null,
 				// Once a folder is chosen, ask again, so its entries show without a key press.
 				provideCompletionItem: async (document, position, context, token, next) => {
@@ -36,6 +38,7 @@ export async function activate(context: ExtensionContext): Promise<void> {
 		},
 	)
 	context.subscriptions.push(...registerCodeLens(client))
+	await afterMarkdown()
 	await client.start()
 }
 

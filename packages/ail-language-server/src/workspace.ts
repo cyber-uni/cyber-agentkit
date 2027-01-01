@@ -21,6 +21,10 @@ export type Workspace = {
 	settled(): Promise<AilIndex>
 	/** The ids of one file, in the workspace or not, without waiting for the rest to be indexed. */
 	idsIn(path: string): Promise<readonly DeclaredId[]>
+	/** What a file holds: the editor's text, else the one on disk without its byte order mark. */
+	textOf(path: string): Promise<string | undefined>
+	/** The one name the index knows a file by, where a link gives it several. */
+	nameOf(path: string): string
 }
 
 /**
@@ -138,6 +142,8 @@ export function createWorkspace(failed: (error: unknown) => void, updated: () =>
 			const text = open.get(file) ?? (await textOf(file))
 			return (text === undefined ? undefined : readAilFile(file, text, nameOf))?.ids ?? []
 		},
+		textOf: async (path) => open.get(nameOf(path)) ?? textOf(path),
+		nameOf,
 	}
 }
 

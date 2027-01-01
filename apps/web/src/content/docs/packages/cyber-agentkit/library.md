@@ -273,6 +273,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
 rename is refused, no named file is rewritten.
+After `others` come `realPath`, which tells two names of one file apart from two files, `cites`, the keys beside `from` to
+follow, and `referenceOf`, which tells what reference a file contributes to, so that its overrides follow. Pass
+`referencePlace` from `cyber-agentkit` as the last one to do as the command does.
 When the answer holds `resealed`, the change rewrote words that a valid seal covers and wrote that seal again: each item
 is `{ path, address, line }`. The `move`, `split`, and `merge` functions answer it too. A seal that was already broken is
 left as written.

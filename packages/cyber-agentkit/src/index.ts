@@ -361,6 +361,7 @@ export type { MigrateOptions, MigrateResult, MigrationRow, MigrationTier } from 
 export { migrateReferences } from './references/reference-migrate.js'
 export type { FamilyName, ReferenceName } from './references/reference-name.js'
 export { isFamilyName } from './references/reference-name.js'
+export { referencePlace } from './references/reference-place.js'
 export type { ProjectFolder, ProjectFolderCache, ProjectFolders } from './references/reference-projects.js'
 export type {
 	GeneratedRecord,

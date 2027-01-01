@@ -52,9 +52,9 @@ Type `[#` in the example above and pick `commit-discipline` from the list. VS Co
 space, and similar marks. After a letter, press Ctrl+Space.
 
 From version 0.6.0, it also suggests the ids of another file, after its path and `#`, as in `depends: rules.md#`, and
-shows above each id how many places cite it. Neither version is published yet. VS Code for the web has no completion
-and no such counts. Go to definition, find references, and rename are not available in the editor: ask your agent for
-those.
+shows above each id how many places cite it. Go to Definition (F12), Find All References (Shift+F12), and Rename Symbol
+(F2) work on ids, across the files of the workspace. Neither version is published yet. VS Code for the web has none of
+these.
 
 Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
 gives Neovim, Vim, Emacs, Sublime Text, and PyCharm the colors and the errors. You build it from the repository.

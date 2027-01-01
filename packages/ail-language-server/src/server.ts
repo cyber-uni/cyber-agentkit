@@ -18,9 +18,11 @@ import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
 import { otherFileIds } from './other-file-ids.js'
 import { semanticTokens } from './semantic-tokens.js'
+import { serveNavigation } from './serve-navigation.js'
 import { tokenModifiers, tokenTypes } from './token-types.js'
 import { createWorkspace } from './workspace.js'
 
+const uriOf = (file: string) => pathToFileURL(file).href
 const pathOf = (uri: string) => (uri.startsWith('file:') ? resolve(fileURLToPath(uri)) : undefined)
 
 /** How long typing has to pause before the editor is asked to read the code lenses again. */
@@ -31,6 +33,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	const connection = createConnection(new StreamMessageReader(input), new StreamMessageWriter(output))
 	/** The text of each open document, by its URI. */
 	const open = new Map<string, string>()
+	const versions = new Map<string, number>()
 	/** The diagnostics on show by URI, so a client is told only of a change, and nothing of a clean document. */
 	const shown = new Map<string, string>()
 	const assetsByFolder = new Map<string, Promise<InstructionAssets | undefined>>()
@@ -54,6 +57,8 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 			refresh.unref()
 		},
 	)
+
+	const navigation = serveNavigation(connection, { workspace, open, versions, folders: () => folders, pathOf, uriOf })
 
 	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
 
@@ -108,6 +113,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 					full: true,
 				},
 				codeLensProvider: {},
+				...navigation(capabilities),
 				completionProvider: { triggerCharacters: [...completionTriggers] },
 			},
 			serverInfo: { name: 'ail-language-server' },
@@ -130,23 +136,25 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		workspace.changed(changes.flatMap(({ uri }) => pathOf(uri) ?? [])),
 	)
 
-	const hold = (uri: string, text: string) => {
+	const hold = (uri: string, text: string, version: number) => {
 		open.set(uri, text)
+		versions.set(uri, version)
 		const path = pathOf(uri)
 		if (path !== undefined) workspace.open(path, text)
 	}
 	connection.onDidOpenTextDocument(({ textDocument }) => {
-		hold(textDocument.uri, textDocument.text)
+		hold(textDocument.uri, textDocument.text, textDocument.version)
 		checkAll()
 	})
 	connection.onDidChangeTextDocument(({ textDocument, contentChanges }) => {
 		const text = contentChanges.at(-1)?.text
-		if (text !== undefined) hold(textDocument.uri, text)
+		if (text !== undefined) hold(textDocument.uri, text, textDocument.version)
 		checkAll()
 	})
 	connection.onDidSaveTextDocument(checkAll)
 	connection.onDidCloseTextDocument(({ textDocument: { uri } }) => {
 		open.delete(uri)
+		versions.delete(uri)
 		const path = pathOf(uri)
 		if (path !== undefined) workspace.close(path)
 		if (shown.delete(uri)) connection.sendDiagnostics({ uri, diagnostics: [] })
@@ -175,7 +183,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	connection.onCodeLens(async ({ textDocument: { uri } }) => {
 		const path = pathOf(uri)
 		if (path === undefined) return null
-		return codeLenses(await workspace.settled(), path, uri, listsReferences, (file) => pathToFileURL(file).href)
+		return codeLenses(await workspace.settled(), path, uri, listsReferences, uriOf)
 	})
 	connection.onShutdown(() => clearTimeout(refresh))
 
