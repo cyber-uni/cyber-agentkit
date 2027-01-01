@@ -116,6 +116,20 @@ Runs drive Claude Code by default.
   `error: login:` when it is not. A stored Codex login lives in the same folder as your global `AGENTS.md`, so each run
   reads that file when you have one, and the report and the saved result say so (`not isolated:`). To keep it out, set
   `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN`: each run then starts from an empty Codex folder.
+- `--harness copilot-cli`, `--harness gemini-cli`, and `--harness qwen-code` run each case through that CLI, from an
+  empty config folder. A login stored by the CLI does not reach a run, so set a variable, or the test stops with
+  `error: login:`:
+
+  | Harness | One of these variables |
+  | --- | --- |
+  | Copilot CLI | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, or `COPILOT_PROVIDER_BASE_URL` for your own provider |
+  | Gemini CLI | `GEMINI_API_KEY`. A sign-in with a Google account does not reach a run |
+  | Qwen Code | `OPENAI_API_KEY`, with `OPENAI_BASE_URL` and `OPENAI_MODEL` for the service you use |
+
+  None of them is contained: a run may write outside its folder, and the test warns about it. The result has no token
+  count on Copilot CLI. Only Copilot CLI loads a skill's plugin; the other two get the plugin's skills as project skills,
+  without its references.
+- Cursor is not driven yet: nobody has verified that its output shows when a skill was used.
 - `--backend plugin-eval` runs the cases on Claude Code's own `claude plugin eval` instead of promptfoo. It has no
   custom-code or tool-call graders, so a criterion with a `script`, tool-call, or skill-call check is reported as not
   tested. It runs every case on one plugin

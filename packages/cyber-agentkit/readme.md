@@ -270,7 +270,7 @@ told apart by the `result` message's `subtype`. An OpenHands run whose model cal
 - Cline refuses a prompt with no whitespace in it.
 - The Auggie CLI's output formats are those of Auggie 1.x.
 
-For Claude Code and Codex, `isolation` also says where a run keeps its config, skills, plugins, and
+For Claude Code, Codex, Copilot CLI, Gemini CLI, and Qwen Code, `isolation` also says where a run keeps its config, skills, plugins, and
 login, so a run can be cut off from the user's own setup:
 
 ```ts
@@ -281,7 +281,8 @@ const { isolation } = headlessInvocation('codex') as HeadlessMode
 ```
 
 With a variable of `passEnv` set, a run needs no stored login, so its config folder can be an empty one and what
-`leaks` names does not reach it.
+`leaks` names does not reach it. With `login.store` `'env'`, which Copilot CLI, Gemini CLI, and Qwen Code have, such a
+variable is the only login a run can use. Cursor has no `isolation`; `isolationGap` says what is missing.
 
 `skill test` builds each run's environment from it.
 

@@ -30,6 +30,8 @@ export interface HeadlessMode {
 	readonly exitCodes: readonly HeadlessExitCode[]
 	/** Where a run keeps its config, skills, plugins, and login, when that is verified. */
 	readonly isolation?: HeadlessIsolation
+	/** What is missing for `isolation`, in words, when the research looked and could not verify it. */
+	readonly isolationGap?: { readonly reason: string; readonly research: readonly string[] }
 	/** The claim IDs in `.research/harness-detection/evidence.md` that back these facts. */
 	readonly research: readonly string[]
 }
@@ -186,6 +188,8 @@ export interface HeadlessContainment {
  * - `config-dir`: the credentials live in the config folder, so the config folder stays and `args` keep the
  *   user's config in it from loading. When one of `passEnv` is set, that variable is the login, so the config folder
  *   moves to an empty one.
+ * - `env`: only a login one of `passEnv` carries reaches a run, which always gets an empty config folder. A stored login
+ *   sits beside the user's config, or is not verified to work from an empty folder.
  */
 export type HeadlessLogin =
 	| {
@@ -214,6 +218,13 @@ export type HeadlessLogin =
 			readonly status?: readonly string[]
 			/** The command that logs the harness in, to name when a run is not logged in. */
 			readonly signIn?: string
+	  }
+	| {
+			readonly store: 'env'
+			/** Arguments a run needs to take its login from `passEnv`. */
+			readonly args: readonly string[]
+			/** Environment variables that each carry a login a run uses on its own; a run needs one of them. */
+			readonly passEnv: readonly string[]
 	  }
 
 export interface HeadlessExitCode {
@@ -445,6 +456,29 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 				],
 				transcript: { path: '~/.copilot/session-state/<session-id>/events.jsonl', baseDirEnv: 'COPILOT_HOME' },
 				exitCodes: [],
+				isolation: {
+					configDir: { env: 'COPILOT_HOME', default: '~/.copilot' },
+					projectSkills: '.agents/skills',
+					// Copilot CLI reads AGENTS.md in the repository (E-COPILOT-I1).
+					projectInstructions: 'AGENTS.md',
+					pluginFlag: '--plugin-dir',
+					// A stored login was not found from an empty COPILOT_HOME on Linux (E-COPILOT-H8); whether one in the
+					// macOS or Windows keychain is, is not verified (E-COPILOT-H5). A provider of the user's own needs no login.
+					login: {
+						store: 'env',
+						args: [],
+						passEnv: ['COPILOT_GITHUB_TOKEN', 'GH_TOKEN', 'GITHUB_TOKEN', 'COPILOT_PROVIDER_BASE_URL'],
+					},
+					env: {
+						// Only the plugin a run is given loads, and no folder the user added is searched (E-COPILOT-H4, E-COPILOT-I1).
+						COPILOT_PLUGIN_DIR_ONLY: 'true',
+						COPILOT_CUSTOM_INSTRUCTIONS_DIRS: '',
+						COPILOT_SKILLS_DIRS: '',
+						// A run's empty cache would download the CLI again (E-COPILOT-H8).
+						COPILOT_AUTO_UPDATE: 'false',
+					},
+					research: ['E-COPILOT-H4', 'E-COPILOT-H5', 'E-COPILOT-H6', 'E-COPILOT-H7', 'E-COPILOT-H8', 'E-COPILOT-I1'],
+				},
 				research: ['E-COPILOT-H1', 'E-COPILOT-H2', 'E-COPILOT-H3'],
 			}
 		case 'cursor':
@@ -465,6 +499,11 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 					{ code: 0, meaning: 'success' },
 					{ code: 1, meaning: 'failure' },
 				],
+				isolationGap: {
+					reason:
+						'whether its output shows that a skill was used is not verified, which needs a run with a working Cursor login',
+					research: ['E-CUR-H4', 'E-CUR-H5', 'E-CUR-H6', 'E-CUR-H7'],
+				},
 				research: ['E-CUR-H1', 'E-CUR-H2', 'E-CUR-H3'],
 			}
 		case 'grok':
@@ -518,6 +557,18 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 					{ code: 42, meaning: 'input error: an invalid prompt or arguments' },
 					{ code: 53, meaning: 'turn limit exceeded' },
 				],
+				isolation: {
+					// The variable names the folder that holds `.gemini`, not `.gemini` itself (E-GEM-H4).
+					configDir: { env: 'GEMINI_CLI_HOME', default: '~' },
+					projectSkills: '.agents/skills',
+					// Gemini CLI loads GEMINI.md and not AGENTS.md (E-GEM-I1, E-GEM-H6).
+					projectInstructions: 'GEMINI.md',
+					// A Google sign-in is kept in the config folder, and an individual account no longer works (E-GEM-A1).
+					login: { store: 'env', args: [], passEnv: ['GEMINI_API_KEY'] },
+					// A headless run refuses a folder nobody trusted (E-GEM-H4).
+					env: { GEMINI_CLI_TRUST_WORKSPACE: 'true' },
+					research: ['E-GEM-H4', 'E-GEM-H5', 'E-GEM-H6', 'E-GEM-A1', 'E-GEM-I1'],
+				},
 				research: ['E-GEM-H1', 'E-GEM-H2', 'E-GEM-H3'],
 			}
 		case 'qwen-code':
@@ -544,6 +595,15 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 					{ code: 55, meaning: 'tool-call or wall-time budget exceeded' },
 					{ code: 130, meaning: 'interrupted by SIGINT' },
 				],
+				isolation: {
+					configDir: { env: 'QWEN_HOME', default: '~/.qwen' },
+					projectSkills: '.agents/skills',
+					// Qwen Code reads a repository's AGENTS.md beside its own QWEN.md (E-QWEN-I1, E-QWEN-H5).
+					projectInstructions: 'AGENTS.md',
+					// A key saved in the config folder does not follow an empty one (E-QWEN-H3).
+					login: { store: 'env', args: ['--auth-type', 'openai'], passEnv: ['OPENAI_API_KEY'] },
+					research: ['E-QWEN-H3', 'E-QWEN-H4', 'E-QWEN-H5', 'E-QWEN-I1'],
+				},
 				research: ['E-QWEN-H1', 'E-QWEN-H2'],
 			}
 		case 'vscode-copilot':

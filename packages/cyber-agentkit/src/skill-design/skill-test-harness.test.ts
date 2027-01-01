@@ -53,11 +53,41 @@ describe('skillTestHarness', () => {
 	})
 
 	it('answers a problem for a harness it has no driver for', () => {
-		expect(skillTestHarness('gemini-cli')).toEqual({
-			problem: 'skill test cannot drive gemini-cli; it drives claude-code, codex',
+		expect(skillTestHarness('opencode')).toEqual({
+			problem: 'skill test cannot drive opencode; it drives claude-code, codex, copilot-cli, gemini-cli, qwen-code',
 		})
 		expect(skillTestHarness('vscode-copilot')).toHaveProperty('problem')
 	})
+
+	it('says what is missing to drive Cursor, whose run layout is not verified (#276)', () => {
+		const cursor = skillTestHarness('cursor')
+		expect('problem' in cursor && cursor.problem).toMatch(
+			/^skill test cannot drive cursor: .*skill was used is not verified.*; it drives /,
+		)
+	})
+
+	it.each([
+		[
+			'copilot-cli',
+			['--model', 'm', '--output-format', 'json', '--allow-all-tools', '--disable-builtin-mcps'],
+			'--plugin-dir',
+		],
+		['gemini-cli', ['--model', 'm', '--approval-mode', 'yolo', '--output-format', 'stream-json'], undefined],
+		[
+			'qwen-code',
+			['--model', 'm', '--approval-mode', 'yolo', '--output-format', 'stream-json', '--auth-type', 'openai'],
+			undefined,
+		],
+	] as const)(
+		'drives %s with its prompt flag apart, so it can go last, and only on a login from a variable (#276)',
+		(id, args, pluginFlag) => {
+			const harness = skillTestHarness(id, 'm') as SkillTestHarness
+			expect(harness.command).toMatchObject({ args, modelFlag: '--model', promptFlag: '-p' })
+			expect(harness.command?.pluginFlag).toBe(pluginFlag)
+			expect(harness.isolation.login.store).toBe('env')
+			expect(harness.leaks).toBeUndefined()
+		},
+	)
 
 	it('drives only harnesses whose definition declares where a run keeps its config, skills, plugins, and login', () => {
 		for (const id of skillTestHarnesses) {

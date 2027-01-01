@@ -1,4 +1,5 @@
 import { dropCallerGitVariables } from './caller-git-variables.js'
+import { readCliEvent } from './cli-events.js'
 import { decideCommandCalls, placeCommandStubs, stubCommandScript, stubCommandWrapper } from './command-stubs.js'
 import { deniedCall, deniedCommandScript, deniedCommands, systemDenies, withoutDrives } from './denied-commands.js'
 import { openedPaths } from './opened-skills.js'
@@ -45,7 +46,8 @@ export const isolatedEnvSource = `// Each run sees an empty home and, where the 
 // the config folder stays. With a 'config-dir' login (Codex, E-CODEX-H6) the config folder stays, and the declared
 // arguments keep the user's config in it from loading, unless a variable carries the login (passEnv): then the config
 // folder moves to an empty one too, made here since the harness may refuse one that is missing (E-CODEX-H10). A login
-// set through an API key variable passes through as is. A version manager's node shim reads its config from the home folder, so the node running this provider goes
+// set through an API key variable passes through as is. With an 'env' login only such a variable reaches a run, and the
+// config folder is always an empty one. A version manager's node shim reads its config from the home folder, so the node running this provider goes
 // first on PATH: a skill's node scripts still run. The declaration's own variables follow, such as Claude Code's
 // limits on one shell command (E-CC-D12), so a runaway find / costs seconds, not the whole run. Temporary files go
 // to the home's tmp folder, since a contained run cannot reach the system one (see containment).
@@ -63,7 +65,7 @@ function isolatedEnv(isolation, home) {
   } else if (login.store === 'separate' && !(login.keepConfigDirOn ?? []).includes(process.platform)) {
     env[configDir.env] = expand(configDir.default, home)
     env[login.env] = process.env[login.env] || real
-  } else if (login.store === 'config-dir' && login.passEnv.some((name) => process.env[name]?.trim())) {
+  } else if (login.store === 'env' || (login.store === 'config-dir' && login.passEnv.some((name) => process.env[name]?.trim()))) {
     env[configDir.env] = expand(configDir.default, home)
     fs.mkdirSync(env[configDir.env], { recursive: true })
   } else env[configDir.env] = real
@@ -443,7 +445,7 @@ function watchContainment({ dir, readable, writable, fileTools, network = [], un
 let loginChecked
 function loginProblem(isolation, command) {
   const { login } = isolation
-  if (!login.status) return undefined
+  if (!login.status && login.store !== 'env') return undefined
   if (command) return (loginChecked ??= Promise.resolve(cliLoginProblem(isolation, command)))
   loginChecked ??= (async () => {
     let claude
@@ -475,6 +477,7 @@ function loginProblem(isolation, command) {
 function cliLoginProblem(isolation, command) {
   const { login } = isolation
   if (login.passEnv.some((name) => process.env[name]?.trim())) return undefined
+  if (login.store === 'env') return 'login: a ' + command.executable + ' run starts from an empty config, so it takes its login only from a variable. Set ' + login.passEnv.join(' or ') + ', and run the test again.'
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-home-'))
   try {
     execFileSync(command.executable, login.status, { env: { ...process.env, ...isolatedEnv(isolation, home) }, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'], timeout: 30000 })
@@ -763,10 +766,12 @@ function usageLimit(limits, file) {
   }
 }
 
+// What one line of a CLI's JSON output says, from cli-events.ts.
+${readCliEvent.toString()}
+
 // A harness driven through its own CLI: the command from headlessCommand(), with the prompt last, its JSON lines
-// read as they come. Only Codex's events are read (E-CODEX-H7): the reply is the last agent_message, usage comes
-// from turn.completed, a turn.failed or top-level error is the run's error, and a skill is used when a command
-// reads <projectSkills>/<skill>/SKILL.md, the only sign of it. A trigger run ends at the first such read.
+// read as they come (readCliEvent). A trigger run ends at the first skill it uses. A harness that counts no tokens
+// reports none.
 // A case that names its own model (vars.model, R161) replaces the run's: the model flag and its value come out of the
 // command line, and the case's go in before the prompt.
 function withModel(command, model) {
@@ -779,16 +784,16 @@ function withModel(command, model) {
   return [...args, command.modelFlag, model]
 }
 
-function runCli({ command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog }) {
+function runCli({ harness, command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog, plugin }) {
   return new Promise((resolve) => {
     const children = []
-    const child = spawnInGroup(children)({ command: command.executable, args: [...withModel(command, vars.model), prompt], cwd: dir, env: { ...process.env, ...env } })
+    const child = spawnInGroup(children)({ command: command.executable, args: [...withModel(command, vars.model), ...(plugin && command.pluginFlag ? [command.pluginFlag, plugin] : []), ...(command.promptFlag ? [command.promptFlag] : []), prompt], cwd: dir, env: { ...process.env, ...env } })
     child.stdin.end()
-    const skillRead = new RegExp(isolation.projectSkills.split('.').join('\\.') + '/([\\w.-]+)/SKILL\\.md')
     let reply = ''
     let error
     let fired = false
     let ended = false
+    let counted = false
     const usage = { prompt: 0, completion: 0, total: 0 }
     const end = (response) => {
       if (ended) return
@@ -806,28 +811,29 @@ function runCli({ command, isolation, prompt, names, vars, dir, env, timeout, ma
       for (const line of lines) {
         let event
         try { event = JSON.parse(line) } catch { continue }
-        const item = event.item
-        if (event.type === 'item.completed' && item?.type === 'agent_message') reply = String(item.text ?? '')
-        else if (event.type === 'item.started' && item?.type === 'command_execution') {
-          const match = skillRead.exec(String(item.command ?? ''))
-          if (match) {
-            fs.appendFileSync(callLog, JSON.stringify({ skill: match[1], args: '' }) + '\n')
-            if (names.includes(match[1])) fired = true
-            if (vars.kind === 'trigger') return end({ output: '', metadata: { fired } })
-          }
-        } else if (event.type === 'turn.completed' && event.usage) {
-          usage.prompt += event.usage.input_tokens ?? 0
-          usage.completion += event.usage.output_tokens ?? 0
+        const said = readCliEvent(harness, event, isolation.projectSkills)
+        if (said.reply !== undefined) reply = said.reply
+        if (said.replyPart !== undefined) reply += said.replyPart
+        if (said.usage) {
+          counted = true
+          usage.prompt += said.usage.prompt
+          usage.completion += said.usage.completion
           usage.total = usage.prompt + usage.completion
-        } else if (event.type === 'turn.failed') error = String(event.error?.message ?? 'the turn failed')
-        else if (event.type === 'error') error = String(event.message ?? 'error')
+        }
+        if (said.skill) {
+          fs.appendFileSync(callLog, JSON.stringify({ skill: said.skill, args: '' }) + '\n')
+          if (names.includes(said.skill)) fired = true
+          if (vars.kind === 'trigger') return end({ output: '', metadata: { fired } })
+        }
+        if (said.ok) error = undefined
+        if (said.error !== undefined) error = said.error
       }
     })
     child.on('error', (failure) => end({ error: String(failure.message ?? failure) }))
     child.on('close', (code) => {
       if (error) return end({ error, metadata: { fired } })
       if (code !== 0 && !reply) return end({ error: command.executable + ' exited ' + code, metadata: { fired } })
-      end({ output: vars.kind === 'trigger' ? '' : reply, tokenUsage: usage, metadata: { fired } })
+      end({ output: vars.kind === 'trigger' ? '' : reply, ...(counted ? { tokenUsage: usage } : {}), metadata: { fired } })
     })
   })
 }
@@ -910,7 +916,7 @@ function keepTried(keep, dir, home, { said, failed = false }, arm) {
 // A judge on a harness driven through its own CLI (#357): the rubric prompt promptfoo's llm-rubric sends, run on the
 // harness's CLI in an empty git repository with an empty home, as a run is, on the judge's model, or on the harness's
 // own default when there is none. Its reply is the grade promptfoo reads.
-async function judgeRun(prompt, { isolation, command, model, timeout = 300 }) {
+async function judgeRun(prompt, { harness, isolation, command, model, timeout = 300 }) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-judge-')))
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-home-')))
   try {
@@ -923,7 +929,7 @@ async function judgeRun(prompt, { isolation, command, model, timeout = 300 }) {
       if (command.args[i] === command.modelFlag) { i++; continue }
       args.push(command.args[i])
     }
-    const response = await runCli({ command: { ...command, args }, isolation, prompt, names: [], vars: { kind: 'judge', model }, dir, env, timeout, marker, callLog: path.join(home, 'skill-calls.jsonl') })
+    const response = await runCli({ harness, command: { ...command, args }, isolation, prompt, names: [], vars: { kind: 'judge', model }, dir, env, timeout, marker, callLog: path.join(home, 'skill-calls.jsonl') })
     return response.error ? { error: 'judge: ' + response.error } : { output: response.output, tokenUsage: response.tokenUsage }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
@@ -1093,7 +1099,7 @@ export default class SkillRun {
       fs.mkdirSync(path.dirname(callLog), { recursive: true })
       const children = []
       if (harness !== 'claude-code') {
-        const response = await runCli({ command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog })
+        const response = await runCli({ harness, command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog, plugin })
         const fired = (response.metadata?.fired ?? false) || slashFired({ prompt, names, isolation, env, home })
         return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, limits, scriptsOff })
       }

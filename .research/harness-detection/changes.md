@@ -403,3 +403,9 @@ output shows a skill's use is unknown.
 For [cyber-agentkit#278](https://github.com/cyber-uni/cyber-agentkit/issues/278). Added E-CODEX-H10: no flag skips the
 global `AGENTS.md`, and a login given by `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN` works with an empty `CODEX_HOME`. Added
 E-CODEX-H11: `codex login status` tells whether a stored login is found, without a model call, and misses `CODEX_API_KEY`.
+
+## 2027-01-01 — What a Copilot CLI, Gemini CLI, and Qwen Code run prints
+
+For [cyber-agentkit#276](https://github.com/cyber-uni/cyber-agentkit/issues/276). Added E-COPILOT-H7, E-COPILOT-H8,
+E-GEM-H6, and E-QWEN-H5: where a run's reply, error, and tokens appear, read on a local mock model. Added E-CUR-H7: what
+Cursor's bundle says of its output, and that its stored login could not be used to check it.

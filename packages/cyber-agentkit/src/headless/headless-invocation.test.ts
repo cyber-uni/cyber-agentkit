@@ -101,10 +101,32 @@ describe('headlessInvocation', () => {
 	})
 
 	it('declares no isolation for a harness whose run layout is not verified', () => {
-		for (const id of ['copilot-cli', 'cursor', 'grok', 'gemini-cli', 'qwen-code'] as const) {
+		for (const id of ['cursor', 'grok'] as const) {
 			const mode = headlessInvocation(id)
 			expect(mode.supported === true && mode.isolation).toBeUndefined()
 		}
+	})
+
+	it.each([
+		['copilot-cli', 'COPILOT_HOME', 'AGENTS.md', 'GH_TOKEN'],
+		['gemini-cli', 'GEMINI_CLI_HOME', 'GEMINI.md', 'GEMINI_API_KEY'],
+		['qwen-code', 'QWEN_HOME', 'AGENTS.md', 'OPENAI_API_KEY'],
+	] as const)(
+		'declares that a %s run gets an empty config and its login from a variable',
+		(id, env, projectInstructions, key) => {
+			const mode = headlessInvocation(id)
+			expect(mode.supported === true && mode.isolation).toMatchObject({
+				configDir: { env },
+				projectSkills: '.agents/skills',
+				projectInstructions,
+				login: { store: 'env', passEnv: expect.arrayContaining([key]) },
+			})
+		},
+	)
+
+	it('says why Cursor declares no isolation', () => {
+		const mode = headlessInvocation('cursor')
+		expect(mode.supported === true && mode.isolationGap?.research).toContain('E-CUR-H6')
 	})
 
 	it('runs Grok Build with -p and bypassPermissions', () => {
