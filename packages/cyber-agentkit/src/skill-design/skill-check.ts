@@ -6,6 +6,7 @@ import { checkInstructionLanguage, usesInstructionLanguage } from './instruction
 import { checkLayout } from './layout-checks.js'
 import { checkLoads } from './load-checks.js'
 import { isNameOnly } from './name-only-skills.js'
+import { checkPortability, portabilityChecks } from './portability-checks.js'
 import { checkReferenceLinks } from './reference-link-checks.js'
 import { checkRepeatedGuidance } from './repeated-guidance-checks.js'
 import type { ScriptRun } from './run-check-script.js'
@@ -75,6 +76,14 @@ export function checkSkill(
 	// Only a skill that declares an effect, or whose scripts make one, gets a report of its effects (#749).
 	const effects = checkEffects(skill)
 	if (effects) aspects.push({ aspect: 'effects', implementation: 'built in', checks: effectChecks, reported: effects })
+	const portability = checkPortability(skill)
+	if (portability)
+		aspects.push({
+			aspect: 'portability',
+			implementation: 'built in',
+			checks: portabilityChecks,
+			reported: portability,
+		})
 	for (const loaded of swappable) {
 		const entry: AspectToCheck = {
 			aspect: loaded.aspect,
