@@ -1247,3 +1247,11 @@ Not in the issue: running the case would risk the effect the stub is there to pr
 ## R343
 
 The issue says cases that are `effects: outside` become runnable. That the author removes the mark, and a stub does not override it, is not in it. No Council words.
+
+## R344
+
+Issue cyber-agentkit#749: "Whatever a case declares, block `shutdown`, `reboot`, `poweroff`, `halt`, `systemctl poweroff|reboot|suspend|hibernate`, `shutdown.exe`, and PowerShell `Stop-Computer` / `Restart-Computer`". Refusing them through `sudo`, and hiding the programs, are an agent's choices.
+
+## R345
+
+Issue cyber-agentkit#749: "close WSL interop (`/proc/sys/fs/binfmt_misc/WSLInterop`, `/mnt/<drive>`) inside the sandbox." The handler in `binfmt_misc` is left as it is: the kernel does not read that file again, and turning the handler off changes the whole machine. The sockets a Windows program is started through are closed in its place.

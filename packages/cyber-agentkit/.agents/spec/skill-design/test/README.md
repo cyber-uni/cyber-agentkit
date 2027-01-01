@@ -647,6 +647,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6.45 -->
 - **R343** (assumed) A case marked as having an outside effect is still not run (R34) when it also stubs commands, and the reason says to remove the mark: only the author knows whether the stubs cover the whole effect. (UC6.45)
   <!-- ail from: UC6.45 -->
+- **R344** (derived) Whatever its case declares, no run may power the machine off, restart it, or suspend it. In each run a stand-in refuses such a call and says how to stub it, with or without a sandbox. The sandbox also hides the programs that do it, so a call by path finds none. A case's own stub of such a command (R340) is found before the refusal. (UC6.45)
+  <!-- ail from: UC6.45, cyber-agentkit#749 -->
+- **R345** (derived) On WSL a run starts no Windows program. The sandbox hides the Windows drives, wherever they are mounted, and what leads to Windows; with no sandbox, the run's search path holds no folder of a drive and its environment leads to no Windows. Nothing outside the run changes. (UC6.45)
+  <!-- ail from: UC6.45, cyber-agentkit#749 -->
 
 ## Open questions
 

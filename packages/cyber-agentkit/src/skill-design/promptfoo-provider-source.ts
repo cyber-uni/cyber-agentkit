@@ -1,5 +1,6 @@
 import { dropCallerGitVariables } from './caller-git-variables.js'
 import { decideCommandCalls, placeCommandStubs, stubCommandScript, stubCommandWrapper } from './command-stubs.js'
+import { deniedCall, deniedCommandScript, deniedCommands, systemDenies, withoutDrives } from './denied-commands.js'
 import { openedPaths } from './opened-skills.js'
 import {
 	callFits,
@@ -256,6 +257,28 @@ ${isolatedEnvSource}
 // included: a run's git reads its own home's global settings and its own repository (#991).
 ;(${dropCallerGitVariables.toString()})(process.env)
 
+// What no run may do, whatever its case declares (#749): stop the machine, or start a Windows program on WSL. From
+// denied-commands.ts.
+const deniedCommands = ${JSON.stringify(deniedCommands)}
+${deniedCall.toString()}
+${deniedCommandScript.toString()}
+${systemDenies.toString()}
+${withoutDrives.toString()}
+const denies = systemDenies({
+  mounts: (() => { try { return fs.readFileSync('/proc/mounts', 'utf8') } catch { return '' } })(),
+  real: (at) => { try { return fs.realpathSync(at) } catch { return undefined } },
+})
+
+// Puts the stand-ins in folder, over what is there, and answers the folder.
+function placeDeniedCommands(folder) {
+  fs.rmSync(folder, { recursive: true, force: true })
+  fs.mkdirSync(folder, { recursive: true })
+  const script = folder + '.cjs'
+  fs.writeFileSync(script, deniedCommandScript(folder))
+  for (const name of deniedCommands) fs.writeFileSync(path.join(folder, name), stubCommandWrapper(name, process.execPath, script), { mode: 0o755 })
+  return folder
+}
+
 // What a contained run may touch, apart from where its config and login live (isolatedEnv), for a harness whose
 // declaration has containment (Claude Code, E-CC-D15). The file tools reach only the run's folder, its home, and
 // its own plugin copy, which the run may change and a script check reads at SKILL_TEST_PLUGIN; the copy is added
@@ -283,7 +306,7 @@ function containment({ dir, home, plugin, dependencies = [], network, box }) {
     sandbox: !box.shell.sandbox ? { enabled: false } : {
       enabled: true, failIfUnavailable: box.shell.failIfUnavailable, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: box.shell.allowUnsandboxedCommands,
       network: { allowedDomains: network ?? [], strictAllowlist: true },
-      filesystem: { denyRead: box.shell.hideHome ? [...new Set([os.tmpdir(), real(os.tmpdir()), os.homedir()])] : [], allowRead: [...own, ...needed, nodeInstall], allowWrite: own },
+      filesystem: { denyRead: [...(box.shell.hideHome ? new Set([os.tmpdir(), real(os.tmpdir()), os.homedir()]) : []), ...denies.hidden], allowRead: [...own, ...needed, nodeInstall], allowWrite: own },
     },
   }
 }
@@ -337,7 +360,7 @@ function runContained(cli, command, { cwd, own, needed = [], env, timeout }) {
     fs.mkdirSync(start)
     fs.writeFileSync(settings, JSON.stringify({
       network: { allowedDomains: [], deniedDomains: [] },
-      filesystem: { denyRead: [...new Set([os.tmpdir(), real(os.tmpdir()), os.homedir()])], allowRead: [...readable, nodeInstall, srtPackage], allowWrite: writable, denyWrite: gitGuarded },
+      filesystem: { denyRead: [...new Set([os.tmpdir(), real(os.tmpdir()), os.homedir()]), ...denies.hidden], allowRead: [...readable, nodeInstall, srtPackage], allowWrite: writable, denyWrite: gitGuarded },
     }))
     const enter = "cd '" + cwd.replace(/'/g, "'\\''") + "' || exit 1\n"
     return execFileSync(process.execPath, [cli, '--settings', settings, '-c', enter + command], { cwd: start, env, stdio: 'pipe', timeout, encoding: 'utf8' })
@@ -964,7 +987,11 @@ export default class SkillRun {
       const bin = path.join(dir, '.skill-test', 'bin')
       fs.mkdirSync(bin, { recursive: true })
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '.skill-test/\n')
-      env.PATH = [bin, env.PATH].filter(Boolean).join(path.delimiter)
+      // Behind it, the stand-ins that refuse to stop the machine (#749), so a case's own stub of one is found before them.
+      // On WSL no folder of a Windows drive stays on PATH, and the variable that leads to Windows leads nowhere.
+      const denied = placeDeniedCommands(path.join(dir, '.skill-test', 'denied'))
+      env.PATH = [bin, denied, withoutDrives(env.PATH ?? '', denies.drives, path.delimiter)].filter(Boolean).join(path.delimiter)
+      Object.assign(env, denies.env)
       // The commands the case stubs (#749): in place before the setup script, so it reaches no real one either.
       const stubbedCommands = vars.commandStubs ? JSON.parse(vars.commandStubs) : []
       const stubCommands = () => placeCommandStubs(stubbedCommands, { bin, script: path.join(dir, '.skill-test', 'command-stub.cjs'), log: path.join(dir, '.skill-test', 'command-calls.jsonl'), node: process.execPath }, fs)
@@ -972,7 +999,7 @@ export default class SkillRun {
       // The model's own shell tool snapshots the shell its profile files set up and takes PATH from that snapshot, so the
       // variable above never reaches it (#602). The run's home is isolated and holds no profile of its own, so each profile
       // file a shell reads there puts the bin folder first again.
-      const profile = 'export PATH=' + JSON.stringify(bin) + ':"$PATH"\n'
+      const profile = 'export PATH=' + JSON.stringify(bin + ':' + denied) + ':"$PATH"\n'
       for (const name of ['.profile', '.bash_profile', '.bashrc', '.zshenv', '.zprofile', '.zshrc']) fs.appendFileSync(path.join(home, name), profile)
       // The case's setup script makes the state the model starts from, after the files are committed (R155). It runs
       // from a copy in the run's home, so it is not part of the run's folder, contained as a script check is (R157). A
@@ -995,6 +1022,7 @@ export default class SkillRun {
       if (keep) return keepTried(keep, dir, home, { said: '' }, arm)
       // Again after it: the record starts at the run's first call, and the stand-ins are ours whatever the setup wrote.
       stubCommands()
+      placeDeniedCommands(denied)
       // A case's stubs (#484) go in the plugin copy and the dependency copies before the plugin is committed, so its git status
       // stays clean, and before a harness with no plugin flag copies the plugin's skills to project skills.
       const stubs = vars.stubs ? JSON.parse(vars.stubs) : {}
