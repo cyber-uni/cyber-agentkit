@@ -303,6 +303,7 @@ describe('uninstall a section', () => {
 	})
 
 	it.each([
+		['an annotated heading', (text: string) => text.replace('## Retros', '## Retros <!-- ail id: r -->')],
 		['changed words', (text: string) => text.replace('due', 'late')],
 		['an added paragraph', (text: string) => `${text}\nMy own rule.\n`],
 		['an added line', (text: string) => `${text}My own rule.\n`],

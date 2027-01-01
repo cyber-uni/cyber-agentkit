@@ -9,7 +9,13 @@ const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 const linesToRegex = (text: string) =>
 	new RegExp(text.replace(/\r\n/g, '\n').trimEnd().split('\n').map(escapeRegex).join('\\r?\\n'), 'g')
 
-const title = (heading: MarkdownHeading) => heading.text.replace(/<!--[\s\S]*?-->/g, '').trim()
+/** A heading's words without the comments on it, such as an annotation added since the install. */
+const title = (heading: MarkdownHeading) =>
+	heading.text
+		.split('<!--')
+		.map((part, at) => (at ? part.slice(part.indexOf('-->') + 3) : part))
+		.join('')
+		.trim()
 
 /**
  * Finds the section installed as `text`. `others` are the texts of the other installs in the same file: one that
