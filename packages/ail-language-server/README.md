@@ -8,9 +8,10 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - the problems `cyber-agentkit instruction check` reports, on the same lines, as you type
 - [completion](#completion) of ids, of the file and of other files, of keys and states, and of files and folders where a
   path goes
+- [code lens](#code-lens): above each id, how many places in the workspace cite it
 
-A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, and no
-suggestions. That
+A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, no
+suggestions, and no code lens. That
 includes the check's `missed-opt-in` warning.
 
 ## Completion
@@ -34,6 +35,23 @@ and Markdown files, once what you typed holds a `/`. An untitled document gets n
 
 Completion was tried in VS Code. It was not tried in the other editors below. VS Code asks for suggestions in Markdown
 only after `#`, `(`, a space, and similar marks. After a letter, press Ctrl+Space.
+
+## Code lens
+
+Above each id a file declares, a line tells how many places cite it, such as "3 references". A place is a mention or a
+target of `depends` or `extends` that names the id, in any AIL file of the workspace, open or not. The number follows as
+you type in any of them. A heading without an id of its own, which is named by its words, gets a line once it is cited.
+
+Files that Git ignores, and `node_modules`, are not counted unless they are open. Nor is a citation through a reference,
+such as `ref:commit.message#R1`. An untitled document has no lines.
+
+Choosing the line lists the places where the editor has a command for it. An editor says so by passing
+`{ "showReferences": true }` as its initialization options and providing the command `ail.showReferences`, which takes a
+URI, a position, and a list of locations. Without it, the line is text only. The server learns of a file changed outside
+the editor only if the editor watches files for it (`workspace/didChangeWatchedFiles`).
+
+Code lens was tried in VS Code. It was not tried in the other editors below. To turn it off in VS Code, see the
+[extension](../vscode-ail/README.md#what-cites-an-id).
 
 ## Get the server
 
