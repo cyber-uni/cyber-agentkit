@@ -2,7 +2,7 @@
 
 ## Last updated
 
-2027-01-01 (a Codex login from a variable works with an empty config folder, and `codex login status`, R9; Gemini CLI no longer serves individual Google accounts; headless runs of OpenCode, Kilo
+2027-01-01 (the output of Copilot CLI, Gemini CLI, and Qwen Code runs, R9; a Codex login from a variable works with an empty config folder, and `codex login status`, R9; Gemini CLI no longer serves individual Google accounts; headless runs of OpenCode, Kilo
 Code, Cline, Crush, OpenHands, and Auggie, R9; where Copilot CLI, Cursor, Gemini CLI,
 and Qwen Code keep a run's config, skills, and login, R9). Earlier: 2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
 2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
@@ -340,7 +340,7 @@ model (E-CODEX-H9).
 ### Isolating a run
 
 `headlessInvocation().isolation` says where a run keeps what it reads, so a runner such as `skill
-test` can cut it off from the user's setup. Only Claude Code and Codex are verified.
+test` can cut it off from the user's setup. Claude Code and Codex are verified on real runs; three more follow below.
 
 | Harness | Config folder | Project skills | Local plugin | Login | Still reaches a run | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -359,17 +359,19 @@ login, without a model call (E-CODEX-H11).
 `claude plugin eval` is a runner of its own for Claude Code: it isolates each run itself and
 reads only a plugin's eval suite (E-CC-H8, E-CC-H9).
 
-### Isolation of the four harnesses `skill test` does not drive
+### Isolation of Copilot CLI, Gemini CLI, Qwen Code, and Cursor
 
-Researched, not declared: `headlessInvocation()` gives none of them an `isolation` yet
-([cyber-agentkit#276](https://github.com/cyber-uni/cyber-agentkit/issues/276)).
+`headlessInvocation()` declares the first three, with a login only from a variable: a stored one sits beside the user's
+config, or is not verified to work from an empty folder. Their output was read on a local mock model, not on a real one.
+Cursor is not declared: whether its output shows that a skill was used is not verified, and that needs a run with a
+working login ([cyber-agentkit#276](https://github.com/cyber-uni/cyber-agentkit/issues/276)).
 
 | Harness | Empty config | Project skills | Local plugin | Login with an empty config | A skill's use in the output | Still unknown | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Copilot CLI | `COPILOT_HOME` | `.github/skills`, `.agents/skills`, `.claude/skills` | `--plugin-dir` | A token variable, or a provider key | `skill` tool, `arguments.skill` | Whether a keychain login follows | E-COPILOT-H4–H6 |
-| Cursor | `CURSOR_CONFIG_DIR`, `CURSOR_DATA_DIR`, empty `HOME` | `.agents/skills`, `.cursor/skills` | `--plugin-dir` | `CURSOR_API_KEY`, or the login file outside the config folder | Unknown | The output, and a run | E-CUR-H4–H6 |
-| Gemini CLI | `GEMINI_CLI_HOME` | `.gemini/skills`, `.agents/skills` | None for one run | `GEMINI_API_KEY` | `activate_skill` tool, `parameters.name` | An OAuth login | E-GEM-H4–H5 |
-| Qwen Code | `QWEN_HOME` | `.qwen/skills`, `.agents/skills` | None for one run | `OPENAI_*` variables | `skill` tool, `input.skill` | | E-QWEN-H3–H4 |
+| Copilot CLI | `COPILOT_HOME` | `.github/skills`, `.agents/skills`, `.claude/skills` | `--plugin-dir` | A token variable, or a provider key | `skill` tool, `arguments.skill` | Whether a keychain login follows | E-COPILOT-H4–H8 |
+| Cursor | `CURSOR_CONFIG_DIR`, `CURSOR_DATA_DIR`, empty `HOME` | `.agents/skills`, `.cursor/skills` | `--plugin-dir` | `CURSOR_API_KEY`, or the login file outside the config folder | Unknown | The output, and a run | E-CUR-H4–H7 |
+| Gemini CLI | `GEMINI_CLI_HOME` | `.gemini/skills`, `.agents/skills` | None for one run | `GEMINI_API_KEY` | `activate_skill` tool, `parameters.name` | An OAuth login | E-GEM-H4–H6 |
+| Qwen Code | `QWEN_HOME` | `.qwen/skills`, `.agents/skills` | None for one run | `OPENAI_*` variables | `skill` tool, `input.skill` | | E-QWEN-H3–H5 |
 
 Project instruction files (`AGENTS.md` and the like, R8) and system-wide settings (R3) still reach such a run.
 
