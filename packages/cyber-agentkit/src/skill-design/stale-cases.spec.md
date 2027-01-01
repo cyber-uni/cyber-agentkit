@@ -23,6 +23,8 @@ Selects the cases whose own definition or scope inputs changed since their entry
   <!-- ail from: test#R227 -->
 - **E4** (derived) a case that stays current after an edit to declarations of short keys alone is listed as fresh by section, whether its scope is taken by edges or by headings. A scope taken by headings has a hash of the text outside its inputs only while a file it reads declares a short key, so one hash without the other is a change.
   <!-- ail from: test#{R181, R257} -->
+- **E5** (derived) a case with an outside effect, which `test` never runs, is neither stale nor current: no count of stale, unrecorded, or current cases holds it, and neither does the number of cases an edit makes stale. `test` still names it as not run.
+  <!-- ail from: test#{R34, R177} -->
 
 ## Decision graph
 

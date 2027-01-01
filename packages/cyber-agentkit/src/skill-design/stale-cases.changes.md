@@ -23,3 +23,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## E4
 
 Induced from `selectStale` in `stale-cases.ts` and `entryOf` in `expected-result.ts` (cyber-agentkit#795).
+
+## E5
+
+Added for cyber-agentkit#1001: `skill check` (VER-18) warned of a case `skill test` never runs, so the warning could not be cleared.

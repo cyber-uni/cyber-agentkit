@@ -334,7 +334,8 @@ function matchEntries(
 		// An old outcome entry is matched by its ID (R184).
 		const entry = old.entries[item.id]
 		if (!entry || entry.prompt !== undefined) {
-			noEntry.push({ id: item.id, scope })
+			// A case with an outside effect never has an entry, since `skill test` never runs it.
+			if (item.item.effects !== 'outside') noEntry.push({ id: item.id, scope })
 			continue
 		}
 		used.add(item.id)
