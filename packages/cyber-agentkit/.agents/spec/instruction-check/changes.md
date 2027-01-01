@@ -885,3 +885,9 @@ Derived with R53: the message is the parser's, which the check reports as it is.
 ## R53.2
 
 Derived with R53: the command shows the message to the user.
+
+## R54
+
+cyber-agentkit#903, part 4: a file with `### **UC1** (assumed) — Title` passed with no error or warning, so its state was silently not read. The rule on where a state goes is D14's and does not change.
+
+Options on severity, which the issue leaves open: fail, or warn. Warn, the agent's reading: a state with text on the next line, which also does not count, is a warning, and a file that passes today still passes.

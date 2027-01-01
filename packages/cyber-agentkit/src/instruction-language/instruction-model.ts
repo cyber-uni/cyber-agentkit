@@ -259,6 +259,8 @@ export type InstructionProblemCode =
 	| 'missing-state'
 	/** A warning: a state line with text right under it, which does not count. */
 	| 'joined-state'
+	/** A warning: a state right after a heading's bold ID, where none counts: it goes on its own line under the heading. */
+	| 'state-in-heading'
 	/** An error: a derived or borrowed state with no `from`. */
 	| 'missing-source'
 	/** A warning: an approved, decided, or accepted state with no `from`. */

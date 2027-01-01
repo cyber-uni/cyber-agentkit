@@ -59,6 +59,38 @@ describe('the words and the places of a state (D14)', () => {
 		expect(found(later).failing).toEqual(['state-without-id'])
 	})
 
+	it('warns of a state right after the bold ID of a heading, says where it goes, and does not count it', () => {
+		for (const heading of ['**UC1** (assumed) — Title', '**UC1**: (assumed) Title', '**UC1** (assumed)']) {
+			const text = file(`### ${heading}`)
+			expect(section(text, 'UC1')?.state, heading).toBeUndefined()
+			const answer = found(text)
+			expect(answer, heading).toMatchObject({ failing: [], warnings: ['state-in-heading'] })
+			expect(answer.problems[0], heading).toMatchObject({ line: 5, section: 1 })
+			expect(answer.problems[0]?.message, heading).toContain('alone on its own line under the heading')
+		}
+		// a state line under the heading still counts, and the one in the heading is still reported
+		const both = file('### **UC1** (assumed) — Title\n\n(tentative)')
+		expect(section(both, 'UC1')?.state).toBe('tentative')
+		expect(found(both).warnings).toEqual(['state-in-heading'])
+	})
+
+	it('reports no other words in a heading, and nothing once the state is moved under it', () => {
+		for (const block of [
+			'### **UC1** (optional) — Title',
+			'### **UC1** Title (assumed)',
+			'### UC1 (assumed) — Title',
+			'### **UC1** (assumed, beta) — Title',
+			'### **UC1** — Title\n\n(assumed)',
+		])
+			expect(found(file(block)), block).toMatchObject(clean)
+	})
+
+	it('warns of a state with qualifiers in a heading, in a file that declares qualifiers', () => {
+		const text =
+			'---\nmetadata:\n  ail: "0.1"\n  ail.qualifiers: sdd.grade\n---\n\n### **UC1** (assumed, beta) — Title\n'
+		expect(found(text)).toMatchObject({ failing: [], warnings: ['state-in-heading'] })
+	})
+
 	it('warns of a state that text follows on the next line, and does not count it', () => {
 		const text = file('## A\n\n(assumed)\nText.')
 		expect(section(text, 'a')?.state).toBeUndefined()

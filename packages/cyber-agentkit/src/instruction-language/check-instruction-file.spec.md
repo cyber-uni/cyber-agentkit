@@ -119,6 +119,8 @@ files are seen only through a lookup the caller passes.
   <!-- ail from: instruction-check#R1, imports#R5 -->
 - **E32** (derived) a list of `extends` that names a file twice, or a file whole and a section of it, and a call in it with no known function, no target, or a merge operation around another, are failing. A `remove` or an `over` with no effect is a warning, and an id `remove` names is not looked for.
   <!-- ail from: instruction-check#{R49, R50, R51}, instruction-model#R68 -->
+- **E33** (derived) a state right after the bold ID of a heading is a `state-in-heading` warning on the heading's line, whose message says to write it on its own line under the heading; the section gets no state from it.
+  <!-- ail from: instruction-check#R54 -->
 
 ## Decision graph
 

@@ -298,6 +298,8 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
   <!-- ail from: check-instruction-file -->
 - **R53.2** (derived) caller -> commands: integration test `src/instruction-design/instruction-version.command.test.ts` `R53: a version the reader does not know fails the check, and the report says to write 0.1`.
   <!-- ail from: instruction-command -->
+- **R54** (derived) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/statement-states.test.ts`.
+  <!-- ail from: check-instruction-file -->
 
 ## Untraced
 

@@ -106,6 +106,7 @@ Keep every test small.
 
 - On a rule, write the state right after its bold ID.
 - On a section, write it alone on the line under the heading, after the comment, with a blank line after it.
+  A state in the heading itself doesn't count, and the check warns of one right after the heading's bold ID.
 - Under a section with a state, everything with a bold ID needs a state of its own. Other text is covered by the state
   above it.
 - A `seal` records the text a settled section covers. When that text changes, the check fails until the owner confirms

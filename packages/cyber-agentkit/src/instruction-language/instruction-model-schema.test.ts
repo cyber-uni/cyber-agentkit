@@ -166,6 +166,7 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 		'state-without-id': true,
 		'missing-state': true,
 		'joined-state': true,
+		'state-in-heading': true,
 		'missing-source': true,
 		'unrecorded-source': true,
 		'broken-seal': true,

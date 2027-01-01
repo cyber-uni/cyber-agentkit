@@ -901,6 +901,15 @@ function readInstruction(
 			return { start, end: start + state.length, startLine: line + 1, endLine: line + 1 }
 		}
 		headings.forEach((heading, index) => {
+			const inHeading = statementMarkOf(heading.text)
+			// Qualifiers beside the word make a mark only in a file that declares them; elsewhere the parentheses are a title's.
+			if (inHeading?.state !== undefined && (inHeading.slots.length === 0 || qualifiers !== undefined))
+				problems.push({
+					code: 'state-in-heading',
+					message: `the state \`${inHeading.state}\` in the heading does not count, since a change of state would change the heading's link: write \`(${inHeading.state})\` alone on its own line under the heading, with a blank line after it`,
+					section: index,
+					line: heading.line + 1,
+				})
 			const run = readHeadingRun(lines, heading.last + 1)
 			let at = run.end
 			while (at < lines.length && (lines[at] as string).trim() === '') at++

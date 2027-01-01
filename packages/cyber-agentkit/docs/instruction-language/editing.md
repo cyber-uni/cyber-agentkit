@@ -135,6 +135,7 @@ count.
 | `removed-id-key` | The comment has the key `id`, which is no longer read. `format` takes it out |
 | `multiple-comments` | One block has two `ail` comments. `format` merges them |
 | `joined-state` | A state with text on the next line, so it doesn't count |
+| `state-in-heading` | A state in a heading, right after its bold ID, so it doesn't count. Write it alone on the line under the heading |
 | `unrecorded-source` | An `approved`, `decided`, or `accepted` state has no `from` |
 | `unsealed-section` | A section with a settled state has no `seal` |
 | `malformed-annotation` | Part of a comment can't be read, such as text after a stray `;`. The rest still counts |
