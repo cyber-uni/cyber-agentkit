@@ -82,6 +82,7 @@ Type `[#`, and pick from the ids the file declares, each with its heading or fir
 | --- | --- |
 | After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids of the file |
 | After another file's path and `#`, such as `depends: rules.md#` | The ids of that file, also those you have not saved |
+| After `ref:`, such as `depends: ref:` | The [guides](#guides-named-by-ref) you can name here, each with its description |
 | In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends` and `from` |
 | Under `metadata` in front matter | The `ail` keys, such as `ail.extends` |
 | After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
@@ -99,7 +100,18 @@ The ids of another file come after its path and `#`, in `depends` and in a menti
 
 ![The ids of rules.md suggested after ../rules.md# in a depends comment](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-other-file.png)
 
-It does not yet suggest reference names. VS Code for the web has no completion.
+VS Code for the web has no completion.
+
+## Guides named by `ref:`
+
+With the cursor on `ref:commit.message`, press F12 to open the guide. When your project changes a plugin's guide, both
+files are listed, your project's first. From `ref:commit.message#tone` you land on that section.
+
+![The project's and the plugin's file for one ref: name, listed by go to definition](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/reference-definition.png)
+
+A name that stands for nothing here is marked with a few dots under it. Hover it to see why. It is a hint and not an
+error, since the guides of plugins depend on what is installed on your machine. The extension reads the plugins of Claude
+Code, Codex, and the other harnesses it finds.
 
 ## What cites an ID
 

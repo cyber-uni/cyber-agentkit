@@ -8,6 +8,7 @@ A language server for the [agent instruction language](https://cyber-uni.github.
 - the problems `cyber-agentkit instruction check` reports, on the same lines, as you type
 - [completion](#completion) of ids, of the file and of other files, of keys and states, and of files and folders where a
   path goes
+- [go to definition](#references) of a guide named by `ref:`, and a hint on a name that stands for nothing
 - [code lens](#code-lens): above each id, how many places in the workspace cite it
 - [go to definition, find references, and rename](#definition-references-and-rename) for ids, across the workspace
 - [sealing](#seal) a statement or a section, in an editor that shows the text and asks first
@@ -22,6 +23,7 @@ includes the check's `missed-opt-in` warning.
 | --- | --- |
 | After `[#` in the text, and after `#` in `depends` or `ail.depends` | The ids the file declares, each with its heading or first words |
 | After another file's path and `#`, such as `depends: rules.md#` or `[rules.md#` | The ids that file declares, also those not saved yet when it is open |
+| After `ref:`, such as `depends: ref:` or `[ref:` | The guides that can be read from here, each with its description |
 | In an `ail` comment, where a key goes | The keys that have an effect there, such as `depends`, `remove`, and `over` |
 | Under `metadata` in front matter | `ail.depends`, `ail.extends`, `ail.imports.`, and `ail.implements.` |
 | After the bold ID of a list item or a paragraph | The states, such as `(approved)` |
@@ -37,6 +39,27 @@ and Markdown files, once what you typed holds a `/`. An untitled document gets n
 
 Completion was tried in VS Code. It was not tried in the other editors below. VS Code asks for suggestions in Markdown
 only after `#`, `(`, a space, and similar marks. After a letter, press Ctrl+Space.
+
+## References
+
+A target such as `ref:commit.message` names a guide. Go to definition opens its file. When a guide is made of several
+files, such as a plugin's and the project's changes to it, all are offered, the one that wins first. They are the files
+that `cyber-agentkit reference load --trace` reports, in its order, without those it marks as not used or not read. From
+`ref:commit.message#tone` you land on that section, in each of the files that hold it.
+
+A name that stands for nothing gets a hint, never an error, since what a name stands for depends on the machine.
+`instruction check` does not report it. This works in `depends`, `extends`, `imports.`, and `implements.`, their `ail.`
+forms in front matter, and mentions.
+
+Names are resolved from the workspace folder that holds the file. A file of a skill also gets the defaults that skill
+ships, and a file of a plugin gets that plugin's own guides. The guides of installed plugins depend on the harness. When
+the editor's environment names none, which is usual, each harness found on the machine is asked in turn, and the first
+one that has the name answers.
+
+Answers are kept for 30 seconds and looked up once you pause typing, so a hint may come a moment after the other
+problems. A guide that changes outside the workspace is seen after that time, at your next edit.
+
+This was tried in VS Code. It was not tried in the other editors below.
 
 ## Code lens
 
@@ -254,7 +277,8 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
 ## What it does not do
 
 - No quick fixes but those that seal.
-- Completion suggests no reference or asset names, and no ids of a reference (after `ref:name#`).
+- Completion suggests no asset names, and no ids of a reference (after `ref:name#`).
+- A `#id` that none of a guide's files hold gets no hint. Go to definition then opens the files at the top.
 - An editor other than VS Code may not list a chosen folder's entries until you ask again.
 - An edge to another file is checked against the text your editor holds when that file is open, saved or not, and
   against the file on disk otherwise. So it can differ from `instruction check`, which reads saved files, until you

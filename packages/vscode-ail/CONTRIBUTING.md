@@ -5,7 +5,7 @@ The grammars are in [`ail-textmate`](../ail-textmate). `pnpm build` copies them 
 The install command is in `src/install/`. It starts each harness with an argument list and no shell. Keep it so: the
 marketplace source is typed by the user.
 
-The check errors, the completion, and the code lens come from [`ail-language-server`](../ail-language-server). `pnpm build` bundles three files into `dist/`,
+The check errors, the completion, go to definition, and the code lens come from [`ail-language-server`](../ail-language-server). `pnpm build` bundles three files into `dist/`,
 so the `.vsix` needs nothing from npm:
 
 | File | What it is |
@@ -21,7 +21,7 @@ the same version, or packaging fails.
 
 `untrustedWorkspaces` is `limited`: the server only reads files and asks Git which ones a folder holds, so it runs in
 Restricted Mode, and the install command does not. Git is started with the one setting turned off by which a repository
-can have `git ls-files` run a command (`core.fsmonitor`). If a change makes the server run something from the workspace,
+can have `git ls-files` run a command (`core.fsmonitor`), here and in `cyber-agentkit`'s reference resolution. If a change makes the server run something from the workspace,
 change that too.
 
 ## Trying the extension
@@ -40,7 +40,7 @@ On WSL, `code` opens the Windows installation. Download the Linux build and use 
 
 In a file that starts with `<!-- ail 0.1 -->`, type `[#R9]`: the line is underlined at once, and is clean again when you
 remove it. Type `[#` and the file's ids are suggested, and `depends: ../` lists a folder. Cite an id from another file, and the
-number above it goes up. To try the install command, also give VS Code a `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `COPILOT_HOME` of
+number above it goes up. Type `depends: ref:` and your guides are suggested; F12 on one opens it. To try the install command, also give VS Code a `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `COPILOT_HOME` of
 its own, so that no harness of yours changes. Keep them out of `/tmp`, where Codex will not run.
 
 For the web, unzip the `.vsix` and run

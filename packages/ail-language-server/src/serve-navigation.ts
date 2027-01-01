@@ -2,6 +2,7 @@
 import {
 	type ClientCapabilities,
 	type Connection,
+	type Location,
 	LSPErrorCodes,
 	MessageType,
 	ResponseError,
@@ -10,6 +11,7 @@ import {
 } from 'vscode-languageserver/node'
 import { definition, references } from './navigation.js'
 import { type OpenDocument, type Refused, rename, renameRange } from './rename.js'
+import type { Position } from './source-text.js'
 import type { Workspace } from './workspace.js'
 
 export type NavigationSources = {
@@ -20,12 +22,14 @@ export type NavigationSources = {
 	folders: () => readonly string[]
 	pathOf: (uri: string) => string | undefined
 	uriOf: (file: string) => string
+	/** The files of the guide that a `ref:` name at a position stands for; empty where there is none. */
+	guidesAt: (text: string, path: string, at: Position) => Promise<Location[]>
 }
 
 /** Serves them, and answers what to tell a client of them at the start, from what it can take. */
 export function serveNavigation(
 	connection: Connection,
-	{ workspace, open, versions, folders, pathOf, uriOf }: NavigationSources,
+	{ workspace, open, versions, folders, pathOf, uriOf, guidesAt }: NavigationSources,
 ): (client: ClientCapabilities) => ServerCapabilities {
 	let links = false
 	let takesVersions = false
@@ -46,7 +50,11 @@ export function serveNavigation(
 		const path = pathOf(uri)
 		if (path === undefined) return null
 		const index = await workspace.settled()
-		return definition(index, workspace.nameOf(path), position, workspace.idsIn, links, uriOf)
+		const ids = await definition(index, workspace.nameOf(path), position, workspace.idsIn, links, uriOf)
+		const text = open.get(uri)
+		if (ids || text === undefined) return ids
+		const guides = await guidesAt(text, path, position)
+		return guides.length > 0 ? guides : null
 	})
 	connection.onReferences(async ({ textDocument: { uri }, position, context }) => {
 		const path = pathOf(uri)

@@ -17,6 +17,8 @@ import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
 import { otherFileIds } from './other-file-ids.js'
+import { referenceHints, referenceNameItems, referenceTargets } from './reference-targets.js'
+import { createReferences } from './references.js'
 import { serveSeal } from './seal.js'
 import { semanticTokens } from './semantic-tokens.js'
 import { serveNavigation } from './serve-navigation.js'
@@ -59,15 +61,14 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		},
 	)
 
-	const navigation = serveNavigation(connection, { workspace, open, versions, folders: () => folders, pathOf, uriOf })
-	const seal = serveSeal(connection, { open, versions, pathOf })
+	const openText = (path: string) => [...open].find(([uri]) => pathOf(uri) === path)?.[1]
+	const lookup = fileLookup(openText)
 
-	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
-
-	/** The assets are read from the workspace folder that holds the file, else from the file's own folder. */
+	/** Assets and references are read from the workspace folder that holds the file, else from the file's own folder. */
+	const rootOf = (path: string) =>
+		folders.filter((folder) => path.startsWith(folder + sep)).sort((a, b) => b.length - a.length)[0] ?? dirname(path)
 	const assetsFor = (path: string) => {
-		const root =
-			folders.filter((folder) => path.startsWith(folder + sep)).sort((a, b) => b.length - a.length)[0] ?? dirname(path)
+		const root = rootOf(path)
 		let assets = assetsByFolder.get(root)
 		if (!assets) {
 			assets = instructionAssets(undefined, root).catch((error: unknown) => {
@@ -79,6 +80,23 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		return assets
 	}
 
+	const references = createReferences(
+		rootOf,
+		() => checkAll(),
+		(error) => connection.console.error(`references: ${(error as Error).message}`),
+	)
+
+	const navigation = serveNavigation(connection, {
+		workspace,
+		open,
+		versions,
+		folders: () => folders,
+		pathOf,
+		uriOf,
+		guidesAt: (text, path, at) => referenceTargets(text, path, at, (name) => references.guide(path, name), openText),
+	})
+	const seal = serveSeal(connection, { open, versions, pathOf })
+
 	const check = async (uri: string) => {
 		const path = pathOf(uri)
 		const assets = path === undefined ? undefined : await assetsFor(path)
@@ -86,6 +104,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		const text = open.get(uri)
 		if (text === undefined) return
 		const found = diagnostics(text, path, lookup, path === undefined ? undefined : assets?.(path))
+		if (path !== undefined) found.push(...referenceHints(text, path, (name) => references.known(path, name)))
 		const now = found.length === 0 ? undefined : JSON.stringify(found)
 		if (now === shown.get(uri)) return
 		if (now === undefined) shown.delete(uri)
@@ -135,9 +154,11 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 			.register(DidChangeWatchedFilesNotification.type, { watchers })
 			.catch((error: unknown) => connection.console.error(`files are not watched: ${(error as Error).message}`))
 	})
-	connection.onDidChangeWatchedFiles(({ changes }) =>
-		workspace.changed(changes.flatMap(({ uri }) => pathOf(uri) ?? [])),
-	)
+	connection.onDidChangeWatchedFiles(({ changes }) => {
+		const paths = changes.flatMap(({ uri }) => pathOf(uri) ?? [])
+		workspace.changed(paths)
+		references.changed(paths)
+	})
 
 	const hold = (uri: string, text: string, version: number) => {
 		open.set(uri, text)
@@ -154,7 +175,10 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		if (text !== undefined) hold(textDocument.uri, text, textDocument.version)
 		checkAll()
 	})
-	connection.onDidSaveTextDocument(checkAll)
+	connection.onDidSaveTextDocument(({ textDocument: { uri } }) => {
+		references.changed([pathOf(uri) ?? ''])
+		checkAll()
+	})
 	connection.onDidCloseTextDocument(({ textDocument: { uri } }) => {
 		open.delete(uri)
 		versions.delete(uri)
@@ -180,7 +204,11 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		if (text === undefined) return []
 		const path = pathOf(uri)
 		const ids = path === undefined ? undefined : await otherFileIds(text, path, position, workspace.idsIn)
-		return ids ?? completions(text, path, position, snippets, folderList)
+		const names =
+			ids || path === undefined
+				? undefined
+				: await referenceNameItems(text, path, position, () => references.guides(path))
+		return ids ?? names ?? completions(text, path, position, snippets, folderList)
 	})
 
 	connection.onCodeLens(async ({ textDocument: { uri } }) => {
@@ -188,7 +216,10 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		if (path === undefined) return null
 		return codeLenses(await workspace.settled(), path, uri, listsReferences, uriOf)
 	})
-	connection.onShutdown(() => clearTimeout(refresh))
+	connection.onShutdown(() => {
+		clearTimeout(refresh)
+		references.stop()
+	})
 
 	connection.listen()
 }

@@ -3,7 +3,7 @@
 import { type InstructionEdge, parseInstructionFile } from 'cyber-agentkit/instruction-language'
 import { type CompletionItem, CompletionItemKind, InsertTextFormat, InsertTextMode } from 'vscode-languageserver'
 import type { DeclaredId } from './ail-file.js'
-import { type Position, sourceText } from './source-text.js'
+import { closedEnd, closings, type Position, sourceText } from './source-text.js'
 
 const probe = 'zz-probe'
 /** A file or a short key, `#`, maybe a group that is open, and the part of an id that is typed. */
@@ -34,8 +34,7 @@ export async function otherFileIds(
 	const brace = group !== undefined && !/^[^{}\n]*\}/.test(source.slice(end, lineEnd)) ? '}' : ''
 
 	for (const close of closings(source, offset)) {
-		// An editor that pairs `<` with `>` leaves a `>` behind an open comment, which goes once the comment is closed.
-		const through = close.endsWith('-->') && /^[ \t]*>[ \t]*$/.test(source.slice(end, lineEnd)) ? lineEnd : end
+		const through = closedEnd(source, end, close)
 		const after = `${brace}${close}`
 		const model = parseInstructionFile(`${source.slice(0, start)}${probe}${after}${source.slice(through)}`, path)
 		const edges: InstructionEdge[] = [...(model?.edges ?? []), ...(model?.mentions ?? [])]
@@ -73,12 +72,4 @@ export async function otherFileIds(
 		)
 	}
 	return undefined
-}
-
-/** What may have to close what the writer has left open at `offset`, the least first. */
-function closings(source: string, offset: number): string[] {
-	const front = /^---\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(source)?.[0].length ?? 0
-	if (offset < front) return ['', '"', "'", ']', '"]', "']"]
-	const commented = source.lastIndexOf('<!--', offset - 1) > source.lastIndexOf('-->', offset - 1)
-	return commented ? ['', ' -->', ']', '] -->'] : ['', ']']
 }
