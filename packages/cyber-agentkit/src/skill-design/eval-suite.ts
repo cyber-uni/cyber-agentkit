@@ -155,7 +155,7 @@ export function mergedEvals(suite: EvalSuite, evalsFolder: string): EvalsFile {
 					stubs: Object.fromEntries(
 						Object.entries(item.stubs).map(([name, stub]) => [
 							name,
-							mapStubFiles(stub, (file) => resolve(folder, file)),
+							Array.isArray(stub) ? stub : mapStubFiles(stub, (file) => resolve(folder, file)),
 						]),
 					),
 				}

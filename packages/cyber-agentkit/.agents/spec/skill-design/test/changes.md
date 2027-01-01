@@ -1227,3 +1227,23 @@ Not in the issue: a run of another day would bring back the drift the comparison
 ## R325
 
 Not in the issue. No Council words.
+
+## UC6.45
+
+From the problem statement of cyber-agentkit#749.
+
+## R340
+
+Issue cyber-agentkit#749: "shims first on PATH; every call recorded", and "a PATH shim catches only what goes through PATH."
+
+## R341
+
+Issue cyber-agentkit#749: "Criteria can then check the recorded calls, such as 'scheduled exactly once with a 120 s delay, after the report exists'."
+
+## R342
+
+Not in the issue: running the case would risk the effect the stub is there to prevent. No Council words.
+
+## R343
+
+The issue says cases that are `effects: outside` become runnable. That the author removes the mark, and a stub does not override it, is not in it. No Council words.

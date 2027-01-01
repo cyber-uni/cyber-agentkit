@@ -178,6 +178,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail from: cyber-agentkit#575 -->
   - **UC6.42** (derived) Before merging an edit, the author wants to know whether it made the skill better or worse, without the model's own change from one day to another in the answer. They test the working copy and another version, such as the one on the main branch, in one session.
     <!-- ail from: cyber-agentkit#907 -->
+  - **UC6.45** (derived) The author tests a skill whose job ends in an effect on the system, such as powering the computer off. They want its runs to reach that last step without the effect, and a criterion that says what the skill asked for.
+    <!-- ail from: cyber-agentkit#749 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -634,6 +636,17 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6.42 -->
 - **R325** (assumed) The comparison of one session takes the place of the one with the earlier result (R300). Whether the test fails, and which entries it writes, follow the working copy alone, and an entry it writes holds no baseline, since the other version's runs are not runs without the skill. (UC6.42)
   <!-- ail from: UC6.42 -->
+
+**Effects on the system (UC6.45)**
+
+- **R340** (derived) A case may name the commands it stubs. In each run, in both arms, the setup script, the run, and its `script` checks find a stand-in for each of them first. The stand-in does nothing but record the call. It catches a command found by its name, not one called by its path. (UC6.45)
+  <!-- ail from: UC6.45, cyber-agentkit#749 -->
+- **R341** (derived) A criterion can check the recorded calls with no model call: which command was called, with what arguments, how many times, and whether that was after a file of the run was written. A call the setup script or a `script` check makes is not counted. (UC6.45)
+  <!-- ail from: UC6.45, cyber-agentkit#749 -->
+- **R342** (assumed) An engine that cannot put the stand-ins in place runs no case that names any, and reports each as not run, since the run would reach the real command. (UC6.45)
+  <!-- ail from: UC6.45 -->
+- **R343** (assumed) A case marked as having an outside effect is still not run (R34) when it also stubs commands, and the reason says to remove the mark: only the author knows whether the stubs cover the whole effect. (UC6.45)
+  <!-- ail from: UC6.45 -->
 
 ## Open questions
 

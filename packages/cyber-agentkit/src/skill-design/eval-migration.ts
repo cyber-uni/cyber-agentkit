@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseDocument, Scalar, stringify, YAMLMap, YAMLSeq } from 'yaml'
 import { type Attestation, readAttestations } from './attestation.js'
+import { skillStubs } from './command-stubs.js'
 import { inPlace, lineStart, nextLine } from './eval-case.js'
 import { type EvalSuite, type OutcomeItem, readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
 import {
@@ -228,7 +229,7 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 				: [],
 		)
 		// Each stub reply moves with its case as a setup script does (#484), each file of a stub object too (#588).
-		const stubs = Object.entries(item.item.stubs ?? {}).flatMap(([stub, value]) =>
+		const stubs = Object.entries(skillStubs(item.item.stubs)).flatMap(([stub, value]) =>
 			stubFields(value).map(({ field, file }) => ({
 				case: item.id,
 				key: 'stubs' as const,
@@ -590,7 +591,7 @@ export function writeMigration(
 				out.stubs = {
 					...out.stubs,
 					[path.stub as string]: path.field
-						? withField(out.stubs?.[path.stub as string], path.field, path.to)
+						? withField(skillStubs(out.stubs)[path.stub as string], path.field, path.to)
 						: path.to,
 				}
 			else out[path.key] = path.to

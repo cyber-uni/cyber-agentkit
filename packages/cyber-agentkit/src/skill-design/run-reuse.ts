@@ -2,8 +2,7 @@ import { createHash } from 'node:crypto'
 import { calledSkillHashes, gradingHashes, keyedModel, pluginWithoutSkillHash } from './baseline-reuse.js'
 import { type EvalSet, type ExpectedEntry, type ExpectedFile, entryOf, finishedCases } from './expected-result.js'
 import { caseEntries } from './model-entries.js'
-import { promptfooProviderVersion, stubReplyScriptVersion } from './promptfoo-provider-source.js'
-import { stubNeedsScript, stubReplies } from './stub-skill.js'
+import { providerPart } from './provider-part.js'
 import type { PlannedCase, ReusedRuns, TestPlan } from './test-plan.js'
 import type { Failure, InputHashes, TestResult } from './test-result.js'
 import type { SandboxSettings } from './test-sandbox.js'
@@ -53,14 +52,13 @@ export function runParts(
 	context: RunContext,
 	own: { case: unknown; skill: unknown; plugin?: unknown },
 ): RunParts {
-	const scripted = Object.values(item.stubs ?? {}).some((stub) => stubNeedsScript(stubReplies(stub, () => '')))
 	const values: Record<(typeof runPartNames)[number], unknown> = {
 		case: own.case,
 		skill: own.skill,
 		checks: gradingHashes(item),
 		timeout: plan.timeout,
 		harness: context.harness,
-		provider: scripted ? `${promptfooProviderVersion}+stub-reply-${stubReplyScriptVersion}` : promptfooProviderVersion,
+		provider: providerPart(item),
 		sandbox: context.sandbox,
 		model: keyedModel(item, plan, context),
 		judge: Object.keys(item.judged).length ? (plan.judge ?? null) : null,

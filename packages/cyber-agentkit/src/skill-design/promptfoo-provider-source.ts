@@ -1,4 +1,5 @@
 import { dropCallerGitVariables } from './caller-git-variables.js'
+import { decideCommandCalls, placeCommandStubs, stubCommandScript, stubCommandWrapper } from './command-stubs.js'
 import { openedPaths } from './opened-skills.js'
 import {
 	callFits,
@@ -208,7 +209,20 @@ function decideSkillCalls(kind, value, calls) {
   return called ? { pass: false, detail: 'unwanted call: ' + why + '. ' + seen } : { pass: true, detail: '' }
 }
 
-function decide(check, output, dir, script, calls) {
+// A case's command stubs (#749), from command-stubs.ts: each is a stand-in, first on PATH, that records its call.
+${stubCommandScript.toString()}
+${stubCommandWrapper.toString()}
+${placeCommandStubs.toString()}
+${decideCommandCalls.toString()}
+
+// The run's recorded command calls. Undefined when the case stubs no command, since then there is no log.
+function readCommandCalls(dir) {
+  let lines = []
+  try { lines = fs.readFileSync(path.join(dir, '.skill-test', 'command-calls.jsonl'), 'utf8').split('\n').filter(Boolean) } catch { return undefined }
+  return lines.flatMap((line) => { try { const call = JSON.parse(line); return [{ command: String(call.command), args: call.args.map(String), at: Number(call.at) }] } catch { return [] } })
+}
+
+function decide(check, output, dir, script, calls, commandCalls) {
   const [kind, value] = Object.entries(check)[0]
   const file = (p) => path.join(dir, p)
   const read = (p) => (fs.existsSync(file(p)) ? fs.readFileSync(file(p), 'utf8') : undefined)
@@ -231,6 +245,8 @@ function decide(check, output, dir, script, calls) {
     case 'skill-called':
     case 'skill-not-called':
     case 'skill-before': return decideSkillCalls(kind, value, readSkillCalls(dir))
+    case 'command-called':
+    case 'command-not-called': return decideCommandCalls(kind, value, commandCalls, (at) => { try { return Math.floor(fs.statSync(file(at)).mtimeMs) } catch { return undefined } }, callFits)
     default: return { pass: false, detail: 'unknown check ' + kind }
   }
 }
@@ -659,11 +675,13 @@ function finish(response, { arm, vars, dir, home, plugin, pluginGit, evals, depe
   const output = typeof response.output === 'string' ? response.output : JSON.stringify(response.output ?? '')
   const checks = {}
   const calls = keepCalls(response.metadata?.toolCalls)
+  // Read before any check runs, so a script check that calls a stubbed command does not count as the run's call.
+  const commandCalls = readCommandCalls(dir)
   const env = { ...process.env, ...runEnv, ...(plugin ? { SKILL_TEST_PLUGIN: plugin } : {}) }
   const script = (command) => runScript(command, { cwd: dir, own: [dir, home, plugin].filter(Boolean), needed: dependencies, env, timeout: 60000, unsandboxed: scriptsOff })
   if (!response.error)
     for (const [id, list] of Object.entries(JSON.parse(vars.rubrics || '{}'))) {
-      const results = list.map((check) => decide(check, output, dir, script, calls))
+      const results = list.map((check) => decide(check, output, dir, script, calls, commandCalls))
       const failed = results.find((result) => !result.pass)
       checks[id] = failed ? { pass: false, detail: failed.detail } : { pass: true }
     }
@@ -947,6 +965,10 @@ export default class SkillRun {
       fs.mkdirSync(bin, { recursive: true })
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '.skill-test/\n')
       env.PATH = [bin, env.PATH].filter(Boolean).join(path.delimiter)
+      // The commands the case stubs (#749): in place before the setup script, so it reaches no real one either.
+      const stubbedCommands = vars.commandStubs ? JSON.parse(vars.commandStubs) : []
+      const stubCommands = () => placeCommandStubs(stubbedCommands, { bin, script: path.join(dir, '.skill-test', 'command-stub.cjs'), log: path.join(dir, '.skill-test', 'command-calls.jsonl'), node: process.execPath }, fs)
+      stubCommands()
       // The model's own shell tool snapshots the shell its profile files set up and takes PATH from that snapshot, so the
       // variable above never reaches it (#602). The run's home is isolated and holds no profile of its own, so each profile
       // file a shell reads there puts the bin folder first again.
@@ -971,6 +993,8 @@ export default class SkillRun {
         }
       }
       if (keep) return keepTried(keep, dir, home, { said: '' }, arm)
+      // Again after it: the record starts at the run's first call, and the stand-ins are ours whatever the setup wrote.
+      stubCommands()
       // A case's stubs (#484) go in the plugin copy and the dependency copies before the plugin is committed, so its git status
       // stays clean, and before a harness with no plugin flag copies the plugin's skills to project skills.
       const stubs = vars.stubs ? JSON.parse(vars.stubs) : {}
