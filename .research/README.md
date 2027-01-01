@@ -24,6 +24,7 @@
 | [agent-instruction-skill-trigger](./agent-instruction-skill-trigger/conclusion.md) | Which way of triggering (description, file pattern, `AGENTS.md` line, hook) gets an agent to load a skill when it edits agent instructions, on each harness, and how often |
 | [instruction-wording](./instruction-wording/conclusion.md) | Which sentence forms and word choices save tokens in an agent instruction, which keep it from being misread or skipped, and what ASD-STE100, law, and accounting drafting offer |
 | [clarity-rewrites](./clarity-rewrites/conclusion.md) | Which kinds of clarity rewrite reviews in this repository keep making (before, after, and reason), and the short set of rules they come down to |
+| [instruction-or-verification](./instruction-or-verification/conclusion.md) | When a rule belongs in a skill's instruction, and when in a gate, a script, or a single-aspect grader that checks the finished work, with a way to decide rule by rule |
 
 Each topic under `.research/<topic-slug>/` holds four files: `conclusion.md` (the current best
 answer), `topic.md` (the full investigation), `evidence.md` (claims with source URLs and
