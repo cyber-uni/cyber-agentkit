@@ -389,3 +389,11 @@ marked the headless mode of all six as supported
 ([cyber-agentkit#277](https://github.com/cyber-uni/cyber-agentkit/issues/277)). Five were run against a local mock
 model server; Auggie needs an account and rests on its docs and bundle. An OpenHands run that fails to call its model
 still exits 0. OpenCode 2.x, Crush 1.x, and Auggie 1.x are newer than the versions run.
+
+## 2027-01-01 (isolation of four more harnesses)
+
+Added E-COPILOT-H4 to H6, E-CUR-H4 to H6, E-GEM-H4 to H5, and E-QWEN-H3 to H4: where a headless run of each keeps
+config, skills, plugins, and login, and how its output shows a skill's use
+([cyber-agentkit#276](https://github.com/cyber-uni/cyber-agentkit/issues/276)). Copilot CLI, Gemini CLI, and Qwen Code
+were run against a local mock model server. Cursor was not run: its CLI docs now redirect to Grok Build's, and how its
+output shows a skill's use is unknown.
