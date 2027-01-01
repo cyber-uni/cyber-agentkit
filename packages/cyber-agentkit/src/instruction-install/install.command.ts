@@ -9,12 +9,16 @@ import { findRoot } from '../references/reference-layers.js'
 import { injectInstruction } from './inject-instruction.js'
 import { InstallError, type InstallReport, installInstruction } from './install-instruction.js'
 
-function refuse(code: string, message: string, exitCode: number = exitCodes.error): never {
+export function refuse(code: string, message: string, exitCode: number = exitCodes.error): never {
 	process.stderr.write(`error: ${code}: ${message}\n`)
 	throw CliError.reported(exitCode)
 }
 
-function oneOf<T extends string>(option: string, value: string | undefined, allowed: readonly T[]): T | undefined {
+export function oneOf<T extends string>(
+	option: string,
+	value: string | undefined,
+	allowed: readonly T[],
+): T | undefined {
 	if (value === undefined || (allowed as readonly string[]).includes(value)) return value as T | undefined
 	refuse('invalid-usage', `${option} is one of ${allowed.join(', ')}; got "${value}".`, exitCodes.usage)
 }

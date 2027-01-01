@@ -7,6 +7,7 @@ import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { injectCommand, installCommand } from '../instruction-install/install.command.js'
+import { listCommand, uninstallCommand } from '../instruction-install/uninstall.command.js'
 import { annotateInstructionId } from '../instruction-language/annotate-instruction-id.js'
 import { splitItems } from '../instruction-language/annotations.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
@@ -1850,7 +1851,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in, print a section by id, say where a state came from, seal a section whose state is settled, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id or a whole entry or section, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, enhance them to the plugin's newer wording, or install an always-on instruction as a section of an instruction file or as a SessionStart hook.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in, print a section by id, say where a state came from, seal a section whose state is settled, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id or a whole entry or section, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, enhance them to the plugin's newer wording, install an always-on instruction as a section of an instruction file or as a SessionStart hook, or list and uninstall what was installed.",
 		commands: [
 			compareCommand(options),
 			checkCommand(plugin),
@@ -1871,7 +1872,13 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			createHistoryCommand(),
 			judgeCommand(),
 			enhanceCommand(),
-			...(options.version === undefined ? [] : [installCommand({ version: options.version })]),
+			...(options.version === undefined
+				? []
+				: [
+						installCommand({ version: options.version }),
+						uninstallCommand({ version: options.version }),
+						listCommand({ version: options.version }),
+					]),
 			injectCommand(),
 		],
 	})
