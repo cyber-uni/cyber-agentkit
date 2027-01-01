@@ -260,7 +260,8 @@ its state.</p>
 </div></div><div class="ec-line"><div class="code"><span style="--0:#D9F5DD;--1:#111111">-</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#C5E478;--1:#3B61B0">**</span><span style="--0:#C5E478;--0fw:bold;--1:#3B61B0;--1fw:bold">R2</span><span style="--0:#C5E478;--1:#3B61B0">**</span><span style="--0:#D6DEEB;--1:#403F53"> (derived) Name files </span><span style="--0:#C5E478;--1:#3B61B0">`*.test.js`</span><span style="--0:#D6DEEB;--1:#403F53">.</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#919F9F;--1:#5F636F">&lt;!-- ail from: package.json --&gt;</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="## Testing<!-- ail seal: 4a857fc7; from: owner 2026-12-23 -->(approved)Keep every test small.- **R2** (derived) Name files &#x60;*.test.js&#x60;.  <!-- ail from: package.json -->"><div></div></button></div></figure></div>
 <ul>
 <li>On a rule, write the state right after its bold ID.</li>
-<li>On a section, write it alone on the line under the heading, after the comment, with a blank line after it.</li>
+<li>On a section, write it alone on the line under the heading, after the comment, with a blank line after it.
+A state in the heading itself doesn’t count, and the check warns of one right after the heading’s bold ID.</li>
 <li>Under a section with a state, everything with a bold ID needs a state of its own. Other text is covered by the state
 above it.</li>
 <li>A <code dir="auto">seal</code> records the text a settled section covers. When that text changes, the check fails until the owner confirms
