@@ -143,7 +143,9 @@ only point the reader there, write a mention.</p>
 <p><code dir="auto">#commits</code> is the anchor of a <code dir="auto">## Commits</code> heading (<a href="/cyber-agentkit/pr-preview/pr-633/instruction-language/ids/">ids</a>).</p>
 <p>A dependency on a <strong>section</strong> covers everything under it, subsections included. A dependency on an <strong>entry</strong> covers that
 one item or paragraph, what is nested in it, and what it depends on.</p>
-<p><code dir="auto">instruction check</code> does not look up <code dir="auto">ref:</code> targets, because what a name resolves to depends on the machine.</p>
+<p><code dir="auto">instruction check</code> does not look up <code dir="auto">ref:</code> targets, because what a name resolves to depends on the machine. The
+<a href="/cyber-agentkit/pr-preview/pr-633/instruction-language/start/#1-install-the-editor-extension">editor extension</a> does look, and marks a name
+it cannot find with a hint.</p>
 <p>An asset is a file an agent loads by name. Its name is the full file name, with the extension, and it has no <code dir="auto">#id</code>. The file
 with exactly that name answers, from the highest tier that holds it. <code dir="auto">instruction check</code>, <code dir="auto">format</code>, and <code dir="auto">explain</code> do look
 for an asset. An asset that is missing or that two plugins hold fails the check, whether a short key stands for it or
