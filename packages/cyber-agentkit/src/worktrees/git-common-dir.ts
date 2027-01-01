@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { linkLocation } from '../assets/link-location.js'
 import { gitFolder } from '../assets/project-location.js'
 
@@ -30,8 +30,9 @@ function askGit(top: string): string | undefined {
 	const env = { ...process.env }
 	for (const name of repositoryVariables) delete env[name]
 	try {
-		const answer = execFileSync('git', ['rev-parse', '--git-common-dir'], {
-			cwd: top,
+		const answer = execFileSync('git', ['-C', top, 'rev-parse', '--git-common-dir'], {
+			// Windows looks for a program in the current folder first, which must not be a repository nobody vouches for.
+			cwd: dirname(process.execPath),
 			env,
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore'],
