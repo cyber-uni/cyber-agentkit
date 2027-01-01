@@ -1,6 +1,6 @@
 # Agent Instruction Language (AIL) for VS Code
 
-Syntax highlighting, check errors as you type, and completion, for the
+Syntax highlighting, check errors as you type, completion, and reference counts, for the
 [Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) in Markdown files,
 such as `AGENTS.md` and `SKILL.md`.
 
@@ -100,6 +100,23 @@ The ids of another file come after its path and `#`, in `depends` and in a menti
 ![The ids of rules.md suggested after ../rules.md# in a depends comment](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/completion-other-file.png)
 
 It does not yet suggest reference names. VS Code for the web has no completion.
+
+## What cites an ID
+
+Above each ID, a line tells how many places in the workspace cite it. Choose it to list them, and go to one.
+
+![A rules file with the number of references above each ID, and the list that one of them opens](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/code-lens.png)
+
+A place is a mention, such as `[rules.md#R4]`, or a target of `depends` or `extends`. Every AIL file of the workspace
+counts, open or not, except those Git ignores. A heading without an ID gets a line once something cites it.
+
+To turn the lines off, clear **Ail > Code Lens: Enabled** in the settings, or set:
+
+```json
+"ail.codeLens.enabled": false
+```
+
+VS Code for the web does not show them.
 
 ## Known limits
 

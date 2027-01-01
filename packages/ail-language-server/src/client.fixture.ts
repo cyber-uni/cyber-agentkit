@@ -2,18 +2,26 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
+	type CodeLens,
+	CodeLensRefreshRequest,
+	CodeLensRequest,
 	type CompletionItem,
 	CompletionRequest,
 	createProtocolConnection,
 	type Diagnostic,
 	DidChangeTextDocumentNotification,
+	DidChangeWatchedFilesNotification,
 	DidCloseTextDocumentNotification,
 	DidOpenTextDocumentNotification,
 	DidSaveTextDocumentNotification,
 	ExitNotification,
+	type FileChangeType,
+	InitializedNotification,
 	InitializeRequest,
 	type InitializeResult,
 	PublishDiagnosticsNotification,
+	type Registration,
+	RegistrationRequest,
 	SemanticTokensRequest,
 	ShutdownRequest,
 	StreamMessageReader,
@@ -38,14 +46,26 @@ export async function startClient(root: string, server = bin, snippets = true) {
 		published.push(one)
 		for (const wake of waiting.splice(0)) wake()
 	})
+	const registered: Registration[] = []
+	connection.onRequest(RegistrationRequest.type, ({ registrations }) => void registered.push(...registrations))
+	let refreshes = 0
+	connection.onRequest(CodeLensRefreshRequest.type, () => {
+		refreshes++
+		for (const wake of waiting.splice(0)) wake()
+	})
 	connection.listen()
 	const uriOf = (path: string) => pathToFileURL(path).href
 	const initialized: InitializeResult = await connection.sendRequest(InitializeRequest.type, {
 		processId: process.pid,
 		rootUri: uriOf(root),
 		workspaceFolders: [{ uri: uriOf(root), name: 'root' }],
-		capabilities: { textDocument: { completion: { completionItem: { snippetSupport: snippets } } } },
+		capabilities: {
+			textDocument: { completion: { completionItem: { snippetSupport: snippets } } },
+			workspace: { codeLens: { refreshSupport: true }, didChangeWatchedFiles: { dynamicRegistration: true } },
+		},
+		initializationOptions: { showReferences: true },
 	})
+	await connection.sendNotification(InitializedNotification.type, {})
 	const legend = initialized.capabilities.semanticTokensProvider as {
 		legend: { tokenTypes: string[]; tokenModifiers: string[] }
 	}
@@ -73,6 +93,18 @@ export async function startClient(root: string, server = bin, snippets = true) {
 		save: (uri: string) => connection.sendNotification(DidSaveTextDocumentNotification.type, { textDocument: { uri } }),
 		close: (uri: string) =>
 			connection.sendNotification(DidCloseTextDocumentNotification.type, { textDocument: { uri } }),
+		lenses: (uri: string): Promise<CodeLens[] | null> =>
+			connection.sendRequest(CodeLensRequest.type, { textDocument: { uri } }),
+		/** What the server asked the editor to do for it, such as to watch files. */
+		registered,
+		refreshes: () => refreshes,
+		/** Waits until the server has asked more than `seen` times for the code lenses to be read again. */
+		async refreshedAfter(seen: number) {
+			while (refreshes <= seen) await new Promise<void>((wake) => waiting.push(wake))
+		},
+		/** Tells the server of files that changed on disk. */
+		changedOnDisk: (changes: { uri: string; type: FileChangeType }[]) =>
+			connection.sendNotification(DidChangeWatchedFilesNotification.type, { changes }),
 		async complete(uri: string, line: number, character: number) {
 			const answer = await connection.sendRequest(CompletionRequest.type, {
 				textDocument: { uri },

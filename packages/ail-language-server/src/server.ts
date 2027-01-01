@@ -1,8 +1,9 @@
 import { dirname, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { type InstructionAssets, instructionAssets } from 'cyber-agentkit'
 import { completionTriggers } from 'cyber-agentkit/instruction-language'
 import {
+	CodeLensRefreshRequest,
 	createConnection,
 	DidChangeWatchedFilesNotification,
 	SemanticTokensBuilder,
@@ -11,6 +12,7 @@ import {
 	TextDocumentSyncKind,
 	WatchKind,
 } from 'vscode-languageserver/node'
+import { codeLenses } from './code-lens.js'
 import { completions } from './completion.js'
 import { diagnostics } from './diagnostics.js'
 import { fileLookup, folderList } from './files.js'
@@ -20,6 +22,9 @@ import { tokenModifiers, tokenTypes } from './token-types.js'
 import { createWorkspace } from './workspace.js'
 
 const pathOf = (uri: string) => (uri.startsWith('file:') ? resolve(fileURLToPath(uri)) : undefined)
+
+/** How long typing has to pause before the editor is asked to read the code lenses again. */
+const lensDelay = 300
 
 /** Serves LSP over the two streams until the client asks it to exit or closes them. */
 export function startServer(input: NodeJS.ReadableStream, output: NodeJS.WritableStream): void {
@@ -32,8 +37,22 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 	let folders: string[] = []
 	let snippets = false
 	let watches = false
-	const workspace = createWorkspace((error) =>
-		connection.console.error(`the workspace is not fully indexed: ${(error as Error).message}`),
+	let refreshesLenses = false
+	let listsReferences = false
+	let refresh: NodeJS.Timeout | undefined
+	const workspace = createWorkspace(
+		(error) => connection.console.error(`the workspace is not fully indexed: ${(error as Error).message}`),
+		() => {
+			if (!refreshesLenses) return
+			// Once typing pauses: a citation here can change the number above an id in another file on show.
+			clearTimeout(refresh)
+			refresh = setTimeout(() => {
+				connection
+					.sendRequest(CodeLensRefreshRequest.type)
+					.catch((error: unknown) => connection.console.error(`code lens: ${(error as Error).message}`))
+			}, lensDelay)
+			refresh.unref()
+		},
 	)
 
 	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
@@ -73,11 +92,13 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 			check(uri).catch((error: unknown) => connection.console.error(`${uri}: ${(error as Error).message}`))
 	}
 
-	connection.onInitialize(({ workspaceFolders, rootUri, capabilities }) => {
+	connection.onInitialize(({ workspaceFolders, rootUri, capabilities, initializationOptions }) => {
 		snippets = capabilities.textDocument?.completion?.completionItem?.snippetSupport === true
 		const uris = workspaceFolders?.map((folder) => folder.uri) ?? (rootUri ? [rootUri] : [])
 		folders = uris.flatMap((uri) => pathOf(uri) ?? [])
 		watches = capabilities.workspace?.didChangeWatchedFiles?.dynamicRegistration === true
+		refreshesLenses = capabilities.workspace?.codeLens?.refreshSupport === true
+		listsReferences = initializationOptions?.showReferences === true
 		workspace.setFolders(folders)
 		return {
 			capabilities: {
@@ -86,6 +107,7 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 					legend: { tokenTypes: [...tokenTypes], tokenModifiers: [...tokenModifiers] },
 					full: true,
 				},
+				codeLensProvider: {},
 				completionProvider: { triggerCharacters: [...completionTriggers] },
 			},
 			serverInfo: { name: 'ail-language-server' },
@@ -149,6 +171,13 @@ export function startServer(input: NodeJS.ReadableStream, output: NodeJS.Writabl
 		const ids = path === undefined ? undefined : await otherFileIds(text, path, position, workspace.idsIn)
 		return ids ?? completions(text, path, position, snippets, folderList)
 	})
+
+	connection.onCodeLens(async ({ textDocument: { uri } }) => {
+		const path = pathOf(uri)
+		if (path === undefined) return null
+		return codeLenses(await workspace.settled(), path, uri, listsReferences, (file) => pathToFileURL(file).href)
+	})
+	connection.onShutdown(() => clearTimeout(refresh))
 
 	connection.listen()
 }
