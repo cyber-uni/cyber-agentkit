@@ -27,7 +27,7 @@ cyber-agentkit instruction compare <arguments> [options]
 | `--budget-runs` | number | no | The most agent runs this comparison may make, in place of the run limit of its budget. |
 | `--name` | string | no | The name the default cases file and the results go under, in place of the one taken from wording A. |
 | `--plan` | boolean | no | Print the runs the comparison makes, its estimate, its budget, and whether it is within, and start none. |
-| `--harness` | string | no | The harness each run drives: claude-code or codex. Defaults to claude-code. |
+| `--harness` | string | no | The harness each run drives: claude-code or codex or copilot-cli or gemini-cli or qwen-code. Defaults to claude-code. |
 | `--model` | string | no | The model each run uses. Defaults to the harness's default. |
 | `--judge` | string | no | The model that decides `judge` rubrics. Without it, those criteria are not tested. |
 | `--root` | string | no | The repository root cases and results are found under. Defaults to the nearest folder holding `.git`. |

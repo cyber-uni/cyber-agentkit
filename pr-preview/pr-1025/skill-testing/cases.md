@@ -94,10 +94,10 @@ up. Never copy private data into a case. Each run starts from a fresh copy of th
 | `setup` | A script that makes a state plain files cannot hold, such as a git history |
 | `criteria` | The criteria the case tests; every criterion by default |
 | `checks` | Per-case checks that replace `rubrics.<ID>` for this case |
-| `stubs` | Skills a run replaces with a stub, and the file holding each reply |
+| `stubs` | Skills a run replaces with a stub, and the file holding each reply. `commands` lists the [commands](#command-stubs) it replaces |
 | `guard` | `true` for a regression guard that is expected to pass without the skill too |
 | `network` | The hosts a run may reach; none by default |
-| `effects` | `outside` for a case that would reach past the sandbox, such as posting to GitHub; it is not run |
+| `effects` | `outside` for a case that would reach past the sandbox, such as posting to GitHub; it is not run. [Stub the command](#command-stubs) instead to run it. `none` says the case reaches none of the [effects the skill declares](#declare-a-skills-effects) |
 | `subagents` | `true` when the skill hands a step to a fresh subagent, so both arms get the harness's subagent tool |
 | `model` | A tier (`low`, `mid`, `top`) or a model ID its runs use, over `--model` |
 | `costCap`, `turnCap` | More room for a case whose runs stop at the default cap |
@@ -173,6 +173,7 @@ A rubric is a list of checks under a criterion's ID. A run passes the criterion 
 | `file-exists`, `file-contains` | The run's folder; `file-contains` takes `{path, text}` |
 | `tool-called`, `tool-not-called`, `tool-before` | The run's ordered tool calls, with no model call. They fail on a harness that reports none |
 | `skill-called`, `skill-not-called`, `skill-before` | The run's skill-call log, `.skill-test/skill-calls.jsonl`, with no model call. It holds each call to a [stub](#stubs) |
+| `command-called`, `command-not-called` | The run's calls to the [commands it stubs](#command-stubs), with no model call |
 | `script` | A command run in the run's folder that exits 0 to pass |
 | `judge` | A statement a model decides |
 
@@ -235,6 +236,68 @@ tools may not allow, so it leaves `agent` out.
 A call to a stub counts for a skill check however the model makes it. A model that already holds the stub's text may
 run the stub's reply script again from a shell, with no skill call. The log records that call under the stub's name
 without the plugin prefix, and a call made with the skill tool is still counted once.
+
+## Command stubs
+
+A skill may end in an effect no run should have: it ends a session, sends a message, or publishes. List the commands that
+make the effect under `stubs.commands`, and each run finds a stand-in for them first on `PATH`. A stand-in records the
+call, prints nothing, and exits 0.
+
+```yaml
+outcome:
+  - id: reports-then-locks
+    prompt: write the report, then lock the screen in two minutes
+    stubs:
+      commands: [lock-screen, lock-screen.exe]
+    checks:
+      C3:
+        - command-called: { command: lock-screen, matches: '--delay 120\b', count: 1, after-file: report.md }
+```
+
+`command-called` and `command-not-called` name a command, a list of commands, or a mapping:
+
+| Key | Holds |
+| --- | --- |
+| `command` | The command, or a list of them |
+| `with`, `matches` | A text the arguments contain, or a regular expression they match. The arguments are joined with spaces |
+| `count`, `min` | Exactly this many calls, or at least this many; at least one when both are left out |
+| `after-file` | Counts only a call made after this file of the run's folder was last written |
+
+- The calls are in `.skill-test/command-calls.jsonl`, one JSON line each with `command`, `args`, and `at`, for a `script`
+  check that needs more. A call the setup script or a check makes is not the run's, and no `command-` check counts it.
+- A stand-in catches a command found on `PATH`. It cannot catch one called by its path, such as `/usr/bin/lock-screen`,
+  so a skill that has such an effect makes it through one script that calls the command by name.
+- To have a command print something, write your own executable into `.skill-test/bin/` in a
+  [setup script](#setup-scripts), and leave the command out of `stubs.commands`.
+- A case marked `effects: outside` is not run, whatever it stubs. Remove the mark once the stubs cover its effect.
+- A command run through `sudo` is found as `sudo`, so stub that name too.
+- The `plugin-eval` backend reports a case that stubs a command as not run. Run it on the default backend.
+
+### Declare a skill's effects
+
+A skill that changes something outside its own files says so in its front matter, as one string of names separated by
+spaces:
+
+```yaml
+metadata:
+  effects: system:power net:github-write
+```
+
+Each name is `<area>:<effect>`. `skill check` knows the commands behind `system:power`, `net:npm-publish`, and
+`net:github-write` (merging, releases, and deleting a repository). Any other name can be declared too. The check then
+reports an `effects` aspect, all of it warnings:
+
+| Check | Warns when |
+| --- | --- |
+| `EFF-1` | The effect is made in more than one script, or its script takes no override or dry-run switch from the environment, such as `"${LOCK_CMD:-lock-screen}"`, or calls the command by its path, which no stub replaces |
+| `EFF-2` | An outcome case neither stubs the command nor is marked `effects: outside`. Mark a case that reaches no effect `effects: none`; that does not stale it |
+| `EFF-3` | A script makes one of the known effects, and the skill does not declare it |
+
+A skill that declares nothing and makes no known effect gets no such report. The checks read the scripts as text, so a
+command whose name is built as the script runs is not found.
+
+`skill test` runs a skill that declares a `system:` effect only in the sandbox: with `--sandbox folder-only`, or on the
+`plugin-eval` backend, it stops with `error: effect-uncontained:` before any run.
 
 ## Eval folders
 

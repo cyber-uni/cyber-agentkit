@@ -72,6 +72,23 @@ run's folders that a shell command named and changed.
 A skill from outside the repository may carry scripts. The test lists each setup script and `script` check with
 `warning: untrusted-scripts:`, and runs none of them unless you pass `--trust-scripts`.
 
+### What no run may do
+
+Files and network are not all a command can reach, so some calls are blocked in every run, whatever the case declares:
+
+- **Stopping the machine.** `shutdown`, `reboot`, `poweroff`, `halt`, `shutdown.exe`, the `systemctl` verbs that power
+  off, restart, or suspend, and PowerShell's `Stop-Computer` and `Restart-Computer` are refused, also after `sudo`. The
+  call exits 126 and says so. The sandbox hides the programs themselves too, so calling one by its path fails; that
+  includes `systemctl`, since `shutdown` is often a link to it.
+- **Windows programs on WSL.** The sandbox hides the Windows drives and the sockets a Windows program is started through.
+  Nothing outside the run changes.
+
+With `--sandbox folder-only` there is no sandbox to hide anything: the commands are still refused by name, and `PATH`
+holds no Windows folder, but a call by path reaches the real program. To test a skill that ends in such a call,
+[stub the command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-1025/skill-testing/cases/#command-stubs).
+
+`--backend plugin-eval` runs each case itself, so none of this applies to it.
+
 ## Models and judges
 
 Each run uses the harness's mid-tier model, such as `sonnet` on Claude Code. `--model` takes a tier (`low`, `mid`,
@@ -94,7 +111,24 @@ Runs drive Claude Code by default.
 
 - `--harness codex` runs each case through `codex exec --json`, writing only inside the run's folder. Codex reports no
   cost, and its definition declares no containment, so only Codex's own `workspace-write` sandbox applies. The test
-  warns about it.
+  warns about it. Before the first run the test asks `codex login status` whether a run is logged in, and stops with
+  `error: login:` when it is not. A stored Codex login lives in the same folder as your global `AGENTS.md`, so each run
+  reads that file when you have one, and the report and the saved result say so (`not isolated:`). To keep it out, set
+  `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN`: each run then starts from an empty Codex folder.
+- `--harness copilot-cli`, `--harness gemini-cli`, and `--harness qwen-code` run each case through that CLI, from an
+  empty config folder. A login stored by the CLI does not reach a run, so set a variable, or the test stops with
+  `error: login:`:
+
+  | Harness | One of these variables |
+  | --- | --- |
+  | Copilot CLI | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, or `COPILOT_PROVIDER_BASE_URL` for your own provider |
+  | Gemini CLI | `GEMINI_API_KEY`. A sign-in with a Google account does not reach a run |
+  | Qwen Code | `OPENAI_API_KEY`, with `OPENAI_BASE_URL` and `OPENAI_MODEL` for the service you use |
+
+  None of them is contained: a run may write outside its folder, and the test warns about it. The result has no token
+  count on Copilot CLI. Only Copilot CLI loads a skill's plugin; the other two get the plugin's skills as project skills,
+  without its references.
+- Cursor is not driven yet: nobody has verified that its output shows when a skill was used.
 - `--backend plugin-eval` runs the cases on Claude Code's own `claude plugin eval` instead of promptfoo. It has no
   custom-code or tool-call graders, so a criterion with a `script`, tool-call, or skill-call check is reported as not
   tested. It runs every case on one plugin
