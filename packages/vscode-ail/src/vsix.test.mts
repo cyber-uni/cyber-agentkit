@@ -96,9 +96,9 @@ describe('the built .vsix', () => {
 	})
 
 	it('turns the install command off in Restricted Mode', () => {
-		expect(manifest().contributes.commands).toEqual([
+		expect(manifest().contributes.commands).toContainEqual(
 			expect.objectContaining({ command: 'ail.installPlugin', enablement: 'isWorkspaceTrusted' }),
-		])
+		)
 	})
 
 	it('names the packages whose code it carries', () => {

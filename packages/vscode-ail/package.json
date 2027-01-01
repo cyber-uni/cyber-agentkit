@@ -51,8 +51,29 @@
 				"category": "Agent Instruction Language",
 				"title": "Install cyber-agentkit Plugin",
 				"enablement": "isWorkspaceTrusted"
+			},
+			{
+				"command": "ail.seal",
+				"category": "Agent Instruction Language",
+				"title": "Seal Statement or Section...",
+				"enablement": "ail.optedIn"
 			}
 		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "ail.seal",
+					"when": "ail.optedIn"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "ail.seal",
+					"when": "ail.optedIn",
+					"group": "1_modification@9"
+				}
+			]
+		},
 		"configuration": {
 			"title": "Agent Instruction Language",
 			"properties": {
