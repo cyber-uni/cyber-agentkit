@@ -72,6 +72,23 @@ run's folders that a shell command named and changed.
 A skill from outside the repository may carry scripts. The test lists each setup script and `script` check with
 `warning: untrusted-scripts:`, and runs none of them unless you pass `--trust-scripts`.
 
+### What no run may do
+
+Files and network are not all a command can reach, so some calls are blocked in every run, whatever the case declares:
+
+- **Stopping the machine.** `shutdown`, `reboot`, `poweroff`, `halt`, `shutdown.exe`, the `systemctl` verbs that power
+  off, restart, or suspend, and PowerShell's `Stop-Computer` and `Restart-Computer` are refused, also after `sudo`. The
+  call exits 126 and says so. The sandbox hides the programs themselves too, so calling one by its path fails; that
+  includes `systemctl`, since `shutdown` is often a link to it.
+- **Windows programs on WSL.** The sandbox hides the Windows drives and the sockets a Windows program is started through.
+  Nothing outside the run changes.
+
+With `--sandbox folder-only` there is no sandbox to hide anything: the commands are still refused by name, and `PATH`
+holds no Windows folder, but a call by path reaches the real program. To test a skill that ends in such a call,
+[stub the command](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-1026/skill-testing/cases/#command-stubs).
+
+`--backend plugin-eval` runs each case itself, so none of this applies to it.
+
 ## Models and judges
 
 Each run uses the harness's mid-tier model, such as `sonnet` on Claude Code. `--model` takes a tier (`low`, `mid`,
