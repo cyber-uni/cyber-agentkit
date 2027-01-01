@@ -96,7 +96,7 @@ The last 4 accepted results, oldest first.
 | 2026-12-22 | 33 of 33 | 14 of 33 | $2.26 for 42 runs |
 | 2026-12-24 | 33 of 33 | 14 of 33 | $2.38 for 42 runs |
 
-Cases whose pass rate moved: `trigger-8` (0 of 3, then 0 of 3, then 0 of 3, then 3 of 3).
+Cases whose pass rate moved: `trigger-8` (0 of 3, then 0 of 3, then 0 of 3, then 3 of 3; inconclusive).
 
 ### Known failures
 
