@@ -1,6 +1,7 @@
 import type { KnownName } from '../references/reference-loads.js'
 import { builtInAspects } from './built-in-aspects.js'
 import { type AspectToCheck, mergeChecks, type SkillCheckReport } from './check-skill.js'
+import { checkEffects, effectChecks } from './effect-checks.js'
 import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { checkLayout } from './layout-checks.js'
 import { checkLoads } from './load-checks.js'
@@ -71,6 +72,9 @@ export function checkSkill(
 				...(Object.keys(skipped).length ? { skipped } : {}),
 			}
 		})
+	// Only a skill that declares an effect, or whose scripts make one, gets a report of its effects (#749).
+	const effects = checkEffects(skill)
+	if (effects) aspects.push({ aspect: 'effects', implementation: 'built in', checks: effectChecks, reported: effects })
 	for (const loaded of swappable) {
 		const entry: AspectToCheck = {
 			aspect: loaded.aspect,

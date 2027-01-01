@@ -97,3 +97,23 @@ Record before 2026-12-23: (induced, UC3.8)
 ## UC3
 
 No change record was written for this use case when it was added. Git holds its title since 70d1194a4 (2026-11-10). Its heading got its state and source in bfc37ed0c (2026-12-24), which wrote no record. This entry dates from 2026-12-24.
+
+## UC3.12
+
+From the problem statement of cyber-agentkit#749.
+
+## R347
+
+Issue cyber-agentkit#749: "each declared effect goes through an adapter with an override or dry-run path (P1)". P1 also says "only through one script command the skill owns" and "never from a fixed absolute path".
+
+## R348
+
+Issue cyber-agentkit#749: "each eval case that reaches an effect either stubs it (P2) or is `effects: outside`". A script cannot tell which cases reach the effect, so the case says it reaches none. That mark is an agent's choice.
+
+## R349
+
+Issue cyber-agentkit#749: "no script triggers a power or destructive effect the skill does not declare (a SEC-style check)". Which effects are looked for is an agent's choice. Destroying data broadly fails the Security aspect already, declared or not.
+
+## R350
+
+Not in the issue. No Council words.

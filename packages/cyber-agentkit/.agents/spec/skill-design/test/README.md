@@ -651,6 +651,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6.45, cyber-agentkit#749 -->
 - **R345** (derived) On WSL a run starts no Windows program. The sandbox hides the Windows drives, wherever they are mounted, and what leads to Windows; with no sandbox, the run's search path holds no folder of a drive and its environment leads to no Windows. Nothing outside the run changes. (UC6.45)
   <!-- ail from: UC6.45, cyber-agentkit#749 -->
+- **R346** (derived) A test of a skill that declares an effect on the system (R347) starts no run, and says why, when its settings or its engine would run commands without the sandbox. (UC6.45)
+  <!-- ail from: UC6.45, cyber-agentkit#749 -->
 
 ## Open questions
 

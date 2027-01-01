@@ -68,6 +68,8 @@ contract apply here; IDs are shared across the parent and its children.
     used these conventions, sees critical failures only for what stops the skill working, makes it unsafe, or stops the
     eval cases it already has from running. The rest are warnings, whoever wrote the skill.
     <!-- ail -->
+  - **UC3.12** (derived) The skill has an effect outside its own files that cannot be undone, such as powering the machine off, publishing, or merging. Its author wants to know before a test that the effect can be held back, and which cases would still make it.
+    <!-- ail from: cyber-agentkit#749 -->
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -119,6 +121,17 @@ contract apply here; IDs are shared across the parent and its children.
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.
   <!-- ail from: UC3.8 -->
+
+**Effects (UC3.12)**
+
+- **R347** (derived) A skill may declare the effects it has outside its own files, each by an area and a name, such as `system:power`. For each one, `check` warns when it is made in more than one script, when the script that makes it takes no override or dry-run switch from the environment, or when that script calls the command by its path, where no stub can replace it. (UC3.12)
+  <!-- ail from: UC3.12, cyber-agentkit#749 -->
+- **R348** (derived) For a skill that declares effects, `check` warns of each outcome case that neither stubs the commands that make them nor is marked as having an outside effect. A case can say that it reaches none, and saying so does not make it stale. (UC3.12)
+  <!-- ail from: UC3.12, cyber-agentkit#749 -->
+- **R349** (derived) `check` warns of a script that powers the machine off, publishes, or merges when the skill does not declare the effect, naming the line. (UC3.12)
+  <!-- ail from: UC3.12, cyber-agentkit#749 -->
+- **R350** (assumed) A skill that declares no effect, and whose scripts make none that can be found, is checked and reported as before. (UC3.12)
+  <!-- ail from: UC3.12 -->
 
 ## Open questions
 

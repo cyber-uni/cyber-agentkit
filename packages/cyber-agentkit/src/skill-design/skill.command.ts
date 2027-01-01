@@ -35,6 +35,7 @@ import {
 import { resolveWeights, scoreText } from './category-score.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
+import { unsandboxedEffectProblem } from './declared-effects.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
 import {
@@ -92,7 +93,7 @@ import { type TriedSetup, trySetup } from './setup-try.js'
 import { aspectNames, loadAspect } from './skill-aspects.js'
 import { checkSkill } from './skill-check.js'
 import { doctorSkills, type SkillDoctorReport } from './skill-doctor.js'
-import { criteriaItems, readSkill } from './skill-files.js'
+import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
 import { rescoreText, runRescore } from './skill-rescore.js'
 import {
 	acceptResult,
@@ -447,6 +448,14 @@ export function testSandbox(
 		)
 	}
 	return chosen.settings
+}
+
+/** The settings, unless the skill declares a system effect and its runs would go without a sandbox (#749); exits then. */
+function containedSandbox(skill: SkillFiles, settings: SandboxSettings, contained = true): SandboxSettings {
+	const problem = unsandboxedEffectProblem(skill, settings, contained)
+	if (!problem) return settings
+	process.stderr.write(`error: effect-uncontained: ${problem}\n`)
+	throw CliError.reported(exitCodes.error)
 }
 
 const sandboxOption = {
@@ -1057,7 +1066,7 @@ function testCommand({
 		// and one that cannot says why (#562).
 		// A key covers the other skills the entry's baseline called or opened (#566, #830); the one recorded covers those
 		// the runs did.
-		const sandbox = testSandbox(layers, args.sandbox)
+		const sandbox = containedSandbox(skill, testSandbox(layers, args.sandbox), backend !== 'plugin-eval')
 		if (other) planned.plan = { ...planned.plan, compare: other.label }
 		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined && !other
 		const recordable = inputs && backend === 'promptfoo'
@@ -3283,7 +3292,7 @@ function caseCommand({ runPromptfoo: run = runPromptfoo, plugin }: SkillCommandO
 				harness,
 				keep: join(results, 'try', args.case),
 				run,
-				sandbox: testSandbox(layers, args.sandbox),
+				sandbox: containedSandbox(skill, testSandbox(layers, args.sandbox)),
 			})
 			if ('problem' in tried) {
 				process.stderr.write(`error: ${tried.code}: ${tried.problem}\n`)

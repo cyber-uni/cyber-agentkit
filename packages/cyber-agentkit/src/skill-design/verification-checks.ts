@@ -81,7 +81,8 @@ export type EvalsFile = {
 		 */
 		stubs?: CaseStubs
 		criteria?: string[]
-		effects?: 'outside'
+		/** `outside`: the case is not run. `none`: it reaches none of the effects the skill declares (#749). */
+		effects?: 'outside' | 'none'
 		/** Hosts the case's runs may reach, such as `registry.npmjs.org` or `*.github.com`; none by default. */
 		network?: string[]
 		/**
@@ -378,8 +379,8 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 				const criteria = item['criteria']
 				if (criteria !== undefined && !(Array.isArray(criteria) && criteria.every((id) => typeof id === 'string')))
 					problems.push(`${where}: \`criteria\` is not a list of IDs`)
-				if (item['effects'] !== undefined && item['effects'] !== 'outside')
-					problems.push(`${where}: \`effects\` is not \`outside\``)
+				if (item['effects'] !== undefined && !['outside', 'none'].includes(item['effects'] as string))
+					problems.push(`${where}: \`effects\` is not \`outside\` or \`none\``)
 				if (
 					item['network'] !== undefined &&
 					!(
