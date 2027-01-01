@@ -351,6 +351,10 @@ tab stops and one more edit elsewhere in the file. Offsets count into the text a
 reads no other file. With a fourth argument, an <code dir="auto">InstructionFolderList</code> that answers what a folder holds, it also
 suggests files and folders where a path goes. <code dir="auto">completionTriggers</code> lists the characters after which to ask again. The
 <a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server">language server</a> is built on it.</p>
+<p><code dir="auto">explainInstructionWord(text, path, offset)</code> answers what the key, the state, or the version at an offset of an opted-in
+file means, as <code dir="auto">{ start, end, text, url }</code>: where the word sits, a sentence or two, and the page that documents it. For a
+tool’s key it says only whose key it is. It answers <code dir="auto">undefined</code> at any other place. <code dir="auto">instructionProblemUrl(code)</code> answers
+the page for a problem of the check, for the few that have one.</p>
 <p><code dir="auto">renameInstructionId(text, path, address, nextId)</code> renames that declaration and rewrites every same-file <code dir="auto">depends</code> edge
 that named it. For a section named by its heading anchor, <code dir="auto">nextId</code> is the new heading text, or a bold ID to put in front
 of it. Every other character stays as written.
