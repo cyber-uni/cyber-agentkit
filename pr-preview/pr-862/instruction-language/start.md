@@ -50,8 +50,8 @@ Extension version 0.4.0 suggests what to write:
 Type `[#` in the example above and pick `commit-discipline` from the list. VS Code asks by itself after `#`, `(`, a
 space, and similar marks. After a letter, press Ctrl+Space.
 
-Version 0.4.0 is not published yet. Completion does not yet suggest the ids of another file. VS Code for the web has no
-completion. Go to definition, find references, and rename are not available in the editor: ask your agent for those.
+From version 0.6.0, it also suggests the ids of another file, after its path and `#`, as in `depends: rules.md#`. Neither
+version is published yet. VS Code for the web has no completion. Go to definition, find references, and rename are not available in the editor: ask your agent for those.
 
 Using another editor? The [language server](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server)
 gives Neovim, Vim, Emacs, Sublime Text, and PyCharm the colors and the errors. You build it from the repository.
