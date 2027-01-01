@@ -275,7 +275,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '7510f6765afeb4e407971c7e0f5b3de91a254976d9f50c48a0300fcac1203eda',
+			hash: '8c68722f40bd5bb34421de4e548f6a0460c4defa6f7ebc92eba10017b3dbbc67',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1409,8 +1409,13 @@ describe('promptfooProviderSource CLI driver (Codex, E-CODEX-H7)', () => {
 	/** A fake `codex` that reports what it sees, reads the skill when it is there, writes a file, and replies. */
 	const fakeCodex = String.raw`#!/usr/bin/env node
 const fs = require('node:fs')
+if (process.argv[2] === 'login') {
+  fs.writeFileSync(process.env.SEEN_FILE + '.login', JSON.stringify({ args: process.argv.slice(2), CODEX_HOME: process.env.CODEX_HOME }))
+  process.stderr.write(process.env.LOGIN_EXIT ? 'a notice\nNot logged in\n' : 'Logged in using ChatGPT\n')
+  process.exit(Number(process.env.LOGIN_EXIT || 0))
+}
 const out = (event) => process.stdout.write(JSON.stringify(event) + '\n')
-const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md'), head: fs.readFileSync('.git/HEAD', 'utf8').trim() }
+const seen = { configIsEmpty: !!process.env.CODEX_HOME && fs.existsSync(process.env.CODEX_HOME) && fs.readdirSync(process.env.CODEX_HOME).length === 0, args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md'), head: fs.readFileSync('.git/HEAD', 'utf8').trim() }
 fs.writeFileSync(process.env.SEEN_FILE, JSON.stringify(seen))
 out({ type: 'thread.started', thread_id: 't' })
 out({ type: 'item.completed', item: { id: 'w', type: 'error', message: 'a warning, not an error' } })
@@ -1427,7 +1432,8 @@ out({ type: 'turn.completed', usage: { input_tokens: 10, output_tokens: 5 } })
 		model?: { args: string[]; case?: string },
 		judge?: { model?: string },
 		files?: string,
-	): { response: Record<string, any>; seen: Record<string, any> } {
+		env: Record<string, string> = {},
+	): { response: Record<string, any>; seen: Record<string, any>; login: Record<string, any> } {
 		const root = mkdtempSync(join(tmpdir(), 'provider-codex-'))
 		mkdirSync(join(root, 'bin'))
 		writeFileSync(join(root, 'bin', 'codex'), fakeCodex, { mode: 0o755 })
@@ -1468,9 +1474,39 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 `,
 		)
 		const seenFile = join(root, 'seen.json')
-		const response = JSON.parse(runDriver(root, { ...process.env, SEEN_FILE: seenFile }))
-		return { response, seen: JSON.parse(readFileSync(seenFile, 'utf8')) }
+		const unset = { CODEX_API_KEY: '', CODEX_ACCESS_TOKEN: '' }
+		const response = JSON.parse(runDriver(root, { ...process.env, ...unset, ...env, SEEN_FILE: seenFile }))
+		const read = (file: string) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined)
+		return { response, seen: read(seenFile), login: read(`${seenFile}.login`) }
 	}
+
+	const withEnv = (env: Record<string, string>) =>
+		codex('outcome', true, undefined, undefined, undefined, undefined, env)
+
+	it('asks the CLI for its login once before the run, in the environment of a run (#278)', () => {
+		const { login, seen } = withEnv({})
+		expect(login.args.slice(0, 2)).toEqual(['login', 'status'])
+		expect(login.CODEX_HOME).toBe(seen.CODEX_HOME)
+	})
+
+	it('runs nothing and names the cause when the CLI is not logged in (#278)', () => {
+		const { response, seen } = withEnv({ LOGIN_EXIT: '1' })
+		expect(seen).toBeUndefined()
+		expect(response.error).toMatch(
+			/^login: .*not logged in \(Not logged in\)\. Run codex login, or set CODEX_API_KEY or/,
+		)
+	})
+
+	it.each(['CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'])(
+		'gives a run logged in by %s an empty config folder, and asks for no stored login (#278)',
+		(name) => {
+			const { seen, login, response } = withEnv({ [name]: 'k', LOGIN_EXIT: '1' })
+			expect(response.error).toBeUndefined()
+			expect(login).toBeUndefined()
+			expect(seen.CODEX_HOME).toBe(join(seen.HOME, '.codex'))
+			expect(seen.configIsEmpty).toBe(true)
+		},
+	)
 
 	it('runs the command with the prompt last in the run folder, the skill under .agents/skills, an empty home, and the real CODEX_HOME', () => {
 		const { response, seen } = codex('outcome')

@@ -118,8 +118,17 @@ export interface HeadlessIsolation {
 	readonly login: HeadlessLogin
 	/** Environment variables every isolated run sets, such as limits on one shell command. */
 	readonly env?: Readonly<Record<string, string>>
-	/** What still reaches an isolated run from the user's setup, in words; absent when nothing does. */
+	/**
+	 * What still reaches an isolated run from the user's config folder while that folder stays, in words; absent when
+	 * nothing does. A run whose login comes from a variable (`login.passEnv`) gets an empty config folder, so it does not
+	 * reach that run.
+	 */
 	readonly leaks?: string
+	/**
+	 * The files in the config folder that `leaks` is about, when it is about files: with none of them holding text,
+	 * nothing reaches a run.
+	 */
+	readonly leakFiles?: readonly string[]
 	/** How a run is held to its own folder and to the hosts its case lists; absent when the harness cannot be. */
 	readonly containment?: HeadlessContainment
 	/**
@@ -175,7 +184,8 @@ export interface HeadlessContainment {
  *   folder can move to an empty one while the login stays where it is. On the listed platforms it cannot: the
  *   credentials are tied to the config folder's path there, and the config folder stays.
  * - `config-dir`: the credentials live in the config folder, so the config folder stays and `args` keep the
- *   user's config in it from loading.
+ *   user's config in it from loading. When one of `passEnv` is set, that variable is the login, so the config folder
+ *   moves to an empty one.
  */
 export type HeadlessLogin =
 	| {
@@ -192,7 +202,19 @@ export type HeadlessLogin =
 			/** Environment variables that carry a login themselves and pass through. */
 			readonly passEnv: readonly string[]
 	  }
-	| { readonly store: 'config-dir'; readonly args: readonly string[]; readonly passEnv: readonly string[] }
+	| {
+			readonly store: 'config-dir'
+			readonly args: readonly string[]
+			/** Environment variables that each carry a login a run uses on its own, without the config folder. */
+			readonly passEnv: readonly string[]
+			/**
+			 * Arguments that exit zero when a run would find the login in the config folder and non-zero when it would not,
+			 * making no model call.
+			 */
+			readonly status?: readonly string[]
+			/** The command that logs the harness in, to name when a run is not logged in. */
+			readonly signIn?: string
+	  }
 
 export interface HeadlessExitCode {
 	readonly code: number
@@ -380,16 +402,31 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 					projectSkills: '.agents/skills',
 					// Codex reads AGENTS.md from the project root down to the working folder (E-CODEX-I1).
 					projectInstructions: 'AGENTS.md',
-					// The login lives in CODEX_HOME, and --ignore-user-config keeps it there (E-CODEX-H6).
+					// The login lives in CODEX_HOME, and --ignore-user-config keeps it there (E-CODEX-H6). A login given by a
+					// variable needs nothing there, so CODEX_HOME can be an empty folder (E-CODEX-H10). `login status` tells
+					// whether the folder holds a login without a model call; it reads config.toml, which a run does not, so the
+					// check names the credential store a run looks in (E-CODEX-H11).
 					login: {
 						store: 'config-dir',
 						args: ['--ignore-user-config', '--ignore-rules'],
-						passEnv: ['OPENAI_API_KEY', 'CODEX_API_KEY'],
+						passEnv: ['CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'],
+						status: ['login', 'status', '-c', 'cli_auth_credentials_store="file"'],
+						signIn: 'codex login',
 					},
+					// The first of these that holds text loads, and no flag or setting turns it off (E-CODEX-I1, E-CODEX-H10).
 					leaks: 'the global AGENTS.md in the Codex config folder (`$CODEX_HOME/AGENTS.md`)',
+					leakFiles: ['AGENTS.override.md', 'AGENTS.md'],
 					// Codex turns its subagent tools on by default (E-CODEX-H8).
 					subagents: { always: true, research: ['E-CODEX-H8'] },
-					research: ['E-CODEX-D8', 'E-CODEX-L1', 'E-CODEX-H6', 'E-CODEX-H7', 'E-CODEX-I1'],
+					research: [
+						'E-CODEX-D8',
+						'E-CODEX-L1',
+						'E-CODEX-H6',
+						'E-CODEX-H7',
+						'E-CODEX-H10',
+						'E-CODEX-H11',
+						'E-CODEX-I1',
+					],
 				},
 				research: ['E-CODEX-H1', 'E-CODEX-H2', 'E-CODEX-H3', 'E-CODEX-H4', 'E-CODEX-H5'],
 			}

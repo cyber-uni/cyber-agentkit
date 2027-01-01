@@ -43,8 +43,9 @@ export const isolatedEnvSource = `// Each run sees an empty home and, where the 
 // E-CC-D13), it is empty for the default entry, or the real config folder when CLAUDE_CONFIG_DIR is set, and the
 // config folder still moves. On a platform that ties the credentials to the config folder's path (keepConfigDirOn)
 // the config folder stays. With a 'config-dir' login (Codex, E-CODEX-H6) the config folder stays, and the declared
-// arguments keep the user's config in it from loading. A login set through an API key variable passes through as
-// is. A version manager's node shim reads its config from the home folder, so the node running this provider goes
+// arguments keep the user's config in it from loading, unless a variable carries the login (passEnv): then the config
+// folder moves to an empty one too, made here since the harness may refuse one that is missing (E-CODEX-H10). A login
+// set through an API key variable passes through as is. A version manager's node shim reads its config from the home folder, so the node running this provider goes
 // first on PATH: a skill's node scripts still run. The declaration's own variables follow, such as Claude Code's
 // limits on one shell command (E-CC-D12), so a runaway find / costs seconds, not the whole run. Temporary files go
 // to the home's tmp folder, since a contained run cannot reach the system one (see containment).
@@ -62,6 +63,9 @@ function isolatedEnv(isolation, home) {
   } else if (login.store === 'separate' && !(login.keepConfigDirOn ?? []).includes(process.platform)) {
     env[configDir.env] = expand(configDir.default, home)
     env[login.env] = process.env[login.env] || real
+  } else if (login.store === 'config-dir' && login.passEnv.some((name) => process.env[name]?.trim())) {
+    env[configDir.env] = expand(configDir.default, home)
+    fs.mkdirSync(env[configDir.env], { recursive: true })
   } else env[configDir.env] = real
   return env
 }
@@ -435,10 +439,12 @@ function watchContainment({ dir, readable, writable, fileTools, network = [], un
 // status arguments (claude auth status, which spends nothing, E-CC-D16). When a run is not but Claude Code is with
 // the real environment, the login setting stopped working, and every run would fail as "Not logged in": each run
 // answers this in plain words instead. Answers undefined when the run is logged in, or when the check cannot run.
+// A harness driven through its own CLI is asked through that CLI (cliLoginProblem).
 let loginChecked
-function loginProblem(isolation) {
+function loginProblem(isolation, command) {
   const { login } = isolation
   if (!login.status) return undefined
+  if (command) return (loginChecked ??= Promise.resolve(cliLoginProblem(isolation, command)))
   loginChecked ??= (async () => {
     let claude
     try {
@@ -461,6 +467,23 @@ function loginProblem(isolation) {
     } finally { try { fs.rmSync(home, { recursive: true, force: true }) } catch {} }
   })()
   return loginChecked
+}
+
+// Whether a run driven through its CLI finds its login, by the exit code of the declaration's status arguments (codex
+// login status, which makes no model call, E-CODEX-H11), asked in the environment a run gets. A login a variable
+// carries is the run's login whatever the status says. A check that could not run answers nothing, and the runs decide.
+function cliLoginProblem(isolation, command) {
+  const { login } = isolation
+  if (login.passEnv.some((name) => process.env[name]?.trim())) return undefined
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-home-'))
+  try {
+    execFileSync(command.executable, login.status, { env: { ...process.env, ...isolatedEnv(isolation, home) }, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'], timeout: 30000 })
+    return undefined
+  } catch (error) {
+    if (typeof error.status !== 'number') return undefined
+    const said = String(error.stderr ?? '').trim().split('\n').pop().slice(0, 300)
+    return 'login: a ' + command.executable + ' run is not logged in' + (said ? ' (' + said + ')' : '') + '. ' + (login.signIn ? 'Run ' + login.signIn + ', or set ' : 'Set ') + login.passEnv.join(' or ') + ', and run the test again. A run reads no user config, so a login that only the config leads to, such as one in the system keychain, does not reach it.'
+  } finally { try { fs.rmSync(home, { recursive: true, force: true }) } catch {} }
 }
 
 // A run that hits its time limit is killed with everything it started (a model's find / can crawl for an
@@ -936,8 +959,8 @@ export default class SkillRun {
     if (this.config.progressFile)
       try { fs.appendFileSync(this.config.progressFile, JSON.stringify({ event: 'start', case: context.test?.description ?? '', arm, run: vars.__run ? Number(vars.__run) : (context.repeatIndex ?? vars.__repeatIndex ?? 0) + 1, kind: vars.kind, t: Date.now() }) + '\n') } catch {}
     // A setup-only run (skill case try) makes no model call, so it needs no login.
-    if (harness === 'claude-code' && !keep) {
-      const login = await loginProblem(isolation)
+    if (!keep) {
+      const login = await loginProblem(isolation, harness === 'claude-code' ? undefined : command)
       if (login) return { error: login, metadata: { arm } }
     }
     // A run that needs a script needs the script sandbox; when it cannot start, the run does not start either (R157).

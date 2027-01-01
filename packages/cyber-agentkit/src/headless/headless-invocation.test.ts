@@ -90,7 +90,11 @@ describe('headlessInvocation', () => {
 			configDir: { env: 'CODEX_HOME', default: '~/.codex' },
 			projectSkills: '.agents/skills',
 			projectInstructions: 'AGENTS.md',
-			login: { store: 'config-dir', args: ['--ignore-user-config', '--ignore-rules'] },
+			login: {
+				store: 'config-dir',
+				args: ['--ignore-user-config', '--ignore-rules'],
+				passEnv: ['CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'],
+			},
 		})
 		expect(mode.supported === true && mode.isolation?.pluginFlag).toBeUndefined()
 		expect(mode.supported === true && mode.isolation?.containment).toBeUndefined()

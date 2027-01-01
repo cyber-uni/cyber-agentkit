@@ -1765,8 +1765,36 @@ describe('skill test --harness and --backend (#163)', () => {
 	}
 	const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
+	/** A Codex config folder of the test's own, with a global AGENTS.md when given its text, and no login in a variable. */
+	const codexHome = (agents?: string) => {
+		const folder = mkdtempSync(join(tmpdir(), 'codex-home-'))
+		if (agents !== undefined) writeFileSync(join(folder, 'AGENTS.md'), agents)
+		vi.stubEnv('CODEX_HOME', folder)
+		vi.stubEnv('CODEX_API_KEY', '')
+		vi.stubEnv('CODEX_ACCESS_TOKEN', '')
+	}
+	afterEach(() => void vi.unstubAllEnvs())
+
+	it.each([
+		['says', 'Answer in haiku.', true],
+		['does not say', undefined, false],
+	])(
+		'%s in the report and the saved result that the global AGENTS.md loaded, when there is %s (#278)',
+		async (_, agents, loaded) => {
+			codexHome(agents)
+			const skill = goodSkill()
+			await run(skill.folder, repo(), { runPromptfoo: fakeRun({}) }, '--harness', 'codex')
+			const file = join(fakeHome, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json')
+			const saved = JSON.parse(readFileSync(file, 'utf8'))
+			if (loaded) expect(saved.leaks).toContain('global AGENTS.md')
+			else expect(saved).not.toHaveProperty('leaks')
+			expect(errors().includes('global AGENTS.md')).toBe(loaded)
+		},
+	)
+
 	it('drives Codex through its CLI with the isolation its harness definition declares, and warns what still reaches a run', async () => {
 		const seen: { config?: Record<string, unknown> } = {}
+		codexHome('Answer in haiku.')
 		expect(
 			await run(goodSkill().folder, repo(), { runPromptfoo: fakeRun(seen) }, '--harness', 'codex', '--model', 'm'),
 		).toBe(0)

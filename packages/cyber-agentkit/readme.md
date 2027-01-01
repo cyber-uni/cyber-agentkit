@@ -276,8 +276,12 @@ login, so a run can be cut off from the user's own setup:
 ```ts
 const { isolation } = headlessInvocation('codex') as HeadlessMode
 // { configDir: { env: 'CODEX_HOME', default: '~/.codex' }, projectSkills: '.agents/skills',
-//   login: { store: 'config-dir', args: ['--ignore-user-config', '--ignore-rules'] }, leaks: '…AGENTS.md…' }
+//   login: { store: 'config-dir', args: ['--ignore-user-config', '--ignore-rules'],
+//     passEnv: ['CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'], … }, leaks: '…AGENTS.md…' }
 ```
+
+With a variable of `passEnv` set, a run needs no stored login, so its config folder can be an empty one and what
+`leaks` names does not reach it.
 
 `skill test` builds each run's environment from it.
 

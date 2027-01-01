@@ -2,7 +2,7 @@
 
 ## Last updated
 
-2027-01-01 (Gemini CLI no longer serves individual Google accounts; headless runs of OpenCode, Kilo
+2027-01-01 (a Codex login from a variable works with an empty config folder, and `codex login status`, R9; Gemini CLI no longer serves individual Google accounts; headless runs of OpenCode, Kilo
 Code, Cline, Crush, OpenHands, and Auggie, R9; where Copilot CLI, Cursor, Gemini CLI,
 and Qwen Code keep a run's config, skills, and login, R9). Earlier: 2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
 2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
@@ -345,12 +345,16 @@ test` can cut it off from the user's setup. Only Claude Code and Codex are verif
 | Harness | Config folder | Project skills | Local plugin | Login | Still reaches a run | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude Code | `CLAUDE_CONFIG_DIR`, else `~/.claude` | `.claude/skills` | `--plugin-dir` | Its own folder, `CLAUDE_SECURESTORAGE_CONFIG_DIR` (undocumented), so the config folder can be empty; macOS ties the keychain entry to the config folder, so it stays there | Nothing on Linux | E-CC-D7, E-CC-D11, E-CC-D21, E-CC-L1, E-CC-H7 |
-| Codex | `CODEX_HOME`, else `~/.codex` | `.agents/skills` | None | `auth.json` in `CODEX_HOME`, so the folder stays; `--ignore-user-config --ignore-rules` keep its config out | The global `$CODEX_HOME/AGENTS.md` | E-CODEX-D8, E-CODEX-L1, E-CODEX-H6, E-CODEX-H7 |
+| Codex | `CODEX_HOME`, else `~/.codex` | `.agents/skills` | None | `auth.json` in `CODEX_HOME`, so the folder stays; `--ignore-user-config --ignore-rules` keep its config out. With `CODEX_API_KEY` or `CODEX_ACCESS_TOKEN` the folder can be empty | The global `$CODEX_HOME/AGENTS.md` when the folder stays; nothing when it is empty | E-CODEX-D8, E-CODEX-L1, E-CODEX-H6, E-CODEX-H7, E-CODEX-H10 |
 
 Claude Code documents no setting that keeps a claude.ai login apart from the config folder, so `skill test`
 keeps the undocumented variable. Before the first run it asks `claude auth status` whether a run is logged in.
 When the run is not but Claude Code is, every run answers with that cause by name, and with the documented
 fallbacks `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`, which reach a run as they are (E-CC-D16, E-CC-D21).
+
+Codex documents no way to skip the global `AGENTS.md` while a stored login is used (E-CODEX-H10), so `skill test`
+says in its report and result when that file loaded. `codex login status` answers whether a run would find the stored
+login, without a model call (E-CODEX-H11).
 
 `claude plugin eval` is a runner of its own for Claude Code: it isolates each run itself and
 reads only a plugin's eval suite (E-CC-H8, E-CC-H9).

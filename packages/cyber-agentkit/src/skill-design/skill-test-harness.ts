@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import type { HarnessId } from '../harness/harness-id.js'
 import {
 	deprecatedModelTiers,
@@ -39,7 +42,7 @@ export function skillTestHarness(id: HarnessId, model?: string): SkillTestHarnes
 	if (!(skillTestHarnesses as readonly HarnessId[]).includes(id) || mode.supported !== true || !mode.isolation)
 		return { problem: `skill test cannot drive ${id}; it drives ${known}` }
 	const isolation = mode.isolation
-	const leaks = isolation.leaks
+	const leaks = harnessLeaks(isolation)
 	const tiers = mode.modelTiers ? { tiers: mode.modelTiers } : {}
 	if (id === 'claude-code') return { id, isolation, leaks, ...tiers }
 	// Codex writes only inside the run folder (`workspace-write`), and keeps the user's config out (E-CODEX-H6).
@@ -63,6 +66,42 @@ export function skillTestHarness(id: HarnessId, model?: string): SkillTestHarnes
 		leaks,
 		...tiers,
 	}
+}
+
+/**
+ * Whether a run of a harness that keeps its login in its config folder still gets an empty one, since a variable carries
+ * the login (`login.passEnv`).
+ */
+export function loginFromEnv(isolation: HeadlessIsolation, env: NodeJS.ProcessEnv = process.env): boolean {
+	return isolation.login.store === 'config-dir' && isolation.login.passEnv.some((name) => !!env[name]?.trim())
+}
+
+/**
+ * What still reaches each run from the user's setup, in words, or `undefined` when nothing does on this machine: the
+ * config folder is empty for the run, or none of the files the definition names holds text.
+ */
+export function harnessLeaks(isolation: HeadlessIsolation, env: NodeJS.ProcessEnv = process.env): string | undefined {
+	if (!isolation.leaks || loginFromEnv(isolation, env)) return undefined
+	if (!isolation.leakFiles) return isolation.leaks
+	const { configDir } = isolation
+	const folder = env[configDir.env] || configDir.default.replace(/^~(?=\/|$)/, () => homedir())
+	const holdsText = (name: string) => {
+		try {
+			return readFileSync(join(folder, name), 'utf8').trim() !== ''
+		} catch (error) {
+			// A file that is there but cannot be read here may still reach a run.
+			return !['ENOENT', 'ENOTDIR', 'EISDIR'].includes((error as NodeJS.ErrnoException).code ?? '')
+		}
+	}
+	return isolation.leakFiles.some(holdsText) ? isolation.leaks : undefined
+}
+
+/**
+ * The harness as the record of a run names it, to tell which saved runs stand for a new one: a run with an empty config
+ * folder read no user instructions, so it never stands for one that kept the folder, nor the other way round.
+ */
+export function recordedHarness(harness: Pick<SkillTestHarness, 'id' | 'isolation'>): string {
+	return loginFromEnv(harness.isolation) ? `${harness.id}+empty-config` : harness.id
 }
 
 /** How a result names the model when the harness picked it (R161). */

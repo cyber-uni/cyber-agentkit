@@ -1,9 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
 import {
+	harnessLeaks,
+	recordedHarness,
 	renamedTierWarning,
 	resolveModel,
 	resolvePlanModels,
+	type SkillTestHarness,
 	sameFamilyJudge,
 	skillTestHarness,
 	skillTestHarnesses,
@@ -44,7 +50,6 @@ describe('skillTestHarness', () => {
 			},
 			isolation: { projectSkills: '.agents/skills', configDir: { env: 'CODEX_HOME', default: '~/.codex' } },
 		})
-		expect('leaks' in codex && codex.leaks).toMatch(/AGENTS\.md/)
 	})
 
 	it('answers a problem for a harness it has no driver for', () => {
@@ -59,6 +64,51 @@ describe('skillTestHarness', () => {
 			const mode = headlessInvocation(id)
 			expect(mode.supported === true && mode.isolation?.research.length).toBeTruthy()
 		}
+	})
+})
+
+describe('harnessLeaks (#278)', () => {
+	const codex = (skillTestHarness('codex') as SkillTestHarness).isolation
+	const home = (files: Record<string, string>) => {
+		const folder = mkdtempSync(join(tmpdir(), 'codex-home-'))
+		for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text)
+		return { CODEX_HOME: folder }
+	}
+
+	it.each([['AGENTS.md'], ['AGENTS.override.md']])(
+		'names the global instructions when the config folder holds %s',
+		(name) => {
+			expect(harnessLeaks(codex, home({ [name]: 'Answer in haiku.' }))).toMatch(/global AGENTS\.md/)
+		},
+	)
+
+	it('names nothing when there is no global instructions file, or an empty one', () => {
+		expect(harnessLeaks(codex, home({}))).toBeUndefined()
+		expect(harnessLeaks(codex, home({ 'AGENTS.md': '\n' }))).toBeUndefined()
+	})
+
+	it.each([['CODEX_API_KEY'], ['CODEX_ACCESS_TOKEN']])(
+		'names nothing when %s is the login, since the config folder is then empty',
+		(name) => {
+			expect(harnessLeaks(codex, { ...home({ 'AGENTS.md': 'Answer in haiku.' }), [name]: 'k' })).toBeUndefined()
+		},
+	)
+
+	it('names nothing on Claude Code, whose runs always get an empty config folder', () => {
+		expect(harnessLeaks((skillTestHarness('claude-code') as SkillTestHarness).isolation, {})).toBeUndefined()
+	})
+})
+
+describe('recordedHarness (#278)', () => {
+	it('tells the runs that had an empty config folder from those that kept the folder', () => {
+		const codex = skillTestHarness('codex') as SkillTestHarness
+		vi.stubEnv('CODEX_ACCESS_TOKEN', '')
+		vi.stubEnv('CODEX_API_KEY', '')
+		expect(recordedHarness(codex)).toBe('codex')
+		vi.stubEnv('CODEX_API_KEY', 'k')
+		expect(recordedHarness(codex)).not.toBe('codex')
+		expect(recordedHarness(skillTestHarness('claude-code') as SkillTestHarness)).toBe('claude-code')
+		vi.unstubAllEnvs()
 	})
 })
 

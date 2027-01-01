@@ -276,9 +276,13 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   definition, never fixed in the test, and a harness that cannot give it runs the case without it with a warning
   naming the case.
   <!-- ail from: UC6 -->
-- **R108** (derived) When the Claude Code runs cannot log in, `test` says why in plain words before any run spends anything, and saves no
-  result, instead of reporting each run as not run.
+- **R108** (derived) When the runs cannot log in, on a harness whose login can be asked about without a model call, `test` says
+  why in plain words before any run spends anything, and saves no result, instead of reporting each run as not run.
   <!-- ail from: UC6 -->
+- **R326** (derived) When something of the author's setup reached every run, the report and the saved result say what. They
+  say nothing when it is not there to reach a run, or when the login of the runs lets them start from an empty config.
+  Runs that started from an empty config and runs that did not never stand in for each other.
+  <!-- ail from: UC6.15 -->
 - **R101** (derived) `/skill test` starts the run so the author can keep working, and passes the progress on to them at most
   once a minute, while something has changed since the last update. Each update gives the count so far, each run with
   the skill that failed or was not run since the last update, and the latest heartbeat when no run ended.

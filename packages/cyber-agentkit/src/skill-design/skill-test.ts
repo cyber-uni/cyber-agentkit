@@ -470,6 +470,7 @@ export async function runTest(
 					...result,
 					...(agreement ? { agreement } : {}),
 					...(sandboxLabel(options.sandbox) ? { sandbox: sandboxLabel(options.sandbox) } : {}),
+					...(harness.leaks ? { leaks: harness.leaks } : {}),
 					durationMs,
 					totalRuns: plannedRuns(plan),
 					...(rounds ? { rounds } : {}),
