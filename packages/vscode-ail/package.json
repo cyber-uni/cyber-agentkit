@@ -53,6 +53,17 @@
 				"enablement": "isWorkspaceTrusted"
 			}
 		],
+		"configuration": {
+			"title": "Agent Instruction Language",
+			"properties": {
+				"ail.codeLens.enabled": {
+					"type": "boolean",
+					"default": true,
+					"scope": "language-overridable",
+					"description": "Show above each id of an AIL file how many places cite it."
+				}
+			}
+		},
 		"grammars": [
 			{
 				"scopeName": "ail.injection.markdown",
