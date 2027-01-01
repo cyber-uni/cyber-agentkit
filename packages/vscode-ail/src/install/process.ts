@@ -2,7 +2,7 @@
 import { accessSync, constants, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, isAbsolute, join } from 'node:path'
-import spawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 
 /**
  * The absolute path of `command` on PATH, or `undefined`. Relative PATH entries are skipped, so a workspace cannot
