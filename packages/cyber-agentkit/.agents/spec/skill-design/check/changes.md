@@ -117,3 +117,11 @@ Issue cyber-agentkit#749: "no script triggers a power or destructive effect the 
 ## R350
 
 Not in the issue. No Council words.
+
+## UC3.13
+
+From cyber-agentkit#749: "afk-shutdown shipped a fallback to `/mnt/c/Windows/System32/shutdown.exe`, which holds only on a machine with that mount root and system drive".
+
+## R351
+
+Issue cyber-agentkit#749: "Flag machine-specific assumptions in `scripts/`: absolute paths under `/mnt/<drive>`, `/home/<user>`, `/Users/<user>`, or `C:\`, and fixed mount roots."

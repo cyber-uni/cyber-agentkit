@@ -70,6 +70,8 @@ contract apply here; IDs are shared across the parent and its children.
     <!-- ail -->
   - **UC3.12** (derived) The skill has an effect outside its own files that cannot be undone, such as powering the machine off, publishing, or merging. Its author wants to know before a test that the effect can be held back, and which cases would still make it.
     <!-- ail from: cyber-agentkit#749 -->
+  - **UC3.13** (derived) A script of the skill names a path that holds only on its author's machine, such as the folder a Windows drive is mounted in. The author does not see it, since it works there.
+    <!-- ail from: cyber-agentkit#749 -->
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -132,6 +134,11 @@ contract apply here; IDs are shared across the parent and its children.
   <!-- ail from: UC3.12, cyber-agentkit#749 -->
 - **R350** (assumed) A skill that declares no effect, and whose scripts make none that can be found, is checked and reported as before. (UC3.12)
   <!-- ail from: UC3.12 -->
+
+**Portable scripts (UC3.13)**
+
+- **R351** (derived) `check` warns of a script of the skill that names a user's home folder, a Windows drive, or the folder a drive or disk is mounted in, and names the line. A comment, and a path built from a variable, are no such name. (UC3.13)
+  <!-- ail from: UC3.13, cyber-agentkit#749 -->
 
 ## Open questions
 
