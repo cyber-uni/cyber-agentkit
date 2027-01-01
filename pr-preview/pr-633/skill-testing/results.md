@@ -22,6 +22,7 @@ A result carries the model and judge, the run count and threshold, and:
 | `blocked` | What a run tried and its containment refused: a `read`, `write`, or `network` target |
 | `baselinePasses` | A criterion that passes without the skill as often as with it, in a case that is not a guard |
 | `changed`, `moved` | Cases that went between pass and fail since the expected result, and cases whose pass rate differs across the kept accepted results |
+| `comparison` | Whether the skill improved, worsened, or is inconclusive against the result it is compared with |
 | `incomplete` | The usage limit stopped the test |
 | `replies` | The file, beside the result, holding the reply of every run, passed or failed, with its tool calls |
 
@@ -30,6 +31,26 @@ has a reason, such as no rubric or a judge it ran without. A case is `not-run` w
 
 A sandbox failure is not the skill's failure, so a test reports it before any pass rate and offers no fix for it. A
 case with a sandbox failure gets no expected entry, and `skill accept` saves it once you have seen it.
+
+## Improved, worsened, or inconclusive
+
+A case that passes 2 of 3 runs before an edit and 1 of 3 after may have changed by chance alone. So a test decides over the
+whole suite whether the skill changed. It counts the cases whose pass rate went up and those whose pass rate went
+down since the result it compares with, and applies an exact two-sided sign test:
+
+```text
+verdict against the expected result, on claude-sonnet-5-6: improved (8 better, 1 worse, of 14 cases compared; two-sided sign test, p = 0.0391)
+```
+
+- A p below 0.05 is `improved` or `worsened`. Anything else is `inconclusive`.
+- No verdict is possible until at least 6 cases differ, and the line says so when fewer do.
+- Each model has a verdict of its own. A case that ran on another model before, or that was itself edited, counts in
+  none, and the report names it.
+
+A case listed under `moved` has `inconclusive: true` when its own runs are too few to show a change. Three runs never
+are enough: 3 of 3 falling to 0 of 3 has a p of 0.1.
+
+The verdict changes neither which cases pass nor the exit code.
 
 ## The score
 

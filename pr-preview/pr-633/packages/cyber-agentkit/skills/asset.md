@@ -111,7 +111,7 @@ The last 4 accepted results, oldest first.
 | 2026-12-23 | 74 of 75 | 45 of 75 | $6.48 for 89 runs |
 | 2026-12-25 | 77 of 78 | 45 of 78 | $6.65 for 95 runs |
 
-Cases whose pass rate moved: `show-binary` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3).
+Cases whose pass rate moved: `show-binary` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3; inconclusive).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
