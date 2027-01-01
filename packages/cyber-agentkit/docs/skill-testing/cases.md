@@ -229,6 +229,10 @@ An entry holds for a call that matches its `matches` or `with`, and the first on
 only for that call number. A reply may also carry the file changes the real skill would make, as a `patch` applied with
 `git apply` or a `files` folder copied over the run's folder. A case may not stub the skill under test.
 
+The stub of a skill with `context: fork` runs on a subagent too, so its reply returns to the caller as the skill's does.
+It keeps the skill's `agent`. A stub that picks its reply by the call, or changes files, runs a script that the agent's
+tools may not allow, so it leaves `agent` out.
+
 A call to a stub counts for a skill check however the model makes it. A model that already holds the stub's text may
 run the stub's reply script again from a shell, with no skill call. The log records that call under the stub's name
 without the plugin prefix, and a call made with the skill tool is still counted once.

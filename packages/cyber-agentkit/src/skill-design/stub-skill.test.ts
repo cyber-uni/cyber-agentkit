@@ -163,6 +163,45 @@ describe('stubSkillText carries the replaced skill front matter (#621)', () => {
 	})
 })
 
+// #943: a forked skill returns as a tool result; an inline stub of it would not (E-CC-H21).
+describe('stubSkillText runs a stub the way a forked skill runs (#943)', () => {
+	const skill = (...fields: string[]) =>
+		['---', 'name: inner', 'description: D', ...fields, '---', '# Inner'].join('\n')
+	const front = (text: string) => /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1]?.split('\n')
+	const forked = skill('context: fork', 'agent: Explore', 'background: false')
+
+	it('keeps context and agent, and tells the subagent what to reply', () => {
+		const text = stubSkillText('inner', forked, 'done')
+		expect(front(text)).toEqual([
+			'name: inner',
+			'description: D',
+			'context: fork',
+			'agent: Explore',
+			'background: false',
+		])
+		expect(text).toContain('reply with exactly that text and nothing else')
+		// A harness that does not fork the skill runs this body in the caller's conversation.
+		expect(text).toContain('go on with the task that called it')
+	})
+
+	it('drops the agent from a stub that runs a command, which the agent may refuse', () => {
+		const text = stubSkillText('inner', forked, 'done', 'node "/x/stub-reply.mjs"')
+		expect(front(text)).toEqual(['name: inner', 'description: D', 'context: fork', 'background: false'])
+		expect(text).toContain('reply with exactly that text and nothing else')
+	})
+
+	it('drops context and agent where the skill does not fork', () => {
+		const text = stubSkillText('inner', skill('agent: Explore', 'context: inline'), 'done')
+		expect(front(text)).toEqual(['name: inner', 'description: D'])
+		expect(text).not.toContain('nothing else')
+	})
+
+	it('drops the fields that limit what a stub may do', () => {
+		const text = stubSkillText('inner', skill('context: "fork"', 'disallowed-tools: Bash', 'model: opus'), 'done')
+		expect(front(text)).toEqual(['name: inner', 'description: D', 'context: "fork"'])
+	})
+})
+
 describe('stubReplyScript (#588)', () => {
 	const setup = (log?: string) => {
 		const root = mkdtempSync(join(tmpdir(), 'stub-reply-'))
