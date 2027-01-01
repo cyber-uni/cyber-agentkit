@@ -206,7 +206,7 @@ The last 44 accepted results, oldest first.
 | 2026-12-29 | — | — | $18.64 for 262 runs |
 | 2026-12-29 | 35 of 36 | 14 of 36 | $18.67 for 262 runs |
 
-Cases whose pass rate moved: `trig-init-1` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `call-annotate` (2 of 3, then 3 of 3); `edit-rename` (2 of 3, then 3 of 3, then 2 of 3); `rename-notes` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3).
+Cases whose pass rate moved: `trig-init-1` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3; inconclusive); `call-annotate` (2 of 3, then 3 of 3; inconclusive); `edit-rename` (2 of 3, then 3 of 3, then 2 of 3; inconclusive); `rename-notes` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3; inconclusive).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
