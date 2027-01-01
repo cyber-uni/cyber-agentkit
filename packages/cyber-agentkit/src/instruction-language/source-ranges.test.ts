@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { InstructionKeyRanges, InstructionModel, InstructionRange } from './instruction-model.js'
 import { instructionModelSchema } from './instruction-model-schema.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { normalizedText } from './source-text.js'
 
 const read = (text: string, path = 'AGENTS.md', front?: Record<string, unknown>) =>
 	parseInstructionFile(text, path, front) as InstructionModel
@@ -158,6 +159,17 @@ it('R7: ranges count over the text with \\n line breaks and no byte order mark',
 	const text = opted('## A\n<!-- ail sdd.why: x; depends: a.md -->\n')
 	expect(read(`\uFEFF${text.replace(/\n/g, '\r\n')}`)).toEqual(read(text))
 	expect(textAt(text, read(text).keys[0]?.range)).toBe('sdd.why: x')
+})
+
+it('R7: ranges of a file with front matter and `\\r\\n` cut the normalized text exactly', () => {
+	const text = `${front('  ail.depends: "a.md, b.md#R1"\n  sdd.from: UC1, R2\n')}<!-- ail from: me, #R1 -->\n\n**R1** [#R1]\n`
+	const crlf = `\uFEFF${text.replace(/\n/g, '\r\n')}`
+	const source = normalizedText(crlf)
+	const { edges, keys, sections, mentions } = read(crlf)
+	expect(edges.map((edge) => textAt(source, edge.range))).toEqual(['a.md', 'b.md#R1'])
+	expect(keys[0]?.itemRanges?.map((range) => textAt(source, range))).toEqual(['UC1', 'R2'])
+	expect(sections[0]?.fromRanges?.itemRanges.map((range) => textAt(source, range))).toEqual(['me', '#R1'])
+	expect(mentions?.map((mention) => textAt(source, mention.range))).toEqual(['#R1'])
 })
 
 it('R8: the schema validates a model with ranges and one without them', () => {
