@@ -734,7 +734,10 @@ export function saveResult(
 		item.carried && ran.has(item.case) ? [{ case: item.case, reason: item.carried.reason }] : [],
 	)
 	const compared = expected
-		? { ...compareWithPrevious(result, expected, 'expected'), ...(carried.length ? { comparedCarried: carried } : {}) }
+		? {
+				...compareWithPrevious(result, expected, 'expected', entryDefinitions(skillFolder)),
+				...(carried.length ? { comparedCarried: carried } : {}),
+			}
 		: compareWithPrevious(result, previous, 'previous')
 	const saved: TestResult = { ...compareWithHistory(compared, acceptedHistory(skillFolder)), folder: skillFolder }
 	if (replies) {
@@ -750,6 +753,15 @@ export function saveResult(
 	pruneHistory(folder)
 	removeVanished(join(folder, '..'), basename(folder))
 	return saved
+}
+
+/** The hash of each case's own definition when its expected entry was recorded; a carried one takes the current hash. */
+function entryDefinitions(skillFolder: string): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(readExpectedFile(skillFolder, undefined)?.entries ?? {}).flatMap(([id, entry]) =>
+			entry.hashes ? [[id, entry.hashes.case]] : [],
+		),
+	)
 }
 
 /** Report fields added after a result is saved. The combined batch file is a saved result, so they stay off it (#638). */

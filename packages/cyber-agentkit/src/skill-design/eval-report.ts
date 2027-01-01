@@ -5,7 +5,7 @@ import { readEvalSuite, suiteCases } from './eval-suite.js'
 import { type LiftUsage, liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
 import { criteriaFiles, readText, type SkillFiles } from './skill-files.js'
 import { acceptedHistory, expectedPath, readExpected } from './skill-test.js'
-import type { Carried, KnownFailure, NotRun, RatePoint, SandboxFailure, Status, TestResult } from './test-result.js'
+import type { Carried, KnownFailure, MovedCase, NotRun, SandboxFailure, Status, TestResult } from './test-result.js'
 import { compareWithHistory, notRunKind } from './test-result.js'
 
 /** Where `skill test` is documented; the Markdown links it when it says how a result is saved. */
@@ -96,7 +96,7 @@ export type EvalReport = {
 	/** The kept accepted results, oldest first, the expected one last; left out with fewer than two. */
 	trend?: { at: string; cost?: number; totalRuns?: number; with?: Count; without?: Count }[]
 	/** The cases whose pass rate moved across `trend`, each with its rate in each result that holds one. */
-	moved?: { case: string; rates: RatePoint[] }[]
+	moved?: MovedCase[]
 	/**
 	 * The weighted score of this result (#637), from its verdicts and the skill's categories and weights now. Left out
 	 * when the result holds no case. `value` is left out when no category has a verdict.
@@ -509,7 +509,10 @@ export function reportMarkdown(report: EvalReport, { testLink = defaultTestLink 
 		if (report.moved?.length)
 			out.push(
 				`Cases whose pass rate moved: ${report.moved
-					.map((m) => `\`${m.case}\` (${m.rates.map((r) => `${r.passed} of ${r.ran}`).join(', then ')})`)
+					.map(
+						(m) =>
+							`\`${m.case}\` (${m.rates.map((r) => `${r.passed} of ${r.ran}`).join(', then ')}${m.inconclusive ? '; inconclusive' : ''})`,
+					)
 					.join('; ')}.`,
 				'',
 			)

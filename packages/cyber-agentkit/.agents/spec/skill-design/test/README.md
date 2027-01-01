@@ -172,6 +172,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail from: cyber-agentkit#803 -->
   - **UC6.38** (derived) An earlier test recorded a case's baseline runs, and the author changed something since. The recorded runs stand in for new ones when none of the changes could have reached them; otherwise they run again, and the report says why.
     <!-- ail from: cyber-agentkit#869 -->
+  - **UC6.40** (derived) The author edits the skill and wants to know whether the result differs by more than chance. The report says whether the skill improved, worsened, or cannot be told apart from the version it is compared with, and says when the suite has too few cases to show a change.
+    <!-- ail from: cyber-agentkit#906 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -577,6 +579,25 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6, cyber-agentkit#926 -->
 - **R287** (derived) The stub of a skill that runs on a subagent of its own runs on one too, so its reply returns to the caller as the skill's would. It runs on the skill's own kind of subagent, except where the stub has to run its reply script, which that kind may not be able to do. (UC6.31)
   <!-- ail from: UC6.31, cyber-agentkit#943 -->
+
+**Verdict (UC6.40)**
+
+- **R300** (derived) The report says whether the skill improved, worsened, or is inconclusive against the earlier result R26 compares it with. The verdict counts the cases whose pass rates differ between the two versions, and in which direction, and applies an exact two-sided sign test to them: a p below 0.05 is improved or worsened, and any other is inconclusive. (UC6.40)
+  <!-- ail from: UC6.40, cyber-agentkit#906 -->
+- **R301** (derived) With fewer than six cases that differ the verdict is inconclusive, and the report says that too few differ and how many a verdict needs. (UC6.40)
+  <!-- ail from: UC6.40, cyber-agentkit#906 -->
+- **R302** (derived) Cases that ran on different models are never counted together: each model has a verdict of its own, and a case that ran on another model in the earlier result is in none. (UC6.40)
+  <!-- ail from: UC6.40, cyber-agentkit#906 -->
+- **R303** (assumed) A verdict counts only a case both results hold a pass rate for, whose own definition (R180) is the same in both, and whose runs are not the same runs, such as those a test with more runs kept (R270). The report names each other case with a pass rate in both, and why it is not counted. (UC6.40)
+  <!-- ail from: UC6.40 -->
+- **R304** (derived) A case whose pass rate moved across the kept expected results is still listed with its rates. It is called inconclusive when no two of those rates differ by more than chance can explain, by an exact two-sided test on that case's own runs. (UC6.40)
+  <!-- ail from: UC6.40, cyber-agentkit#906 -->
+- **R305** (derived) A verdict changes neither which cases pass nor whether the test is reported as failed. (UC6.40)
+  <!-- ail from: cyber-agentkit#906 -->
+- **R306** (assumed) A verdict is decided over the set of cases it is given, so some of a skill's cases can have a verdict of their own, and a test split into batches (R251) has one over every batch it ran. (UC6.40)
+  <!-- ail from: UC6.40, cyber-agentkit#952 -->
+- **R307** (assumed) A result saved before verdicts existed is still read: it is compared by the pass rates it holds, with no verdict when it holds none. A case whose model it does not name counts as one that ran on another model. (UC6.40)
+  <!-- ail from: UC6.40 -->
 
 ## Open questions
 

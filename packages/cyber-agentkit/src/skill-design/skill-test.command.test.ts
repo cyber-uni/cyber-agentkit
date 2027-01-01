@@ -245,6 +245,41 @@ describe('skill test', () => {
 		expect(readdirSync(folder).filter((name) => !name.endsWith('.replies.json'))).toHaveLength(2)
 	})
 
+	it('says whether the skill got worse since its expected result, in the saved result and the text (#906)', async () => {
+		const skill = goodSkill()
+		const root = repo()
+		mkdirSync(join(root, '.git'))
+		const passing = fakeRun({})
+		// Every case goes right in all 3 runs, then, `worse`, in 1 of 3.
+		const graded =
+			(worse: boolean): PromptfooRun =>
+			async (...args) => {
+				const answer = (await passing(...args)) as { output: { results: { results: any[] } } }
+				if (worse)
+					for (const row of answer.output.results.results.filter((item) => item.repeatIndex > 0)) {
+						const meta = row.response.metadata
+						meta.fired = !meta.fired
+						for (const check of Object.values(meta.checks) as { pass: boolean }[]) check.pass = false
+						for (const part of row.gradingResult.componentResults) part.pass = false
+					}
+				return answer
+			}
+		await test(skill.folder, graded(false), root, '--accept')
+		stdout.mockClear()
+		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+			createSkillCommand({ ...offline, runPromptfoo: graded(true) }),
+		)
+		await app.parse(['node', 'x', 'skill', 'test', skill.folder, '--root', root, '--all', '--keep-going'])
+		expect(printed()).toContain(
+			'verdict against the expected result, on mid: worsened (0 better, 7 worse, of 7 cases compared; two-sided sign test, p = 0.0156)',
+		)
+		expect(printed()).toContain('3 of 3 → now 1 of 3; inconclusive: runs this few can differ that much by chance')
+		const latest = JSON.parse(
+			readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json'), 'utf8'),
+		)
+		expect(latest.comparison.verdicts).toMatchObject([{ verdict: 'worsened', compared: 7 }])
+	})
+
 	it('saves the reply of every run, passed or failed, beside the result, and names it (R138)', async () => {
 		const root = repo()
 		mkdirSync(join(root, '.git'))
@@ -1076,6 +1111,7 @@ describe('skill test', () => {
 						{ at: old.at, passed: 1, ran: 3 },
 						{ at: latest.at, passed: 3, ran: 3 },
 					],
+					inconclusive: true,
 				},
 			])
 			expect(
