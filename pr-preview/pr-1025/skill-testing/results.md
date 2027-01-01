@@ -22,6 +22,7 @@ A result carries the model and judge, the run count and threshold, and:
 | `blocked` | What a run tried and its containment refused: a `read`, `write`, or `network` target |
 | `baselinePasses` | A criterion that passes without the skill as often as with it, in a case that is not a guard |
 | `changed`, `moved` | Cases that went between pass and fail since the expected result, and cases whose pass rate differs across the kept accepted results |
+| `comparison` | Whether the skill improved, worsened, or is inconclusive against the result it is compared with |
 | `incomplete` | The usage limit stopped the test |
 | `replies` | The file, beside the result, holding the reply of every run, passed or failed, with its tool calls |
 
@@ -30,6 +31,26 @@ has a reason, such as no rubric or a judge it ran without. A case is `not-run` w
 
 A sandbox failure is not the skill's failure, so a test reports it before any pass rate and offers no fix for it. A
 case with a sandbox failure gets no expected entry, and `skill accept` saves it once you have seen it.
+
+## Improved, worsened, or inconclusive
+
+A case that passes 2 of 3 runs before an edit and 1 of 3 after may have changed by chance alone. So a test decides over the
+whole suite whether the skill changed. It counts the cases whose pass rate went up and those whose pass rate went
+down since the result it compares with, and applies an exact two-sided sign test:
+
+```text
+verdict against the expected result, on claude-sonnet-5-6: improved (8 better, 1 worse, of 14 cases compared; two-sided sign test, p = 0.0391)
+```
+
+- A p below 0.05 is `improved` or `worsened`. Anything else is `inconclusive`.
+- No verdict is possible until at least 6 cases differ, and the line says so when fewer do.
+- Each model has a verdict of its own. A case that ran on another model before, or that was itself edited, counts in
+  none, and the report names it.
+
+A case listed under `moved` has `inconclusive: true` when its own runs are too few to show a change. Three runs never
+are enough: 3 of 3 falling to 0 of 3 has a p of 0.1.
+
+The verdict changes neither which cases pass nor the exit code.
 
 ## The score
 
@@ -41,6 +62,52 @@ The saved result does not store the score. It is computed when the report is sho
 the categories and weights in `evals.yaml` now, so changing either does not take a new run. The score is for the one
 result, which names its harness and model. How a case gets its category, and the shipped weights, are in
 [Categories and the score](https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-1025/skill-testing/cases/#categories-and-the-score).
+
+## Comparing two versions in one session
+
+A model may answer differently from one day to another, and a comparison with a result saved earlier reads that as a
+change of the skill. To compare without it, run both versions in one session:
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes --all --compare main --estimate
+npx -y cyber-agentkit skill test skills/release-notes --all --compare main
+```
+
+`--compare` takes a git revision, read from the skill's own folder, or a folder holding the other version's `SKILL.md`.
+Both versions run the same cases on the same model, trigger cases included, with their runs mixed in time. The verdict
+then says `against the skill at main (1a2b3c4d5)`, and each case that differs is listed with both rates.
+
+- It makes about twice the runs, and the estimate counts them all. Add `--batches all` when that is over the budget, so
+  one verdict covers every batch.
+- It replaces the run without the skill, so the entries it writes hold no baseline, and the next test of those cases
+  that needs one runs it.
+- Only the skill's own folder differs. The plugin's other files are the working copy's in both.
+- A failed case does not stop the later rounds, and no saved run is reused.
+
+## Comparing models
+
+Test a skill on a second model to choose one for it, or to see whether the skill needs adjusting:
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes --all --keep-going --model low
+```
+
+When two models ran the same case, `skill test` and `skill report` show what each made of it, side by side:
+
+```text
+score on claude-haiku-5-5 (this run): 0.375, 6 of 7 cases pass, coverage 8 of 8 weight
+score on claude-sonnet-5-6: 1, 7 of 7 cases pass, coverage 8 of 8 weight
+by model two-prs: claude-haiku-5-5 fail 0 of 3 | claude-sonnet-5-6 pass 3 of 3
+```
+
+Each score stands on its own. There is no combined score, pass, or verdict across models. A result recorded on an
+earlier version of the skill is marked `earlier version`. The JSON report holds the same under `models`.
+
+`expected.json` keeps the entry of each model, named by the model ID that ran when the harness reports one. The entry in
+`entries` leads: it decides whether the case is stale, so a test on another model makes no case stale. Those of the
+other models are in `otherModels`. A run is compared with its own model's entries, and reuses only its own model's
+baseline. Accepting a result makes its model's entries the leading ones and keeps the others. A file from before, with
+one entry per case, is read as the entries of the model it names.
 
 ## Which cases run
 
@@ -96,18 +163,19 @@ A change to built scripts, the harness, or the Verification implementation selec
   up. A case with fewer saved runs keeps them, as [Adding runs](../runs/#adding-runs) says.
 
 `skill check` warns about every stale case without a run (VER-18), naming the scope and the input that changed. That is how a
-change shows its reach before a test starts.
+change shows its reach before a test starts. A case marked [`effects: outside`](../cases/) is never run, so it is never
+stale and never warned about. The test names it as skipped.
 
 ## The expected result
 
 Each scope keeps its expected result in its own file: `evals/<name>/expected.json` for an eval folder's cases, and
 `evals/expected.json` for the trigger and root cases, which also holds the attested passes. A file holds one entry per
-case, keyed by its ID, with the case's status, each criterion it tests, its model, its cost, when it was recorded, and
+case, keyed by its ID, or one per model when you tested a case on several. An entry has the case's status, each criterion it tests, its model, its cost, when it was recorded, and
 hashes of its definition and its scope's inputs.
 
 An entry is written without an accept in two situations:
 
-- a case with no entry whose runs pass;
+- a case with no entry on the model it ran on, whose runs pass;
 - a stale case with an entry, when every run finished, none was a sandbox failure, the case passed, and each criterion
   passed in at least the share of runs its entry records.
 
