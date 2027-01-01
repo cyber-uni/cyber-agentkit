@@ -136,6 +136,26 @@ VS Code does it without this extension.
 
 VS Code for the web has none of these.
 
+## Seal a text
+
+A [seal](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/#seals-after-a-change) records the text that someone approved, so that
+a later change to it shows as an error. To seal a statement or a section, do one of these:
+
+- Right-click it, and choose **Seal Statement or Section...**. The command is in the Command Palette too.
+- Put the cursor on the underlined line of an `unsealed-section` or `unrecorded-source` warning, and press Ctrl+. (Cmd+. on
+  macOS).
+
+VS Code asks who confirmed the text, when `from` does not say so yet. Then it shows the whole text that the seal covers,
+and what `from` will hold. Nothing is written until you choose **Seal**. Save the file to keep the seal, or undo it.
+
+![VS Code shows the text of R1 and who confirmed it, and asks whether to seal it](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/seal.png)
+
+A seal on `approved`, `decided`, or `accepted` says that the owner confirmed the text, so choose **Seal** only when they
+did. On any other statement it records the text and confirms nothing. To seal a text that changed since its last seal,
+use the same command.
+
+VS Code for the web has no sealing.
+
 ## Known limits
 
 VS Code colors a file by matching text patterns, without parsing it. So this extension sometimes colors text that AIL

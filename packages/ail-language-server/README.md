@@ -10,9 +10,10 @@ A language server for the [agent instruction language](https://cyber-uni.github.
   path goes
 - [code lens](#code-lens): above each id, how many places in the workspace cite it
 - [go to definition, find references, and rename](#definition-references-and-rename) for ids, across the workspace
+- [sealing](#seal) a statement or a section, in an editor that shows the text and asks first
 
 A file that does not opt in gets no tokens (`null`, so another server's colors still show), no problems, no
-suggestions, no code lens, and no definition, references, or rename. That
+suggestions, no code lens, no definition, references, or rename, and no seal. That
 includes the check's `missed-opt-in` warning.
 
 ## Completion
@@ -79,6 +80,29 @@ In an editor that asks several servers for a rename, this one has to come first:
 as VS Code's own does, changes links and not what AIL reads.
 
 They were tried in VS Code, and not in the other editors below.
+
+## Seal
+
+A seal can say that the owner confirmed a text, so the server never writes one. It answers what a seal would cover and
+write, by the library code behind `cyber-agentkit instruction seal`, and the editor shows that and asks.
+
+An editor opts in by passing `{ "seal": true }` as its initialization options and providing the command `ail.seal`, which
+takes a URI and a position. It then gets code actions that run the command: on the problems `unsealed-section` and
+`unrecorded-source`, and on an id that is not sealed as it is. None is a fix for a whole file or a preferred one, so
+"fix all" seals nothing. Without the option there are no code actions.
+
+The command sends the request `ail/seal` with `textDocument`, `position`, and maybe `from`. The answer holds:
+
+| Field | What it holds |
+| --- | --- |
+| `name`, `kind` | The statement or section at the position, the innermost one |
+| `covered` | The text the seal covers, to show |
+| `confirms` | Whether the seal says that the owner confirmed it, which it does on `approved`, `decided`, and `accepted` |
+| `from` | What `from` holds after the write |
+| `ask` | `who` or `source` when `from` is missing, or is for a text that changed since; send the request again with the answer |
+| `edits`, `version` | What to write once the user says so, and the version of the document it is for |
+
+The request `ail/optsIn` with `uri` answers whether an open document opts in. Sealing was tried in VS Code only.
 
 ## Get the server
 
@@ -229,7 +253,7 @@ Under the default dark theme, the `ail` comment and states stand out, while IDs 
 
 ## What it does not do
 
-- No quick fixes.
+- No quick fixes but those that seal.
 - Completion suggests no reference or asset names, and no ids of a reference (after `ref:name#`).
 - An editor other than VS Code may not list a chosen folder's entries until you ask again.
 - An edge to another file is checked against the text your editor holds when that file is open, saved or not, and

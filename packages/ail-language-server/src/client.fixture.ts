@@ -2,6 +2,8 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
+	type CodeAction,
+	CodeActionRequest,
 	type CodeLens,
 	CodeLensRefreshRequest,
 	CodeLensRequest,
@@ -36,6 +38,7 @@ import {
 	StreamMessageWriter,
 	type WorkspaceEdit,
 } from 'vscode-languageserver/node'
+import { OptsInRequest, SealRequest } from './seal-protocol.js'
 
 const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.url))
 
@@ -82,7 +85,7 @@ export async function startClient(root: string, server = bin, snippets = true, r
 				didChangeWatchedFiles: { dynamicRegistration: true },
 			},
 		},
-		initializationOptions: { showReferences: true },
+		initializationOptions: { showReferences: true, seal: richEdits },
 	})
 	await connection.sendNotification(InitializedNotification.type, {})
 	const legend = initialized.capabilities.semanticTokensProvider as {
@@ -134,6 +137,19 @@ export async function startClient(root: string, server = bin, snippets = true, r
 			})) as { range: Range; placeholder: string } | null,
 		rename: (uri: string, line: number, character: number, newName: string): Promise<WorkspaceEdit | null> =>
 			connection.sendRequest(RenameRequest.type, { textDocument: { uri }, position: { line, character }, newName }),
+		optsIn: (uri: string) => connection.sendRequest(OptsInRequest, { uri }),
+		seal: (uri: string, line: number, character = 0, from?: string) =>
+			connection.sendRequest(SealRequest, {
+				textDocument: { uri },
+				position: { line, character },
+				...(from === undefined ? {} : { from }),
+			}),
+		actions: (uri: string, range: Range, diagnostics: Diagnostic[] = [], only?: string[]) =>
+			connection.sendRequest(CodeActionRequest.type, {
+				textDocument: { uri },
+				range,
+				context: { diagnostics, ...(only ? { only } : {}) },
+			}) as Promise<CodeAction[] | null>,
 		/** The messages the server asked the editor to show. */
 		messages,
 		/** What the server asked the editor to do for it, such as to watch files. */
