@@ -895,9 +895,9 @@ function readInstruction(
 		const stateLines = new Set<number>()
 		/** Lines under a heading that hold a qualified mark, which is reported once. */
 		const refusedLines = new Set<number>()
-		/** Where the word of `(state)` sits on line `line`, which holds it. */
-		const stateRange = (line: number, state: string): InstructionRange => {
-			const start = (offsets[line] as number) + (lines[line] as string).indexOf(`(${state})`) + 1
+		/** Where the word of a state sits on line `line`, in the parentheses that open at `at` of it. */
+		const stateRange = (line: number, at: number, state: string): InstructionRange => {
+			const start = (offsets[line] as number) + at + 1
 			return { start, end: start + state.length, startLine: line + 1, endLine: line + 1 }
 		}
 		headings.forEach((heading, index) => {
@@ -947,7 +947,7 @@ function readInstruction(
 				return
 			}
 			;(sections[index] as InstructionSection).state = state
-			;(sections[index] as InstructionSection).stateRange = stateRange(at, state)
+			;(sections[index] as InstructionSection).stateRange = stateRange(at, (lines[at] as string).indexOf('('), state)
 		})
 
 		const sectionAt = (line: number) => headings.filter((heading) => heading.line < line).length - 1
@@ -955,7 +955,7 @@ function readInstruction(
 			kind === 'list-item'
 				? (lines[line] as string).replace(listMarkerPattern, '')
 				: (lines[line] as string).trimStart()
-		entries.forEach((entry, index) => {
+		entries.forEach((entry) => {
 			if (entry.id === undefined) return
 			const first = entry.line - 1
 			// A mark with qualifiers may be wrapped, so the statement's later lines are read with its first.
@@ -964,7 +964,8 @@ function readInstruction(
 			if (mark === undefined) return
 			if (mark.state !== undefined) {
 				entry.state = mark.state
-				entry.stateRange = stateRange(first, mark.state)
+				const lead = (lines[first] as string).length - textAt(first, entry.kind).length
+				entry.stateRange = stateRange(first, lead + mark.at, mark.state)
 			}
 			const named = namedQualifiers(mark, qualifiers ?? [])
 			if (Object.keys(named.qualifiers).length > 0) entry.qualifiers = named.qualifiers

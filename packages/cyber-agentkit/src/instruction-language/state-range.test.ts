@@ -30,6 +30,14 @@ describe('where a state sits', () => {
 		expect(states(file('## A\n\n<!-- ail from: me -->\n\n   (tentative)\n\nText.'))).toEqual([['tentative', 9, 9]])
 	})
 
+	it('is the state word alone where qualifiers follow it', () => {
+		const text = `---\nmetadata:\n  ail: "0.1"\n  ail.qualifiers: sdd.grade\n---\n\n# T\n\n- **R1** (decided, beta) a\n  - **R2** (assumed,\n    beta) b\n- **R3** (-, beta) c\n`
+		expect(states(text)).toEqual([
+			['decided', 9, 9],
+			['assumed', 10, 10],
+		])
+	})
+
 	it('counts in the text with a byte order mark and `\\r\\n` read away', () => {
 		expect(states(`\uFEFF${file('## A\n\n(assumed)').replaceAll('\n', '\r\n')}`)).toEqual([['assumed', 7, 7]])
 	})
