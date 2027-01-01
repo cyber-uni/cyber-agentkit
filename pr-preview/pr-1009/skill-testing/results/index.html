@@ -199,7 +199,8 @@ a <code dir="auto">&lt;tool&gt;.&lt;key&gt;</code> only when its value names tha
 up. A case with fewer saved runs keeps them, as <a href="../runs/#adding-runs">Adding runs</a> says.</li>
 </ul>
 <p><code dir="auto">skill check</code> warns about every stale case without a run (VER-18), naming the scope and the input that changed. That is how a
-change shows its reach before a test starts.</p>
+change shows its reach before a test starts. A case marked <a href="../cases/"><code dir="auto">effects: outside</code></a> is never run, so it is never
+stale and never warned about. The test names it as skipped.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="the-expected-result">The expected result</h2><a class="sl-anchor-link" href="#the-expected-result"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “The expected result”</span></a></div>
 <p>Each scope keeps its expected result in its own file: <code dir="auto">evals/&lt;name&gt;/expected.json</code> for an eval folder’s cases, and
 <code dir="auto">evals/expected.json</code> for the trigger and root cases, which also holds the attested passes. A file holds one entry per
