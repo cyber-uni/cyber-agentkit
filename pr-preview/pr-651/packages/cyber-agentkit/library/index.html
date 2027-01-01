@@ -331,6 +331,9 @@ of it. Every other character stays as written.
 file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
 frontmatter writes a declaration twice refuses the rename with <code dir="auto">repeated-declaration</code>. When the
 rename is refused, no named file is rewritten.
+After <code dir="auto">others</code> come <code dir="auto">realPath</code>, which tells two names of one file apart from two files, <code dir="auto">cites</code>, the keys beside <code dir="auto">from</code> to
+follow, and <code dir="auto">referenceOf</code>, which tells what reference a file contributes to, so that its overrides follow. Pass
+<code dir="auto">referencePlace</code> from <code dir="auto">cyber-agentkit</code> as the last one to do as the command does.
 When the answer holds <code dir="auto">resealed</code>, the change rewrote words that a valid seal covers and wrote that seal again: each item
 is <code dir="auto">{ path, address, line }</code>. The <code dir="auto">move</code>, <code dir="auto">split</code>, and <code dir="auto">merge</code> functions answer it too. A seal that was already broken is
 left as written.
