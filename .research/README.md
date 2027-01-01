@@ -23,6 +23,7 @@
 | [session-start-hooks](./session-start-hooks/conclusion.md) | On which harnesses a tool can install a SessionStart hook that adds a text to the context, where the hook goes, what it prints, and which instruction files each harness already loads |
 | [agent-instruction-skill-trigger](./agent-instruction-skill-trigger/conclusion.md) | Which way of triggering (description, file pattern, `AGENTS.md` line, hook) gets an agent to load a skill when it edits agent instructions, on each harness, and how often |
 | [instruction-wording](./instruction-wording/conclusion.md) | Which sentence forms and word choices save tokens in an agent instruction, which keep it from being misread or skipped, and what ASD-STE100, law, and accounting drafting offer |
+| [clarity-rewrites](./clarity-rewrites/conclusion.md) | Which kinds of clarity rewrite reviews in this repository keep making (before, after, and reason), and the short set of rules they come down to |
 
 Each topic under `.research/<topic-slug>/` holds four files: `conclusion.md` (the current best
 answer), `topic.md` (the full investigation), `evidence.md` (claims with source URLs and
