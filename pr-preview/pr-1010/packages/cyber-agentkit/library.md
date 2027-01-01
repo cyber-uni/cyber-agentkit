@@ -1,6 +1,6 @@
 # Library API
 
-> The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, and lease git worktrees.
+> The functions cyber-agentkit exports to detect the running harness, query what it holds, load guides that users and repositories can customize, run a package's command from any harness's install, and lease git worktrees.
 
 ```sh
 npm install cyber-agentkit
@@ -84,6 +84,45 @@ page gives the recipe.
 ```ts
 import { hashFile, hashFolder } from 'cyber-agentkit/content-hash'
 ```
+
+## Package commands
+
+A skill cannot rely on a package's command being on `PATH`: one harness puts a plugin's commands there, another does
+not. The `cyber-agentkit/exec` subpath, and the `cyber-agentkit exec` command, run `<pkg>@<range>` from a copy this
+machine already has.
+
+```sh
+npx -y cyber-agentkit exec cyberlegion@^2 --help
+npx -y cyber-agentkit exec --local-only cyberlegion@^2 --help
+```
+
+```ts
+import { execPackage } from 'cyber-agentkit/exec'
+
+const ran = await execPackage('cyberlegion@^2', { args: ['--help'], onNotice: console.error })
+if (ran.kind === 'exit') process.exitCode = ran.code
+else console.error(ran.message)
+```
+
+The first copy whose `package.json` version satisfies the range runs. The search goes in this order:
+
+1. `node_modules` in the current folder, then in each folder above it.
+2. npm's global folder.
+3. The plugins of every harness `installedPlugins()` can read, the running harness's first. So a Grok Build session
+   can run a package that only Claude Code has installed.
+4. `npx --yes`, which downloads the package when its own cache has no match.
+
+With `--local-only` (`localOnly` in the library) step 4 is skipped: a miss exits 127 and nothing is downloaded. Give
+the flag before the package, since everything after the package goes to its command.
+
+- A prerelease satisfies a range only when the range names a prerelease of the same version, as in npm.
+- A tag such as `@latest` always goes to `npx`, since only the registry knows what it points to.
+- A package with several commands runs the one named after the package. With no such command, or none at all, `exec`
+  fails with exit code 1 rather than guess.
+- The command gets the arguments unchanged with no shell in between, and this process's stdin, stdout, stderr, folder,
+  and environment. Its exit code is returned. `SIGINT`, `SIGQUIT`, `SIGTERM`, and `SIGHUP` are passed on to it, except on
+  Windows, and a command that a signal ended gives 128 plus the signal's number.
+- `exec` writes its own lines, such as a miss, to stderr. The library prints nothing and gives them to `onNotice`.
 
 ## Worktrees
 
