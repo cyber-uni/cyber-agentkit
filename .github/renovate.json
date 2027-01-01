@@ -12,6 +12,11 @@
 			"matchFileNames": ["apps/web/package.json"],
 			"matchPackageNames": ["typescript"],
 			"allowedVersions": "<7"
+		},
+		{
+			"description": "@types/vscode must not pass engines.vscode in packages/vscode-ail, or vsce refuses to package. Raise both by hand.",
+			"matchPackageNames": ["@types/vscode"],
+			"allowedVersions": "~1.101.0"
 		}
 	]
 }
