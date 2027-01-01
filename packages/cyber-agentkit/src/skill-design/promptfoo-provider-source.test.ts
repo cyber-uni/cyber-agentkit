@@ -275,7 +275,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '8c68722f40bd5bb34421de4e548f6a0460c4defa6f7ebc92eba10017b3dbbc67',
+			hash: '146c12c2409fdf3cb1d35877eac65284a175c7c733ccc59ef80870e55f0647e1',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -1593,6 +1593,86 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 		copyPlugin(plugin, copy)
 		const { seen } = codex('outcome', false, copy)
 		expect(seen).toMatchObject({ skill: true, other: true, evals: [] })
+	})
+})
+
+describe('promptfooProviderSource CLI driver with a login from a variable (#276)', () => {
+	/** A fake `copilot` that reports what it sees, uses the plugin's skill, and replies in Copilot CLI's events. */
+	const fakeCopilot = String.raw`#!/usr/bin/env node
+const fs = require('node:fs')
+const args = process.argv.slice(2)
+const plugin = args[args.indexOf('--plugin-dir') + 1]
+fs.writeFileSync(process.env.SEEN_FILE, JSON.stringify({ args, HOME: process.env.HOME, COPILOT_HOME: process.env.COPILOT_HOME, config: fs.readdirSync(process.env.COPILOT_HOME), only: process.env.COPILOT_PLUGIN_DIR_ONLY, plugin: fs.existsSync(plugin + '/skills/demo/SKILL.md'), project: fs.existsSync('.agents/skills/demo') }))
+const out = (event) => process.stdout.write(JSON.stringify(event) + '\n')
+out({ type: 'tool.execution_start', data: { toolName: 'skill', arguments: { skill: 'demo' } } })
+out({ type: 'session.error', data: { message: 'one the run recovers from' } })
+out({ type: 'assistant.message', data: { content: 'Ahoy' } })
+out({ type: 'result', exitCode: 0 })
+`
+
+	function copilot(env: Record<string, string>): { response: Record<string, any>; seen?: Record<string, any> } {
+		const root = mkdtempSync(join(tmpdir(), 'provider-copilot-'))
+		writeFileSync(join(root, 'copilot'), fakeCopilot, { mode: 0o755 })
+		mkdirSync(join(root, 'plugin', 'skills', 'demo'), { recursive: true })
+		writeFileSync(join(root, 'plugin', 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n')
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'index.js'), '')
+		const { isolation } = headlessInvocation('copilot-cli') as { isolation: unknown }
+		const config = {
+			arm: 'skill',
+			skillName: 'demo',
+			harness: 'copilot-cli',
+			isolation,
+			command: {
+				executable: join(root, 'copilot'),
+				args: ['--output-format', 'json'],
+				modelFlag: '--model',
+				promptFlag: '-p',
+				pluginFlag: '--plugin-dir',
+			},
+			pluginDir: join(root, 'plugin'),
+			pluginName: 'kit',
+		}
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, ...${JSON.stringify(config)} } })
+console.log(JSON.stringify(await provider.callApi('say ahoy', { vars: { kind: 'outcome', model: 'case-model', rubrics: ${JSON.stringify(JSON.stringify({ C1: [{ contains: 'Ahoy' }] }))} } })))
+`,
+		)
+		const SEEN_FILE = join(root, 'seen.json')
+		const unset = { COPILOT_GITHUB_TOKEN: '', GH_TOKEN: '', GITHUB_TOKEN: '', COPILOT_PROVIDER_BASE_URL: '' }
+		const response = JSON.parse(runDriver(root, { ...process.env, ...unset, ...env, SEEN_FILE }))
+		return { response, seen: existsSync(SEEN_FILE) ? JSON.parse(readFileSync(SEEN_FILE, 'utf8')) : undefined }
+	}
+
+	it("loads the run's plugin copy with the plugin flag, and puts the prompt flag and the prompt last", () => {
+		const { seen } = copilot({ GH_TOKEN: 't' })
+		const args = seen?.['args'] as string[]
+		expect(args.slice(0, 5)).toEqual(['--output-format', 'json', '--model', 'case-model', '--plugin-dir'])
+		expect(args.slice(6)).toEqual(['-p', 'say ahoy'])
+		expect(seen).toMatchObject({ plugin: true, project: false, only: 'true' })
+	})
+
+	it('starts from an empty config folder in the home of the run', () => {
+		const { seen } = copilot({ GH_TOKEN: 't' })
+		expect(seen?.['COPILOT_HOME']).toBe(join(seen?.['HOME'], '.copilot'))
+		expect(seen?.['config']).toEqual([])
+	})
+
+	it('grades the reply, counts the skill as used, and reports no tokens when the harness counts none', () => {
+		const { response } = copilot({ GH_TOKEN: 't' })
+		expect(response).toMatchObject({ output: 'Ahoy', metadata: { fired: true, checks: { C1: { pass: true } } } })
+		expect(response).not.toHaveProperty('error')
+		expect(response).not.toHaveProperty('tokenUsage')
+	})
+
+	it('runs nothing without a login in a variable, and names the variables', () => {
+		const { response, seen } = copilot({})
+		expect(seen).toBeUndefined()
+		expect(response['error']).toMatch(/^login: .* only from a variable\. Set COPILOT_GITHUB_TOKEN or GH_TOKEN or/)
 	})
 })
 

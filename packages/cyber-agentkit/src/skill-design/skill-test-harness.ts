@@ -14,7 +14,27 @@ import {
 import type { PlannedCase, TestPlan } from './test-plan.js'
 
 /** The harnesses `skill test` can drive: Claude Code through the Agent SDK, the others through their own CLI. */
-export const skillTestHarnesses = ['claude-code', 'codex'] as const satisfies readonly HarnessId[]
+export const skillTestHarnesses = [
+	'claude-code',
+	'codex',
+	'copilot-cli',
+	'gemini-cli',
+	'qwen-code',
+] as const satisfies readonly HarnessId[]
+
+/**
+ * How a harness driven through its own CLI runs a case: its permission mode, the output format `readCliEvent` reads,
+ * and arguments of its own.
+ */
+const cliRuns: Partial<Record<HarnessId, { permission?: string; outputFormat: string; args?: readonly string[] }>> = {
+	// Codex writes only inside the run folder, and keeps the user's config out (E-CODEX-H6).
+	codex: { permission: 'workspace-write', outputFormat: 'jsonl' },
+	// Every tool runs unasked, but a file tool keeps to the run's folder, unlike with `--allow-all` (E-COPILOT-H1). The
+	// built-in GitHub server acts as the account the token belongs to, so a run goes without it (E-COPILOT-H8).
+	'copilot-cli': { outputFormat: 'json', args: ['--allow-all-tools', '--disable-builtin-mcps'] },
+	'gemini-cli': { permission: 'yolo', outputFormat: 'stream-json' },
+	'qwen-code': { permission: 'yolo', outputFormat: 'stream-json' },
+}
 
 /** A harness `skill test` drives, with where a run keeps its config, skills, plugins, and login. */
 export type SkillTestHarness = {
@@ -22,9 +42,12 @@ export type SkillTestHarness = {
 	isolation: HeadlessIsolation
 	/**
 	 * The command line before the prompt, for a harness driven through its CLI, with the flag that selects the model so
-	 * a case that names its own model can replace the run's.
+	 * a case that names its own model can replace the run's, the flag the prompt follows, and the flag that loads the
+	 * run's own plugin copy.
 	 */
-	command?: { executable: string; args: string[]; modelFlag?: string } | undefined
+	command?:
+		| { executable: string; args: string[]; modelFlag?: string; promptFlag?: string; pluginFlag?: string }
+		| undefined
 	/** The model each tier names on this harness, when its definition says (R161). */
 	tiers?: HeadlessModelTiers | undefined
 	/** What still reaches a run from the user's setup, to report as a warning. */
@@ -40,21 +63,25 @@ export function skillTestHarness(id: HarnessId, model?: string): SkillTestHarnes
 	const mode = headlessInvocation(id)
 	const known = skillTestHarnesses.join(', ')
 	if (!(skillTestHarnesses as readonly HarnessId[]).includes(id) || mode.supported !== true || !mode.isolation)
-		return { problem: `skill test cannot drive ${id}; it drives ${known}` }
+		return {
+			problem: `skill test cannot drive ${id}${mode.supported === true && mode.isolationGap ? `: ${mode.isolationGap.reason}` : ''}; it drives ${known}`,
+		}
 	const isolation = mode.isolation
 	const leaks = harnessLeaks(isolation)
 	const tiers = mode.modelTiers ? { tiers: mode.modelTiers } : {}
 	if (id === 'claude-code') return { id, isolation, leaks, ...tiers }
-	// Codex writes only inside the run folder (`workspace-write`), and keeps the user's config out (E-CODEX-H6).
+	const run = cliRuns[id]
+	if (!run) return { problem: `skill test has no command line for ${id}; it drives ${known}` }
 	const command = headlessCommand(id, {
 		prompt: '',
 		model,
-		permission: 'workspace-write',
-		outputFormat: 'jsonl',
+		...(run.permission === undefined ? {} : { permission: run.permission }),
+		outputFormat: run.outputFormat,
 	}) as { executable: string; args: readonly string[] }
-	const args = command.args.slice(0, -1)
-	args.push(...(mode.transcript?.disable ?? []))
-	if (isolation.login.store === 'config-dir') args.push(...isolation.login.args)
+	// The prompt goes last, after what the provider adds for one run, so its flag does too.
+	const args = command.args.slice(0, mode.promptFlag === undefined ? -1 : -2)
+	args.push(...(run.args ?? []), ...(mode.transcript?.disable ?? []))
+	if ('args' in isolation.login) args.push(...isolation.login.args)
 	return {
 		id,
 		isolation,
@@ -62,6 +89,8 @@ export function skillTestHarness(id: HarnessId, model?: string): SkillTestHarnes
 			executable: command.executable,
 			args,
 			...(mode.modelFlag === undefined ? {} : { modelFlag: mode.modelFlag }),
+			...(mode.promptFlag === undefined ? {} : { promptFlag: mode.promptFlag }),
+			...(isolation.pluginFlag === undefined ? {} : { pluginFlag: isolation.pluginFlag }),
 		},
 		leaks,
 		...tiers,

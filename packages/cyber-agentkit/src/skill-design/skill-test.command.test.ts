@@ -1846,8 +1846,8 @@ describe('skill test --harness and --backend (#163)', () => {
 			ran = true
 			return { problem: 'x' }
 		}
-		expect(await run(goodSkill().folder, repo(), { runPromptfoo: never }, '--harness', 'gemini-cli')).toBe(2)
-		expect(errors()).toContain('error: unsupported-harness: skill test cannot drive gemini-cli')
+		expect(await run(goodSkill().folder, repo(), { runPromptfoo: never }, '--harness', 'cursor')).toBe(2)
+		expect(errors()).toContain('error: unsupported-harness: skill test cannot drive cursor')
 		expect(await run(goodSkill().folder, repo(), { runPromptfoo: never }, '--harness', 'nope')).toBe(2)
 		expect(errors()).toContain('error: unknown-harness: no harness nope')
 		expect(ran).toBe(false)

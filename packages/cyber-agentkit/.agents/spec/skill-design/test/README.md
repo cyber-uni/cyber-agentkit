@@ -260,8 +260,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail from: UC6 -->
 - **R105** (derived) `test` drives each harness whose definition declares where a run keeps its config, skills,
   plugins, and login, and builds each run's isolation from that declaration. It drives at least one harness besides
-  Claude Code. A harness with no such declaration is an error before any run. What the declaration says still reaches
-  a run is reported as a warning.
+  Claude Code. A harness with no such declaration is an error before any run, which names what is missing when that is
+  known. What the declaration says still reaches a run is reported as a warning.
   <!-- ail from: UC6.15 -->
 - **R106** (derived) `test` can run its cases on `claude plugin eval`, and the result has the shape R28 names, with the
   same baseline rules as R25 and R91. A criterion whose rubric that engine cannot decide is reported as not tested,
