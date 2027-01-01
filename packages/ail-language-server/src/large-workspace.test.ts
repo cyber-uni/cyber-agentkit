@@ -78,3 +78,20 @@ it('answers what is typed while it builds', { timeout: 120_000 }, async () => {
 	console.log(`while indexing: completion answers in ${Math.round(longest)} ms at most, after the first`)
 	expect(longest).toBeLessThan(2000)
 })
+
+it('renames an id that every file could name', { timeout: 120_000 }, async () => {
+	const editor = client as Client
+	const uri = editor.uriOf(join(root, name(31)))
+	await editor.open(uri, rules(31))
+	const line = rules(31)
+		.split('\n')
+		.findIndex((one) => one.startsWith('- **R4**'))
+	// Waits for the index, so that the rename alone is measured.
+	await editor.references(uri, line, 5)
+	const asked = performance.now()
+	const edit = await editor.rename(uri, line, 5, 'R99')
+	const took = performance.now() - asked
+	console.log(`${count} files: a rename answers in ${Math.round(took)} ms`)
+	expect(edit?.documentChanges).toHaveLength(2)
+	expect(took).toBeLessThan(2000)
+})

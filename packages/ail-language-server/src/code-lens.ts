@@ -33,7 +33,7 @@ export function codeLenses(
 }
 
 /** Where the citations are, each place once, as an editor lists it: two can share one where only the line is known. */
-function placesOf(citations: readonly Citation[], uriOf: (file: string) => string): Location[] {
+export function placesOf(citations: readonly Citation[], uriOf: (file: string) => string): Location[] {
 	const places = new Map<string, Location>()
 	for (const { file, range } of citations) {
 		const { start, end } = range

@@ -16,6 +16,8 @@ export type AilIndex = {
 	idsIn(file: string): readonly DeclaredId[] | undefined
 	/** The id an address names in a file; `undefined` when it names none, or more than one. */
 	find(file: string, address: string): DeclaredId | undefined
+	/** The files that cite something in a file, itself included. */
+	filesCiting(file: string): string[]
 	/** What a file cites, in order, whether or not it is there. */
 	citationsIn(file: string): readonly Citation[]
 	/**
@@ -83,6 +85,7 @@ export function createAilIndex(fileOf: (path: string) => string = (path) => reso
 		files: () => [...held.keys()],
 		idsIn: (path) => held.get(fileOf(path))?.ids,
 		find: (path, address) => matchAddresses(held.get(fileOf(path))?.ids ?? [], [address]).get(address),
+		filesCiting: (path) => [...(citing.get(fileOf(path)) ?? [])],
 		citationsIn: (path) => held.get(fileOf(path))?.citations ?? [],
 		citationsOf: (path, idPath) => citedIn(fileOf(path)).get(idPath) ?? [],
 	}
