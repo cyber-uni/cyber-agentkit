@@ -28,8 +28,6 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   # Renovate security update: astro@7.2.8 || 7.4.7
   - astro@7.2.8 || 7.4.7
-  # min-release-age: exempt @repobuddy/vitest@3.1.0 until 2026-12-31T03:00:00Z
-  - '@repobuddy/vitest@3.1.0'
 
 # The wasm runtimes under `@astrojs/check` and rolldown take `@emnapi/*` as a peer, and
 # pnpm resolved the 2.0.0-beta pre-release, whose runtime fails on import and makes
